@@ -28,6 +28,22 @@ async function verify() {
   assert.equal(data.endpoint, descriptor.endpoint);
   assert.equal(data.protocol, SERVICE_PROTOCOL);
 
+  const moduleEntry = ui.match(/<script\b[^>]*\btype="module"[^>]*\bsrc="([^"]+)"/);
+  assert.ok(moduleEntry, 'Missing Workbench module');
+  const moduleUrl = new URL(moduleEntry[1], origin + '/ui/');
+  assert.equal(moduleUrl.origin, origin);
+  assert.ok(moduleUrl.pathname.startsWith('/ui/assets/'));
+  const moduleResponse = await request(moduleUrl.pathname, 200, 'HEAD');
+  assert.match(moduleResponse.headers.get('content-type') ?? '', /javascript/);
+
+  // Account admins can disable projects or change their origins; CI checks the account boundary.
+  if (data.accounts === true) {
+    assert.equal(data.access.mode, 'session');
+    await request('/account/me', 401);
+    await request('/account/projects', 401);
+    return;
+  }
+
   const callerOrigin = 'https://deployment-check.example';
   const project = '/projects/reading-room';
   const restricted = await request(project + '/service.json', 401, 'GET', {origin: callerOrigin});
