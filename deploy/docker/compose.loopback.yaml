@@ -1,0 +1,7 @@
+# Local Linux Docker Engine: the service binds directly to the host loopback.
+services:
+  server:
+    network_mode: host
+    ports: !reset []
+    environment:
+      INSPECTION_CENTRAL_HOST: 127.0.0.1

@@ -19,7 +19,7 @@ install -d -m 0700 private
 install -m 0600 projects.example.json private/projects.input.json
 ```
 
-Set the public origin, project IDs, allowed browser origins, and secret names in `private/projects.input.json`. Put the values of the named secrets in `private/project-secrets.json` (mode `0600`). The runtime container uses UID 1000; it needs access to the private directory and write access when running administration commands. For a local-only installation set `publicOrigin` to `http://127.0.0.1:8822` and keep the host binding on loopback. For an HTTPS installation set the origin to the external HTTPS URL and configure the reverse proxy or Tunnel to preserve the public Host header.
+Set the public origin, project IDs, allowed browser origins, and secret names in `private/projects.input.json`. Put the values of the named secrets in `private/project-secrets.json` (mode `0600`). The runtime container uses UID 1000; it needs access to the private directory and write access when running administration commands. For an HTTPS installation set the origin to the external HTTPS URL and configure the reverse proxy or Tunnel to preserve the public Host header. For local HTTP on Linux, set `publicOrigin` to `http://127.0.0.1:8822` and add `-f compose.yaml -f compose.loopback.yaml` to each Compose invocation. The override uses host networking and binds Node directly to loopback on port 8822.
 
 ```sh
 export SERVER_IMAGE=dancingai-service:v5

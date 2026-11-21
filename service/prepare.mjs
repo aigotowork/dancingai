@@ -37,7 +37,7 @@ const xschema = 'icomment-xschema-0.1.0.tgz';
 await cp(join(root,'dist/packages',xschema),join(destination,'packages',xschema));
 manifest.dependencies['@icomment/xschema'] = 'file:packages/' + xschema;
 await writeFile(join(destination,'package.json'),JSON.stringify(manifest,null,2)+'\n');
-for (const name of ['Dockerfile','.dockerignore','compose.yaml']) await cp(join(root,'deploy/docker',name),join(destination,name));
+for (const name of ['Dockerfile','.dockerignore','compose.yaml','compose.loopback.yaml']) await cp(join(root,'deploy/docker',name),join(destination,name));
 for (const name of ['run.mjs','admin.mjs','smoke.mjs','bootstrap.example.json','projects.example.json']) await cp(join(root,'service',name),join(destination,name));
 await mkdir(join(destination,'scripts'));
 for (const name of ['health.mjs','access.mjs','access-smoke.mjs','check-package.mjs','feedback-bytes.mjs']) await cp(join(root,'service/scripts',name),join(destination,'scripts',name));
