@@ -36,9 +36,29 @@ node --test deploy/cloudflare/e2e.test.mjs
 
 This uses a disposable Wrangler runtime and persistence directory, restarts it, and signs in to the built Workbench using Chrome. Set `CHROME_EXECUTABLE` if needed. It does not use the preview's data.
 
-## Production configuration reference
+## GitHub Actions deployments
 
-Keep a separate production config beside the local one, for example the ignored `wrangler.production.local.toml`. Select the production account and set `PUBLIC_ORIGIN` to the exact HTTPS origin with a matching Worker custom domain or route. Replace the placeholder D1 ID/name and the R2 bucket name. Keep the R2 bucket private and retain the four binding names: `FEEDBACK_DB`, `FEEDBACK_BYTES`, `FEEDBACK_WRITES`, and `ASSETS`. Keep the Durable Object class migration and the D1 migration directory. Wrangler applies Durable Object migrations with the Worker version; D1 migrations are separate.
+| Branch | GitHub environment | Wrangler target | Workbench |
+| --- | --- | --- | --- |
+| `main` | `production` | `dancingai-feedback-v5` (top level) | [Production](https://dancingai.aigotowork.work/ui/) |
+| `dev` | `development` | `dancingai-dev` (`--env dev`) | [Test](https://dancingai-dev.aigotowork.work/ui/) |
+
+[Cloudflare Worker](../../.github/workflows/cloudflare.yml) builds and checks pull requests targeting either branch without deployment credentials. A push, including a merge, builds the matching target, applies pending D1 migrations, deploys, and checks the live descriptor, Workbench and project authorization. You can also run the workflow manually on either branch. Each environment accepts deployments only from its assigned branch.
+
+Use [`wrangler.ci.toml`](wrangler.ci.toml) for hosted deployments; `wrangler.toml` is for local preview. Test has a separate Worker, D1 database, private R2 bucket, Durable Object namespace and project credentials. Production keeps its existing route and data. The two Workers use the same secret names; their values are managed separately in Cloudflare. Recurring deployments preserve these secrets.
+
+Create a [Cloudflare API token](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/) scoped to the configured account and the `aigotowork.work` zone. Start with the **Edit Cloudflare Workers** template, include account **D1: Edit** for remote migrations, and retain **Workers Scripts: Edit**, **Workers Routes: Edit** and **Zone: Read**. Store the deploy token as an environment secret named `CLOUDFLARE_API_TOKEN` in [`development` and `production`](https://github.com/aigotowork/dancingai/settings/environments). Use the GitHub interface or run each command and enter the token at the hidden prompt:
+
+```sh
+gh secret set CLOUDFLARE_API_TOKEN --env development --repo aigotowork/dancingai
+gh secret set CLOUDFLARE_API_TOKEN --env production --repo aigotowork/dancingai
+```
+
+Keep migrations compatible with the currently serving Worker: D1 migrations run before the code switches, and a Worker rollback does not roll back SQL.
+
+## Bootstrapping a new hosted Worker
+
+For a new installation, keep a separate config beside the local one, for example the ignored `wrangler.production.local.toml`. Select the production account and set `PUBLIC_ORIGIN` to the exact HTTPS origin with a matching Worker custom domain or route. Replace the placeholder D1 ID/name and the R2 bucket name. Keep the R2 bucket private and retain the four binding names: `FEEDBACK_DB`, `FEEDBACK_BYTES`, `FEEDBACK_WRITES`, and `ASSETS`. Keep the Durable Object class migration and the D1 migration directory. Wrangler applies Durable Object migrations with the Worker version; D1 migrations are separate.
 
 Copy `deploy/cloudflare/wrangler.toml` to `deploy/cloudflare/wrangler.production.local.toml`. Use a new Worker name and empty D1/R2 resources for v5. For a Worker custom domain, add `routes = [{pattern = "feedback.example.com", custom_domain = true}]` at the top level, and set `PUBLIC_ORIGIN` to `https://feedback.example.com`. Keep `workers_dev` and `preview_urls` off if the custom domain is the only intended route. Set `account_id` to the selected account ID.
 

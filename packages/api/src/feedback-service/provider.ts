@@ -74,7 +74,8 @@ export function createFeedbackServiceProvider(options: FeedbackServiceProviderOp
   let stopped = false;
   const stopping = new AbortController();
   const pending = new Set<Promise<unknown>>(), origins = new Set(options.allowedOrigins ?? []);
-  for (const value of origins) if (!isPageOrigin(value)) throw new TypeError('Feedback origins must be exact page or extension origins');
+  for (const value of origins) if (!isPageOrigin(value) && !(value === '*' && origins.size === 1 && options.projectId !== undefined && options.access?.mode === 'token'))
+    throw new TypeError('Feedback origins must be exact page or extension origins, or a wildcard for a managed token project');
   const lanes = new Map<string, Promise<unknown>>();
   async function execute(method: string, input: any, authenticate: () => Promise<FeedbackActor | undefined>, signal?: AbortSignal): Promise<unknown> {
     signal?.throwIfAborted();

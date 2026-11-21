@@ -32,11 +32,17 @@ export function isPageOrigin(value: string): boolean {
   catch {return false;}
 }
 
-/** Exact origin checks and preflight for the public Feedback and Context paths. */
+/** Match a browser origin; callers may opt in to wildcard for bearer-only project APIs. */
+export function allowsPageOrigin(value: string, origin: string, allowed: readonly string[], allowWildcard = false): boolean {
+  return value === origin || value !== '*' && allowed.includes(value) ||
+    allowWildcard && allowed.includes('*') && (value === 'null' || isPageOrigin(value));
+}
+
+/** Origin checks and preflight for the public Feedback and Context paths. */
 export function portableCors(request: Pick<HttpInput, 'method' | 'header'>, origin: string, allowedOrigins: readonly string[], credentials = false): {status?: 403 | 204; headers: Record<string, string>} {
   const supplied = request.header('origin');
   const vary = {vary: 'Origin'};
-  if (supplied !== undefined && supplied !== origin && !allowedOrigins.includes(supplied) ||
+  if (supplied !== undefined && !allowsPageOrigin(supplied, origin, allowedOrigins, !credentials) ||
       !supplied && request.header('sec-fetch-site') === 'cross-site') return {status: 403, headers: vary};
   const headers: Record<string, string> = {...vary};
   if (supplied) {
