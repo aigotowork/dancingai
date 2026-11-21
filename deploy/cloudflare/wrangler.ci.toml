@@ -1,0 +1,67 @@
+# The top level is the existing production Worker. Use --env dev for testing.
+name = "dancingai-feedback-v5"
+account_id = "fd56faddcebb81ab031208cf03df7a8e"
+main = "worker.ts"
+compatibility_date = "2026-11-21"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+preview_urls = false
+upload_source_maps = false
+routes = [{pattern = "dancingai.aigotowork.work/*", zone_name = "aigotowork.work"}]
+
+[assets]
+directory = "./dist/assets"
+binding = "ASSETS"
+run_worker_first = true
+html_handling = "none"
+not_found_handling = "none"
+
+[vars]
+PUBLIC_ORIGIN = "https://dancingai.aigotowork.work"
+PROJECTS_CONFIG = '{"server":{"id":"dancingai","name":"DancingAI"},"projects":[{"id":"reading-room","name":"Reading Room","allowedOrigins":["*"],"credentials":{"submit":"READING_ROOM_SUBMIT","manage":"READING_ROOM_MANAGE"}},{"id":"dancingai-development","name":"DancingAI Playground","allowedOrigins":["*"],"credentials":{"submit":"PLAYGROUND_SUBMIT","manage":"PLAYGROUND_MANAGE"}}]}'
+
+[[d1_databases]]
+binding = "FEEDBACK_DB"
+database_name = "dancingai-feedback-v5"
+database_id = "fcf9e5dd-0153-4f8a-9c0d-4f863b0b71fb"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "FEEDBACK_BYTES"
+bucket_name = "dancingai-feedback-v5-bytes"
+
+[[durable_objects.bindings]]
+name = "FEEDBACK_WRITES"
+class_name = "FeedbackWrites"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["FeedbackWrites"]
+
+[env.dev]
+name = "dancingai-dev"
+workers_dev = false
+preview_urls = false
+routes = [{pattern = "dancingai-dev.aigotowork.work", custom_domain = true}]
+
+[env.dev.vars]
+PUBLIC_ORIGIN = "https://dancingai-dev.aigotowork.work"
+PROJECTS_CONFIG = '{"server":{"id":"dancingai-dev","name":"DancingAI Test"},"projects":[{"id":"reading-room","name":"Reading Room","allowedOrigins":["*"],"credentials":{"submit":"READING_ROOM_SUBMIT","manage":"READING_ROOM_MANAGE"}},{"id":"dancingai-development","name":"DancingAI Playground","allowedOrigins":["*"],"credentials":{"submit":"PLAYGROUND_SUBMIT","manage":"PLAYGROUND_MANAGE"}}]}'
+
+[[env.dev.d1_databases]]
+binding = "FEEDBACK_DB"
+database_name = "dancingai-dev"
+database_id = "69379f85-b5e8-4f40-9216-78df374244a1"
+migrations_dir = "migrations"
+
+[[env.dev.r2_buckets]]
+binding = "FEEDBACK_BYTES"
+bucket_name = "dancingai-dev-bytes"
+
+[[env.dev.durable_objects.bindings]]
+name = "FEEDBACK_WRITES"
+class_name = "FeedbackWrites"
+
+[[env.dev.migrations]]
+tag = "v1"
+new_sqlite_classes = ["FeedbackWrites"]

@@ -1,0 +1,63 @@
+name: Cloudflare Worker
+
+on:
+  pull_request:
+    branches: [main, dev]
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    name: Validate Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/build-cloudflare
+        with:
+          wrangler-env: ${{ github.base_ref == 'dev' && 'dev' || '' }}
+
+  deploy:
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
+    name: Deploy Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: cloudflare-${{ github.ref_name }}
+      cancel-in-progress: false
+    environment:
+      name: ${{ github.ref_name == 'main' && 'production' || 'development' }}
+      url: ${{ github.ref_name == 'main' && 'https://dancingai.aigotowork.work/ui/' || 'https://dancingai-dev.aigotowork.work/ui/' }}
+    env:
+      WRANGLER_CONFIG: deploy/cloudflare/wrangler.ci.toml
+      WRANGLER_ENV: ${{ github.ref_name == 'dev' && 'dev' || '' }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/build-cloudflare
+        with:
+          wrangler-env: ${{ env.WRANGLER_ENV }}
+      - name: Apply D1 migrations and deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [[ -z "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo "::error::Set CLOUDFLARE_API_TOKEN in this GitHub deployment environment."
+            exit 1
+          fi
+          pnpm exec wrangler d1 migrations apply FEEDBACK_DB --remote --config "$WRANGLER_CONFIG" --env="$WRANGLER_ENV"
+          pnpm exec wrangler deploy --autoconfig=false --config "$WRANGLER_CONFIG" --env="$WRANGLER_ENV" --message "GitHub $GITHUB_SHA"
+      - name: Verify public endpoint and project authorization
+        env:
+          WORKER_ORIGIN: ${{ github.ref_name == 'main' && 'https://dancingai.aigotowork.work' || 'https://dancingai-dev.aigotowork.work' }}
+          SERVER_ID: ${{ github.ref_name == 'main' && 'dancingai' || 'dancingai-dev' }}
+        run: node deploy/cloudflare/verify-deployment.mjs "$WORKER_ORIGIN" "$SERVER_ID"

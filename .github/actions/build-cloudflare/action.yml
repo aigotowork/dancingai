@@ -1,0 +1,27 @@
+name: Build Cloudflare Worker
+description: Build the workspace and validate packaging for a Wrangler environment
+inputs:
+  wrangler-env:
+    description: Wrangler environment (empty for production)
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      with:
+        node-version: '24.22.2'
+        package-manager-cache: false
+    - name: Install and build
+      shell: bash
+      run: |
+        pnpm install --frozen-lockfile
+        pnpm build:deploy
+        pnpm check:agent-docs
+        node deploy/cloudflare/prepare-assets.mjs
+    - name: Validate Worker bundle
+      shell: bash
+      env:
+        WRANGLER_ENV: ${{ inputs.wrangler-env }}
+        WRANGLER_SEND_METRICS: 'false'
+      run: pnpm exec wrangler deploy --dry-run --autoconfig=false --config deploy/cloudflare/wrangler.ci.toml --env="$WRANGLER_ENV"
