@@ -14,7 +14,7 @@ export const serviceDescriptorSchema = z.strictObject({protocol: z.literal(SERVI
   capabilities: z.strictObject({feedback: z.literal(true), context: z.literal(true), inspection: z.boolean(), observeCurrent: z.boolean()})});
 export const workbenchBootstrapSchema = z.strictObject({protocol: z.literal(SERVICE_PROTOCOL), endpoint: serviceEndpointSchema,
   uiBase: servicePathSchema, server: serviceDescriptorSchema.shape.server, profile: serviceProfileSchema, access: serviceAccessSchema,
-  managedBase: serviceEndpointSchema.optional()});
+  managedBase: serviceEndpointSchema.optional(), accounts: z.literal(true).optional()});
 export const serviceLocatorSchema = z.strictObject({protocol: z.literal('inspection-locator/v1'), endpoints: z.array(serviceEndpointSchema).max(32)});
 export type ServiceDescriptor = z.infer<typeof serviceDescriptorSchema>;
 export type WorkbenchBootstrap = z.infer<typeof workbenchBootstrapSchema>;
@@ -23,17 +23,20 @@ export type ServiceAccess = z.infer<typeof serviceAccessSchema>;
 export function managedServiceDescriptor(endpoint: string, server: ServiceDescriptor['server']) {
   return {protocol: SERVICE_PROTOCOL, endpoint, server, mode: 'managed'} as const;
 }
-export function managedWorkbenchBootstrap(base: string, endpoint: string, server: ServiceDescriptor['server']): WorkbenchBootstrap {
+export function managedWorkbenchBootstrap(base: string, endpoint: string, server: ServiceDescriptor['server'], accounts = false): WorkbenchBootstrap {
   const layout = createServiceLayout(endpoint);
-  return {protocol: SERVICE_PROTOCOL, endpoint: layout.endpoint, uiBase: layout.uiPath, server, profile: 'feedback-only', access: {mode: 'token'}, managedBase: base};
+  return {protocol: SERVICE_PROTOCOL, endpoint: layout.endpoint, uiBase: layout.uiPath, server, profile: 'feedback-only',
+    access: {mode: accounts ? 'session' : 'token'}, managedBase: base, ...(accounts ? {accounts: true} : {})};
 }
 function validateWorkbenchLocation(value: WorkbenchBootstrap) {
   const layout = createServiceLayout(value.endpoint);
   if (value.uiBase !== layout.uiPath) throw new TypeError('Workbench endpoint and uiBase differ');
+  if (value.accounts && value.managedBase === undefined) throw new TypeError('Workbench accounts require a managed service');
   if (value.managedBase !== undefined) {
     const base = parseServiceEndpoint(value.managedBase);
     const selected = projectMount(base.url, layout.basePath);
-    if (base.origin !== layout.origin || (base.url !== layout.endpoint && (!selected || selected.suffix !== '' || selected.endpoint !== layout.endpoint)) || value.access.mode !== 'token')
+    if (base.origin !== layout.origin || (base.url !== layout.endpoint && (!selected || selected.suffix !== '' || selected.endpoint !== layout.endpoint)) ||
+      value.access.mode !== (value.accounts ? 'session' : 'token'))
       throw new TypeError('Managed Workbench location differs from its project');
   }
 }

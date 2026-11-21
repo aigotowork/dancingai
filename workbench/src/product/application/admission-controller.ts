@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import {discoverFeedbackService,openFeedbackClient,ServiceConnectionError,type FeedbackClient} from '@dancingai/api/feedback';
 import {createServiceLayout, parseServiceEndpoint, projectEndpoint, projectMount, SERVICE_PROTOCOL, type ServiceAccess} from '@dancingai/api/service';
 import type {ServiceAdmission} from '../../service-feedback/admission';
-import {readMountedWorkbenchBootstrap} from '../../service-feedback/connection/bootstrap';
+import type {BootstrapState} from '../../service-feedback/connection/bootstrap';
 import {isServiceHash,serviceHref,serviceLocation} from '../../service-feedback/navigation';
 type Discovery = FeedbackClient['discovery'];
 type RecoverySession = {namespace: string; binding: string; generation: number; hash: string};
@@ -30,10 +30,10 @@ function resetResourceLocation() {
 }
 
 
-export function useProductAdmission(defaultEndpoint?:string){
-  const [bootstrap] = useState(() => readMountedWorkbenchBootstrap(document, window.location));
+export function useProductAdmission(bootstrap: BootstrapState, defaultEndpoint?: string, onSessionLost?: () => void) {
   const initial = bootstrap.state === 'ready' ? bootstrap.value : undefined;
-  const managedBase = initial?.managedBase;
+  const managedSession = !!initial?.accounts;
+  const managedBase = managedSession ? undefined : initial?.managedBase;
   const [projectId, setProjectId] = useState(() => managedBase && initial?.endpoint ? projectMount(managedBase, new URL(initial.endpoint).pathname)?.id ?? '' : '');
   const [projects, setProjects] = useState<{id: string; name: string}[]>([]);
   const projectTokens = useRef(new Map<string, string>());
@@ -72,16 +72,22 @@ export function useProductAdmission(defaultEndpoint?:string){
     setPending(true);
     try {
       let selected: string;
-      try {selected = managedBase ? projectEndpoint(managedBase, id) : parseServiceEndpoint(endpoint).url;} catch {throw Error(managedBase ? '请输入有效的项目 ID。' : '请填写完整、无凭据和查询参数的 HTTPS 或本机 HTTP 服务地址。');}
+      try {selected = managedSession ? initial!.endpoint : managedBase ? projectEndpoint(managedBase, id) : parseServiceEndpoint(endpoint).url;} catch {throw Error(managedBase ? '请输入有效的项目 ID。' : '请填写完整、无凭据和查询参数的 HTTPS 或本机 HTTP 服务地址。');}
       if ((mode === 'token' || mode === 'native') && !credential.trim()) throw Error('请提供当前服务的访问凭据。');
-      const credentials: RequestCredentials = mode === 'session' ? new URL(selected).origin === window.location.origin ? 'same-origin' : 'include' : 'omit';
-      const headers = mode === 'token' || mode === 'native' ? {authorization: 'Bearer ' + credential} : undefined;
+      const credentials: RequestCredentials = managedSession ? 'same-origin' : mode === 'session' ? new URL(selected).origin === window.location.origin ? 'same-origin' : 'include' : 'omit';
+      const headers = !managedSession && (mode === 'token' || mode === 'native') ? {authorization: 'Bearer ' + credential} : undefined;
       const options = {endpoint: selected, headers, credentials, signal: controller.signal,
-        onAccessError: (error: ServiceConnectionError) => {if (isCurrent()) withdraw(connectionMessage(error), false);}};
+        onAccessError: (error: ServiceConnectionError) => {
+          if (!isCurrent()) return;
+          withdraw(connectionMessage(error), false);
+          if (managedSession && error.status === 401) onSessionLost?.();
+        }};
       const discovery = await discoverFeedbackService(options), access = discovery.access;
-      if (!access || access.mode !== mode) throw Error('访问方式与服务公布的方式不符，请选择服务要求的方式。');
+      // Managed discovery may advertise its public bearer interface while accepting the console cookie.
+      if (!access || (access.mode !== mode && !(managedSession && access.mode === 'token'))) throw Error('访问方式与服务公布的方式不符，请选择服务要求的方式。');
+      if (managedSession && (!discovery.project?.capabilities.read || discovery.server.id !== initial?.server.id)) throw Error('当前账户无法进入此项目。');
       if (managedBase && (!discovery.project?.capabilities.read || discovery.server.id !== initial?.server.id)) throw Error('请选择此项目的管理令牌。');
-      if (!managedBase && initial && selected === initial.endpoint && (discovery.protocol !== initial.protocol || discovery.endpoint !== initial.endpoint || discovery.server.id !== initial.server.id || discovery.profile !== initial.profile || access.mode !== initial.access.mode)) throw Error('管理页入口与已认证的服务实例或配置不符，请刷新本页。');
+      if (!managedSession && !managedBase && initial && selected === initial.endpoint && (discovery.protocol !== initial.protocol || discovery.endpoint !== initial.endpoint || discovery.server.id !== initial.server.id || discovery.profile !== initial.profile || access.mode !== initial.access.mode)) throw Error('管理页入口与已认证的服务实例或配置不符，请刷新本页。');
       const client = await openFeedbackClient({...options, serverId: discovery.server.id, expectedActorId: discovery.actor.id});
       if (authority(client.discovery) !== authority(discovery)) throw Error('访问身份或范围在准入期间变化，请重新连接。');
       if (isCurrent()) {
@@ -142,5 +148,5 @@ export function useProductAdmission(defaultEndpoint?:string){
 
   const discovery = admission?.client.discovery, needsToken = mode === 'token' || mode === 'native';
   const priorSessions = admission ? recoverySessions.filter(value => value.namespace !== admission.namespace && value.binding === recoveryBinding(admission.endpoint, admission.client.discovery)) : [];
-  return {bootstrap,managedBase,projectId,projects,selectProject,switchProject,admission,endpoint,mode,token,pending,error,settingsOpen,setSettingsOpen,selectEndpoint,selectMode,setToken,connect,withdraw,discovery,needsToken,priorSessions,restore};
+  return {managedBase,managedSession,projectId,projects,selectProject,switchProject,admission,endpoint,mode,token,pending,error,settingsOpen,setSettingsOpen,selectEndpoint,selectMode,setToken,connect,withdraw,discovery,needsToken,priorSessions,restore};
 }

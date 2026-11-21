@@ -17,6 +17,7 @@ runs:
       run: |
         pnpm install --frozen-lockfile
         pnpm build:deploy
+        node --test packages/api/test/account-service.test.mjs
         pnpm check:agent-docs
         node deploy/cloudflare/prepare-assets.mjs
     - name: Validate Worker bundle

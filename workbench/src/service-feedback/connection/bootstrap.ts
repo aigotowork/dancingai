@@ -1,7 +1,7 @@
 /** @aiPurpose Read only the API-owned finite, inert bootstrap at the actual mounted UI location. */
 import {SERVICE_PROTOCOL, WORKBENCH_BOOTSTRAP_ID, readWorkbenchBootstrap, workbenchBootstrapSchema, createServiceLayout, type WorkbenchBootstrap} from '@dancingai/api/service';
 
-type BootstrapState = {state: 'ready'; value: WorkbenchBootstrap} | {state: 'missing'} | {state: 'invalid'; message: string};
+export type BootstrapState = {state: 'ready'; value: WorkbenchBootstrap} | {state: 'missing'} | {state: 'invalid'; message: string};
 
 /** @aiPurpose Bind this document to its explicitly supplied service location. @aiUsage Call at shell startup; no requests, evaluation, path guessing or credential extraction occurs. */
 export function readMountedWorkbenchBootstrap(document: Document, location: Pick<Location, 'origin' | 'pathname'>): BootstrapState {
