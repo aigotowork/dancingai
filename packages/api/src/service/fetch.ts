@@ -95,3 +95,4 @@ export * from './projects.js';
 export * from './project-configuration.js';
 export * from './endpoint.js';
 export {createServiceLocator, insertWorkbenchBootstrap, managedServiceDescriptor, managedWorkbenchBootstrap, SERVICE_PROTOCOL, type ServiceDescriptor, type WorkbenchBootstrap} from './descriptor.js';
+export * from './accounts.js';

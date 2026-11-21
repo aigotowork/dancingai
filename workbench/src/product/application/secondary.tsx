@@ -40,7 +40,7 @@ export function ProductSettings({connection,inspectWorkbench,setInspectWorkbench
     <section aria-label="当前页面"><h3>当前页面</h3><label><input type="checkbox" checked={inspectWorkbench} onChange={e=>setInspectWorkbench(e.target.checked)}/> 检查此工作台</label>
       {inspectWorkbench&&inspectionIssue&&<div className="workbench-settings-state"><p role="status">{inspectionIssue==='fallback'?'在线检查连接失败，已切换到浏览器检查。':'此工作台的检查工具未能启动。'}</p><UI.Button onClick={retryInspection}>重试检查工具</UI.Button></div>}
     </section>
-    <section aria-label="服务连接"><h3>服务连接</h3><ConnectionForm connection={connection}/></section>
+    {!connection.managedSession && <section aria-label="服务连接"><h3>服务连接</h3><ConnectionForm connection={connection}/></section>}
   </div>;
 }
 

@@ -24,11 +24,12 @@ const token = 'disposable-local-feedback-test-token-123456';
 const submitToken = 'disposable-local-feedback-submitter-token-123456';
 const otherManageToken = 'disposable-local-other-project-manager-token-654321';
 const otherSubmitToken = 'disposable-local-other-project-submitter-token-654321';
+const unsupportedPublish = 'disposable-local-unsupported-publisher-token-123456';
 const spaceId = 'feedback', projectPath = '/projects/' + spaceId + '/';
 const allowedOrigin = 'https://page.example.test';
 const headers = {authorization: 'Bearer ' + token};
 const projects = {server: {id: 'dancingai-local', name: 'DancingAI Feedback'}, projects: [
-  {id: spaceId, name: 'Feedback', allowedOrigins: [allowedOrigin], credentials: {submit: 'FEEDBACK_SUBMIT', manage: 'FEEDBACK_MANAGE'}},
+  {id: spaceId, name: 'Feedback', allowedOrigins: [allowedOrigin], credentials: {submit: 'FEEDBACK_SUBMIT', manage: 'FEEDBACK_MANAGE', publish: 'FEEDBACK_PUBLISH'}},
   {id: 'other', name: 'Other', credentials: {submit: 'OTHER_SUBMIT', manage: 'OTHER_MANAGE'}},
 ]};
 const cliEnv = {...process.env, WRANGLER_SEND_METRICS: 'false', CI: 'true'};
@@ -56,13 +57,13 @@ function screenshot(width = 512, height = 342) {
     chunk('IDAT', deflateSync(rows)), chunk('IEND', Buffer.alloc(0))]);
 }
 
-test('public Worker: authenticated D1/R2 workflow, write serialization, Workbench and restart', {timeout: 600_000}, async t => {
+test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and restart', {timeout: 600_000}, async t => {
   const directory = await mkdtemp(join(tmpdir(), 'dancingai-worker-e2e-'));
   const state = join(directory, 'state'), secrets = join(directory, '.env.test');
   const config = join(directory, 'wrangler.toml'), bundle = join(directory, 'bundle');
   let processHandle;
   t.after(async () => {await stop(); await rm(directory, {recursive: true, force: true});});
-  await writeFile(secrets, `FEEDBACK_MANAGE=${token}\nFEEDBACK_SUBMIT=${submitToken}\nOTHER_MANAGE=${otherManageToken}\nOTHER_SUBMIT=${otherSubmitToken}\n`, {mode: 0o600});
+  const legacySecrets = `FEEDBACK_MANAGE=${token}\nFEEDBACK_SUBMIT=${submitToken}\nFEEDBACK_PUBLISH=${unsupportedPublish}\nOTHER_MANAGE=${otherManageToken}\nOTHER_SUBMIT=${otherSubmitToken}\n`;
   // Freeze the bundle and assets so a parallel workspace build cannot change the running test.
   execFileSync(process.execPath, [wrangler, 'deploy', '--dry-run', '--outdir', bundle, '--config', source],
     {env: cliEnv, stdio: 'pipe', timeout: 120_000});
@@ -77,17 +78,21 @@ test('public Worker: authenticated D1/R2 workflow, write serialization, Workbenc
   await new Promise(resolve => server.close(resolve));
   const origin = `http://127.0.0.1:${port}`, endpoint = origin + projectPath;
   const options = {endpoint, headers};
-  execFileSync(process.execPath, [wrangler, 'd1', 'migrations', 'apply', 'FEEDBACK_DB', '--local', '--persist-to', state, '--config', config],
-    {env: cliEnv, stdio: 'pipe', timeout: 150_000});
+  function migrate(stateDirectory) {
+    execFileSync(process.execPath, [wrangler, 'd1', 'migrations', 'apply', 'FEEDBACK_DB', '--local', '--persist-to', stateDirectory, '--config', config],
+      {env: cliEnv, stdio: 'pipe', timeout: 150_000});
+  }
+  migrate(state);
   let logs = '';
-  async function start() {
+  async function start({stateDirectory = state, manifest = projects, base = '/', vars = legacySecrets} = {}) {
     logs = '';
+    await writeFile(secrets, vars, {mode: 0o600});
     processHandle = spawn(process.execPath, [wrangler, 'dev', '--local', '--no-bundle', '--config', config, '--port', String(port), '--inspector-port', '0',
-      '--persist-to', state, '--env-file', secrets, '--var', `PUBLIC_ORIGIN:${origin}`, '--var', `PROJECTS_CONFIG:${JSON.stringify(projects)}`],
+      '--persist-to', stateDirectory, '--env-file', secrets, '--var', `PUBLIC_ORIGIN:${origin}`, '--var', `BASE_PATH:${base}`, '--var', `PROJECTS_CONFIG:${JSON.stringify(manifest)}`],
       {env: cliEnv, stdio: ['ignore', 'pipe', 'pipe']});
     for (const stream of [processHandle.stdout, processHandle.stderr]) stream.on('data', buffer => {logs = (logs + buffer).slice(-16000); if (process.env.DANCINGAI_WORKER_DEBUG) process.stderr.write(buffer);});
     for (let i = 0; i < 300 && processHandle.exitCode === null; i++) {
-      try {if ((await fetch(origin + '/service.json', {signal: AbortSignal.timeout(2500)})).ok) return;}
+      try {if ((await fetch(origin + base + 'service.json', {signal: AbortSignal.timeout(2500)})).ok) return;}
       catch {}
       await delay(250);
     }
@@ -112,6 +117,7 @@ test('public Worker: authenticated D1/R2 workflow, write serialization, Workbenc
   try {
 
     await start();
+    assert.equal((await get('/account/me')).status, 404);
     assert.deepEqual((await (await get('/.well-known/inspection')).json()).endpoints, []);
     assert.equal((await get(projectPath + 'service.json')).status, 401);
     assert.equal((await get('/projects/other/service.json', {headers})).status, 401);
@@ -304,6 +310,161 @@ test('public Worker: authenticated D1/R2 workflow, write serialization, Workbenc
       assert.deepEqual(modulesFailed, []);
       assert.deepEqual(pageErrors, []);
     } finally {await browser.close();}
+
+    // Enable accounts around an existing D1/R2 installation; leave the original namespaces intact.
+    await stop();
+    const bootstrapPassword = 'disposable-worker-admin-password';
+    const changedPassword = 'disposable-worker-new-admin-password';
+    const userPassword = 'disposable-worker-user-password';
+    await start({manifest: {...projects, projects: [projects.projects[0]]}, vars: `${legacySecrets}DANCINGAI_ADMIN_PASSWORD=${bootstrapPassword}\n`});
+    const account = (path, {method = 'GET', body, cookie, originHeader = origin, authorization, base = '/'} = {}) =>
+      get(base + 'account/' + path, {method, body: body === undefined ? undefined : JSON.stringify(body), headers: {
+        ...(body === undefined ? {} : {'content-type': 'application/json'}),
+        ...(method === 'GET' ? {} : {origin: originHeader}), ...(cookie ? {cookie} : {}), ...(authorization ? {authorization} : {}),
+      }});
+    async function readAccount(response, expected = 200) {
+      const result = await response.json();
+      assert.equal(response.status, expected, JSON.stringify(result));
+      return result;
+    }
+    async function login(username, password, base = '/') {
+      const response = await account('login', {method: 'POST', body: {username, password}, base});
+      assert.deepEqual(await readAccount(response), {user: {username, role: username === 'admin' ? 'admin' : 'user'}});
+      const setCookie = response.headers.get('set-cookie');
+      assert.ok(setCookie.includes('; Path=' + base + ';') && setCookie.includes('; HttpOnly;') && setCookie.includes('; SameSite=Strict;'));
+      return setCookie.split(';')[0];
+    }
+    const bearer = value => ({headers: {authorization: 'Bearer ' + value}});
+    const writeAccount = (path, cookie, body, method = 'POST') => account(path, {method, body, cookie});
+    assert.equal((await account('me')).status, 401);
+    assert.equal((await account('projects', {authorization: headers.authorization})).status, 403);
+    assert.equal((await account('register', {method: 'POST', body: {username: 'new', password: userPassword}})).status, 401);
+    assert.equal((await account('login', {method: 'POST', body: {username: 'admin', password: bootstrapPassword}, originHeader: allowedOrigin})).status, 403);
+    const admin = await login('admin', bootstrapPassword);
+    const imported = (await readAccount(await account('projects', {cookie: admin}))).projects;
+    assert.deepEqual(imported.map(({id, ownerUserId, publish}) => ({id, ownerUserId, publish})), [
+      {id: spaceId, ownerUserId: 'admin', publish: false},
+    ]);
+    assert.deepEqual(imported[0].allowedOrigins, [allowedOrigin]);
+    assert.equal((await writeAccount(`projects/${spaceId}/tokens/publish`, admin, {})).status, 404);
+    assert.equal((await get(projectPath + 'service.json', bearer(unsupportedPublish))).status, 401);
+    assert.deepEqual((await (await openFeedbackClient(options)).lookupRequest({spaceId, requestId: submit.requestId})).result, saved);
+    assert.deepEqual(Buffer.from(await (await request(proofUpload.attachment.readUrl, {headers: {cookie: admin}})).arrayBuffer()), proof);
+    for (const username of ['alice', 'bob']) await readAccount(await writeAccount('users', admin, {username, password: userPassword}), 201);
+    const alice = await login('alice', userPassword), bob = await login('bob', userPassword);
+    assert.equal((await writeAccount('users', alice, {username: 'new', password: userPassword})).status, 403);
+    assert.deepEqual(await readAccount(await account('projects', {cookie: alice})), {projects: []});
+    const aliceId = 'alice-project', alicePath = '/projects/' + aliceId + '/', aliceEndpoint = origin + alicePath;
+    const {tokens: aliceTokens} = await readAccount(await writeAccount('projects', alice, {id: aliceId, name: 'Alice project', allowedOrigins: [allowedOrigin]}), 201);
+    // The other legacy project was not imported. Reusing its public ID must not expose its old storage.
+    const {tokens: bobTokens} = await readAccount(await writeAccount('projects', bob, {id: 'other', name: 'Bob project'}), 201);
+    assert.deepEqual((await readAccount(await account('projects', {cookie: alice}))).projects.map(project => project.id), [aliceId]);
+    assert.deepEqual((await readAccount(await account('projects', {cookie: bob}))).projects.map(project => project.id), ['other']);
+    assert.deepEqual((await readAccount(await account('projects', {cookie: admin}))).projects.map(project => project.id), [aliceId, spaceId, 'other']);
+    const bobClient = await openFeedbackClient({endpoint: origin + '/projects/other/', ...bearer(bobTokens.manage)});
+    assert.equal((await bobClient.listFeedback({spaceId: 'other'})).items.length, 0);
+    assert.equal((await get('/projects/other/service.json', bearer(otherManageToken))).status, 401);
+    const updated = await readAccount(await writeAccount(`projects/${aliceId}`, admin, {name: 'Owner project updated'}, 'PATCH'));
+    assert.equal(updated.project.ownerUserId, 'alice');
+    const asSession = (base, cookie) => ({endpoint: base, fetch: request => fetch(new Request(request, {headers: {
+      ...Object.fromEntries(request.headers), cookie, ...(request.method === 'GET' ? {} : {origin}),
+    }}))});
+    const owner = await openFeedbackClient(asSession(aliceEndpoint, alice));
+    const ownerOptions = {headers: {cookie: alice}};
+    assert.equal(owner.discovery.project.capabilities.read, true);
+    assert.equal((await openFeedbackClient(asSession(aliceEndpoint, admin))).discovery.project.capabilities.read, true);
+    const located = await locateInspectionService({endpoint: aliceEndpoint, ...ownerOptions});
+    assert.equal(located.state, 'found');
+    assert.equal(located.descriptor.endpoint, aliceEndpoint);
+    const head = await get(alicePath + 'service.json', {method: 'HEAD', ...ownerOptions});
+    assert.equal(head.status, 200);
+    assert.equal(await head.text(), '');
+    assert.equal((await get(alicePath + 'service.json', {headers: {cookie: alice, origin: allowedOrigin}})).status, 404);
+    assert.equal((await get(alicePath + 'service.json', {headers: {...bearer(aliceTokens.manage).headers, origin: allowedOrigin}})).status, 200);
+    assert.equal((await get(alicePath + 'service.json')).status, 401);
+    assert.equal((await get(alicePath + 'ui/')).status, 404);
+    assert.equal((await get(alicePath + 'ui/', bearer(aliceTokens.manage))).status, 404);
+    for (const path of [alicePath + 'service.json', alicePath + 'ui/', projectPath + 'service.json']) {
+      assert.equal((await get(path, {headers: {cookie: bob}})).status, 404, path);
+    }
+    assert.equal((await account(`projects/${aliceId}`, {cookie: bob})).status, 404);
+    assert.equal((await writeAccount(`projects/${aliceId}/tokens/manage`, bob, {})).status, 404);
+    assert.equal((await request(proofUpload.attachment.readUrl, {headers: {cookie: bob}})).status, 404);
+    assert.equal((await request(imageUrl, {headers: {cookie: bob}})).status, 404);
+    await assert.rejects(() => openFeedbackClient(asSession(aliceEndpoint, bob)), error => error.status === 404);
+    const ownerFeedback = await owner.submitFeedback({spaceId: aliceId, requestId: 'worker-account-write', conversations: [
+      {title: 'Account session conversation', comments: [{title: 'Account session feedback', body: 'Written by the owner session', contextRefs: []}]},
+    ]});
+    assert.equal(ownerFeedback.result?.value?.state, 'complete', JSON.stringify(ownerFeedback));
+    const {token: rotatedManage} = await readAccount(await writeAccount(`projects/${aliceId}/tokens/manage`, alice, {}));
+    assert.equal((await get(alicePath + 'service.json', bearer(aliceTokens.manage))).status, 401);
+    assert.equal((await get(alicePath + 'service.json', bearer(aliceTokens.submit))).status, 200);
+    assert.equal((await get(alicePath + 'service.json', bearer(rotatedManage))).status, 200);
+    await readAccount(await writeAccount(`projects/${aliceId}`, alice, {status: 'disabled'}, 'PATCH'));
+    assert.equal((await get(alicePath + 'service.json', bearer(rotatedManage))).status, 404);
+    assert.equal((await get(alicePath + 'ui/', ownerOptions)).status, 404);
+    await readAccount(await writeAccount(`projects/${aliceId}`, alice, {status: 'active'}, 'PATCH'));
+    assert.equal((await owner.listConversations({spaceId: aliceId})).items.length, 1);
+
+    await readAccount(await writeAccount('users/bob/password', admin, {password: 'disposable-bob-reset-password'}));
+    assert.equal((await account('me', {cookie: bob})).status, 401);
+    assert.equal((await get('/projects/other/service.json', {headers: {cookie: bob}})).status, 401);
+    const bobNewSession = await login('bob', 'disposable-bob-reset-password');
+    await readAccount(await writeAccount('logout', bobNewSession));
+    assert.equal((await account('me', {cookie: bobNewSession})).status, 401);
+    await readAccount(await writeAccount('password', admin, {currentPassword: bootstrapPassword, password: changedPassword}));
+    assert.equal((await account('me', {cookie: admin})).status, 401);
+
+    await stop();
+    const emptyManifest = {server: projects.server, projects: []};
+    await start({manifest: emptyManifest, vars: ''});
+    assert.equal((await account('login', {method: 'POST', body: {username: 'admin', password: bootstrapPassword}})).status, 401);
+    const adminRestarted = await login('admin', changedPassword);
+    assert.equal((await readAccount(await account(`projects/${aliceId}`, {cookie: adminRestarted}))).project.name, 'Owner project updated');
+    assert.equal((await get(alicePath + 'service.json', bearer(rotatedManage))).status, 200);
+    assert.equal((await get(alicePath + 'service.json', bearer(aliceTokens.manage))).status, 401);
+    assert.equal((await get(projectPath + 'service.json', {headers})).status, 200);
+    assert.equal((await owner.lookupRequest({spaceId: aliceId, requestId: 'worker-account-write'})).state, 'found');
+
+    await t.test('account Workbench browser sign-in and owner feedback', async browserTest => {
+      const accountBrowser = await chromium.launch({headless: true, executablePath: process.env.CHROME_EXECUTABLE ?? '/usr/bin/google-chrome', args: ['--no-sandbox']});
+      const page = await accountBrowser.newPage();
+      const pageErrors = [];
+      page.on('pageerror', error => pageErrors.push(error.message));
+      try {
+        assert.equal((await page.goto(origin + '/ui/', {waitUntil: 'domcontentloaded', timeout: 60_000})).status(), 200);
+        await page.getByRole('textbox', {name: '用户名'}).fill('alice');
+        await page.getByLabel('密码', {exact: true}).fill(userPassword);
+        await page.getByRole('button', {name: '登录', exact: true}).click();
+        await page.getByText('Owner project updated', {exact: true}).waitFor();
+        const [discovered] = await Promise.all([
+          page.waitForResponse(response => response.url() === aliceEndpoint + 'api/v1/feedback-service/discovery' && response.ok()),
+          page.getByRole('link', {name: '进入工作台'}).click(),
+        ]);
+        const bootstrap = JSON.parse(await page.locator('#inspection-service-bootstrap').textContent());
+        assert.deepEqual(bootstrap.access, {mode: 'session'});
+        assert.equal(bootstrap.accounts, true);
+        assert.equal((await discovered.request().allHeaders()).authorization, undefined);
+        await page.getByText('Account session conversation', {exact: true}).first().click({timeout: 20_000});
+        await page.getByText('Account session feedback', {exact: true}).first().waitFor({timeout: 20_000});
+        await page.getByRole('link', {name: '返回项目'}).click();
+        await page.getByText('Owner project updated', {exact: true}).waitFor();
+        assert.deepEqual(pageErrors, []);
+      } catch (error) {
+        browserTest.diagnostic(JSON.stringify({pageErrors, visibleText: (await page.locator('body').innerText()).slice(0, 3000)}));
+        throw error;
+      } finally {await accountBrowser.close();}
+    });
+
+    // A blank installation uses the same migration and account path under a configured base.
+    await stop();
+    const cleanState = join(directory, 'clean-state'), prefixedBase = '/feedback-service/';
+    migrate(cleanState);
+    await start({stateDirectory: cleanState, manifest: emptyManifest, base: prefixedBase,
+      vars: `DANCINGAI_ADMIN_PASSWORD=${bootstrapPassword}\n`});
+    const adminClean = await login('admin', bootstrapPassword, prefixedBase);
+    assert.deepEqual(await readAccount(await account('projects', {base: prefixedBase, cookie: adminClean})), {projects: []});
+    assert.equal((await account('me', {cookie: adminClean})).status, 404);
   } catch (error) {
     t.diagnostic(logs);
     throw error;

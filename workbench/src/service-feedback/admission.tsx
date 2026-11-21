@@ -27,7 +27,8 @@ export function ServiceAccessNotice() {
 
 /** @aiPurpose Admit the bootstrap endpoint or an explicit user-selected endpoint. @aiUsage Mount once; secrets stay in memory and bootstrap never grants access. */
 export function ServiceBoundary({children}: {children: ReactNode}) {
-  const {bootstrap,admission,endpoint,mode,token,pending,error,settingsOpen,setSettingsOpen,selectEndpoint,selectMode,setToken,connect,withdraw,discovery,needsToken,priorSessions,restore}=useProductAdmission();
+  const [bootstrap] = useState(() => readMountedWorkbenchBootstrap(document, window.location));
+  const {admission,endpoint,mode,token,pending,error,settingsOpen,setSettingsOpen,selectEndpoint,selectMode,setToken,connect,withdraw,discovery,needsToken,priorSessions,restore}=useProductAdmission(bootstrap);
   return <ServiceContext.Provider value={admission}><ConnectionContext.Provider value={{label:discovery ? `${discovery.server.name} ／ ${discovery.actor.displayName ?? discovery.actor.id}` : pending ? '正在确认服务访问…' : '尚未连接服务', pending, error, connected:!!admission, open:()=>setSettingsOpen(true)}}>
       <WorkspaceDialog open={settingsOpen} onOpenChange={setSettingsOpen} title="服务连接" description="完整地址确定服务位置；访问身份由服务独立确认。">
         {discovery && <><p>{discovery.server.name} ／ {discovery.actor.displayName ?? discovery.actor.id}</p><p className="service-origin">{admission?.endpoint} · {discovery.server.id}</p></>}

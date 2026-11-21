@@ -1,0 +1,94 @@
+.product-presentation.account-shell {
+  min-block-size: 100dvh;
+}
+.product-presentation .account-header,
+.product-presentation .account-navigation {
+  display: flex;
+  align-items: center;
+  gap: var(--hui-space-small);
+  flex-wrap: wrap;
+  padding: var(--hui-space-small) var(--hui-space-large);
+  background: var(--hui-surface);
+  border-block-end: var(--hui-hairline) solid var(--hui-border);
+}
+.product-presentation .account-header { justify-content: space-between; }
+.product-presentation .account-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hui-space-small);
+  text-decoration: none;
+  color: var(--hui-text);
+  overflow-wrap: anywhere;
+}
+.product-presentation .account-brand svg { flex: none; }
+.product-presentation .account-entry {
+  display: grid;
+  place-items: center;
+  padding: var(--hui-space-large);
+}
+.product-presentation .account-login,
+.product-presentation .account-table-scroll {
+  background: var(--hui-surface);
+  border: var(--hui-hairline) solid var(--hui-border);
+  border-radius: var(--hui-radius-medium);
+}
+.product-presentation .account-login {
+  inline-size: min(100%, 24rem);
+  padding: var(--hui-space-large);
+}
+.product-presentation .account-login .hui-page-heading { min-block-size: 0; padding-block-start: 0; }
+.product-presentation .account-content { max-inline-size: 80rem; margin-inline: auto; }
+.product-presentation .account-page { padding-block-end: var(--hui-space-large); }
+.product-presentation .account-page > p { margin: 0; }
+.product-presentation .account-form,
+.product-presentation .account-dialog-sections {
+  display: grid;
+  gap: var(--hui-space-medium);
+}
+.product-presentation .account-dialog .hui-dialog-body { padding: var(--hui-space-large); }
+.product-presentation .account-dialog-section { display: grid; gap: var(--hui-space-small); }
+.product-presentation .account-dialog-section h3,
+.product-presentation .account-dialog p { margin: 0; }
+.product-presentation .account-actions,
+.product-presentation .account-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hui-space-small);
+}
+.product-presentation a.hui-button { text-decoration: none; white-space: nowrap; }
+.product-presentation .account-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--hui-space-small);
+}
+.product-presentation .account-error { color: var(--hui-danger); overflow-wrap: anywhere; }
+.product-presentation .account-copy-status, .product-presentation .account-identity {
+  color: var(--hui-workbench-muted);
+  overflow-wrap: anywhere;
+}
+.product-presentation .account-copy-status:empty { display: none; }
+.product-presentation .account-table-scroll { overflow-x: auto; }
+.product-presentation .account-table {
+  border-collapse: collapse;
+  text-align: start;
+  inline-size: 100%;
+}
+.product-presentation .account-table :is(td, th) {
+  text-align: start;
+  padding: var(--hui-space-small) var(--hui-space-medium);
+  border-block-end: var(--hui-hairline) solid var(--hui-border);
+  overflow-wrap: anywhere;
+}
+.product-presentation .account-table tbody tr:last-child > * { border-block-end: 0; }
+.product-presentation .account-table thead th, .product-presentation .account-table code {
+  font-size: var(--hui-font-caption);
+  color: var(--hui-workbench-muted);
+}
+.product-presentation .account-table code { display: block; }
+@media (max-width: 600px) {
+  .product-presentation .account-workbench-actions { gap: 0; }
+  .product-presentation .account-workbench-actions svg { display: none; }
+  .product-presentation .account-table :is(td, th) { padding-inline: var(--hui-space-small); }
+}

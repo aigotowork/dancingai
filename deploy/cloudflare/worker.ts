@@ -2,7 +2,8 @@ import {DurableObject} from 'cloudflare:workers';
 import {composeDatabaseFeedback} from '@dancingai/feedback/database';
 import {createD1FeedbackStore, createR2FeedbackBytes, MAX_D1_DOCUMENT_BYTES} from '@dancingai/feedback/storage/cloudflare';
 import {createPortableFetchService, createServiceLayout, createServiceLocator, fetchHttpInput, fetchReply,
-  insertWorkbenchBootstrap, jsonReply, portableCors, SERVICE_PROTOCOL, openManagedProjects, projectMount, type ManagedProjectAccess,
+  feedbackProjectActor, insertWorkbenchBootstrap, jsonReply, managedProjectsSchema, openAccountService, openManagedProjects,
+  portableCors, projectMount, SERVICE_PROTOCOL, type ManagedProjectAccess,
   managedServiceDescriptor, managedWorkbenchBootstrap, SERVICE_LOCATOR_PATH, workbenchAssetPath, WORKBENCH_UI_SUFFIX, PAGE_SCRIPT_SUFFIX,
   type ServiceDescriptor} from '@dancingai/api/service/fetch';
 
@@ -15,34 +16,78 @@ const writeQueue = (serverId: string, projectId: string) => JSON.stringify([serv
 
 type Env = {
   ASSETS: Fetcher;
-  FEEDBACK_DB: Parameters<typeof createD1FeedbackStore>[0];
+  FEEDBACK_DB: D1Database;
   FEEDBACK_BYTES: Parameters<typeof createR2FeedbackBytes>[0];
   FEEDBACK_WRITES: DurableObjectNamespace<FeedbackWrites>;
   PUBLIC_ORIGIN: string;
   BASE_PATH?: string;
   PROJECTS_CONFIG: string;
+  DANCINGAI_ADMIN_PASSWORD?: string;
 };
 
 function configuration(env: Env) {
   const layout = createServiceLayout(env.PUBLIC_ORIGIN + (env.BASE_PATH ?? '/'));
   if (layout.origin !== env.PUBLIC_ORIGIN || (!layout.origin.startsWith('https://') &&
       !['localhost', '127.0.0.1', '[::1]'].includes(new URL(layout.origin).hostname))) throw new TypeError('Expected HTTPS or loopback HTTP');
-  const {server, projects} = openManagedProjects(JSON.parse(env.PROJECTS_CONFIG), ref => Object.hasOwn(env, ref) ? env[ref as keyof Env] : undefined);
-  return {layout, server, projects};
+  const manifest = JSON.parse(env.PROJECTS_CONFIG);
+  const server = managedProjectsSchema.shape.server.parse(manifest?.server);
+  const resolveSecret = (ref: string) => Object.hasOwn(env, ref) ? env[ref as keyof Env] : undefined;
+  return {layout, server, async access() {
+    const accounts = await openAccountService({db: d1Accounts(env.FEEDBACK_DB), endpoint: layout.endpoint,
+      configuration: manifest, resolveSecret, adminPassword: env.DANCINGAI_ADMIN_PASSWORD, publication: false});
+    const legacy = accounts ? undefined : openManagedProjects(manifest, resolveSecret).projects;
+    return {accounts, async project(id: string, request: Request): Promise<ProjectAccess | undefined> {
+      if (accounts) {
+        const selection = await accounts.project(id, request);
+        if (!selection) return;
+        const {project, role, denied, storageId} = selection;
+        return {project, storageId, denied, actor: !denied && project.status === 'active' && (role === 'manage' || role === 'submit')
+          ? feedbackProjectActor(id, role) : undefined};
+      }
+      const access = legacy?.get(id);
+      return access && {project: access.project, storageId: id, denied: false,
+        actor: access.feedbackActor(request.headers.get('authorization') ?? undefined, request.headers.get('origin') ?? undefined, layout.origin)};
+    }};
+  }};
 }
 
-function portable(env: Env, server: ReturnType<typeof configuration>['server'], endpoint: string, access: ManagedProjectAccess) {
-  const {id, name, allowedOrigins} = access.project;
+type ProjectAccess = {
+  project: Pick<ManagedProjectAccess['project'], 'id' | 'name' | 'status' | 'allowedOrigins'>;
+  storageId: string;
+  denied: boolean;
+  actor: ReturnType<ManagedProjectAccess['feedbackActor']>;
+};
+
+function d1Accounts(database: D1Database): Parameters<typeof openAccountService>[0]['db'] {
+  // Calls on the binding itself always reach the D1 primary, including repeated authorization checks.
+  const statement = (sql: string, args: unknown[] = []) => database.prepare(sql).bind(...args);
+  return {
+    async first<T>(sql: string, args?: unknown[]) {return (await statement(sql, args).first<T>()) ?? undefined;},
+    async all<T>(sql: string, args?: unknown[]) {return (await statement(sql, args).all<T>()).results;},
+    async batch(statements) {await database.batch(statements.map(({sql, args}) => statement(sql, args)));},
+  };
+}
+
+function unavailableProject(request: Request, origin: string, legacyOrigins?: readonly string[]) {
+  const input = fetchHttpInput(request);
+  const cors = legacyOrigins && portableCors(input, origin, legacyOrigins);
+  input.discard();
+  const reply = cors?.status ? {status: cors.status} : jsonReply(404, {error: 'project-identity-changed'});
+  if (request.method === 'HEAD' && 'body' in reply) delete reply.body;
+  return fetchReply(reply, cors?.headers);
+}
+
+function portable(env: Env, server: ReturnType<typeof configuration>['server'], endpoint: string, {project, storageId}: ProjectAccess,
+    authenticate: () => Promise<ProjectAccess['actor']>) {
+  const {id, name, allowedOrigins} = project;
   const space = {id, name, directory: 'feedback', contextDirectory: 'contexts'};
-  const scope = databaseScope(server.id, id);
+  const scope = databaseScope(server.id, storageId);
   const bytes = createR2FeedbackBytes(env.FEEDBACK_BYTES, scope);
   const feedback = composeDatabaseFeedback({documents: createD1FeedbackStore(env.FEEDBACK_DB, scope), bytes,
-    workspaceRoot: '/feedback', source: JSON.stringify([server.id, space.id])});
+    workspaceRoot: '/feedback', source: JSON.stringify([server.id, storageId])});
   return createPortableFetchService({server, endpoint, projectId: id, allowedOrigins, space: {...space, feedback, requestIntents: createRequestIntents(bytes, inlineRequestBytes, feedbackWriteBytes)},
     limits: {maxWriteBodyBytes: feedbackWriteBytes},
-    async authenticate(request) {
-      return access.feedbackActor(request.headers.get('authorization') ?? undefined, request.headers.get('origin') ?? undefined, env.PUBLIC_ORIGIN);
-    },
+    authenticate,
   });
 }
 
@@ -52,10 +97,12 @@ export class FeedbackWrites extends DurableObject<Env> {
   async write(request: Request): Promise<Response> {
     const config = configuration(this.env);
     const url = new URL(request.url), mount = projectMount(config.layout.endpoint, url.pathname);
-    const access = mount && config.projects.get(mount.id);
-    if (url.origin !== config.layout.origin || !mount || access?.project.status !== 'active' ||
+    if (url.origin !== config.layout.origin || !mount ||
         this.ctx.id.toString() !== this.env.FEEDBACK_WRITES.idFromName(writeQueue(config.server.id, mount.id)).toString()) return new Response(null, {status: 403});
     if (this.#pending >= maxPendingProjectWrites) {
+      const registry = await config.access();
+      const access = await registry.project(mount.id, request);
+      if (!access || access.denied || access.project.status !== 'active') return unavailableProject(request, config.layout.origin);
       const input = fetchHttpInput(request);
       input.discard();
       return fetchReply(jsonReply(503, {error: 'Write queue full; check original request without replay'}),
@@ -67,7 +114,11 @@ export class FeedbackWrites extends DurableObject<Env> {
     this.#tail = new Promise(resolve => {release = resolve;});
     try {
       await previous;
-      return await portable(this.env, config.server, mount.endpoint, access)(request, 'coordinated') ?? new Response(null, {status: 404});
+      const registry = await config.access();
+      const resolve = () => registry.project(mount.id, request);
+      const access = await resolve();
+      if (!access || access.denied || access.project.status !== 'active') return unavailableProject(request, config.layout.origin);
+      return await portable(this.env, config.server, mount.endpoint, access, async () => (await resolve())?.actor)(request, 'coordinated') ?? new Response(null, {status: 404});
     } finally {this.#pending--; release();}
   }
 }
@@ -75,34 +126,35 @@ export class FeedbackWrites extends DurableObject<Env> {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     try {
-      const {layout, projects, server} = configuration(env), url = new URL(request.url);
+      const config = configuration(env), {layout, server} = config, url = new URL(request.url);
       if (url.origin !== layout.origin) return new Response(null, {status: 403});
       const {pathname} = url, reading = ['GET', 'HEAD'].includes(request.method);
       const mount = projectMount(layout.endpoint, pathname);
-      const access = mount && projects.get(mount.id);
       const selectedLayout = mount ? createServiceLayout(mount.endpoint) : layout;
-      if (mount && access?.project.status === 'active') {
-        const child = selectedLayout;
-        if (pathname.startsWith(child.feedbackPath) || pathname.startsWith(child.contextPath)) return (await portable(env, server, mount.endpoint, access)(request, {
+      const dataRoute = Boolean(mount && (pathname === selectedLayout.descriptorPath || pathname.startsWith(selectedLayout.feedbackPath) || pathname.startsWith(selectedLayout.contextPath)));
+      const shellRoute = reading && (pathname === selectedLayout.basePath || pathname === selectedLayout.uiPath.slice(0, -1) || pathname === selectedLayout.uiPath);
+      const browserScript = reading && mount && pathname === selectedLayout.browserScriptPath;
+      const accountRoute = pathname.startsWith(layout.basePath + 'account/');
+      const registry = dataRoute || shellRoute || browserScript || accountRoute || pathname === layout.descriptorPath ? await config.access() : undefined;
+      if (accountRoute) return await registry?.accounts?.handle(request) ?? new Response(null, {status: 404});
+      const access = mount && registry && await registry.project(mount.id, request);
+      if (mount && dataRoute && registry) {
+        if (!access || access.denied || access.project.status !== 'active')
+          return unavailableProject(request, layout.origin, registry.accounts ? undefined : access?.project.allowedOrigins ?? []);
+        if (pathname !== selectedLayout.descriptorPath) return (await portable(env, server, mount.endpoint, access,
+          async () => (await registry.project(mount.id, request))?.actor)(request, {
           coordinate: input => env.FEEDBACK_WRITES.getByName(writeQueue(server.id, mount.id)).write(input),
         }))!;
-        if (pathname === child.descriptorPath) {
-          const cors = portableCors(fetchHttpInput(request), layout.origin, access.project.allowedOrigins);
-          if (cors.status) return fetchReply({status: cors.status}, cors.headers);
-          if (!reading) return fetchReply({status: 405}, cors.headers);
-          if (!access.feedbackActor(request.headers.get('authorization') ?? undefined, request.headers.get('origin') ?? undefined, layout.origin)) return fetchReply({status: 401}, cors.headers);
-          const descriptor: ServiceDescriptor = {protocol: SERVICE_PROTOCOL, server, endpoint: child.endpoint, profile: 'feedback-only', capabilities: {feedback: true, context: true, inspection: false, observeCurrent: false}};
-          const reply = jsonReply(200, descriptor);
-          if (request.method === 'HEAD') delete reply.body;
-          return fetchReply(reply, cors.headers);
-        }
-      }
-      if (mount && access?.project.status !== 'active' && (pathname === selectedLayout.descriptorPath ||
-          pathname.startsWith(selectedLayout.feedbackPath) || pathname.startsWith(selectedLayout.contextPath))) {
         const input = fetchHttpInput(request);
-        const cors = portableCors(input, layout.origin, access?.project.allowedOrigins ?? []);
+        const cors = portableCors(input, layout.origin, access.project.allowedOrigins);
         input.discard();
-        return fetchReply(cors.status ? {status: cors.status} : jsonReply(404, {error: 'project-identity-changed'}), cors.headers);
+        if (cors.status) return fetchReply({status: cors.status}, cors.headers);
+        if (!reading) return fetchReply({status: 405}, cors.headers);
+        if (!access.actor) return fetchReply({status: 401, headers: {'cache-control': 'no-store'}}, cors.headers);
+        const descriptor: ServiceDescriptor = {protocol: SERVICE_PROTOCOL, server, endpoint: selectedLayout.endpoint, profile: 'feedback-only', capabilities: {feedback: true, context: true, inspection: false, observeCurrent: false}};
+        const reply = jsonReply(200, descriptor);
+        if (request.method === 'HEAD') delete reply.body;
+        return fetchReply(reply, cors.headers);
       }
       if (pathname === layout.descriptorPath || pathname === SERVICE_LOCATOR_PATH) {
         const cors = portableCors(fetchHttpInput(request), layout.origin, []);
@@ -113,11 +165,13 @@ export default {
         return fetchReply(reply, cors.headers);
       }
       if (!reading) return new Response(null, {status: 404});
-      if (mount && pathname === selectedLayout.browserScriptPath && access?.project.status === 'active') {
+      if (browserScript && access?.project.status === 'active' && !access.denied) {
         const asset = await env.ASSETS.fetch(new Request(new URL('/' + PAGE_SCRIPT_SUFFIX, url), {method: request.method}));
         if (!asset.ok) return asset;
         return new Response(asset.body, {headers: {'content-type': 'text/javascript; charset=utf-8', 'x-content-type-options': 'nosniff'}});
       }
+      if (shellRoute && mount && registry?.accounts && (request.headers.has('authorization') || access?.actor?.projectRole !== 'manage'))
+        return unavailableProject(request, layout.origin);
       if (pathname === selectedLayout.basePath || pathname === selectedLayout.uiPath.slice(0, -1)) {
         const target = selectedLayout.uiPath;
         return new Response(null, {status: 308, headers: {location: target + url.search, 'cache-control': 'no-store'}});
@@ -126,7 +180,7 @@ export default {
         const asset = await env.ASSETS.fetch(new Request(new URL('/' + WORKBENCH_UI_SUFFIX + 'index.html', url)));
         if (!asset.ok) return new Response(null, {status: 503});
         if (request.method === 'HEAD') await asset.body?.cancel();
-        const bootstrap = managedWorkbenchBootstrap(layout.endpoint, selectedLayout.endpoint, server);
+        const bootstrap = managedWorkbenchBootstrap(layout.endpoint, selectedLayout.endpoint, server, !!registry?.accounts);
         return new Response(request.method === 'HEAD' ? null : insertWorkbenchBootstrap(await asset.text(), bootstrap), {
           headers: {'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff'},
         });

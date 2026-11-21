@@ -12,6 +12,8 @@ import {ProductSourceBuilds} from './source-builds';
 import {ProductSettings, ProductRecovery} from './secondary';
 import {useProjectSource, type ProjectSource} from './project-source';
 import {NotificationProvider} from '../presentation/notifications';
+import {readMountedWorkbenchBootstrap, type BootstrapState} from '../../service-feedback/connection/bootstrap';
+import {AccountGate, type ProjectAccount} from './account/session';
 import "../presentation/service-workspaces.css";
 const DancingAI = lazy(() => import('@dancingai/inspection-page/react').then(m => ({default:m.DancingAI})));
 const ProductServiceFiles = lazy(() => import('./files').then(m => ({default:m.ProductServiceFiles})));
@@ -20,7 +22,16 @@ const ProductContexts = lazy(() => import('./contexts').then(m => ({default:m.Pr
 const ProductContextReader = lazy(() => import('./contexts').then(m => ({default:m.ProductContextReader})));
 const ProductAuthenticatedHistory = lazy(() => import('./history').then(m => ({default:m.ProductAuthenticatedHistory})));
 
-export function ProductApp() {return <NotificationProvider><ProductWorkspace/></NotificationProvider>;}
+export function ProductApp() {
+  const [bootstrap] = useState(() => readMountedWorkbenchBootstrap(document, window.location));
+  const mounted = bootstrap.state === 'ready' ? bootstrap.value : undefined;
+  if (bootstrap.state === 'invalid') return <main><ProviderBoundary title="工作台入口无效" description={bootstrap.message}/></main>;
+  return <NotificationProvider>{mounted?.accounts && mounted.managedBase
+    ? <AccountGate base={mounted.managedBase} project={mounted.endpoint !== mounted.managedBase} server={mounted.server.name}>
+      {account => <ProductWorkspace bootstrap={bootstrap} account={account}/>}
+    </AccountGate>
+    : <ProductWorkspace bootstrap={bootstrap}/>}</NotificationProvider>;
+}
 
 type InspectionState='fallback'|'unavailable';
 function WorkbenchInspection({endpoint,onState,onMounted}:{endpoint?:string;onState(state?:InspectionState):void;onMounted(mounted:boolean):void}) {
@@ -47,16 +58,16 @@ function workspaceAreas(admission: ServiceAdmission | undefined, spaceId: string
   return {navigation, history};
 }
 
-function ProductWorkspace() {
+function ProductWorkspace({bootstrap, account}: {bootstrap: BootstrapState; account?: ProjectAccount}) {
   const endpoint = new URLSearchParams(location.search).get('endpoint') ?? new URL('dancingai/',location.origin+'/').href;
-  const connection = useProductAdmission(endpoint);
+  const connection = useProductAdmission(bootstrap, endpoint, account?.recheck);
   const [route,setRoute] = useState(() => serviceLocation(location.hash));
   const [inspectWorkbench,setInspectWorkbench] = useState(true), [inspectionReady,setInspectionReady] = useState(false);
   const [inspectionMounted,setInspectionMounted] = useState(false);
   const [inspectionIssue,setInspectionIssue] = useState<InspectionState>(), [inspectionAttempt,setInspectionAttempt] = useState(0);
   const positions = useRef(new Map<string, ServiceLocation>());
   const admission = connection.admission;
-  const mounted = connection.bootstrap.state === 'ready' ? connection.bootstrap.value : undefined;
+  const mounted = bootstrap.state === 'ready' ? bootstrap.value : undefined;
   const inspectionEndpoint = mounted?.access.mode === 'public' && mounted.profile === 'inspection' ? mounted.endpoint : undefined;
   const spaces = admission?.client.discovery.spaces ?? [];
   const space = route.spaceId ? spaces.find(item => item.id === route.spaceId) : spaces[0];
@@ -117,7 +128,10 @@ function ProductWorkspace() {
     <option value="">连接项目…</option>{connection.projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}
   </select>;
   const content = !admission
-    ? <div className="area-page"><PageHeading title={connection.managedBase ? '选择项目' : '连接工作台'}/><ProviderBoundary title={connection.pending ? '正在连接服务' : '尚未连接反馈服务'} description={connection.error} actions={!connection.pending && <Button id={connection.managedBase ? projectControls.openConnection : undefined} onClick={settings}>打开连接设置</Button>}/></div>
+    ? <div className="area-page"><PageHeading title={account ? '项目工作台' : connection.managedBase ? '选择项目' : '连接工作台'}/>
+      <ProviderBoundary title={connection.pending ? '正在连接服务' : '尚未连接反馈服务'} description={connection.error}
+        actions={!connection.pending && (account ? <Button onClick={() => void connection.connect()}>重试连接</Button>
+          : <Button id={connection.managedBase ? projectControls.openConnection : undefined} onClick={settings}>打开连接设置</Button>)}/></div>
     : !space
       ? <div className="area-page"><PageHeading title="选择工作范围"/><ProviderBoundary title="当前身份无法访问原范围" description={current.spaceId} actions={scopeSelect || <Button onClick={settings}>更改服务连接</Button>}/></div>
       : <WorkspaceContent key={scopeKey} admission={admission} location={viewLocation} source={source} areas={areas} settings={settings}/>;
@@ -127,9 +141,9 @@ function ProductWorkspace() {
       inspectionIssue={inspectionIssue} retryInspection={()=>{setInspectionIssue(undefined);setInspectionAttempt(value=>value+1);}}/>
   </FeedbackDisclosure>;
   const frame = <ProductFrame area={area==='contexts'&&current.returnFeedbackId?'feedback':area} navigation={areas.navigation} home="feedback" navigationHref={href}
-    identity={{workspace:space?.name ?? '工作范围', description:admission?.client.discovery.server.name, actor:admission?.client.discovery.actor.displayName ?? admission?.client.discovery.actor.id ?? '未连接'}}
+    identity={{workspace:space?.name ?? '工作范围', description:admission?.client.discovery.server.name, actor:account?.user.username ?? admission?.client.discovery.actor.displayName ?? admission?.client.discovery.actor.id ?? '未连接'}}
     connected={!!admission} connectionLabel={admission?'连接设置':connection.pending?'连接中':'连接服务'} connectionAction={settings}
-    topbarActions={projectSelect || spaces.length>1&&scopeSelect} overlays={overlay} bottomTools={inspectWorkbench&&inspectionMounted}>
+    topbarActions={account?.actions || projectSelect || spaces.length>1&&scopeSelect} overlays={overlay} bottomTools={inspectWorkbench&&inspectionMounted}>
     <Suspense fallback={<p className="workbench-inline-state" role="status">正在加载工作区…</p>}>{content}</Suspense>
   </ProductFrame>;
   return <><AdmittedServiceProvider admission={admission}>{frame}</AdmittedServiceProvider>

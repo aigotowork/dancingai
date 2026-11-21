@@ -56,6 +56,12 @@ gh secret set CLOUDFLARE_API_TOKEN --env production --repo aigotowork/dancingai
 
 Keep migrations compatible with the currently serving Worker: D1 migrations run before the code switches, and a Worker rollback does not roll back SQL.
 
+## Enable the account console
+
+Deploy the account Worker and let the workflow apply `0002_accounts.sql` to the environment's existing D1 database. The Worker continues to accept the legacy project tokens until the account console is enabled. Put a distinct initial password in the Cloudflare Worker secret `DANCINGAI_ADMIN_PASSWORD` for each environment. Keep the existing project manifest and secret values during initialization so that project IDs, tokens and storage continue to work.
+
+Use the environment's `/ui/` to sign in with username `admin`. Check that the existing projects are visible and their legacy credentials still work. Delete the bootstrap secret after the first successful sign-in: the account and password are stored in D1. Updating or re-adding the bootstrap binding does not reset an existing administrator's password. Use the console's password change flow for that.
+
 ## Bootstrapping a new hosted Worker
 
 For a new installation, keep a separate config beside the local one, for example the ignored `wrangler.production.local.toml`. Select the production account and set `PUBLIC_ORIGIN` to the exact HTTPS origin with a matching Worker custom domain or route. Replace the placeholder D1 ID/name and the R2 bucket name. Keep the R2 bucket private and retain the four binding names: `FEEDBACK_DB`, `FEEDBACK_BYTES`, `FEEDBACK_WRITES`, and `ASSETS`. Keep the Durable Object class migration and the D1 migration directory. Wrangler applies Durable Object migrations with the Worker version; D1 migrations are separate.
