@@ -7,8 +7,8 @@ assert.ok(origin && serverId, 'Usage: node deploy/cloudflare/verify-deployment.m
 assert.equal(new URL(origin).origin, origin);
 assert.ok(origin.startsWith('https://'));
 
-async function request(path, status = 200, method = 'GET') {
-  const response = await fetch(origin + path, {method, redirect: 'manual', signal: AbortSignal.timeout(10000)});
+async function request(path, status = 200, method = 'GET', headers) {
+  const response = await fetch(origin + path, {method, headers, redirect: 'manual', signal: AbortSignal.timeout(10000)});
   assert.equal(response.status, status, path);
   return response;
 }
@@ -28,7 +28,16 @@ async function verify() {
   assert.equal(data.endpoint, descriptor.endpoint);
   assert.equal(data.protocol, SERVICE_PROTOCOL);
 
-  await request('/projects/reading-room/service.json', 401);
+  const callerOrigin = 'https://deployment-check.example';
+  const project = '/projects/reading-room';
+  const restricted = await request(project + '/service.json', 401, 'GET', {origin: callerOrigin});
+  assert.equal(restricted.headers.get('access-control-allow-origin'), callerOrigin);
+  const preflight = await request(project + '/api/v1/feedback-service/attachment-upload', 204, 'OPTIONS', {
+    origin: callerOrigin,
+    'access-control-request-method': 'POST',
+    'access-control-request-headers': 'authorization,x-feedback-upload',
+  });
+  assert.equal(preflight.headers.get('access-control-allow-origin'), callerOrigin);
   const pageScript = await request('/projects/reading-room/dancingai.js', 200, 'HEAD');
   assert.match(pageScript.headers.get('content-type') ?? '', /javascript/);
 }

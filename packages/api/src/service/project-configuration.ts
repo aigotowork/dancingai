@@ -1,6 +1,6 @@
 import {timingSafeEqual} from 'node:crypto';
 import {z} from 'zod';
-import {isPageOrigin} from './http.js';
+import {allowsPageOrigin, isPageOrigin} from './http.js';
 import {projectIdPattern} from './projects.js';
 
 const secretRef = z.string().regex(/^[A-Z][A-Z0-9_]{0,127}$/);
@@ -15,7 +15,7 @@ export const managedProjectsSchema = z.strictObject({
   server: z.strictObject({id: z.string().regex(projectIdPattern), name}),
   projects: z.array(z.strictObject({
     id: z.string().regex(projectIdPattern), name, status: z.enum(['active', 'disabled']).default('active'),
-    allowedOrigins: z.array(z.string().refine(isPageOrigin)).max(MAX_PROJECT_ORIGINS).default([]),
+    allowedOrigins: z.union([z.tuple([z.literal('*')]), z.array(z.string().refine(isPageOrigin)).max(MAX_PROJECT_ORIGINS)]).default([]),
     credentials: z.strictObject({submit: secretRef, manage: secretRef, publish: secretRef.optional()}),
     inspection: z.boolean().default(false),
   })).max(MAX_MANAGED_PROJECTS),
@@ -42,7 +42,7 @@ export function openManagedProjects(input: unknown, resolveSecret: (reference: s
       credentials.set(role, Buffer.from(secret));
     }
     function authorize(header: string | undefined, origin: string | undefined, publicOrigin: string) {
-      if (project.status !== 'active' || origin !== undefined && origin !== publicOrigin && !project.allowedOrigins.includes(origin) ||
+      if (project.status !== 'active' || origin !== undefined && !allowsPageOrigin(origin, publicOrigin, project.allowedOrigins, true) ||
           !header?.startsWith(BEARER_PREFIX)) return;
       const secret = header.slice(BEARER_PREFIX.length);
       if (!projectSecretPattern.test(secret) || secret.includes(',')) return;

@@ -22,6 +22,9 @@ dist/
 .vite/
 *.tsbuildinfo
 **/evidence/
+!/packages/inspection/src/audit/evidence/
+!/packages/inspection/src/client/evidence/
+!/packages/inspection/test/client/evidence/
 playwright-report/
 test-results/
 # Embedded example browser build
