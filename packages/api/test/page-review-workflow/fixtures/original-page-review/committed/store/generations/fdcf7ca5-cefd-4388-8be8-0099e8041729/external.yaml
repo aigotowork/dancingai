@@ -1,0 +1,120 @@
+"schemaVersion": 1
+"items":
+  - "key": "[\"page-project\",\"inspection\",\"[\\\"local-inspection\\\",\\\"page-project\\\",\\\"session_0d47273539a142ce875c8f038349e356\\\"]\",\"issue_681a7834c28a41068c0da9c1f17f8983\"]"
+    "value":
+      "key":
+        "projectId": "page-project"
+        "provider": "inspection"
+        "collection": "[\"local-inspection\",\"page-project\",\"session_0d47273539a142ce875c8f038349e356\"]"
+        "externalRecordId": "issue_681a7834c28a41068c0da9c1f17f8983"
+      "payloadSignature": "{\"acceptedGaps\":[{\"canContinue\":true,\"code\":\"missing-evidence\",\"description\":\"The retained visual evidence is unavailable; no payload has been archived.\",\"severity\":\"warning\"},{\"canContinue\":true,\"code\":\"missing-evidence\",\"description\":\"The retained screenshot evidence is unavailable; no payload has been archived.\",\"severity\":\"warning\"},{\"canContinue\":true,\"code\":\"missing-evidence\",\"description\":\"The retained browser evidence has capture limitations; consult the archived details.\",\"severity\":\"warning\"},{\"canContinue\":true,\"code\":\"missing-evidence\",\"description\":\"The retained anomaly evidence is unavailable; no payload has been archived.\",\"severity\":\"warning\"},{\"canContinue\":true,\"code\":\"missing-evidence\",\"description\":\"The retained diff evidence is unavailable; no payload has been archived.\",\"severity\":\"warning\"},{\"canContinue\":true,\"code\":\"missing-evidence\",\"description\":\"The retained timeline evidence has capture limitations; consult the archived details.\",\"severity\":\"warning\"},{\"canContinue\":true,\"code\":\"missing-evidence\",\"description\":\"The retained observation has history or evidence limitations recorded in the archive.\",\"severity\":\"warning\"}],\"acceptedMissing\":[],\"body\":{\"text\":\"Please fix the observed layout.\"},\"captureGaps\":[{\"canContinue\":true,\"code\":\"missing-evidence\",\"description\":\"The retained visual evidence is unavailable; no payload has been archived.\",\"severity\":\"warning\"},{\"canContinue\":true,\"code\":\"missing-evidence\",\"description\":\"The retained screenshot evidence is unavailable; no payload has been archived.\",\"severity\":\"warning\"},{\"canContinue\":true,\"code\":\"missing-evidence\",\"description\":\"The retained browser evidence has capture limitations; consult the archived details.\",\"severity\":\"warning\"},{\"canContinue\":true,\"code\":\"missing-evidence\",\"description\":\"The retained anomaly evidence is unavailable; no payload has been archived.\",\"severity\":\"warning\"},{\"canContinue\":true,\"code\":\"missing-evidence\",\"description\":\"The retained diff evidence is unavailable; no payload has been archived.\",\"severity\":\"warning\"},{\"canContinue\":true,\"code\":\"missing-evidence\",\"description\":\"The retained timeline evidence has capture limitations; consult the archived details.\",\"severity\":\"warning\"},{\"canContinue\":true,\"code\":\"missing-evidence\",\"description\":\"The retained observation has history or evidence limitations recorded in the archive.\",\"severity\":\"warning\"}],\"evidence\":[{\"evidence\":{\"completeness\":\"complete\",\"content\":{\"kind\":\"inline-text\",\"text\":\"{\\\"format\\\":\\\"inspection-issue-trace/1\\\",\\\"identity\\\":{\\\"authorityId\\\":\\\"local-inspection\\\",\\\"issueId\\\":\\\"issue_681a7834c28a41068c0da9c1f17f8983\\\",\\\"projectId\\\":\\\"page-project\\\",\\\"revision\\\":1,\\\"sessionId\\\":\\\"session_0d47273539a142ce875c8f038349e356\\\"},\\\"trace\\\":{\\\"events\\\":[],\\\"issue\\\":{\\\"annotation\\\":{\\\"author\\\":\\\"Historical observer\\\",\\\"content\\\":\\\"A real runtime observation\\\",\\\"severity\\\":\\\"bug\\\"},\\\"createdAt\\\":1791654071754,\\\"evidence\\\":{\\\"anomaly\\\":{\\\"reason\\\":\\\"not-available\\\",\\\"status\\\":\\\"unavailable\\\"},\\\"browser\\\":{\\\"capturedAt\\\":1791654071754,\\\"limitations\\\":[{\\\"code\\\":\\\"browser-no-correlated-records\\\",\\\"message\\\":\\\"No browser records matched this page in the capture window. This does not prove no browser activity occurred.\\\"},{\\\"code\\\":\\\"browser-limitation-1\\\",\\\"message\\\":\\\"timeline-page-scope\\\"}],\\\"partial\\\":false,\\\"references\\\":[],\\\"status\\\":\\\"captured\\\",\\\"truncated\\\":false},\\\"diff\\\":{\\\"reason\\\":\\\"not-available\\\",\\\"status\\\":\\\"unavailable\\\"},\\\"limitations\\\":[{\\\"code\\\":\\\"visual-unavailable\\\",\\\"message\\\":\\\"component-not-selected\\\"},{\\\"code\\\":\\\"screenshot-unavailable\\\",\\\"message\\\":\\\"provider-not-registered\\\"}],\\\"operation\\\":{\\\"status\\\":\\\"not-requested\\\"},\\\"screenshot\\\":{\\\"reason\\\":\\\"provider-not-registered\\\",\\\"status\\\":\\\"unavailable\\\"},\\\"state\\\":{\\\"status\\\":\\\"not-requested\\\"},\\\"timeline\\\":{\\\"capturedAt\\\":1791654071754,\\\"limitations\\\":[{\\\"code\\\":\\\"timeline-limitation-1\\\",\\\"message\\\":\\\"timeline-page-scope\\\"}],\\\"partial\\\":false,\\\"references\\\":[],\\\"status\\\":\\\"captured\\\",\\\"truncated\\\":false},\\\"visual\\\":{\\\"reason\\\":\\\"component-not-found\\\",\\\"status\\\":\\\"unavailable\\\"}},\\\"id\\\":\\\"issue_681a7834c28a41068c0da9c1f17f8983\\\",\\\"resolution\\\":{\\\"status\\\":\\\"open\\\"},\\\"revision\\\":1,\\\"scope\\\":{\\\"projectId\\\":\\\"page-project\\\",\\\"route\\\":\\\"/review\\\",\\\"sessionId\\\":\\\"session_0d47273539a142ce875c8f038349e356\\\",\\\"url\\\":\\\"http://example.test/review\\\"},\\\"target\\\":{\\\"rect\\\":{\\\"height\\\":200,\\\"width\\\":320,\\\"x\\\":0,\\\"y\\\":0},\\\"type\\\":\\\"region\\\"},\\\"type\\\":\\\"manual_review\\\"},\\\"limitations\\\":[],\\\"partial\\\":false,\\\"truncated\\\":false}}\"},\"digest\":\"sha256:cff8c9d5b48d52bf17c52777b1caeb0d75d83bdaca38aff98b0e5aff3d4563fc\",\"mediaType\":\"application/json\",\"role\":\"primary\",\"state\":\"inline\",\"upstreamCapturedAt\":null},\"revision\":{\"availability\":\"available\",\"gaps\":[],\"identity\":{\"content\":{\"completeness\":\"complete\",\"content\":{\"kind\":\"inline-text\",\"text\":\"{\\\"format\\\":\\\"inspection-issue-trace/1\\\",\\\"identity\\\":{\\\"authorityId\\\":\\\"local-inspection\\\",\\\"issueId\\\":\\\"issue_681a7834c28a41068c0da9c1f17f8983\\\",\\\"projectId\\\":\\\"page-project\\\",\\\"revision\\\":1,\\\"sessionId\\\":\\\"session_0d47273539a142ce875c8f038349e356\\\"},\\\"trace\\\":{\\\"events\\\":[],\\\"issue\\\":{\\\"annotation\\\":{\\\"author\\\":\\\"Historical observer\\\",\\\"content\\\":\\\"A real runtime observation\\\",\\\"severity\\\":\\\"bug\\\"},\\\"createdAt\\\":1791654071754,\\\"evidence\\\":{\\\"anomaly\\\":{\\\"reason\\\":\\\"not-available\\\",\\\"status\\\":\\\"unavailable\\\"},\\\"browser\\\":{\\\"capturedAt\\\":1791654071754,\\\"limitations\\\":[{\\\"code\\\":\\\"browser-no-correlated-records\\\",\\\"message\\\":\\\"No browser records matched this page in the capture window. This does not prove no browser activity occurred.\\\"},{\\\"code\\\":\\\"browser-limitation-1\\\",\\\"message\\\":\\\"timeline-page-scope\\\"}],\\\"partial\\\":false,\\\"references\\\":[],\\\"status\\\":\\\"captured\\\",\\\"truncated\\\":false},\\\"diff\\\":{\\\"reason\\\":\\\"not-available\\\",\\\"status\\\":\\\"unavailable\\\"},\\\"limitations\\\":[{\\\"code\\\":\\\"visual-unavailable\\\",\\\"message\\\":\\\"component-not-selected\\\"},{\\\"code\\\":\\\"screenshot-unavailable\\\",\\\"message\\\":\\\"provider-not-registered\\\"}],\\\"operation\\\":{\\\"status\\\":\\\"not-requested\\\"},\\\"screenshot\\\":{\\\"reason\\\":\\\"provider-not-registered\\\",\\\"status\\\":\\\"unavailable\\\"},\\\"state\\\":{\\\"status\\\":\\\"not-requested\\\"},\\\"timeline\\\":{\\\"capturedAt\\\":1791654071754,\\\"limitations\\\":[{\\\"code\\\":\\\"timeline-limitation-1\\\",\\\"message\\\":\\\"timeline-page-scope\\\"}],\\\"partial\\\":false,\\\"references\\\":[],\\\"status\\\":\\\"captured\\\",\\\"truncated\\\":false},\\\"visual\\\":{\\\"reason\\\":\\\"component-not-found\\\",\\\"status\\\":\\\"unavailable\\\"}},\\\"id\\\":\\\"issue_681a7834c28a41068c0da9c1f17f8983\\\",\\\"resolution\\\":{\\\"status\\\":\\\"open\\\"},\\\"revision\\\":1,\\\"scope\\\":{\\\"projectId\\\":\\\"page-project\\\",\\\"route\\\":\\\"/review\\\",\\\"sessionId\\\":\\\"session_0d47273539a142ce875c8f038349e356\\\",\\\"url\\\":\\\"http://example.test/review\\\"},\\\"target\\\":{\\\"rect\\\":{\\\"height\\\":200,\\\"width\\\":320,\\\"x\\\":0,\\\"y\\\":0},\\\"type\\\":\\\"region\\\"},\\\"type\\\":\\\"manual_review\\\"},\\\"limitations\\\":[],\\\"partial\\\":false,\\\"truncated\\\":false}}\"},\"digest\":\"sha256:cff8c9d5b48d52bf17c52777b1caeb0d75d83bdaca38aff98b0e5aff3d4563fc\",\"mediaType\":\"application/json\",\"role\":\"primary\",\"state\":\"inline\",\"upstreamCapturedAt\":null},\"kind\":\"snapshot\",\"mediaType\":\"application/json\"},\"upstreamCapturedAt\":null}}],\"externalKey\":{\"collection\":\"[\\\"local-inspection\\\",\\\"page-project\\\",\\\"session_0d47273539a142ce875c8f038349e356\\\"]\",\"externalRecordId\":\"issue_681a7834c28a41068c0da9c1f17f8983\",\"projectId\":\"page-project\",\"provider\":\"inspection\"},\"labels\":[],\"mappingVersion\":\"inspection-retained-observation/1\",\"parentEdges\":[],\"priority\":null,\"provenance\":{\"archiveDigest\":\"sha256:cff8c9d5b48d52bf17c52777b1caeb0d75d83bdaca38aff98b0e5aff3d4563fc\",\"authorityId\":\"local-inspection\",\"issueId\":\"issue_681a7834c28a41068c0da9c1f17f8983\",\"issueRevision\":1,\"projectId\":\"page-project\",\"sessionId\":\"session_0d47273539a142ce875c8f038349e356\"},\"resourceIdentity\":{\"authorityId\":\"local-inspection\",\"issueId\":\"issue_681a7834c28a41068c0da9c1f17f8983\",\"projectId\":\"page-project\",\"sessionId\":\"session_0d47273539a142ce875c8f038349e356\"},\"reviewIntent\":\"review\",\"revisions\":[{\"availability\":\"available\",\"gaps\":[],\"identity\":{\"content\":{\"completeness\":\"complete\",\"content\":{\"kind\":\"inline-text\",\"text\":\"{\\\"format\\\":\\\"inspection-issue-trace/1\\\",\\\"identity\\\":{\\\"authorityId\\\":\\\"local-inspection\\\",\\\"issueId\\\":\\\"issue_681a7834c28a41068c0da9c1f17f8983\\\",\\\"projectId\\\":\\\"page-project\\\",\\\"revision\\\":1,\\\"sessionId\\\":\\\"session_0d47273539a142ce875c8f038349e356\\\"},\\\"trace\\\":{\\\"events\\\":[],\\\"issue\\\":{\\\"annotation\\\":{\\\"author\\\":\\\"Historical observer\\\",\\\"content\\\":\\\"A real runtime observation\\\",\\\"severity\\\":\\\"bug\\\"},\\\"createdAt\\\":1791654071754,\\\"evidence\\\":{\\\"anomaly\\\":{\\\"reason\\\":\\\"not-available\\\",\\\"status\\\":\\\"unavailable\\\"},\\\"browser\\\":{\\\"capturedAt\\\":1791654071754,\\\"limitations\\\":[{\\\"code\\\":\\\"browser-no-correlated-records\\\",\\\"message\\\":\\\"No browser records matched this page in the capture window. This does not prove no browser activity occurred.\\\"},{\\\"code\\\":\\\"browser-limitation-1\\\",\\\"message\\\":\\\"timeline-page-scope\\\"}],\\\"partial\\\":false,\\\"references\\\":[],\\\"status\\\":\\\"captured\\\",\\\"truncated\\\":false},\\\"diff\\\":{\\\"reason\\\":\\\"not-available\\\",\\\"status\\\":\\\"unavailable\\\"},\\\"limitations\\\":[{\\\"code\\\":\\\"visual-unavailable\\\",\\\"message\\\":\\\"component-not-selected\\\"},{\\\"code\\\":\\\"screenshot-unavailable\\\",\\\"message\\\":\\\"provider-not-registered\\\"}],\\\"operation\\\":{\\\"status\\\":\\\"not-requested\\\"},\\\"screenshot\\\":{\\\"reason\\\":\\\"provider-not-registered\\\",\\\"status\\\":\\\"unavailable\\\"},\\\"state\\\":{\\\"status\\\":\\\"not-requested\\\"},\\\"timeline\\\":{\\\"capturedAt\\\":1791654071754,\\\"limitations\\\":[{\\\"code\\\":\\\"timeline-limitation-1\\\",\\\"message\\\":\\\"timeline-page-scope\\\"}],\\\"partial\\\":false,\\\"references\\\":[],\\\"status\\\":\\\"captured\\\",\\\"truncated\\\":false},\\\"visual\\\":{\\\"reason\\\":\\\"component-not-found\\\",\\\"status\\\":\\\"unavailable\\\"}},\\\"id\\\":\\\"issue_681a7834c28a41068c0da9c1f17f8983\\\",\\\"resolution\\\":{\\\"status\\\":\\\"open\\\"},\\\"revision\\\":1,\\\"scope\\\":{\\\"projectId\\\":\\\"page-project\\\",\\\"route\\\":\\\"/review\\\",\\\"sessionId\\\":\\\"session_0d47273539a142ce875c8f038349e356\\\",\\\"url\\\":\\\"http://example.test/review\\\"},\\\"target\\\":{\\\"rect\\\":{\\\"height\\\":200,\\\"width\\\":320,\\\"x\\\":0,\\\"y\\\":0},\\\"type\\\":\\\"region\\\"},\\\"type\\\":\\\"manual_review\\\"},\\\"limitations\\\":[],\\\"partial\\\":false,\\\"truncated\\\":false}}\"},\"digest\":\"sha256:cff8c9d5b48d52bf17c52777b1caeb0d75d83bdaca38aff98b0e5aff3d4563fc\",\"mediaType\":\"application/json\",\"role\":\"primary\",\"state\":\"inline\",\"upstreamCapturedAt\":null},\"kind\":\"snapshot\",\"mediaType\":\"application/json\"},\"upstreamCapturedAt\":null}],\"signatureProfile\":\"external-import/1\",\"target\":{\"capturedLabel\":\"Retained Issue issue_681a7834c28a41068c0da9c1f17f8983 revision 1\",\"kind\":\"whole-resource\",\"revision\":{\"availability\":\"available\",\"gaps\":[],\"identity\":{\"content\":{\"completeness\":\"complete\",\"content\":{\"kind\":\"inline-text\",\"text\":\"{\\\"format\\\":\\\"inspection-issue-trace/1\\\",\\\"identity\\\":{\\\"authorityId\\\":\\\"local-inspection\\\",\\\"issueId\\\":\\\"issue_681a7834c28a41068c0da9c1f17f8983\\\",\\\"projectId\\\":\\\"page-project\\\",\\\"revision\\\":1,\\\"sessionId\\\":\\\"session_0d47273539a142ce875c8f038349e356\\\"},\\\"trace\\\":{\\\"events\\\":[],\\\"issue\\\":{\\\"annotation\\\":{\\\"author\\\":\\\"Historical observer\\\",\\\"content\\\":\\\"A real runtime observation\\\",\\\"severity\\\":\\\"bug\\\"},\\\"createdAt\\\":1791654071754,\\\"evidence\\\":{\\\"anomaly\\\":{\\\"reason\\\":\\\"not-available\\\",\\\"status\\\":\\\"unavailable\\\"},\\\"browser\\\":{\\\"capturedAt\\\":1791654071754,\\\"limitations\\\":[{\\\"code\\\":\\\"browser-no-correlated-records\\\",\\\"message\\\":\\\"No browser records matched this page in the capture window. This does not prove no browser activity occurred.\\\"},{\\\"code\\\":\\\"browser-limitation-1\\\",\\\"message\\\":\\\"timeline-page-scope\\\"}],\\\"partial\\\":false,\\\"references\\\":[],\\\"status\\\":\\\"captured\\\",\\\"truncated\\\":false},\\\"diff\\\":{\\\"reason\\\":\\\"not-available\\\",\\\"status\\\":\\\"unavailable\\\"},\\\"limitations\\\":[{\\\"code\\\":\\\"visual-unavailable\\\",\\\"message\\\":\\\"component-not-selected\\\"},{\\\"code\\\":\\\"screenshot-unavailable\\\",\\\"message\\\":\\\"provider-not-registered\\\"}],\\\"operation\\\":{\\\"status\\\":\\\"not-requested\\\"},\\\"screenshot\\\":{\\\"reason\\\":\\\"provider-not-registered\\\",\\\"status\\\":\\\"unavailable\\\"},\\\"state\\\":{\\\"status\\\":\\\"not-requested\\\"},\\\"timeline\\\":{\\\"capturedAt\\\":1791654071754,\\\"limitations\\\":[{\\\"code\\\":\\\"timeline-limitation-1\\\",\\\"message\\\":\\\"timeline-page-scope\\\"}],\\\"partial\\\":false,\\\"references\\\":[],\\\"status\\\":\\\"captured\\\",\\\"truncated\\\":false},\\\"visual\\\":{\\\"reason\\\":\\\"component-not-found\\\",\\\"status\\\":\\\"unavailable\\\"}},\\\"id\\\":\\\"issue_681a7834c28a41068c0da9c1f17f8983\\\",\\\"resolution\\\":{\\\"status\\\":\\\"open\\\"},\\\"revision\\\":1,\\\"scope\\\":{\\\"projectId\\\":\\\"page-project\\\",\\\"route\\\":\\\"/review\\\",\\\"sessionId\\\":\\\"session_0d47273539a142ce875c8f038349e356\\\",\\\"url\\\":\\\"http://example.test/review\\\"},\\\"target\\\":{\\\"rect\\\":{\\\"height\\\":200,\\\"width\\\":320,\\\"x\\\":0,\\\"y\\\":0},\\\"type\\\":\\\"region\\\"},\\\"type\\\":\\\"manual_review\\\"},\\\"limitations\\\":[],\\\"partial\\\":false,\\\"truncated\\\":false}}\"},\"digest\":\"sha256:cff8c9d5b48d52bf17c52777b1caeb0d75d83bdaca38aff98b0e5aff3d4563fc\",\"mediaType\":\"application/json\",\"role\":\"primary\",\"state\":\"inline\",\"upstreamCapturedAt\":null},\"kind\":\"snapshot\",\"mediaType\":\"application/json\"},\"upstreamCapturedAt\":null},\"selectors\":[],\"sourceCapabilities\":[\"capture.retained-observation\"]}}"
+      "signatureVersion": "external-import/1"
+      "original":
+        "draft":
+          "draftId": "74f1ed22-b809-4f97-87db-e23fa138906f"
+          "annotation":
+            "annotationId": "565054f9-248e-4236-abe6-c10bdbc68b1d"
+            "projectId": "page-project"
+            "reviewId": "review"
+            "target":
+              "capturedLabel": "Retained Issue issue_681a7834c28a41068c0da9c1f17f8983 revision 1"
+              "kind": "whole-resource"
+              "selectors": []
+              "sourceCapabilities":
+                - "capture.retained-observation"
+              "targetId": "c8f4787a-fb0a-4ed8-9f7e-84851bddfd2b"
+              "resourceId": "348c8162-b1d9-4848-a380-73cb19da31e8"
+              "revisionId": "fbf33d43-10b1-4715-94e3-3162e16bc061"
+            "body":
+              "text": "Please fix the observed layout."
+              "bodyVersionId": "5122b328-442c-4c6f-84ff-bc50cc97a449"
+              "createdAt": "2026-10-10T17:41:11.794Z"
+              "createdBy":
+                "actorId": "reviewer"
+                "kind": "user"
+                "displayName": "Review user"
+            "evidenceIds":
+              - "9b898019-49f4-4b9c-8dd3-a3d426f931d8"
+            "threadId": "4b2c4cf1-7095-42e5-96eb-10d5445af603"
+            "labels": []
+            "workflow": "draft"
+            "locationStatus": "partial"
+            "createdBy":
+              "actorId": "reviewer"
+              "kind": "user"
+              "displayName": "Review user"
+            "createdAt": "2026-10-10T17:41:11.794Z"
+            "version": 1
+          "evidence":
+            - "evidenceId": "9b898019-49f4-4b9c-8dd3-a3d426f931d8"
+              "revisionId": "fbf33d43-10b1-4715-94e3-3162e16bc061"
+              "role": "primary"
+              "mediaType": "application/json"
+              "capturedAt": "2026-10-10T17:41:11.777Z"
+              "completeness": "complete"
+              "content":
+                "kind": "inline-text"
+                "text": "{\"format\":\"inspection-issue-trace/1\",\"identity\":{\"authorityId\":\"local-inspection\",\"issueId\":\"issue_681a7834c28a41068c0da9c1f17f8983\",\"projectId\":\"page-project\",\"revision\":1,\"sessionId\":\"session_0d47273539a142ce875c8f038349e356\"},\"trace\":{\"events\":[],\"issue\":{\"annotation\":{\"author\":\"Historical observer\",\"content\":\"A real runtime observation\",\"severity\":\"bug\"},\"createdAt\":1791654071754,\"evidence\":{\"anomaly\":{\"reason\":\"not-available\",\"status\":\"unavailable\"},\"browser\":{\"capturedAt\":1791654071754,\"limitations\":[{\"code\":\"browser-no-correlated-records\",\"message\":\"No browser records matched this page in the capture window. This does not prove no browser activity occurred.\"},{\"code\":\"browser-limitation-1\",\"message\":\"timeline-page-scope\"}],\"partial\":false,\"references\":[],\"status\":\"captured\",\"truncated\":false},\"diff\":{\"reason\":\"not-available\",\"status\":\"unavailable\"},\"limitations\":[{\"code\":\"visual-unavailable\",\"message\":\"component-not-selected\"},{\"code\":\"screenshot-unavailable\",\"message\":\"provider-not-registered\"}],\"operation\":{\"status\":\"not-requested\"},\"screenshot\":{\"reason\":\"provider-not-registered\",\"status\":\"unavailable\"},\"state\":{\"status\":\"not-requested\"},\"timeline\":{\"capturedAt\":1791654071754,\"limitations\":[{\"code\":\"timeline-limitation-1\",\"message\":\"timeline-page-scope\"}],\"partial\":false,\"references\":[],\"status\":\"captured\",\"truncated\":false},\"visual\":{\"reason\":\"component-not-found\",\"status\":\"unavailable\"}},\"id\":\"issue_681a7834c28a41068c0da9c1f17f8983\",\"resolution\":{\"status\":\"open\"},\"revision\":1,\"scope\":{\"projectId\":\"page-project\",\"route\":\"/review\",\"sessionId\":\"session_0d47273539a142ce875c8f038349e356\",\"url\":\"http://example.test/review\"},\"target\":{\"rect\":{\"height\":200,\"width\":320,\"x\":0,\"y\":0},\"type\":\"region\"},\"type\":\"manual_review\"},\"limitations\":[],\"partial\":false,\"truncated\":false}}"
+              "digest": "sha256:cff8c9d5b48d52bf17c52777b1caeb0d75d83bdaca38aff98b0e5aff3d4563fc"
+          "gaps":
+            - "canContinue": true
+              "code": "missing-evidence"
+              "description": "The retained visual evidence is unavailable; no payload has been archived."
+              "severity": "warning"
+            - "canContinue": true
+              "code": "missing-evidence"
+              "description": "The retained screenshot evidence is unavailable; no payload has been archived."
+              "severity": "warning"
+            - "canContinue": true
+              "code": "missing-evidence"
+              "description": "The retained browser evidence has capture limitations; consult the archived details."
+              "severity": "warning"
+            - "canContinue": true
+              "code": "missing-evidence"
+              "description": "The retained anomaly evidence is unavailable; no payload has been archived."
+              "severity": "warning"
+            - "canContinue": true
+              "code": "missing-evidence"
+              "description": "The retained diff evidence is unavailable; no payload has been archived."
+              "severity": "warning"
+            - "canContinue": true
+              "code": "missing-evidence"
+              "description": "The retained timeline evidence has capture limitations; consult the archived details."
+              "severity": "warning"
+            - "canContinue": true
+              "code": "missing-evidence"
+              "description": "The retained observation has history or evidence limitations recorded in the archive."
+              "severity": "warning"
+          "warnings": []
+          "clientMutationId": "9cacdf44-379d-4621-b3da-fd9b4fd476d4"
+        "graph":
+          "resources":
+            - "projectId": "page-project"
+              "resourceId": "348c8162-b1d9-4848-a380-73cb19da31e8"
+              "kind": "other"
+              "canonicalKey": "e5084872-ed17-4d99-886b-add1dcdc539d"
+              "label": "Inspection observation issue_681a7834c28a41068c0da9c1f17f8983"
+              "aliases": []
+              "createdAt": "2026-10-10T17:41:11.794Z"
+          "revisions":
+            - "availability": "available"
+              "capturedAt": "2026-10-10T17:41:11.777Z"
+              "gaps": []
+              "revisionId": "fbf33d43-10b1-4715-94e3-3162e16bc061"
+              "resourceId": "348c8162-b1d9-4848-a380-73cb19da31e8"
+              "sourceId": "inspection-archive"
+              "identity":
+                "kind": "snapshot"
+                "mediaType": "application/json"
+                "snapshotRef":
+                  "evidenceId": "9b898019-49f4-4b9c-8dd3-a3d426f931d8"
+                  "revisionId": "fbf33d43-10b1-4715-94e3-3162e16bc061"
+        "localIds":
+          "resources":
+            "9cacdf44-379d-4621-b3da-fd9b4fd476d4": "348c8162-b1d9-4848-a380-73cb19da31e8"
+          "revisions":
+            "observation": "fbf33d43-10b1-4715-94e3-3162e16bc061"
+          "evidence":
+            "archive": "9b898019-49f4-4b9c-8dd3-a3d426f931d8"
+      "version": 1
+      "state": "active"

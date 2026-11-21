@@ -1,0 +1,21 @@
+:root {
+  color-scheme: light;
+  --canvas: #f5f5f8;
+  --surface: #fff;
+  --text: #262633;
+  --border: #dcdce5;
+  --accent: #5844bd;
+  --radius: .75rem;
+  --gap: 1rem;
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+body { margin: 0; color: var(--text); background: var(--canvas); }
+.demo { max-inline-size: 28rem; margin: 12vh auto; padding: var(--gap); }
+.demo-header, .demo nav { display: flex; align-items: center; gap: var(--gap); flex-wrap: wrap; }
+.demo-header { justify-content: space-between; }
+.demo h1 { margin-block: 0 var(--gap); font-size: 1.4rem; }
+.demo-counter { display: flex; align-items: center; justify-content: space-between; gap: var(--gap); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--gap); margin-block-end: var(--gap); }
+.demo output { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.demo button { padding: .45em .8em; border: 1px solid var(--border); border-radius: var(--radius); font: inherit; color: inherit; background: var(--surface); cursor: pointer; }
+.demo button:disabled { opacity: .5; cursor: wait; }
+.demo a { color: var(--accent); }

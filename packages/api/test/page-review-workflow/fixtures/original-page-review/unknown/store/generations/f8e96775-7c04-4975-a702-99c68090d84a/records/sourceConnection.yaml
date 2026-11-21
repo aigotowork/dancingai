@@ -1,0 +1,27 @@
+"schemaVersion": 1
+"items":
+  - "projectId": "page-project"
+    "kind": "sourceConnection"
+    "id": "inspection-archive"
+    "version": 1
+    "value":
+      "sourceId": "inspection-archive"
+      "projectId": "page-project"
+      "sourceType": "inspection.retained-observation"
+      "sourceVersion": "0.1.0"
+      "label": "Retained inspection observations"
+      "externalIdentity": "local-inspection"
+      "profile":
+        "sourceType": "inspection.retained-observation"
+        "version": "inspection-retained-observation/1"
+        "targetKinds":
+          - "whole-resource"
+        "selectorTypes": []
+        "evidenceKinds":
+          - "inline-text"
+        "canResolve": false
+        "canCaptureFullRevision": true
+        "limits":
+          "maxInlineBytes": 1048576
+      "status": "active"
+      "createdAt": "2026-10-10T17:41:11.238Z"

@@ -1,0 +1,35 @@
+/** @aiPurpose Validate portable wire values directly against canonical executable schemas. */
+import type {z} from 'zod';
+import {feedbackSchemas as schemas, feedbackServiceContract as contract} from './schema.js';
+const guard = <S extends z.ZodType>(schema: S) => (value: unknown): value is z.output<S> => schema.safeParse(value).success;
+export const validateFeedbackServiceDiscovery = guard(schemas.discovery);
+export const validateFeedbackRecord = guard(schemas.record);
+export const validateFeedbackCreateInput = guard(schemas.create);
+export const validateFeedbackReplyInput = guard(schemas.reply);
+export const validateFeedbackStatusInput = guard(schemas.status);
+export const validateFeedbackMutationResult = guard(schemas.mutation);
+export const validateFeedbackRequestLookup = guard(schemas.requestLookup);
+export const validateFeedbackDecisionSelection = guard(schemas.decisionSelection);
+export const validateFeedbackHandlingInput = guard(schemas.decisionInput);
+export const validateFeedbackDecisionInput = guard(schemas.decideInput);
+export const validateFeedbackHandlingResult = guard(schemas.handling);
+export const validateFeedbackAttachmentRead = guard(schemas.attachmentRead);
+export const validateFeedbackListResult = guard(schemas.list);
+export const validateFeedbackContextList = guard(schemas.contextList);
+export const validateFeedbackContextRead = guard(schemas.contextRead);
+export const validateFeedbackReadInput = guard(contract.readFeedback['~orpc'].inputSchema!);
+export const validateFeedbackListInput = guard(contract.listFeedback['~orpc'].inputSchema!);
+export const validateFeedbackRequestInput = guard(contract.lookupRequest['~orpc'].inputSchema!);
+export const validateFeedbackAttachmentInput = guard(contract.readAttachment['~orpc'].inputSchema!);
+export const validateFeedbackContextListInput = guard(contract.listContexts['~orpc'].inputSchema!);
+export const validateFeedbackContextReadInput = guard(contract.readContext['~orpc'].inputSchema!);
+export const validateFeedbackHandlingReadInput = guard(contract.readHandling['~orpc'].inputSchema!);
+export const validateFeedbackDecisionCompareInput = guard(contract.compareDecision['~orpc'].inputSchema!);
+export const validateFeedbackDecisionBasisResult = guard(contract.observeDecision['~orpc'].outputSchema!);
+export const validateFeedbackHandlingReadResult = guard(contract.readHandling['~orpc'].outputSchema!);
+export const validateFeedbackDecisionCompareResult = guard(contract.compareDecision['~orpc'].outputSchema!);
+
+export const validateFeedbackSubmitInput = guard(schemas.submit);
+export const validateFeedbackSubmissionResult = guard(schemas.submission);
+export const validateFeedbackConversationRead = guard(contract.readConversation['~orpc'].outputSchema!);
+export const validateFeedbackConversationList = guard(contract.listConversations['~orpc'].outputSchema!);

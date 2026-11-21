@@ -1,0 +1,91 @@
+{
+  "status": "pass",
+  "candidate": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/extensions/browser/dist",
+  "candidateHashes": {
+    "service-worker.js": "b353aae5e82e2bc6d6c8eb29be9abec0667aa8941b9a7aaae9c97e2a2b8b1407",
+    "sidepanel.js": "262670ffde04b4ac0da3191c0217a844d06e09615acebcdb140f5d937980dc66",
+    "feedback-capture.js": "7aec4676d759914439097769c6cc5eefe9a9c15357c69f76360974591b499346",
+    "content.js": "9d0a6328581835d1bdc31f6c4d5f29d1f12dd7bac4d5fc89c3a9a7fc18476090",
+    "manifest.json": "f7a867915572654e9aceb5d0708711c2552132e148f397278dbd6e1741e668e7"
+  },
+  "extensionId": "adlolmkppldeehnkjomifaceflibfbai",
+  "instrument": false,
+  "ready": {
+    "elapsedMs": 1281.5999999046326,
+    "quietMs": 1201.4000000953674,
+    "mutations": 0,
+    "geometryChanges": 3,
+    "geometry": [
+      814,
+      1271,
+      1,
+      0,
+      0,
+      814,
+      1271,
+      1,
+      0,
+      0
+    ]
+  },
+  "observations": [
+    {
+      "label": "first-ready",
+      "captureId": "69fdc883-6083-4d37-a3c2-8fe269d62d7a",
+      "screenshot": {
+        "status": "available",
+        "message": "已附上当前页面截图。"
+      },
+      "gaps": [
+        {
+          "canContinue": true,
+          "code": "full-revision-unavailable",
+          "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.",
+          "severity": "warning"
+        },
+        {
+          "canContinue": true,
+          "code": "selector-missing",
+          "description": "Optional Web SDK identity unavailable (missing-sdk); ordinary Browser facts are preserved.",
+          "severity": "info"
+        },
+        {
+          "canContinue": true,
+          "code": "full-revision-unavailable",
+          "description": "One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.",
+          "severity": "warning"
+        }
+      ],
+      "trace": []
+    }
+  ],
+  "wire": [
+    {
+      "at": 1791317840081,
+      "endedAt": 1791317840085,
+      "operation": "connect"
+    },
+    {
+      "at": 1791317840140,
+      "endedAt": 1791317840176,
+      "operation": "select"
+    },
+    {
+      "at": 1791317841533,
+      "endedAt": 1791317841595,
+      "operation": "capture",
+      "screenshot": "available",
+      "captureId": "69fdc883-6083-4d37-a3c2-8fe269d62d7a"
+    }
+  ],
+  "cleanup": {
+    "chromeClosed": true,
+    "profileRemoved": true,
+    "host": {
+      "drained": true,
+      "transportClosed": true,
+      "providersClosed": true,
+      "errors": []
+    }
+  }
+}

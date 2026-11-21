@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "@dancingai/inspection/browser": ["../dist/index.d.ts"],
+      "@dancingai/inspection-contracts/values": ["../../shared/dist/index.d.ts"]
+    }
+  },
+  "include": ["./consumer-typecheck.ts"]
+}

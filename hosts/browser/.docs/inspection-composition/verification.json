@@ -1,0 +1,62 @@
+{
+  "status": "pass",
+  "runtime": {
+    "node": "v24.21.0",
+    "chrome": "153.0.8010.53",
+    "profile": "Local FileStorage; disposable headed MV3"
+  },
+  "checks": [
+    {
+      "check": "Public component commands/admission",
+      "passed": 6
+    },
+    {
+      "check": "Original Console component/identity/state/source/URL and navigation selection",
+      "passed": 20,
+      "skippedUnrelated": 17
+    },
+    {
+      "check": "Browser shared adapter lifetime",
+      "passed": 4
+    },
+    {
+      "check": "Browser Panel target and chained-read lifetime",
+      "passed": 31
+    },
+    {
+      "check": "Browser Review transaction",
+      "passed": 15
+    },
+    {
+      "check": "Browser Worker targets",
+      "passed": 31
+    },
+    {
+      "check": "Strict built public NodeNext declarations, skipLibCheck false",
+      "status": "pass"
+    },
+    {
+      "check": "Browser tsc --noEmit",
+      "status": "pass"
+    },
+    {
+      "check": "Workspace ESM/DTS and Browser MV3 builds",
+      "status": "pass"
+    },
+    {
+      "check": "Focused lint",
+      "status": "pass",
+      "log": "lint.log"
+    },
+    {
+      "check": "Actual MV3/React journey",
+      "status": "pass",
+      "evidence": "browser-result.json"
+    }
+  ],
+  "scopeLimits": [
+    "Controlled deferred replies establish adapter/host race behavior separately from actual browser proof.",
+    "Authenticated/native messaging/operations/capture mutations not expanded or revalidated.",
+    "This capture does not update immutable product releases or imply installed-user acceptance."
+  ]
+}

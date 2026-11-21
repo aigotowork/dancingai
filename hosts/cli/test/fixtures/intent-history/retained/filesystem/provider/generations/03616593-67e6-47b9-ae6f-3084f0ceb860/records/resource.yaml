@@ -1,0 +1,16 @@
+"schemaVersion": 1
+"items":
+  - "projectId": "fixture-project"
+    "kind": "resource"
+    "id": "fixture-unsaved-file"
+    "version": 1
+    "value":
+      "projectId": "fixture-project"
+      "resourceId": "fixture-unsaved-file"
+      "kind": "file"
+      "canonicalKey": "fixture-workspace:src/total.ts"
+      "label": "src/total.ts"
+      "aliases":
+        - "sourceId": "fixture-editor"
+          "value": "src/total.ts"
+      "createdAt": "2026-09-22T01:00:00.000Z"

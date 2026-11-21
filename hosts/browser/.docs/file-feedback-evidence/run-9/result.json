@@ -1,0 +1,16 @@
+{
+  "status": "fail",
+  "checks": [],
+  "errors": [],
+  "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate",
+  "cleanup": {
+    "profileAndStageRemoved": true,
+    "chromeClosed": true,
+    "host": {
+      "drained": true,
+      "transportClosed": true,
+      "providersClosed": true,
+      "errors": []
+    }
+  }
+}

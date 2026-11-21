@@ -1,0 +1,18 @@
+# Feedback Native host
+
+本应用通过明确配置的 Chrome native port 提供当前文件反馈，以及独立原意图只读核对。默认 `/stdio` 与 `/current/stdio` 直接使用准确现有目录，不需要旧 Project、Actor 或 journal。`/recovery/stdio` 只读取明确选择的原关闭副本，保留完整原目标。
+
+- [当前目录会话](docs/current-native-session.md)：保存、读取、资源与原未知结果读回。
+- [原操作核对](docs/original-recovery.md)：recovery v2 配置、原引用和历史 receipt，独立于旧可写应用。
+- [浏览器公共入口](src/index.ts)：`createBrowserFileHostPort`、`createBrowserRecoveryPort` 及类型。
+- [Node 公共入口](src/native/index.ts)：framing、当前文件与只读恢复组合，导入不打开资源。
+
+```sh
+npm --prefix apps/feedback-native run build
+node apps/browser/scripts/build-feedback-host.mjs /absolute/new-native-profile --native-current
+npm --prefix apps/feedback-native test
+```
+
+安装与 lock 准备由开发工具 owner 独立处理。普通 recovery 测试复制已冻结的真实原 producer 样本，校验 SHA、原目标、字节、核对结果和只读闭包，不启动旧 writer。实际进程与隔离 MV3 验证脚本位于 `test/current` 和 `test/recovery`；产品组装见 [Native 产品](../../products/feedback-native/README.md)。
+
+固定 native host name、extension ID 与有限传输保持原身份。源代码不再导出旧 Project 写 host，也不接受旧配置作隐式 current 初始化。历史固定发行及其旧协议证据保持原范围。构建、直接 Node stdio 启动或测试 adapter 都不表示 Chrome native host 已安装或 lookup 已通过。

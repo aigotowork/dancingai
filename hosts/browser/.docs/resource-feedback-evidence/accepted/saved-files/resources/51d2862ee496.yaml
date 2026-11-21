@@ -1,0 +1,12 @@
+schema: feedback-resource
+name: requirements.bin
+mediaType: application/macbinary
+byteLength: 7
+digest: sha256:b233264067247cef42cf2d41a3be125f9ce2ca7db592d95d157c7a0cf7ff4b56
+location:
+  file: ../attachments/51d2862ee496-requirements.bin
+created_at: 2026-10-06T19:54:33.291Z
+source:
+  kind: page-material
+  purpose: content
+content: ""

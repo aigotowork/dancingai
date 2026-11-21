@@ -1,0 +1,339 @@
+{
+  "name": "05-saved-reading",
+  "dom": {
+    "text": "订单项目\n\nBrowser Inspection fixture · /\n\n组件\nJourney 流程\n文字评论\n选择组件\n组件\n评论\n查看保存结果 · InspectionChild\n返回评论列表\n在页面定位\n工作台\nR05 显式截图\n原记录标识\n\nInspectionChild · 待处理 · 2026/10/5 19:55:29\n\n原项目与页面范围\n已保存证据清单\n已保存时间线 · 0\n\nR05 显式截图\n\n上下文生成于 2026/10/5 19:55:29\n\nIssue\n{\"id\":\"issue_9e2bfdd28feb47c293a21f9bccafd5c6\",\"type\":\"manual_review\",\"status\":\"open\",\"resolved\":false,\"version\":0,\"createdAt\":1791201329681,\"route\":\"/\",\"url\":\"http://127.0.0.1:59449/\"}\n展开原证据段落\nAnnotation\nR05 显式截图\n展开原证据段落\nComponent\n{\"id\":\"component_a891ce6e2443487ab520be8d36c16f7b\",\"useSiteId\":\"dus_0565d7c7d64bc215eae655b780fbbcdb\",\"displayName\":\"InspectionChild\",\"source\":{\"file\":\"src/App.tsx\",\"line\":24,\"column\":6},\"target\":{\"type\":\"component\",\"componentId\":\"component_a891ce6e2443487ab520be8d36c16f7b\"}}\n展开原证据段落\nState\n{\"componentId\":\"component_a891ce6e2443487ab520be8d36c16f7b\",\"hooks\":[{\"index\":0,\"name\":\"reviewCount\",\"kind\":\"useState\",\"value\":7,\"source\":{\"file\":\"src/App.tsx\",\"line\":6,\"column\":40}}],\"capturedAt\":1791201329628}\n展开原证据段落\nVisual\n{\"kind\":\"context\",\"componentId\":\"component_a891ce6e2443487ab520be8d36c16f7b\",\"viewport\":{\"width\":1280,\"height\":720,\"deviceScaleFactor\":1},\"componentBox\":{\"id\":\"component_a891ce6e2443487ab520be8d36c16f7b\",\"visible\":true,\"x\":8,\"y\":129.78125,\"width\":1264,\"height\":113.90625},\"capturedAt\":1791201329629,\"childBoxes\":[{\"id\":\"root:child:child:0:0\",\"label\":\"Inspection child\",\"visible\":true,\"x\":8,\"y\":129.78125,\"width\":1264,\"height\":33},{\"id\":\"root:child:child:0:1\",\"label\":\"Review count: 7\",\"visible\":true,\"x\":8,\"y\":182.6875,\"width\":1264,\"height\":22},{\"id\":\"root:child:child:0:2\",\"label\":\"Increment review \n… 预览已截断，展开查看已加载的原段落\n展开原证据段落\nOperations\n[]\n展开原证据段落\nTimeline\n[]\n展开原证据段落\nBrowser\n[]\n展开原证据段落\nScreenshots\n[{\"id\":\"screenshot_8c2865aed4a44ae2b6366c05e8434b8c\",\"kind\":\"screenshot\",\"mimeType\":\"image/png\",\"width\":1264,\"height\":113,\"capturedAt\":1791201329628}]\n展开原证据段落\n复制已加载证据\n更多检查工具\n网页文字评论\n本地服务",
+    "width": 360,
+    "height": 740,
+    "overflow": false,
+    "controls": [
+      {
+        "role": "button",
+        "text": "返回评论列表",
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "text": "在页面定位",
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "text": "工作台",
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "text": "",
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "text": "已保存时间线 · 0",
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "text": "展开原证据段落",
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "text": "展开原证据段落",
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "text": "展开原证据段落",
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "text": "展开原证据段落",
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "text": "展开原证据段落",
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "text": "展开原证据段落",
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "text": "展开原证据段落",
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "text": "展开原证据段落",
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "text": "展开原证据段落",
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "text": "复制已加载证据",
+        "disabled": false
+      }
+    ]
+  },
+  "issueId": "issue_9e2bfdd28feb47c293a21f9bccafd5c6",
+  "context": {
+    "type": "dancingai.sidepanel.workflow.result",
+    "action": "context",
+    "params": {
+      "issueId": "issue_9e2bfdd28feb47c293a21f9bccafd5c6"
+    },
+    "result": {
+      "status": "found",
+      "context": {
+        "version": 1,
+        "scope": {
+          "projectId": "4d99baf4-9a2f-4fc2-b511-ecb1b13765f6",
+          "sessionId": "session_dcef2c9b448a497ea00bc3d86c30328e"
+        },
+        "issueId": "issue_9e2bfdd28feb47c293a21f9bccafd5c6",
+        "title": "R05 显式截图",
+        "summary": "R05 显式截图",
+        "source": {
+          "file": "src/App.tsx",
+          "line": 24,
+          "column": 6,
+          "componentName": "InspectionChild"
+        },
+        "taxonomy": {
+          "domain": "general",
+          "source": "manual",
+          "severity": "bug"
+        },
+        "sections": [
+          {
+            "key": "issue",
+            "title": "Issue",
+            "content": "{\"id\":\"issue_9e2bfdd28feb47c293a21f9bccafd5c6\",\"type\":\"manual_review\",\"status\":\"open\",\"resolved\":false,\"version\":0,\"createdAt\":1791201329681,\"route\":\"/\",\"url\":\"http://127.0.0.1:59449/\"}"
+          },
+          {
+            "key": "annotation",
+            "title": "Annotation",
+            "content": "R05 显式截图"
+          },
+          {
+            "key": "component",
+            "title": "Component",
+            "content": "{\"id\":\"component_a891ce6e2443487ab520be8d36c16f7b\",\"useSiteId\":\"dus_0565d7c7d64bc215eae655b780fbbcdb\",\"displayName\":\"InspectionChild\",\"source\":{\"file\":\"src/App.tsx\",\"line\":24,\"column\":6},\"target\":{\"type\":\"component\",\"componentId\":\"component_a891ce6e2443487ab520be8d36c16f7b\"}}"
+          },
+          {
+            "key": "state",
+            "title": "State",
+            "content": "{\"componentId\":\"component_a891ce6e2443487ab520be8d36c16f7b\",\"hooks\":[{\"index\":0,\"name\":\"reviewCount\",\"kind\":\"useState\",\"value\":7,\"source\":{\"file\":\"src/App.tsx\",\"line\":6,\"column\":40}}],\"capturedAt\":1791201329628}"
+          },
+          {
+            "key": "visual",
+            "title": "Visual",
+            "content": "{\"kind\":\"context\",\"componentId\":\"component_a891ce6e2443487ab520be8d36c16f7b\",\"viewport\":{\"width\":1280,\"height\":720,\"deviceScaleFactor\":1},\"componentBox\":{\"id\":\"component_a891ce6e2443487ab520be8d36c16f7b\",\"visible\":true,\"x\":8,\"y\":129.78125,\"width\":1264,\"height\":113.90625},\"capturedAt\":1791201329629,\"childBoxes\":[{\"id\":\"root:child:child:0:0\",\"label\":\"Inspection child\",\"visible\":true,\"x\":8,\"y\":129.78125,\"width\":1264,\"height\":33},{\"id\":\"root:child:child:0:1\",\"label\":\"Review count: 7\",\"visible\":true,\"x\":8,\"y\":182.6875,\"width\":1264,\"height\":22},{\"id\":\"root:child:child:0:2\",\"label\":\"Increment review count\",\"visible\":true,\"x\":8,\"y\":222.6875,\"width\":153.8125,\"height\":21}],\"domBoxes\":[{\"id\":\"root:dom:dom:0\",\"label\":\"Inspection childReview count: 7Increment review count\",\"visible\":true,\"x\":8,\"y\":129.78125,\"width\":1264,\"height\":113.90625},{\"id\":\"root:dom:dom:0.0\",\"label\":\"Inspection child\",\"visible\":true,\"x\":8,\"y\":129.78125,\"width\":1264,\"height\":33},{\"id\":\"root:dom:dom:0.1\",\"label\":\"Review count: 7\",\"visible\":true,\"x\":8,\"y\":182.6875,\"width\":1264,\"height\":22},{\"id\":\"root:dom:dom:0.2\",\"label\":\"Increment review count\",\"visible\":true,\"x\":8,\"y\":222.6875,\"width\":153.8125,\"height\":21}],\"computedStyle\":{\"align-items\":\"normal\",\"box-sizing\":\"content-box\",\"clip-path\":\"none\",\"display\":\"block\",\"flex-direction\":\"row\",\"flex-wrap\":\"nowrap\",\"gap\":\"normal\",\"grid-template-columns\":\"none\",\"grid-template-rows\":\"none\",\"height\":\"113.906px\",\"justify-content\":\"normal\",\"margin-bottom\":\"0px\",\"margin-left\":\"0px\",\"margin-right\":\"0px\",\"margin-top\":\"0px\",\"max-height\":\"none\",\"max-width\":\"none\",\"min-height\":\"0px\",\"min-width\":\"0px\",\"opacity\":\"1\",\"overflow\":\"visible\",\"overflow-x\":\"visible\",\"overflow-y\":\"visible\",\"padding-bottom\":\"0px\",\"padding-left\":\"0px\",\"padding-right\":\"0px\",\"padding-top\":\"0px\",\"pointer-events\":\"auto\",\"position\":\"static\",\"visibility\":\"visible\",\"width\":\"1264px\",\"z-index\":\"auto\"}}"
+          },
+          {
+            "key": "operations",
+            "title": "Operations",
+            "content": "[]"
+          },
+          {
+            "key": "timeline",
+            "title": "Timeline",
+            "content": "[]"
+          },
+          {
+            "key": "browser",
+            "title": "Browser",
+            "content": "[]"
+          },
+          {
+            "key": "screenshot",
+            "title": "Screenshots",
+            "content": "[{\"id\":\"screenshot_8c2865aed4a44ae2b6366c05e8434b8c\",\"kind\":\"screenshot\",\"mimeType\":\"image/png\",\"width\":1264,\"height\":113,\"capturedAt\":1791201329628}]"
+          }
+        ],
+        "limitations": [],
+        "generatedAt": 1791201329793,
+        "truncated": false
+      }
+    },
+    "scope": {
+      "projectId": "4d99baf4-9a2f-4fc2-b511-ecb1b13765f6",
+      "sessionId": "session_dcef2c9b448a497ea00bc3d86c30328e"
+    },
+    "readAt": 1791201329799,
+    "requestId": "2722abae-1ec1-4ce8-8129-59905e40584f",
+    "requestTarget": {
+      "workerInstanceId": "a13bdc2e-9268-4919-bef8-6fd04779bdfb",
+      "targetId": "bfb0a837-91f7-4962-982d-5c2b4b3466ba:1",
+      "targetRevision": 2,
+      "selectionRevision": 1
+    },
+    "state": {
+      "registry": {
+        "workerInstanceId": "a13bdc2e-9268-4919-bef8-6fd04779bdfb",
+        "registryRevision": 5,
+        "selectionRevision": 1,
+        "selectedTargetId": "bfb0a837-91f7-4962-982d-5c2b4b3466ba:1",
+        "targets": [
+          {
+            "targetId": "bfb0a837-91f7-4962-982d-5c2b4b3466ba:1",
+            "tabId": 1810682837,
+            "windowId": 1810682835,
+            "approvedOrigin": "http://127.0.0.1:59449",
+            "approvedProjectId": "4d99baf4-9a2f-4fc2-b511-ecb1b13765f6",
+            "observedOrigin": "http://127.0.0.1:59449",
+            "policy": "follow-tab",
+            "revision": 2,
+            "state": {
+              "status": "ready"
+            },
+            "binding": {
+              "contentDocumentId": "4c2c9f86-7cea-4ab0-94b2-51ab838d8bf1",
+              "contentGeneration": 1,
+              "chromeDocumentId": "57953F92ADAD7B00E0B9D137675F66FD",
+              "runtimeSessionId": "session_dcef2c9b448a497ea00bc3d86c30328e",
+              "projectId": "4d99baf4-9a2f-4fc2-b511-ecb1b13765f6"
+            },
+            "recovery": {
+              "pending": false,
+              "lastError": null
+            }
+          }
+        ]
+      },
+      "view": {
+        "ref": {
+          "workerInstanceId": "a13bdc2e-9268-4919-bef8-6fd04779bdfb",
+          "targetId": "bfb0a837-91f7-4962-982d-5c2b4b3466ba:1",
+          "targetRevision": 2,
+          "selectionRevision": 1
+        },
+        "snapshot": {
+          "readiness": {
+            "state": "found",
+            "value": {
+              "state": "found",
+              "tabUrl": "http://127.0.0.1:59449",
+              "sessionId": "session_dcef2c9b448a497ea00bc3d86c30328e",
+              "reason": "runtime-ready"
+            }
+          },
+          "sessions": {
+            "state": "found",
+            "value": [
+              {
+                "id": "session_dcef2c9b448a497ea00bc3d86c30328e",
+                "label": "订单项目",
+                "connected": true
+              }
+            ]
+          },
+          "issues": {
+            "state": "empty",
+            "value": []
+          },
+          "components": {
+            "state": "found",
+            "value": [
+              {
+                "id": "component_34d605ddba9a41068c37237ac1d8d7b5",
+                "useSiteId": "dus_7b6f6bd926628614deaa12fd799ff115",
+                "displayName": "InspectionSample",
+                "childCount": 1,
+                "flags": {}
+              }
+            ]
+          },
+          "audit": {
+            "state": "unavailable",
+            "reason": "audit-not-requested"
+          },
+          "reviewEnabled": false,
+          "captureEnabled": true,
+          "protocol": {
+            "available": false,
+            "methods": []
+          },
+          "readAt": 1791201329088,
+          "issueReading": {
+            "projectId": "4d99baf4-9a2f-4fc2-b511-ecb1b13765f6",
+            "sessionId": "session_dcef2c9b448a497ea00bc3d86c30328e",
+            "status": "empty",
+            "limit": 20,
+            "issues": [],
+            "truncated": false
+          },
+          "componentReading": {
+            "session": {
+              "id": "session_dcef2c9b448a497ea00bc3d86c30328e",
+              "projectId": "4d99baf4-9a2f-4fc2-b511-ecb1b13765f6",
+              "appName": "订单项目",
+              "connectedAt": 1791201328862,
+              "route": "/",
+              "url": "http://127.0.0.1:59449/"
+            },
+            "runtime": {
+              "protocolVersion": 5,
+              "appName": "订单项目",
+              "componentCount": 2,
+              "capabilities": [
+                "runtime-info",
+                "component-index",
+                "adapters",
+                "component-at-point",
+                "component-operations",
+                "detect_review_anomalies",
+                "get_audit_run",
+                "get_review_context",
+                "hook-state",
+                "interaction-control",
+                "issue-screenshot",
+                "overlay-inspect",
+                "promote_issue",
+                "prove_runtime_document",
+                "review-issue-capture-plan",
+                "review-issues",
+                "run_component_audit",
+                "style-attribution",
+                "timeline",
+                "visual-anomalies",
+                "visual-comparison",
+                "visual-context"
+              ],
+              "route": "/",
+              "url": "http://127.0.0.1:59449/"
+            },
+            "page": {
+              "components": [
+                {
+                  "id": "component_34d605ddba9a41068c37237ac1d8d7b5",
+                  "useSiteId": "dus_7b6f6bd926628614deaa12fd799ff115",
+                  "displayName": "InspectionSample",
+                  "childCount": 1,
+                  "flags": {},
+                  "lastSeenAt": 1791201328863,
+                  "source": {
+                    "file": "src/main.tsx",
+                    "line": 1,
+                    "column": 135
+                  }
+                }
+              ],
+              "capturedAt": 1791201328863,
+              "truncated": false
+            }
+          },
+          "componentsCapturedAt": 1791201328863
+        }
+      }
+    }
+  }
+}

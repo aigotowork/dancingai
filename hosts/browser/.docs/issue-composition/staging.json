@@ -1,0 +1,25 @@
+{
+  "directory": "/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/toto-browser-issues-ayj34k1f",
+  "source": "/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/mako-workbench-authoring-r0qnuqpz",
+  "closed": true,
+  "linkAudit": {
+    "external": [],
+    "broken": []
+  },
+  "removed": true,
+  "releasedConsumer": "bela #13854: independent finite clone complete",
+  "cleanup": {
+    "runtimeRunDirectoriesAbsent": true,
+    "runningTaskProcesses": false,
+    "transientFilesRemoved": [
+      "/tmp/toto-browser-issues-workspace-build.log",
+      "/tmp/toto-browser-issues-build.log",
+      "/tmp/toto-browser-issues-tests.log",
+      "/tmp/toto-browser-issues-console.log",
+      "/tmp/toto-browser-issues-declarations.log",
+      "/tmp/toto-browser-issues-capture.py"
+    ],
+    "preservedCaptures": "inputs.json",
+    "sharedAndHistoricalOutputsTouched": false
+  }
+}

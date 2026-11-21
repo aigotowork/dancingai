@@ -1,0 +1,1535 @@
+{
+  "status": "pass",
+  "chrome": "153.0.8010.53",
+  "node": "v24.21.0",
+  "extensionId": "fdmdilokaojlljgojgfgnfaaobbdaofo",
+  "binding": {
+    "contentDocumentId": "85715f7f-eb84-4225-86a1-48e2c5926b27",
+    "contentGeneration": 1,
+    "chromeDocumentId": "C34C0DFED67608B424539A9B6D8E1250",
+    "runtimeSessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+    "projectId": "Browser Inspection fixture"
+  },
+  "nextBinding": {
+    "contentDocumentId": "4d7bade0-5cb2-45ad-a1a5-db9e69323086",
+    "contentGeneration": 1,
+    "chromeDocumentId": "069227697921B1831EAE440909361A34",
+    "runtimeSessionId": "session_90508cd5c61844409889d9a519b2df56",
+    "projectId": "Browser Inspection fixture"
+  },
+  "initial": {
+    "type": "dancingai.sidepanel.targets.result",
+    "requestId": "efc90ce1-3144-4ca2-ae12-df2a7fd07f88",
+    "action": "snapshot",
+    "state": {
+      "registry": {
+        "workerInstanceId": "c6047e5b-e690-4bf3-9cd5-8dcf6742aa1e",
+        "registryRevision": 3,
+        "selectionRevision": 1,
+        "selectedTargetId": "d8eb34f4-d96f-4232-85e5-b8c2d908d6f7:1",
+        "targets": [
+          {
+            "targetId": "d8eb34f4-d96f-4232-85e5-b8c2d908d6f7:1",
+            "tabId": 1761396391,
+            "windowId": 1761396389,
+            "approvedOrigin": "http://127.0.0.1:61405",
+            "approvedProjectId": "Browser Inspection fixture",
+            "observedOrigin": "http://127.0.0.1:61405",
+            "policy": "pinned",
+            "revision": 1,
+            "state": {
+              "status": "ready"
+            },
+            "binding": {
+              "contentDocumentId": "85715f7f-eb84-4225-86a1-48e2c5926b27",
+              "contentGeneration": 1,
+              "chromeDocumentId": "C34C0DFED67608B424539A9B6D8E1250",
+              "runtimeSessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+              "projectId": "Browser Inspection fixture"
+            },
+            "recovery": {
+              "pending": false,
+              "lastError": null
+            }
+          }
+        ]
+      },
+      "view": {
+        "ref": {
+          "workerInstanceId": "c6047e5b-e690-4bf3-9cd5-8dcf6742aa1e",
+          "targetId": "d8eb34f4-d96f-4232-85e5-b8c2d908d6f7:1",
+          "targetRevision": 1,
+          "selectionRevision": 1
+        },
+        "snapshot": {
+          "readiness": {
+            "state": "found",
+            "value": {
+              "state": "found",
+              "tabUrl": "http://127.0.0.1:61405",
+              "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+              "reason": "runtime-ready"
+            }
+          },
+          "sessions": {
+            "state": "found",
+            "value": [
+              {
+                "id": "session_0720a6d7a2ed402dbf1828fffe38601e",
+                "label": "Browser Inspection fixture",
+                "connected": true
+              }
+            ]
+          },
+          "issues": {
+            "state": "empty",
+            "value": []
+          },
+          "components": {
+            "state": "found",
+            "value": [
+              {
+                "id": "component_2dfb2eaa2c3c4fd69ce6c4ae71c85423",
+                "useSiteId": "dus_9db1e8e20fb5a88a097cd209ddcea53e",
+                "displayName": "InspectionSample",
+                "childCount": 1,
+                "flags": {}
+              }
+            ]
+          },
+          "audit": {
+            "state": "unavailable",
+            "reason": "audit-not-requested"
+          },
+          "reviewEnabled": false,
+          "captureEnabled": true,
+          "protocol": {
+            "available": false,
+            "methods": []
+          },
+          "readAt": 1790570351077,
+          "componentReading": {
+            "session": {
+              "id": "session_0720a6d7a2ed402dbf1828fffe38601e",
+              "projectId": "Browser Inspection fixture",
+              "appName": "Browser Inspection fixture",
+              "connectedAt": 1790570350483,
+              "route": "/",
+              "url": "http://127.0.0.1:61405/"
+            },
+            "runtime": {
+              "protocolVersion": 5,
+              "appName": "Browser Inspection fixture",
+              "componentCount": 2,
+              "capabilities": [
+                "runtime-info",
+                "component-index",
+                "adapters",
+                "component-operations",
+                "detect_review_anomalies",
+                "get_audit_run",
+                "get_review_context",
+                "hook-state",
+                "interaction-control",
+                "overlay-inspect",
+                "promote_issue",
+                "prove_runtime_document",
+                "review-issue-capture-plan",
+                "review-issues",
+                "run_component_audit",
+                "style-attribution",
+                "timeline",
+                "visual-anomalies",
+                "visual-comparison",
+                "visual-context"
+              ],
+              "route": "/",
+              "url": "http://127.0.0.1:61405/"
+            },
+            "page": {
+              "components": [
+                {
+                  "id": "component_2dfb2eaa2c3c4fd69ce6c4ae71c85423",
+                  "useSiteId": "dus_9db1e8e20fb5a88a097cd209ddcea53e",
+                  "displayName": "InspectionSample",
+                  "childCount": 1,
+                  "flags": {},
+                  "lastSeenAt": 1790570350836,
+                  "source": {
+                    "file": "src/main.tsx",
+                    "line": 28,
+                    "column": 52
+                  }
+                }
+              ],
+              "capturedAt": 1790570350836,
+              "truncated": false
+            }
+          },
+          "componentsCapturedAt": 1790570350836
+        }
+      }
+    }
+  },
+  "checks": [
+    "Actual built MV3 explicit registration and exact Chrome/Content/Runtime binding; shared roots/children/source and explicit named state",
+    "Real named state 7 → 8 only on explicit read; source/back collects nothing; 360px return focus and no overflow",
+    "Other tab/focus cannot select or read; explicit registration selects separate Runtime/Document and state7; prior selected ref refused: target-not-selected",
+    "Real page reload withdraws component/source/state; focus/ready observation does not replay; original Document ref refused: target-changed; explicit rebind obtains changed Chrome Document",
+    "Explicit disconnect withdraws borrowed evidence; prior ref refused: worker-restarted; reconnect does not register/select/read",
+    "Actual Chrome Worker stop/restart empties authority and UI; old Worker ref refused: worker-restarted without evidence RPC",
+    "Actual Panel pagehide/close disposes shared reader while real business page remains usable"
+  ],
+  "errors": [],
+  "hashes": {
+    "extension/assets/sidepanel-CwPtv4jQ.css": "da2cd2300f13c8eee5ca409c56d6d4295bafbf658559cd1cd08bac259bf95910",
+    "extension/chunks/contract-DFMFEcwW.js": "720641e21c95a8de1c94e38337583b5cac4c3f3bca9241a245205bf739d56143",
+    "extension/chunks/inspection-BKY-3jRp.js": "651a5a6fc95fbe65c1acb76268f584801c9f0add66ab26900ddd8a7ff2eef992",
+    "extension/chunks/projections-CJFX3isZ.js": "2224ca7e3d7fd4ce3a2aa8debb5d7d5759ba12e8fdec9078e25f8a85fef90451",
+    "extension/content.js": "77d76fa05e810043d47e73aaf83aa65d87a1de4108168fb7ee2cd19be7bc1740",
+    "extension/feedback-capture.js": "f7da8c1eeaec10e042229cef846c7c57345b32a8dcd4a68e8d069bec28af61f0",
+    "extension/manifest.json": "f7bd33b1c58087a87b874bc370959c9c9811cc0ff96c7fdd9b5ec237655a1464",
+    "extension/service-worker.js": "8cfdf76ccea1fbe2de5d14513ae98e6eeaa59c9df50e4a032598ae979d62bb09",
+    "extension/sidepanel/index.html": "211851cb45422fe491e6855e798368d20b3966e46b4b048d32c34e8a54fa2b1f",
+    "extension/sidepanel.js": "592a5e0ae502bd7416b966037e7adc9d8bdf2a607d88775431bef390e19b5060"
+  },
+  "runtimeRequests": [
+    {
+      "id": "forward_597f6e1261bd4b54b5c8d03b0b292792",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "988202159321ef502a03516421359bfa",
+        "issuedAt": 1790570351037
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9998.998083,
+        "expiresAt": 1790570361038
+      }
+    },
+    {
+      "id": "forward_c865ea0064c449608bf70b6a8cc35244",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "7f7e4fde2bd0bda6d06c87b80694fc5d",
+        "issuedAt": 1790570351043
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9998.995625,
+        "expiresAt": 1790570361043
+      }
+    },
+    {
+      "id": "forward_5ba89eaced004d0c81464300a6407bb3",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.981834,
+        "expiresAt": 1790570361047
+      }
+    },
+    {
+      "id": "forward_834e98a86f8b43dd8ccb890428f55d1b",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "fac0900f5e9633b09a4963d514870f47",
+        "issuedAt": 1790570351059
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.979999000001,
+        "expiresAt": 1790570361060
+      }
+    },
+    {
+      "id": "forward_a86361b3cbac47159bb9436c6bb709b8",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.991999999998,
+        "expiresAt": 1790570361062
+      }
+    },
+    {
+      "id": "forward_91c4d5f0713b4033ba4da7cb164c1cf1",
+      "type": "request",
+      "method": "get_page_snapshot",
+      "params": {
+        "depth": 1,
+        "limit": 50
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.98575,
+        "expiresAt": 1790570361064
+      }
+    },
+    {
+      "id": "forward_efa7f1061eaa432fba032a49658a287a",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "7deba6247c540971e0abb00bdecd0793",
+        "issuedAt": 1790570351068
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.991375,
+        "expiresAt": 1790570361068
+      }
+    },
+    {
+      "id": "forward_7bfc87398be64cbaa8d4d70070831a68",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.994667,
+        "expiresAt": 1790570361070
+      }
+    },
+    {
+      "id": "forward_4f1d73c14740489c8fa077f87cfe26d3",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "7312f26a51f0979f69e25bd304a06fc1",
+        "issuedAt": 1790570351089
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.987626,
+        "expiresAt": 1790570361089
+      }
+    },
+    {
+      "id": "forward_0cbd3f2def594b1c817785ae45df656a",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.993417,
+        "expiresAt": 1790570361093
+      }
+    },
+    {
+      "id": "forward_ea72b74adb6e40058eda4cb0b02e43ce",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "878b9bf8503a12b5de373380520c01c5",
+        "issuedAt": 1790570351098
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.987583,
+        "expiresAt": 1790570361099
+      }
+    },
+    {
+      "id": "forward_9218c4b6a1a341248e961fc2fbf41865",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.994959,
+        "expiresAt": 1790570361100
+      }
+    },
+    {
+      "id": "forward_2550c3cab7934fff9743d981c4c860c5",
+      "type": "request",
+      "method": "get_component_summary",
+      "params": {
+        "componentId": "component_2dfb2eaa2c3c4fd69ce6c4ae71c85423"
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.9825,
+        "expiresAt": 1790570361101
+      }
+    },
+    {
+      "id": "forward_166c845a5e1c463296570bd7cf3ff335",
+      "type": "request",
+      "method": "dive_into_component",
+      "params": {
+        "componentId": "component_2dfb2eaa2c3c4fd69ce6c4ae71c85423",
+        "limit": 50
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.987916999999,
+        "expiresAt": 1790570361103
+      }
+    },
+    {
+      "id": "forward_43a61d898adf4b23a6d12b5afc7a197b",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "ce0fbb449ca551aed1a7c6a60e7b46cc",
+        "issuedAt": 1790570351145
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.9915,
+        "expiresAt": 1790570361146
+      }
+    },
+    {
+      "id": "forward_2ee71d8888014a3db7fef7c4804ce7f5",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.99475,
+        "expiresAt": 1790570361147
+      }
+    },
+    {
+      "id": "forward_69e5580b5f19464bb2bd1ac238041930",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "472b46926e64479c8519bc6d1ac3708e",
+        "issuedAt": 1790570351150
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.991418000001,
+        "expiresAt": 1790570361150
+      }
+    },
+    {
+      "id": "forward_7e7598f339f04b46ad70767aca33df37",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.99425,
+        "expiresAt": 1790570361152
+      }
+    },
+    {
+      "id": "forward_7cbd420eba1840639e75134cf9e06bac",
+      "type": "request",
+      "method": "get_component_summary",
+      "params": {
+        "componentId": "component_f7f88d19333542d482a47aca08c0a1af"
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.991833,
+        "expiresAt": 1790570361153
+      }
+    },
+    {
+      "id": "forward_d624798f870d451c8bf7c23717eaa2f0",
+      "type": "request",
+      "method": "get_component_source",
+      "params": {
+        "componentId": "component_f7f88d19333542d482a47aca08c0a1af"
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.994667,
+        "expiresAt": 1790570361154
+      }
+    },
+    {
+      "id": "forward_3c28d78af78040159dd84e624bddd41a",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.996125,
+        "expiresAt": 1790570361156
+      }
+    },
+    {
+      "id": "forward_98ae88637b3f4b569f1c8c5549a5fe08",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "27dfd7ad106a6ff0fc75d54a0c81787b",
+        "issuedAt": 1790570351180
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.983208,
+        "expiresAt": 1790570361181
+      }
+    },
+    {
+      "id": "forward_f7e78fb8646d4b28a0cd223228b14927",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.991376,
+        "expiresAt": 1790570361184
+      }
+    },
+    {
+      "id": "forward_34d9946d46734fea878509b22cb31905",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "58c12a8f35f95939311d8d4d6864b6bf",
+        "issuedAt": 1790570351188
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.991625,
+        "expiresAt": 1790570361189
+      }
+    },
+    {
+      "id": "forward_43152d9fa77a42dfa3dc56bff9c4b7ce",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.982915999999,
+        "expiresAt": 1790570361191
+      }
+    },
+    {
+      "id": "forward_e7eb456b3fbd4f7cacd769321cc18ea0",
+      "type": "request",
+      "method": "get_component_summary",
+      "params": {
+        "componentId": "component_f7f88d19333542d482a47aca08c0a1af"
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.99225,
+        "expiresAt": 1790570361193
+      }
+    },
+    {
+      "id": "forward_97c66d2c78e34efaab1151705d47af1b",
+      "type": "request",
+      "method": "get_component_state",
+      "params": {
+        "componentId": "component_f7f88d19333542d482a47aca08c0a1af"
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.994458000001,
+        "expiresAt": 1790570361194
+      }
+    },
+    {
+      "id": "forward_b312ae296a9e44a0b2b87f98197da924",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "1d6276d1435d8b37e3717683e0e343ed",
+        "issuedAt": 1790570351317
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.975665999998,
+        "expiresAt": 1790570361345
+      }
+    },
+    {
+      "id": "forward_89f160ca953a46c99a3fe7308951c209",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.993917,
+        "expiresAt": 1790570361347
+      }
+    },
+    {
+      "id": "forward_7a873c502dae4095bef87cb0ff44719b",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "f46ce272e0eac1f16e3370bf3e6fc9e8",
+        "issuedAt": 1790570351351
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9998.999416999999,
+        "expiresAt": 1790570361351
+      }
+    },
+    {
+      "id": "forward_96e83e13d22049ca9aac896049edf9f5",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.994917,
+        "expiresAt": 1790570361353
+      }
+    },
+    {
+      "id": "forward_48e5965700584a95b0cd7baded15d247",
+      "type": "request",
+      "method": "get_component_summary",
+      "params": {
+        "componentId": "component_f7f88d19333542d482a47aca08c0a1af"
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.993333,
+        "expiresAt": 1790570361354
+      }
+    },
+    {
+      "id": "forward_184076e63fe849deb9bdeb10b6cbeb48",
+      "type": "request",
+      "method": "get_component_source",
+      "params": {
+        "componentId": "component_f7f88d19333542d482a47aca08c0a1af"
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.994999999999,
+        "expiresAt": 1790570361356
+      }
+    },
+    {
+      "id": "forward_f8617d0e29e542a39fd2155946eeac1c",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.996208,
+        "expiresAt": 1790570361357
+      }
+    },
+    {
+      "id": "forward_9ce194958bb442c5b4d46fc18887dcc4",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "2e4ef4894aa1efed40471cd2f11cefd1",
+        "issuedAt": 1790570351360
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.991125,
+        "expiresAt": 1790570361361
+      }
+    },
+    {
+      "id": "forward_be1c927fd88a410287e49ec283c3cd65",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.995084,
+        "expiresAt": 1790570361363
+      }
+    },
+    {
+      "id": "forward_44a9a1263698482c8ff5ee7e4ec28f58",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "677437397c2f907624061e5c4a7c5775",
+        "issuedAt": 1790570351366
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.991998999998,
+        "expiresAt": 1790570361366
+      }
+    },
+    {
+      "id": "forward_54ccfef1d915437fa6e037792da327bd",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.994791,
+        "expiresAt": 1790570361368
+      }
+    },
+    {
+      "id": "forward_636dab7acc7b46aca701bee334877717",
+      "type": "request",
+      "method": "get_component_summary",
+      "params": {
+        "componentId": "component_f7f88d19333542d482a47aca08c0a1af"
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.994167,
+        "expiresAt": 1790570361369
+      }
+    },
+    {
+      "id": "forward_1ca176fc03614ef18a38598d0a0535ab",
+      "type": "request",
+      "method": "get_component_state",
+      "params": {
+        "componentId": "component_f7f88d19333542d482a47aca08c0a1af"
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.996041999999,
+        "expiresAt": 1790570361370
+      }
+    },
+    {
+      "id": "forward_b3853e41b0fd450787d6b98af899f1cf",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "dd90a94a1ff62b9ac958220501349062",
+        "issuedAt": 1790570351690
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.979751,
+        "expiresAt": 1790570361692
+      }
+    },
+    {
+      "id": "forward_9f8246c3a0f547cb9c607d68c776c7f5",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "dd90a94a1ff62b9ac958220501349062",
+        "issuedAt": 1790570351690
+      },
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.993416000001,
+        "expiresAt": 1790570361693
+      }
+    },
+    {
+      "id": "forward_9ed451339e1340e7bd0453c31306baca",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "241d2b547c1aa5ea82533f64fcce9711",
+        "issuedAt": 1790570351696
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.98825,
+        "expiresAt": 1790570361697
+      }
+    },
+    {
+      "id": "forward_de230b77f7ed4b7e84e74a8313529428",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "241d2b547c1aa5ea82533f64fcce9711",
+        "issuedAt": 1790570351696
+      },
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.994625,
+        "expiresAt": 1790570361697
+      }
+    },
+    {
+      "id": "forward_7f3c70de3c624cd4810e3ae421e76054",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.995083000002,
+        "expiresAt": 1790570361699
+      }
+    },
+    {
+      "id": "forward_0d6ee9caad3143768d4af62386412d69",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "c84cc2abbe1c347b10d0d9f615121dc4",
+        "issuedAt": 1790570351702
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.992834,
+        "expiresAt": 1790570361703
+      }
+    },
+    {
+      "id": "forward_bcdcad2fbaf44454948874e9fe154a60",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "c84cc2abbe1c347b10d0d9f615121dc4",
+        "issuedAt": 1790570351702
+      },
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.99525,
+        "expiresAt": 1790570361703
+      }
+    },
+    {
+      "id": "forward_bbdda87153914ab291762b84dd4706fa",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.99425,
+        "expiresAt": 1790570361704
+      }
+    },
+    {
+      "id": "forward_319f04172d0c4e1381419753bd614737",
+      "type": "request",
+      "method": "get_page_snapshot",
+      "params": {
+        "depth": 1,
+        "limit": 50
+      },
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.992916,
+        "expiresAt": 1790570361706
+      }
+    },
+    {
+      "id": "forward_b74edd9955db42ca997e770f180547bd",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "5ac0f07593e1cff378a124fa2a7af40c",
+        "issuedAt": 1790570351710
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.990125,
+        "expiresAt": 1790570361711
+      }
+    },
+    {
+      "id": "forward_b9e9631fde6845a38dc2761f4606573b",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "5ac0f07593e1cff378a124fa2a7af40c",
+        "issuedAt": 1790570351710
+      },
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.993876,
+        "expiresAt": 1790570361712
+      }
+    },
+    {
+      "id": "forward_a90a99d6d3634817ba7f0c3f907e5602",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.991876,
+        "expiresAt": 1790570361713
+      }
+    },
+    {
+      "id": "forward_7fae61124133450eb1780d9f75d9b089",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "eb81c8b63a21b8badf5d609df56fd91f",
+        "issuedAt": 1790570351744
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.992167,
+        "expiresAt": 1790570361745
+      }
+    },
+    {
+      "id": "forward_51da7b9ff9c644ddbccc7158dc6027fe",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "eb81c8b63a21b8badf5d609df56fd91f",
+        "issuedAt": 1790570351744
+      },
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.992,
+        "expiresAt": 1790570361745
+      }
+    },
+    {
+      "id": "forward_fa62c83393dd4afba2fd575cb1909139",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.995832999999,
+        "expiresAt": 1790570361747
+      }
+    },
+    {
+      "id": "forward_dfec50ddaec94f8c839e8f42c167eb12",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "b48e0cee2dd2ca6cfe1885a53eb456ee",
+        "issuedAt": 1790570351750
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.993458,
+        "expiresAt": 1790570361750
+      }
+    },
+    {
+      "id": "forward_0c65338ef96e4286a7d26ce24f143966",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "b48e0cee2dd2ca6cfe1885a53eb456ee",
+        "issuedAt": 1790570351750
+      },
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.994834,
+        "expiresAt": 1790570361751
+      }
+    },
+    {
+      "id": "forward_cc2f24bdce6642258fc0906df0710da4",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.995334,
+        "expiresAt": 1790570361752
+      }
+    },
+    {
+      "id": "forward_2909788d6eca440e8f16e486b102dc04",
+      "type": "request",
+      "method": "get_component_summary",
+      "params": {
+        "componentId": "component_a852811bdb334efc8c0b892a2d539e88"
+      },
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.993625,
+        "expiresAt": 1790570361754
+      }
+    },
+    {
+      "id": "forward_dee66fd271c74897adce7b2a4e2161a2",
+      "type": "request",
+      "method": "dive_into_component",
+      "params": {
+        "componentId": "component_a852811bdb334efc8c0b892a2d539e88",
+        "limit": 50
+      },
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.994167,
+        "expiresAt": 1790570361755
+      }
+    },
+    {
+      "id": "forward_171b0d97db874066b4b85cbbe6f7d255",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "f4d5ce06e6f8ceb7a94356ecc554ad39",
+        "issuedAt": 1790570351797
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.986583,
+        "expiresAt": 1790570361798
+      }
+    },
+    {
+      "id": "forward_886718d696364503b5bbc46b3ce3dcf9",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "f4d5ce06e6f8ceb7a94356ecc554ad39",
+        "issuedAt": 1790570351797
+      },
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.994541999999,
+        "expiresAt": 1790570361799
+      }
+    },
+    {
+      "id": "forward_724b891fffb9418da091001b658c8aca",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.995209,
+        "expiresAt": 1790570361800
+      }
+    },
+    {
+      "id": "forward_875eea5931004efcb592dd0a32f892de",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "cfe4b013e2e47a2d5287f065df9db8e8",
+        "issuedAt": 1790570351804
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.989624,
+        "expiresAt": 1790570361804
+      }
+    },
+    {
+      "id": "forward_42ccc364f3d444fb8143988c9e6dcd27",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "cfe4b013e2e47a2d5287f065df9db8e8",
+        "issuedAt": 1790570351804
+      },
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.994875,
+        "expiresAt": 1790570361805
+      }
+    },
+    {
+      "id": "forward_bbf3e389f3774bc9a7470b92e46b6bd5",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.995665999999,
+        "expiresAt": 1790570361807
+      }
+    },
+    {
+      "id": "forward_4afc5ac65aeb418eaff515c930770e47",
+      "type": "request",
+      "method": "get_component_summary",
+      "params": {
+        "componentId": "component_2c0e301caa834fd686da4a44349f9332"
+      },
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.993666999999,
+        "expiresAt": 1790570361808
+      }
+    },
+    {
+      "id": "forward_c7d3f68da32848439dc97345e97ae313",
+      "type": "request",
+      "method": "get_component_source",
+      "params": {
+        "componentId": "component_2c0e301caa834fd686da4a44349f9332"
+      },
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.994499,
+        "expiresAt": 1790570361810
+      }
+    },
+    {
+      "id": "forward_9397078e0a474f62bd49e740f8e06ee5",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.995917,
+        "expiresAt": 1790570361811
+      }
+    },
+    {
+      "id": "forward_f25696834c914997ae7379fca1792ccb",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "f01db5c13a17d8adbebe902283e9e351",
+        "issuedAt": 1790570351814
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9998.999625,
+        "expiresAt": 1790570361814
+      }
+    },
+    {
+      "id": "forward_5b428b0ea4024e069b3e2e79fd2081a3",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "f01db5c13a17d8adbebe902283e9e351",
+        "issuedAt": 1790570351814
+      },
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.99225,
+        "expiresAt": 1790570361815
+      }
+    },
+    {
+      "id": "forward_73c14c9050e8470ea086ff0a5a14f949",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.995998999999,
+        "expiresAt": 1790570361816
+      }
+    },
+    {
+      "id": "forward_6bbca5c7ad604412b7976189b237477a",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "bea7876f3493965b1bd2a221472f1df7",
+        "issuedAt": 1790570351820
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.974416000001,
+        "expiresAt": 1790570361820
+      }
+    },
+    {
+      "id": "forward_511c5099747a4351bdf700e62f367d29",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "bea7876f3493965b1bd2a221472f1df7",
+        "issuedAt": 1790570351820
+      },
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.996083,
+        "expiresAt": 1790570361821
+      }
+    },
+    {
+      "id": "forward_e273e2da8ed744e99550cc43483d0f1e",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.995583,
+        "expiresAt": 1790570361822
+      }
+    },
+    {
+      "id": "forward_202528af100d48618567ed3a6ec04c25",
+      "type": "request",
+      "method": "get_component_summary",
+      "params": {
+        "componentId": "component_2c0e301caa834fd686da4a44349f9332"
+      },
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.991124999999,
+        "expiresAt": 1790570361824
+      }
+    },
+    {
+      "id": "forward_1f7f6fe4b02a4b5d91796996a390ab74",
+      "type": "request",
+      "method": "get_component_state",
+      "params": {
+        "componentId": "component_2c0e301caa834fd686da4a44349f9332"
+      },
+      "sessionId": "session_d978dd1d5cad4b51bfb6f0aa50dc3501",
+      "budget": {
+        "timeoutMs": 9999.994,
+        "expiresAt": 1790570361825
+      }
+    },
+    {
+      "id": "forward_2735844527054b69a91c12439362e4ae",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "8d6c5365007fdfaa6f2559d2663f1378",
+        "issuedAt": 1790570351886
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.949249,
+        "expiresAt": 1790570361892
+      }
+    },
+    {
+      "id": "forward_8c35025becf94d698da725df3ad84baa",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "8d6c5365007fdfaa6f2559d2663f1378",
+        "issuedAt": 1790570351886
+      },
+      "sessionId": "session_90508cd5c61844409889d9a519b2df56",
+      "budget": {
+        "timeoutMs": 9999.992584,
+        "expiresAt": 1790570361893
+      }
+    },
+    {
+      "id": "forward_3ef231059db84a4db1f1bfee6635bb4a",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "a3a2d96434219ad7ccfef784a42d2aef",
+        "issuedAt": 1790570351951
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.989749,
+        "expiresAt": 1790570361952
+      }
+    },
+    {
+      "id": "forward_0e5143bb47334c2db4b59cf6415988f5",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "a3a2d96434219ad7ccfef784a42d2aef",
+        "issuedAt": 1790570351951
+      },
+      "sessionId": "session_90508cd5c61844409889d9a519b2df56",
+      "budget": {
+        "timeoutMs": 9999.991042000001,
+        "expiresAt": 1790570361952
+      }
+    },
+    {
+      "id": "forward_2aedcfe750974bd8b64f43e367544e8e",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "87741d22137f898f3029795f9a50a569",
+        "issuedAt": 1790570351955
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.992792,
+        "expiresAt": 1790570361956
+      }
+    },
+    {
+      "id": "forward_0b8135ad94284cb2a482957ef1df9459",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "87741d22137f898f3029795f9a50a569",
+        "issuedAt": 1790570351955
+      },
+      "sessionId": "session_90508cd5c61844409889d9a519b2df56",
+      "budget": {
+        "timeoutMs": 9999.995332999999,
+        "expiresAt": 1790570361956
+      }
+    },
+    {
+      "id": "forward_b9fefdb9d73d41c5867973c88c664df9",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "92cbc0002cc2df781e42aad7127ff45d",
+        "issuedAt": 1790570351959
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.991374,
+        "expiresAt": 1790570361960
+      }
+    },
+    {
+      "id": "forward_5b82654c137a4327bc725c3e30aedcd5",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "92cbc0002cc2df781e42aad7127ff45d",
+        "issuedAt": 1790570351959
+      },
+      "sessionId": "session_90508cd5c61844409889d9a519b2df56",
+      "budget": {
+        "timeoutMs": 9999.991792,
+        "expiresAt": 1790570361960
+      }
+    },
+    {
+      "id": "forward_a00a54c68db14fc393665557a917c282",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_90508cd5c61844409889d9a519b2df56",
+      "budget": {
+        "timeoutMs": 9999.994,
+        "expiresAt": 1790570361961
+      }
+    },
+    {
+      "id": "forward_61c8b97248ed46feadc98eb83114fb2e",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "98a63a7a33f3b4e34d5a88fd2ad5d04e",
+        "issuedAt": 1790570351964
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.995332999999,
+        "expiresAt": 1790570361965
+      }
+    },
+    {
+      "id": "forward_0bc1218e3ee24ace92eec88832268458",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "98a63a7a33f3b4e34d5a88fd2ad5d04e",
+        "issuedAt": 1790570351964
+      },
+      "sessionId": "session_90508cd5c61844409889d9a519b2df56",
+      "budget": {
+        "timeoutMs": 9999.995,
+        "expiresAt": 1790570361965
+      }
+    },
+    {
+      "id": "forward_ecd48aff7bc2413894f22bd3cad4179c",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_90508cd5c61844409889d9a519b2df56",
+      "budget": {
+        "timeoutMs": 9999.994708999999,
+        "expiresAt": 1790570361967
+      }
+    },
+    {
+      "id": "forward_dd08da91d1f24a2b96117ba720f609a5",
+      "type": "request",
+      "method": "get_page_snapshot",
+      "params": {
+        "depth": 1,
+        "limit": 50
+      },
+      "sessionId": "session_90508cd5c61844409889d9a519b2df56",
+      "budget": {
+        "timeoutMs": 9999.994584,
+        "expiresAt": 1790570361968
+      }
+    },
+    {
+      "id": "forward_67b663ed541f4bad9eaffde5b203d91b",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "ed8a3969de4f41a43803c229e8e5bcac",
+        "issuedAt": 1790570351971
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.99225,
+        "expiresAt": 1790570361972
+      }
+    },
+    {
+      "id": "forward_6c804ad7347a4e7295da644bd8474663",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "ed8a3969de4f41a43803c229e8e5bcac",
+        "issuedAt": 1790570351971
+      },
+      "sessionId": "session_90508cd5c61844409889d9a519b2df56",
+      "budget": {
+        "timeoutMs": 9999.994708,
+        "expiresAt": 1790570361972
+      }
+    },
+    {
+      "id": "forward_f42b62e091ab4573b5000eb1d1c7b4d2",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_90508cd5c61844409889d9a519b2df56",
+      "budget": {
+        "timeoutMs": 9999.994501,
+        "expiresAt": 1790570361974
+      }
+    },
+    {
+      "id": "forward_efc1cee9d9a04944b62198cf4c103864",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "016c7dec3550ba6c63cc2d16b564e806",
+        "issuedAt": 1790570352064
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.988,
+        "expiresAt": 1790570362065
+      }
+    },
+    {
+      "id": "forward_b36d931463254cee9cee9e8df355273d",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "016c7dec3550ba6c63cc2d16b564e806",
+        "issuedAt": 1790570352064
+      },
+      "sessionId": "session_90508cd5c61844409889d9a519b2df56",
+      "budget": {
+        "timeoutMs": 9999.994125000001,
+        "expiresAt": 1790570362065
+      }
+    },
+    {
+      "id": "forward_f0e0bcd36cdc4ef6aed28af3cac2d6de",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "22e10137336cc1fdce180e49f4655bcc",
+        "issuedAt": 1790570352068
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.9915,
+        "expiresAt": 1790570362068
+      }
+    },
+    {
+      "id": "forward_ac2a1d8fb767473d9616b4cffecdfebe",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "22e10137336cc1fdce180e49f4655bcc",
+        "issuedAt": 1790570352068
+      },
+      "sessionId": "session_90508cd5c61844409889d9a519b2df56",
+      "budget": {
+        "timeoutMs": 9999.993542,
+        "expiresAt": 1790570362069
+      }
+    },
+    {
+      "id": "forward_0bd99eac79ec4ba2aad17780c570a01c",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_90508cd5c61844409889d9a519b2df56",
+      "budget": {
+        "timeoutMs": 9999.994917,
+        "expiresAt": 1790570362070
+      }
+    },
+    {
+      "id": "forward_0f1c776c491740a4b430f5bf4978a2f1",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "1c484c09bde973de6504dab8509ee1d6",
+        "issuedAt": 1790570352075
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.990166,
+        "expiresAt": 1790570362075
+      }
+    },
+    {
+      "id": "forward_6e1d68a581e14189894571edccccf9e3",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "1c484c09bde973de6504dab8509ee1d6",
+        "issuedAt": 1790570352075
+      },
+      "sessionId": "session_90508cd5c61844409889d9a519b2df56",
+      "budget": {
+        "timeoutMs": 9999.995542,
+        "expiresAt": 1790570362076
+      }
+    },
+    {
+      "id": "forward_a54b2a717c3b4e05aea333af90c4eb0e",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_90508cd5c61844409889d9a519b2df56",
+      "budget": {
+        "timeoutMs": 9999.996707999999,
+        "expiresAt": 1790570362077
+      }
+    },
+    {
+      "id": "forward_c548830fdbce4cd6b7473712d1917871",
+      "type": "request",
+      "method": "get_page_snapshot",
+      "params": {
+        "depth": 1,
+        "limit": 50
+      },
+      "sessionId": "session_90508cd5c61844409889d9a519b2df56",
+      "budget": {
+        "timeoutMs": 9999.99375,
+        "expiresAt": 1790570362078
+      }
+    },
+    {
+      "id": "forward_204a4bee238845e4aaaab61075b1cbf8",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "9e5ebbf27e5a1e399b16a011d7ec2ee7",
+        "issuedAt": 1790570352081
+      },
+      "sessionId": "session_0720a6d7a2ed402dbf1828fffe38601e",
+      "budget": {
+        "timeoutMs": 9999.992750000001,
+        "expiresAt": 1790570362082
+      }
+    },
+    {
+      "id": "forward_4471924a8d234173a7ab4461d21f8b65",
+      "type": "request",
+      "method": "prove_runtime_document",
+      "params": {
+        "challengeId": "9e5ebbf27e5a1e399b16a011d7ec2ee7",
+        "issuedAt": 1790570352081
+      },
+      "sessionId": "session_90508cd5c61844409889d9a519b2df56",
+      "budget": {
+        "timeoutMs": 9999.995084,
+        "expiresAt": 1790570362082
+      }
+    },
+    {
+      "id": "forward_52a9834a334840a092b0f8cb5023261f",
+      "type": "request",
+      "method": "get_runtime_info",
+      "sessionId": "session_90508cd5c61844409889d9a519b2df56",
+      "budget": {
+        "timeoutMs": 9999.996291,
+        "expiresAt": 1790570362084
+      }
+    }
+  ],
+  "cleanup": {
+    "directory": "/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/toto-browser-reading-BOX9vm",
+    "closed": true,
+    "removed": true
+  }
+}

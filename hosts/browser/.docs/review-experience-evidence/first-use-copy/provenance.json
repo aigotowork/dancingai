@@ -1,0 +1,23 @@
+{
+  "task": "products/.controller/browser-review-experience/tasks/interface.md",
+  "report": "hcom #21741",
+  "prior": "../provenance.json",
+  "sourceChanges": {
+    "apps/browser/src/local/view.ts": "24867d4a64d97d2ed02d1f30b15ab083883509ad054b2b2a7e94fc7a8b677c3f"
+  },
+  "artifacts": {
+    "apps/browser/dist-local-project/assets/sidepanel-Bfo6PQ0E.css": "4536ebdaabb1cc1a01c739a1cb09f125576bca96ddae53a63352b5143361edc8",
+    "apps/browser/dist-local-project/chunks/contracts-DUEJednw.js": "ce7c48a771e7c4e7e11aa5b58d96ade2a54c308c198abb5f8b9a2ea67dde02ed",
+    "apps/browser/dist-local-project/chunks/inspection-BBP-WbYD.js": "1a11a0b6e664982560aa167fa7c4b34a4ec223e930c001c88510f16fcafd2f15",
+    "apps/browser/dist-local-project/chunks/projections-CEtr8KNe.js": "1a640b9cc4b0b8093c02a7272fe6dbabbb803f11a680d629df82d1d36b059917",
+    "apps/browser/dist-local-project/content.js": "729dd83aea031fab72d9b1ebf4a0aebce2bc4371616e6ac211bb73d0fe82174a",
+    "apps/browser/dist-local-project/feedback-capture.js": "f7da8c1eeaec10e042229cef846c7c57345b32a8dcd4a68e8d069bec28af61f0",
+    "apps/browser/dist-local-project/manifest.json": "86cc487d4b0f7a0036171b0dad54ec3c8619cb2a80bf873c86112416f8800925",
+    "apps/browser/dist-local-project/service-worker.js": "37343a53d161c5fe5f1a0f845dbadabcc7eae616447f14a563bbff7c7ff603c8",
+    "apps/browser/dist-local-project/sidepanel/index.html": "a6ee433c1b717ee075dc589e12d6961c0683f43a0def4b38abb45abc34960906",
+    "apps/browser/dist-local-project/sidepanel.js": "acb73c8de18f980f263c05348b919fd5a72e99729d03eb07dea4181444f0a59f"
+  },
+  "bytes": 845577,
+  "checkScope": "Existing local view test, Browser build, actual fresh native Chrome first-use probe. Prior full real journey retained; final product acceptance owned by levi.",
+  "probeSha256": "ecc033bdb95cb5082be81edacd6134cb319ca9ae6d967f2f40db8d2f873a4d4b"
+}

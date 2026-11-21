@@ -1,0 +1,77 @@
+{
+  "originalHashes": "original-source.json",
+  "dispositions": {
+    "src/sidepanel/workflow-view.tsx": {
+      "beforeSha256": "6f38265c93e45ebe6603869e7b2c9e0c377a862edb99e990087c6da4dcc5c915",
+      "currentSha256": "3f6a8443ec62aae96849e1029f1b02a43a0b2a8caf681d1098976d34c0fa2119",
+      "unchanged": false
+    },
+    "src/sidepanel/target-session.ts": {
+      "beforeSha256": "47838586061b8a1b1e1dc5b88bbf697d703f9583c31385bb4d8ed46c21c47601",
+      "currentSha256": "47838586061b8a1b1e1dc5b88bbf697d703f9583c31385bb4d8ed46c21c47601",
+      "unchanged": true
+    },
+    "src/sidepanel/app.ts": {
+      "beforeSha256": "7ecc9c7e9029c8c08e0f4492fd31e89f1fae6fcadc45cff57e3a7eecfb93b24d",
+      "currentSha256": "74a961674233fc2fd7361e5d8cdf521670cf1035616ec7f8916e56e8abd5f32e",
+      "unchanged": false
+    },
+    "src/background/worker.ts": {
+      "beforeSha256": "33b6f5025df735e30d5c10c78707b60d684dddf3d8457e0702c0c241aaf27c46",
+      "currentSha256": "9c34cb76c0d25ebc710257b72e14c48b401c3319d1143f8e6b222dce0bee0bc0",
+      "unchanged": false
+    },
+    "src/background/review.ts": {
+      "beforeSha256": "f032a33b0d88679b4db356c5806044e43604bc37fd1a0e81dd2c61a86f45aa6b",
+      "currentSha256": "1dd470176844a134f064350e32d789526d105711312ea0838256cdd595b3ce86",
+      "unchanged": false
+    },
+    "src/background/document-association.ts": {
+      "beforeSha256": "2a67f05669e1bde72c4fc0fcddcc1f7639612f59141b9ad33ee0fba1f7ee75ff",
+      "currentSha256": "2a67f05669e1bde72c4fc0fcddcc1f7639612f59141b9ad33ee0fba1f7ee75ff",
+      "unchanged": true
+    },
+    "src/background/target-registry.ts": {
+      "beforeSha256": "dfa9e5ff73d0f1a136581a5cc1238b80a15b2bfbaafb53857b0bf41fe7fa7794",
+      "currentSha256": "dfa9e5ff73d0f1a136581a5cc1238b80a15b2bfbaafb53857b0bf41fe7fa7794",
+      "unchanged": true
+    },
+    "src/common/workflow-contracts.ts": {
+      "beforeSha256": "6eae5430c5293928cc80ee4f43a4e54b5d5d8c4a62cc8223ad14e0ae33e424f4",
+      "currentSha256": "767d3470822261a28744cf9b99214e88c83c1b1a8e940a675ebf69b202d1ed4e",
+      "unchanged": false
+    },
+    "src/common/workflow-validation.ts": {
+      "beforeSha256": "87febd9c813f189c87779174274637537779e845a4bd9e7ebf612c36df00b847",
+      "currentSha256": "e41497ea30eb4d7eaa77fb96948f1072310a38ce3a11fb783dfc9649397dd375",
+      "unchanged": false
+    },
+    "src/common/contracts.ts": {
+      "beforeSha256": "7acfb3a2ddf392c3a1e507127b250e92b727cd2a7627e57c4bd65cb7e5177465",
+      "currentSha256": "cbbc894f9c86697a8ee06b7e5128801100c8766b38f6b2417b10ed8d5dbc4251",
+      "unchanged": false
+    },
+    "src/common/validation.ts": {
+      "beforeSha256": "f2afaae695c1aad0f52df27ba0d3827a7503a32acffa9a8c1e0aebc6fb869081",
+      "currentSha256": "7d2edbb89b105214a01abb9ba2fa8021c38395946b227aa601e1bf459d26d47e",
+      "unchanged": false
+    },
+    "package.json": {
+      "beforeSha256": "2ae57eef86f215315a0172dd3c16bc67cd0cd0010fa9ce1650529e2165047f22",
+      "currentSha256": "5c89fd3dbf77502d5c71a0470044dd0d9276151d6044b3a527fa243e5ccbf008",
+      "unchanged": false
+    }
+  },
+  "retiredHostResponsibilities": [
+    "workflow-view component child result arrays",
+    "workflow-view canonical named-state result cache",
+    "private direct children/state read dispatch in workflow-view"
+  ],
+  "remainingHostResponsibilities": [
+    "navigation component selection/display",
+    "saved Issue/capture/mutation workflows",
+    "exact Chrome/Worker/Document authority",
+    "canonical startup snapshot and finite five-action transport adapter"
+  ],
+  "oldExtensionSourceExists": false
+}

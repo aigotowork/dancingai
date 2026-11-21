@@ -1,0 +1,11 @@
+{
+  "id": "xsaas-unified",
+  "name": "Xsaas",
+  "reviewLabel": "Development review",
+  "serverOrigin": "https://inspection.example.test",
+  "developers": [
+    {"id": "app", "principalId": "xsaas-app", "origin": "http://127.0.0.1:3000"},
+    {"id": "workbench", "principalId": "xsaas-workbench", "origin": "https://inspection.example.test"},
+    {"id": "central-editor", "principalId": "xsaas-central-editor", "origin": "https://inspection.example.test"}
+  ]
+}

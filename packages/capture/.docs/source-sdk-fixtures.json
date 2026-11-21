@@ -1,0 +1,1123 @@
+{
+  "fixtureFormat": "sources-d007-expected-traces/v1",
+  "authority": "Synthetic design inputs and expected traces; not a public Core/SDK DTO and not runtime execution evidence.",
+  "decision": "../../../.docs/designs/phase-0-interface-issues.md#d-007完整候选明确选择与安全打开",
+  "derivedFrom": [
+    "../web-sdk/.docs/fixtures.json#WSDK-V01",
+    "../browser/.docs/fixtures/browser-review-fixtures.json#F1",
+    "../vscode/.sketches/fixtures.json#VSC-F04"
+  ],
+  "fieldConvention": "expectedCoreProjection now maps the callable @icomment/core ResolutionCandidate locators/reasons shape from neze handoff #831. Local observation/revision/candidate keys remain separate from canonical IDs until application binding. Host effects remain expected traces only.",
+  "bases": {
+    "dom": {
+      "historical": {
+        "target": {
+          "targetId": "target:dom:original",
+          "resourceId": "resource:pricing",
+          "revisionId": "revision:dom:captured",
+          "kind": "element",
+          "selectors": [
+            {
+              "type": "dom",
+              "css": "[data-review-id=\"purchase\"]"
+            }
+          ],
+          "sourceCapabilities": [
+            "capture.element"
+          ]
+        },
+        "evidenceIds": [
+          "evidence:dom:historical"
+        ],
+        "workflow": "submitted"
+      },
+      "observation": {
+        "observationId": "observation:dom:7",
+        "revisionKey": "local:dom:revision",
+        "candidateKeys": [
+          "local:dom:A",
+          "local:dom:B"
+        ],
+        "validity": {
+          "provider": "sources.browser",
+          "schemaVersion": 1,
+          "scope": {
+            "documentId": "document-7",
+            "sessionId": "browser-session-2",
+            "generation": 7,
+            "hostRevision": "render-7",
+            "resourceAlias": "https://example.test/pricing"
+          }
+        },
+        "hostLocations": {
+          "local:dom:A": {
+            "root": "top-document",
+            "region": "main-panel",
+            "x": 80,
+            "y": 140
+          },
+          "local:dom:B": {
+            "root": "top-document",
+            "region": "sidebar",
+            "x": 520,
+            "y": 140
+          }
+        }
+      },
+      "expectedCoreProjection": {
+        "resolutionId": "resolution:dom:42",
+        "targetId": "target:dom:original",
+        "resolvedRevisionId": "revision:dom:current-7",
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "candidateId": "C1",
+            "label": "主面板 · 购买",
+            "resourceId": "resource:pricing",
+            "revisionId": "revision:dom:current-7",
+            "locators": [
+              {
+                "type": "dom",
+                "role": "button",
+                "textQuote": "购买"
+              },
+              {
+                "type": "text-quote",
+                "exact": "购买",
+                "prefix": "主面板"
+              }
+            ],
+            "reasons": [
+              {
+                "selectorType": "dom",
+                "reason": "supports this complete location"
+              },
+              {
+                "selectorType": "text-quote",
+                "reason": "supports this complete location"
+              }
+            ]
+          },
+          {
+            "candidateId": "C2",
+            "label": "侧栏 · 购买",
+            "resourceId": "resource:pricing",
+            "revisionId": "revision:dom:current-7",
+            "locators": [
+              {
+                "type": "dom",
+                "role": "button",
+                "textQuote": "购买"
+              },
+              {
+                "type": "text-quote",
+                "exact": "购买",
+                "prefix": "侧栏"
+              }
+            ],
+            "reasons": [
+              {
+                "selectorType": "dom",
+                "reason": "supports this complete location"
+              },
+              {
+                "selectorType": "text-quote",
+                "reason": "supports this complete location"
+              }
+            ]
+          }
+        ],
+        "requestedRevisionId": "revision:dom:current-7",
+        "resolvedAt": "2026-09-21T18:00:00.000Z",
+        "resolverSourceId": "source:dom:fixture"
+      },
+      "applicationBinding": {
+        "observationId": "observation:dom:7",
+        "resolutionId": "resolution:dom:42",
+        "revisionBindings": [
+          {
+            "revisionKey": "local:dom:revision",
+            "revisionId": "revision:dom:current-7"
+          }
+        ],
+        "candidateBindings": [
+          {
+            "candidateKey": "local:dom:A",
+            "candidateId": "C1"
+          },
+          {
+            "candidateKey": "local:dom:B",
+            "candidateId": "C2"
+          }
+        ]
+      },
+      "observedRevision": {
+        "revisionId": "revision:dom:current-7",
+        "resourceId": "resource:pricing",
+        "sourceId": "source:dom:fixture",
+        "capturedAt": "2026-09-21T18:00:00.000Z",
+        "identity": {
+          "kind": "web",
+          "url": "https://example.test/pricing",
+          "loadedAt": "2026-09-21T18:00:00.000Z"
+        },
+        "availability": "partial",
+        "gaps": [
+          {
+            "code": "full-revision-unavailable",
+            "severity": "warning",
+            "description": "Synthetic observation fixture records locators; it does not include a complete current page or buffer snapshot.",
+            "canContinue": true
+          }
+        ]
+      }
+    },
+    "editor": {
+      "historical": {
+        "target": {
+          "targetId": "target:editor:original",
+          "resourceId": "resource:repo-file",
+          "revisionId": "revision:buffer:captured",
+          "kind": "text",
+          "selectors": [
+            {
+              "type": "text-quote",
+              "exact": "validate()"
+            }
+          ],
+          "sourceCapabilities": [
+            "capture.text"
+          ]
+        },
+        "evidenceIds": [
+          "evidence:editor:historical"
+        ],
+        "workflow": "submitted"
+      },
+      "observation": {
+        "observationId": "observation:editor:7",
+        "revisionKey": "local:editor:revision",
+        "candidateKeys": [
+          "local:editor:A",
+          "local:editor:B"
+        ],
+        "validity": {
+          "provider": "sources.vscode",
+          "schemaVersion": 1,
+          "scope": {
+            "documentId": "file:src/check.ts",
+            "sessionId": "editor-session-3",
+            "generation": 2,
+            "bufferVersion": 42,
+            "resourceAlias": "repo:src/check.ts"
+          }
+        },
+        "hostLocations": {
+          "local:editor:A": {
+            "relativePath": "src/check.ts",
+            "line": 10,
+            "column": 1
+          },
+          "local:editor:B": {
+            "relativePath": "src/check.ts",
+            "line": 24,
+            "column": 1
+          }
+        }
+      },
+      "expectedCoreProjection": {
+        "resolutionId": "resolution:editor:42",
+        "targetId": "target:editor:original",
+        "resolvedRevisionId": "revision:buffer:42",
+        "status": "ambiguous",
+        "candidates": [
+          {
+            "candidateId": "E1",
+            "label": "validate() · 第 10 行",
+            "resourceId": "resource:repo-file",
+            "revisionId": "revision:buffer:42",
+            "locators": [
+              {
+                "type": "line-range",
+                "startLine": 10,
+                "startColumn": 1,
+                "endLine": 10,
+                "endColumn": 11
+              },
+              {
+                "type": "text-quote",
+                "exact": "validate()",
+                "prefix": "first branch"
+              }
+            ],
+            "reasons": [
+              {
+                "selectorType": "line-range",
+                "reason": "supports this complete location"
+              },
+              {
+                "selectorType": "text-quote",
+                "reason": "supports this complete location"
+              }
+            ]
+          },
+          {
+            "candidateId": "E2",
+            "label": "validate() · 第 24 行",
+            "resourceId": "resource:repo-file",
+            "revisionId": "revision:buffer:42",
+            "locators": [
+              {
+                "type": "line-range",
+                "startLine": 24,
+                "startColumn": 1,
+                "endLine": 24,
+                "endColumn": 11
+              },
+              {
+                "type": "text-quote",
+                "exact": "validate()",
+                "prefix": "second branch"
+              }
+            ],
+            "reasons": [
+              {
+                "selectorType": "line-range",
+                "reason": "supports this complete location"
+              },
+              {
+                "selectorType": "text-quote",
+                "reason": "supports this complete location"
+              }
+            ]
+          }
+        ],
+        "requestedRevisionId": "revision:buffer:42",
+        "resolvedAt": "2026-09-21T18:00:00.000Z",
+        "resolverSourceId": "source:editor:fixture"
+      },
+      "applicationBinding": {
+        "observationId": "observation:editor:7",
+        "resolutionId": "resolution:editor:42",
+        "revisionBindings": [
+          {
+            "revisionKey": "local:editor:revision",
+            "revisionId": "revision:buffer:42"
+          }
+        ],
+        "candidateBindings": [
+          {
+            "candidateKey": "local:editor:A",
+            "candidateId": "E1"
+          },
+          {
+            "candidateKey": "local:editor:B",
+            "candidateId": "E2"
+          }
+        ]
+      },
+      "observedRevision": {
+        "revisionId": "revision:buffer:42",
+        "resourceId": "resource:repo-file",
+        "sourceId": "source:editor:fixture",
+        "capturedAt": "2026-09-21T18:00:00.000Z",
+        "identity": {
+          "kind": "file",
+          "workspaceId": "workspace:fixture",
+          "relativePath": "src/check.ts",
+          "dirtyState": "modified",
+          "contentRef": {
+            "evidenceId": "evidence:buffer-observation",
+            "revisionId": "revision:buffer:42"
+          }
+        },
+        "availability": "partial",
+        "gaps": [
+          {
+            "code": "full-revision-unavailable",
+            "severity": "warning",
+            "description": "Synthetic observation fixture records locators; it does not include a complete current page or buffer snapshot.",
+            "canContinue": true
+          }
+        ]
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "SRC-D007-N01",
+      "base": "dom",
+      "name": "Reordered candidates still open selected C2",
+      "input": {
+        "intent": "candidate",
+        "displayOrder": [
+          "C2",
+          "C1"
+        ],
+        "selection": {
+          "resolutionId": "resolution:dom:42",
+          "candidateId": "C2"
+        },
+        "hasApplicationBinding": true,
+        "currentHost": {
+          "scope": {
+            "documentId": "document-7",
+            "sessionId": "browser-session-2",
+            "generation": 7,
+            "hostRevision": "render-7",
+            "resourceAlias": "https://example.test/pricing"
+          },
+          "canonicalRevisionId": "revision:dom:current-7",
+          "selectedTargetPresent": true
+        }
+      },
+      "expected": {
+        "outcome": "opened",
+        "highlightedCandidateId": "C2",
+        "highlightedLocalCandidateKey": "local:dom:B",
+        "hostEffects": [
+          "focus-selected-location",
+          "highlight-selected-location"
+        ],
+        "historicalStateAfter": {
+          "target": "same-as-base.historical.target",
+          "evidenceIds": "same-as-base.historical.evidenceIds",
+          "workflow": "submitted"
+        },
+        "resolutionStatusAfter": "ambiguous",
+        "fallbackToFirstCandidate": false
+      },
+      "expectedTrace": [
+        {
+          "action": "display",
+          "candidateOrder": [
+            "C2",
+            "C1"
+          ]
+        },
+        {
+          "action": "explicit-selection",
+          "value": {
+            "resolutionId": "resolution:dom:42",
+            "candidateId": "C2"
+          }
+        },
+        {
+          "action": "validate-record-and-binding",
+          "expected": "valid"
+        },
+        {
+          "action": "revalidate-host",
+          "expected": "same-observation"
+        },
+        {
+          "action": "open",
+          "expected": "opened",
+          "highlightedCandidateId": "C2"
+        },
+        {
+          "action": "retain-history",
+          "targetId": "target:dom:original",
+          "targetRevisionId": "revision:dom:captured",
+          "workflow": "submitted"
+        }
+      ]
+    },
+    {
+      "id": "SRC-D007-F01",
+      "base": "dom",
+      "name": "Unknown candidate ID is invalid input",
+      "input": {
+        "intent": "candidate",
+        "displayOrder": [
+          "C2",
+          "C1"
+        ],
+        "selection": {
+          "resolutionId": "resolution:dom:42",
+          "candidateId": "C99"
+        },
+        "hasApplicationBinding": true,
+        "currentHost": {
+          "scope": {
+            "documentId": "document-7",
+            "sessionId": "browser-session-2",
+            "generation": 7,
+            "hostRevision": "render-7",
+            "resourceAlias": "https://example.test/pricing"
+          },
+          "canonicalRevisionId": "revision:dom:current-7",
+          "selectedTargetPresent": true
+        }
+      },
+      "expected": {
+        "outcome": "invalid-input",
+        "highlightedCandidateId": null,
+        "highlightedLocalCandidateKey": null,
+        "hostEffects": [],
+        "historicalStateAfter": {
+          "target": "same-as-base.historical.target",
+          "evidenceIds": "same-as-base.historical.evidenceIds",
+          "workflow": "submitted"
+        },
+        "resolutionStatusAfter": "ambiguous",
+        "fallbackToFirstCandidate": false
+      },
+      "expectedTrace": [
+        {
+          "action": "display",
+          "candidateOrder": [
+            "C2",
+            "C1"
+          ]
+        },
+        {
+          "action": "explicit-selection",
+          "value": {
+            "resolutionId": "resolution:dom:42",
+            "candidateId": "C99"
+          }
+        },
+        {
+          "action": "validate-record-and-binding",
+          "expected": "reject-invalid-input"
+        },
+        {
+          "action": "revalidate-host",
+          "expected": "not-run"
+        },
+        {
+          "action": "open",
+          "expected": "invalid-input",
+          "highlightedCandidateId": null
+        },
+        {
+          "action": "retain-history",
+          "targetId": "target:dom:original",
+          "targetRevisionId": "revision:dom:captured",
+          "workflow": "submitted"
+        }
+      ]
+    },
+    {
+      "id": "SRC-D007-F02",
+      "base": "dom",
+      "name": "Candidate paired with another attempt is invalid input",
+      "input": {
+        "intent": "candidate",
+        "displayOrder": [
+          "C2",
+          "C1"
+        ],
+        "selection": {
+          "resolutionId": "resolution:another-attempt",
+          "candidateId": "C2"
+        },
+        "hasApplicationBinding": true,
+        "currentHost": {
+          "scope": {
+            "documentId": "document-7",
+            "sessionId": "browser-session-2",
+            "generation": 7,
+            "hostRevision": "render-7",
+            "resourceAlias": "https://example.test/pricing"
+          },
+          "canonicalRevisionId": "revision:dom:current-7",
+          "selectedTargetPresent": true
+        }
+      },
+      "expected": {
+        "outcome": "invalid-input",
+        "highlightedCandidateId": null,
+        "highlightedLocalCandidateKey": null,
+        "hostEffects": [],
+        "historicalStateAfter": {
+          "target": "same-as-base.historical.target",
+          "evidenceIds": "same-as-base.historical.evidenceIds",
+          "workflow": "submitted"
+        },
+        "resolutionStatusAfter": "ambiguous",
+        "fallbackToFirstCandidate": false
+      },
+      "expectedTrace": [
+        {
+          "action": "display",
+          "candidateOrder": [
+            "C2",
+            "C1"
+          ]
+        },
+        {
+          "action": "explicit-selection",
+          "value": {
+            "resolutionId": "resolution:another-attempt",
+            "candidateId": "C2"
+          }
+        },
+        {
+          "action": "validate-record-and-binding",
+          "expected": "reject-invalid-input"
+        },
+        {
+          "action": "revalidate-host",
+          "expected": "not-run"
+        },
+        {
+          "action": "open",
+          "expected": "invalid-input",
+          "highlightedCandidateId": null
+        },
+        {
+          "action": "retain-history",
+          "targetId": "target:dom:original",
+          "targetRevisionId": "revision:dom:captured",
+          "workflow": "submitted"
+        }
+      ]
+    },
+    {
+      "id": "SRC-D007-F03",
+      "base": "dom",
+      "name": "Changed document expires a once-valid choice",
+      "input": {
+        "intent": "candidate",
+        "displayOrder": [
+          "C2",
+          "C1"
+        ],
+        "selection": {
+          "resolutionId": "resolution:dom:42",
+          "candidateId": "C2"
+        },
+        "hasApplicationBinding": true,
+        "currentHost": {
+          "scope": {
+            "documentId": "document-8",
+            "sessionId": "browser-session-2",
+            "generation": 7,
+            "hostRevision": "render-7",
+            "resourceAlias": "https://example.test/pricing"
+          },
+          "canonicalRevisionId": "revision:dom:current-7",
+          "selectedTargetPresent": true
+        }
+      },
+      "expected": {
+        "outcome": "selection-expired",
+        "highlightedCandidateId": null,
+        "highlightedLocalCandidateKey": null,
+        "hostEffects": [],
+        "historicalStateAfter": {
+          "target": "same-as-base.historical.target",
+          "evidenceIds": "same-as-base.historical.evidenceIds",
+          "workflow": "submitted"
+        },
+        "resolutionStatusAfter": "ambiguous",
+        "fallbackToFirstCandidate": false
+      },
+      "expectedTrace": [
+        {
+          "action": "display",
+          "candidateOrder": [
+            "C2",
+            "C1"
+          ]
+        },
+        {
+          "action": "explicit-selection",
+          "value": {
+            "resolutionId": "resolution:dom:42",
+            "candidateId": "C2"
+          }
+        },
+        {
+          "action": "validate-record-and-binding",
+          "expected": "valid"
+        },
+        {
+          "action": "revalidate-host",
+          "expected": "expired"
+        },
+        {
+          "action": "open",
+          "expected": "selection-expired",
+          "highlightedCandidateId": null
+        },
+        {
+          "action": "retain-history",
+          "targetId": "target:dom:original",
+          "targetRevisionId": "revision:dom:captured",
+          "workflow": "submitted"
+        }
+      ]
+    },
+    {
+      "id": "SRC-D007-F04",
+      "base": "dom",
+      "name": "Changed generation expires a once-valid choice",
+      "input": {
+        "intent": "candidate",
+        "displayOrder": [
+          "C2",
+          "C1"
+        ],
+        "selection": {
+          "resolutionId": "resolution:dom:42",
+          "candidateId": "C2"
+        },
+        "hasApplicationBinding": true,
+        "currentHost": {
+          "scope": {
+            "documentId": "document-7",
+            "sessionId": "browser-session-2",
+            "generation": 8,
+            "hostRevision": "render-7",
+            "resourceAlias": "https://example.test/pricing"
+          },
+          "canonicalRevisionId": "revision:dom:current-7",
+          "selectedTargetPresent": true
+        }
+      },
+      "expected": {
+        "outcome": "selection-expired",
+        "highlightedCandidateId": null,
+        "highlightedLocalCandidateKey": null,
+        "hostEffects": [],
+        "historicalStateAfter": {
+          "target": "same-as-base.historical.target",
+          "evidenceIds": "same-as-base.historical.evidenceIds",
+          "workflow": "submitted"
+        },
+        "resolutionStatusAfter": "ambiguous",
+        "fallbackToFirstCandidate": false
+      },
+      "expectedTrace": [
+        {
+          "action": "display",
+          "candidateOrder": [
+            "C2",
+            "C1"
+          ]
+        },
+        {
+          "action": "explicit-selection",
+          "value": {
+            "resolutionId": "resolution:dom:42",
+            "candidateId": "C2"
+          }
+        },
+        {
+          "action": "validate-record-and-binding",
+          "expected": "valid"
+        },
+        {
+          "action": "revalidate-host",
+          "expected": "expired"
+        },
+        {
+          "action": "open",
+          "expected": "selection-expired",
+          "highlightedCandidateId": null
+        },
+        {
+          "action": "retain-history",
+          "targetId": "target:dom:original",
+          "targetRevisionId": "revision:dom:captured",
+          "workflow": "submitted"
+        }
+      ]
+    },
+    {
+      "id": "SRC-D007-F05",
+      "base": "dom",
+      "name": "Changed revision expires a once-valid choice",
+      "input": {
+        "intent": "candidate",
+        "displayOrder": [
+          "C2",
+          "C1"
+        ],
+        "selection": {
+          "resolutionId": "resolution:dom:42",
+          "candidateId": "C2"
+        },
+        "hasApplicationBinding": true,
+        "currentHost": {
+          "scope": {
+            "documentId": "document-7",
+            "sessionId": "browser-session-2",
+            "generation": 7,
+            "hostRevision": "render-8",
+            "resourceAlias": "https://example.test/pricing"
+          },
+          "canonicalRevisionId": "revision:dom:current-8",
+          "selectedTargetPresent": true
+        }
+      },
+      "expected": {
+        "outcome": "selection-expired",
+        "highlightedCandidateId": null,
+        "highlightedLocalCandidateKey": null,
+        "hostEffects": [],
+        "historicalStateAfter": {
+          "target": "same-as-base.historical.target",
+          "evidenceIds": "same-as-base.historical.evidenceIds",
+          "workflow": "submitted"
+        },
+        "resolutionStatusAfter": "ambiguous",
+        "fallbackToFirstCandidate": false
+      },
+      "expectedTrace": [
+        {
+          "action": "display",
+          "candidateOrder": [
+            "C2",
+            "C1"
+          ]
+        },
+        {
+          "action": "explicit-selection",
+          "value": {
+            "resolutionId": "resolution:dom:42",
+            "candidateId": "C2"
+          }
+        },
+        {
+          "action": "validate-record-and-binding",
+          "expected": "valid"
+        },
+        {
+          "action": "revalidate-host",
+          "expected": "expired"
+        },
+        {
+          "action": "open",
+          "expected": "selection-expired",
+          "highlightedCandidateId": null
+        },
+        {
+          "action": "retain-history",
+          "targetId": "target:dom:original",
+          "targetRevisionId": "revision:dom:captured",
+          "workflow": "submitted"
+        }
+      ]
+    },
+    {
+      "id": "SRC-D007-F06",
+      "base": "dom",
+      "name": "Unmounted selected node cannot fall back to another node",
+      "input": {
+        "intent": "candidate",
+        "displayOrder": [
+          "C2",
+          "C1"
+        ],
+        "selection": {
+          "resolutionId": "resolution:dom:42",
+          "candidateId": "C2"
+        },
+        "hasApplicationBinding": true,
+        "currentHost": {
+          "scope": {
+            "documentId": "document-7",
+            "sessionId": "browser-session-2",
+            "generation": 7,
+            "hostRevision": "render-7",
+            "resourceAlias": "https://example.test/pricing"
+          },
+          "canonicalRevisionId": "revision:dom:current-7",
+          "selectedTargetPresent": false
+        }
+      },
+      "expected": {
+        "outcome": "selection-expired",
+        "highlightedCandidateId": null,
+        "highlightedLocalCandidateKey": null,
+        "hostEffects": [],
+        "historicalStateAfter": {
+          "target": "same-as-base.historical.target",
+          "evidenceIds": "same-as-base.historical.evidenceIds",
+          "workflow": "submitted"
+        },
+        "resolutionStatusAfter": "ambiguous",
+        "fallbackToFirstCandidate": false
+      },
+      "expectedTrace": [
+        {
+          "action": "display",
+          "candidateOrder": [
+            "C2",
+            "C1"
+          ]
+        },
+        {
+          "action": "explicit-selection",
+          "value": {
+            "resolutionId": "resolution:dom:42",
+            "candidateId": "C2"
+          }
+        },
+        {
+          "action": "validate-record-and-binding",
+          "expected": "valid"
+        },
+        {
+          "action": "revalidate-host",
+          "expected": "expired"
+        },
+        {
+          "action": "open",
+          "expected": "selection-expired",
+          "highlightedCandidateId": null
+        },
+        {
+          "action": "retain-history",
+          "targetId": "target:dom:original",
+          "targetRevisionId": "revision:dom:captured",
+          "workflow": "submitted"
+        }
+      ]
+    },
+    {
+      "id": "SRC-D007-N02",
+      "base": "editor",
+      "name": "Non-DOM duplicate text opens selected E2 after reorder",
+      "input": {
+        "intent": "candidate",
+        "displayOrder": [
+          "E2",
+          "E1"
+        ],
+        "selection": {
+          "resolutionId": "resolution:editor:42",
+          "candidateId": "E2"
+        },
+        "hasApplicationBinding": true,
+        "currentHost": {
+          "scope": {
+            "documentId": "file:src/check.ts",
+            "sessionId": "editor-session-3",
+            "generation": 2,
+            "bufferVersion": 42,
+            "resourceAlias": "repo:src/check.ts"
+          },
+          "canonicalRevisionId": "revision:buffer:42",
+          "selectedTargetPresent": true
+        }
+      },
+      "expected": {
+        "outcome": "opened",
+        "highlightedCandidateId": "E2",
+        "highlightedLocalCandidateKey": "local:editor:B",
+        "hostEffects": [
+          "focus-selected-location",
+          "highlight-selected-location"
+        ],
+        "historicalStateAfter": {
+          "target": "same-as-base.historical.target",
+          "evidenceIds": "same-as-base.historical.evidenceIds",
+          "workflow": "submitted"
+        },
+        "resolutionStatusAfter": "ambiguous",
+        "fallbackToFirstCandidate": false
+      },
+      "expectedTrace": [
+        {
+          "action": "display",
+          "candidateOrder": [
+            "E2",
+            "E1"
+          ]
+        },
+        {
+          "action": "explicit-selection",
+          "value": {
+            "resolutionId": "resolution:editor:42",
+            "candidateId": "E2"
+          }
+        },
+        {
+          "action": "validate-record-and-binding",
+          "expected": "valid"
+        },
+        {
+          "action": "revalidate-host",
+          "expected": "same-observation"
+        },
+        {
+          "action": "open",
+          "expected": "opened",
+          "highlightedCandidateId": "E2"
+        },
+        {
+          "action": "retain-history",
+          "targetId": "target:editor:original",
+          "targetRevisionId": "revision:buffer:captured",
+          "workflow": "submitted"
+        }
+      ]
+    },
+    {
+      "id": "SRC-D007-F07",
+      "base": "editor",
+      "name": "Editor buffer version change expires selected E2",
+      "input": {
+        "intent": "candidate",
+        "displayOrder": [
+          "E2",
+          "E1"
+        ],
+        "selection": {
+          "resolutionId": "resolution:editor:42",
+          "candidateId": "E2"
+        },
+        "hasApplicationBinding": true,
+        "currentHost": {
+          "scope": {
+            "documentId": "file:src/check.ts",
+            "sessionId": "editor-session-3",
+            "generation": 2,
+            "bufferVersion": 43,
+            "resourceAlias": "repo:src/check.ts"
+          },
+          "canonicalRevisionId": "revision:buffer:43",
+          "selectedTargetPresent": true
+        }
+      },
+      "expected": {
+        "outcome": "selection-expired",
+        "highlightedCandidateId": null,
+        "highlightedLocalCandidateKey": null,
+        "hostEffects": [],
+        "historicalStateAfter": {
+          "target": "same-as-base.historical.target",
+          "evidenceIds": "same-as-base.historical.evidenceIds",
+          "workflow": "submitted"
+        },
+        "resolutionStatusAfter": "ambiguous",
+        "fallbackToFirstCandidate": false
+      },
+      "expectedTrace": [
+        {
+          "action": "display",
+          "candidateOrder": [
+            "E2",
+            "E1"
+          ]
+        },
+        {
+          "action": "explicit-selection",
+          "value": {
+            "resolutionId": "resolution:editor:42",
+            "candidateId": "E2"
+          }
+        },
+        {
+          "action": "validate-record-and-binding",
+          "expected": "valid"
+        },
+        {
+          "action": "revalidate-host",
+          "expected": "expired"
+        },
+        {
+          "action": "open",
+          "expected": "selection-expired",
+          "highlightedCandidateId": null
+        },
+        {
+          "action": "retain-history",
+          "targetId": "target:editor:original",
+          "targetRevisionId": "revision:buffer:captured",
+          "workflow": "submitted"
+        }
+      ]
+    },
+    {
+      "id": "SRC-D007-F08",
+      "base": "dom",
+      "name": "Local observation key cannot impersonate canonical resolution ID",
+      "input": {
+        "intent": "candidate",
+        "displayOrder": [
+          "C2",
+          "C1"
+        ],
+        "selection": {
+          "resolutionId": "observation:dom:7",
+          "candidateId": "C2"
+        },
+        "hasApplicationBinding": false,
+        "currentHost": {
+          "scope": {
+            "documentId": "document-7",
+            "sessionId": "browser-session-2",
+            "generation": 7,
+            "hostRevision": "render-7",
+            "resourceAlias": "https://example.test/pricing"
+          },
+          "canonicalRevisionId": "revision:dom:current-7",
+          "selectedTargetPresent": true
+        }
+      },
+      "expected": {
+        "outcome": "invalid-input",
+        "highlightedCandidateId": null,
+        "highlightedLocalCandidateKey": null,
+        "hostEffects": [],
+        "historicalStateAfter": {
+          "target": "same-as-base.historical.target",
+          "evidenceIds": "same-as-base.historical.evidenceIds",
+          "workflow": "submitted"
+        },
+        "resolutionStatusAfter": "ambiguous",
+        "fallbackToFirstCandidate": false
+      },
+      "expectedTrace": [
+        {
+          "action": "display",
+          "candidateOrder": [
+            "C2",
+            "C1"
+          ]
+        },
+        {
+          "action": "explicit-selection",
+          "value": {
+            "resolutionId": "observation:dom:7",
+            "candidateId": "C2"
+          }
+        },
+        {
+          "action": "validate-record-and-binding",
+          "expected": "reject-invalid-input"
+        },
+        {
+          "action": "revalidate-host",
+          "expected": "not-run"
+        },
+        {
+          "action": "open",
+          "expected": "invalid-input",
+          "highlightedCandidateId": null
+        },
+        {
+          "action": "retain-history",
+          "targetId": "target:dom:original",
+          "targetRevisionId": "revision:dom:captured",
+          "workflow": "submitted"
+        }
+      ]
+    }
+  ],
+  "invariants": [
+    "No top-level matches collection alongside candidates",
+    "Multiple selector supports are grouped under one complete candidate",
+    "Candidate ID is stable inside one resolution even when display order changes",
+    "Invalid/cross-attempt selection is distinct from expired host observation",
+    "Historical Target, Evidence and annotation workflow never change through Open",
+    "No first-candidate fallback",
+    "Editor validity is checked without DOM assumptions"
+  ]
+}

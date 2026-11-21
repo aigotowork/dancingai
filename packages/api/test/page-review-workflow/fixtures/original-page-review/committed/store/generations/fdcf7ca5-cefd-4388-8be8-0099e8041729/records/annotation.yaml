@@ -1,0 +1,39 @@
+"schemaVersion": 1
+"items":
+  - "projectId": "page-project"
+    "kind": "annotation"
+    "id": "565054f9-248e-4236-abe6-c10bdbc68b1d"
+    "version": 1
+    "value":
+      "annotationId": "565054f9-248e-4236-abe6-c10bdbc68b1d"
+      "projectId": "page-project"
+      "reviewId": "review"
+      "target":
+        "capturedLabel": "Retained Issue issue_681a7834c28a41068c0da9c1f17f8983 revision 1"
+        "kind": "whole-resource"
+        "selectors": []
+        "sourceCapabilities":
+          - "capture.retained-observation"
+        "targetId": "c8f4787a-fb0a-4ed8-9f7e-84851bddfd2b"
+        "resourceId": "348c8162-b1d9-4848-a380-73cb19da31e8"
+        "revisionId": "fbf33d43-10b1-4715-94e3-3162e16bc061"
+      "body":
+        "text": "Please fix the observed layout."
+        "bodyVersionId": "5122b328-442c-4c6f-84ff-bc50cc97a449"
+        "createdAt": "2026-10-10T17:41:11.794Z"
+        "createdBy":
+          "actorId": "reviewer"
+          "kind": "user"
+          "displayName": "Review user"
+      "evidenceIds":
+        - "9b898019-49f4-4b9c-8dd3-a3d426f931d8"
+      "threadId": "4b2c4cf1-7095-42e5-96eb-10d5445af603"
+      "labels": []
+      "workflow": "draft"
+      "locationStatus": "partial"
+      "createdBy":
+        "actorId": "reviewer"
+        "kind": "user"
+        "displayName": "Review user"
+      "createdAt": "2026-10-10T17:41:11.794Z"
+      "version": 1

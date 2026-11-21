@@ -1,0 +1,7 @@
+schema: package
+description: Portable Source SDK contracts and frozen capture facts, with an explicit Node byte-processing entry.
+artifacts:
+  - {kind: contract, path: ./index.ts, description: Public capture/resolve/open contracts and exports without host or persistence ownership.}
+  - {kind: implementation, path: ./node.ts, description: Node UTF-8 bytes and SHA-256 manifests plus the actual Sources package version.}
+  - {kind: implementation, path: ./observation.ts, description: Complete local observation validation and explicit candidate selection without canonical identity allocation.}
+  - {kind: implementation, path: ./text.ts, description: Frozen text selection and evidence budgets plus explicit binding of capture facts to application identities.}

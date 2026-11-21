@@ -1,0 +1,20 @@
+{
+  "icomment.desktop.policy": {
+    "runtimeExecutable": "/ABSOLUTE/PATH/TO/APPROVED/node",
+    "storage": {
+      "receiptRetentionMs": 86400000,
+      "querySnapshotRetentionMs": 600000,
+      "busyTimeoutMs": 5000,
+      "stageRetentionMs": 86400000
+    },
+    "limits": {
+      "maxMetadataBytes": 1048576,
+      "maxBinaryBytes": 8388608,
+      "maxInFlight": 8,
+      "requestTimeoutMs": 15000,
+      "closeTimeoutMs": 10000
+    },
+    "capturePolicy": { "context": "full", "maxInlineBytes": 65536, "maxCaptureBytes": 1048576 },
+    "actions": { "maxEntries": 256 }
+  }
+}

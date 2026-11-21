@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": [],
+    "paths": {}
+  },
+  "include": [
+    "src/index.ts",
+    "src/text.ts",
+    "test/contracts.typecheck.ts",
+    "test/observed-candidate.typecheck.ts",
+    "delivery/index.ts"
+  ]
+}

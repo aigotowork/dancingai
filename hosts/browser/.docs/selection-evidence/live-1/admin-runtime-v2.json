@@ -1,0 +1,8 @@
+{
+  "url": "http://127.0.0.1:5430/orders?dai-p=review",
+  "page": "Skip to Main\nShadcn Admin\nVite + ShadcnUI\nGeneral\nDashboard\nOrders\nTasks\nApps\nChats\n3\nUsers\nSecured by Clerk\nPages\nAuth\nErrors\nOther\nSettings\nHelp Center\nSN\nsatnaing\nsatnaingdev@gmail.com\nLocal demo · Sample data, no backend. Orders edits last until you leave the page; other actions may show previews only.\nToggle Sidebar\nCommerce / Orders\nToggle theme\nOrders\n\nReview recent purchases and prepare the next shipment.\n\nSample orders\n3\nAwaiting shipment\n2\nOrder value\n$112.00\nRecent orders\nOpen an order to review its details. Switching orders discards unsaved edits.\nSearch orders\nOrder / customer\tStatus\tTotal\nORD-1042\nMaya Chen\n\tProcessing\t$48.00\nORD-1043\nNoah Williams\n\tReady to ship\t$36.00\nORD-1044\nAisha Rahman\n\tShipped\t$28.00\nOrder ORD-1042\nMaya Chen · maya@example.com\nEveryday tote · Sand\n$48.00\nFulfilment status\nProcessing\nProcessing\nReady to ship\nShipped\nPacking note\n\nUp to 300 characters. Saved edits last only for this visit; refreshing restores the sample orders. This demo does not send email or create shipments.\n\nSave changes\n\nCommand Palette\n\nSearch for a command to run...\n\n-\nTanStack Router",
+  "tools": "d\ndancingai\n指\n说\n当前关注\nOrders\n\norders.tsx:14\n\n改选对象\n框选区域\n整个页面\n在页面中定位\n↑ 上一级\n↓ 子级\n反馈\n对象详情\n检查\n记录\n回看\n说说你发现了什么\n一起把问题讲清楚\n问题\n建议\n疑问\n反馈正文\n描述现象，也可以粘贴参考图\n0 / 4096\n粘贴图片或\n添加参考图\n附带当前画面\n\n仅组件与可见区域的交集，可能不完整。\n\n将附带：状态、视觉、截图、操作、浏览器、时间线\n写下观察，附上事实\n提交反馈\n退出工具\n━━\n页面内 · v2\n当前页面已就绪",
+  "object": [
+    "Orders"
+  ]
+}

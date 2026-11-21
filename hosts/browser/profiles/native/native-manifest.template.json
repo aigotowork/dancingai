@@ -1,0 +1,7 @@
+{
+  "name": "com.icomment.browser_project",
+  "description": "iComment explicitly configured existing project host",
+  "path": "__ABSOLUTE_OWNED_LAUNCHER__",
+  "type": "stdio",
+  "allowed_origins": ["chrome-extension://knldjmfmopnpolahpmmgbagdohdnhkik/"]
+}

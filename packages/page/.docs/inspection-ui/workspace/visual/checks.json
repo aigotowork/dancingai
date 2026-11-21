@@ -1,0 +1,55 @@
+{
+  "profile": "Node v24.21.0; local FileStorage; no native rebuild",
+  "checks": [
+    {
+      "check": "Independent visual lifetime, partial failure and exact correlation",
+      "source": "test/visual.test.ts",
+      "result": "5 passed"
+    },
+    {
+      "check": "Original selected visual/anomaly/adapter/snapshot/comparison application and state",
+      "source": "apps/inspection-console/test/{application,state}.test.ts",
+      "result": "9 passed; unrelated cases filtered"
+    },
+    {
+      "check": "Borrowed Console readiness replacement plus original standalone presentation/shell",
+      "source": "apps/inspection-console/test/{visual-lifetime,standalone-features,standalone-shell}.test.ts",
+      "result": "16 passed"
+    },
+    {
+      "check": "Workspace strict source compiler",
+      "command": "corepack pnpm --dir v1/dancingai --filter @dancingai/inspection-workspace typecheck",
+      "result": "passed"
+    },
+    {
+      "check": "Public declarations without source aliases or skipped library checks",
+      "command": "corepack pnpm --dir capabilities/inspection/workspace exec tsc -p test/visual-browser/tsconfig.json",
+      "result": "passed"
+    },
+    {
+      "check": "Workspace ESM and declarations",
+      "command": "corepack pnpm --dir v1/dancingai --filter @dancingai/inspection-workspace build",
+      "result": "passed, including corrected visual table styles"
+    },
+    {
+      "check": "Console library/declarations/static asset and unchanged Protocol5 audit",
+      "command": "corepack pnpm --dir v1/dancingai --filter @dancingai/devtools-web build",
+      "result": "passed; subsequent shared Review cutover captured by its owner; exact final browser inputs in browser-result.json"
+    },
+    {
+      "check": "Actual independent public consumer and original Console",
+      "source": "browser-result.json",
+      "result": "passed; five journeys, no browser errors; all resources/capture removed"
+    },
+    {
+      "check": "Source ownership/removal",
+      "source": "extraction-audit.json",
+      "result": "passed"
+    },
+    {
+      "check": "Final Console strict compiler after host command inheritance repair",
+      "command": "corepack pnpm --dir v1/dancingai --filter @dancingai/devtools-web typecheck",
+      "result": "passed; type-only shared Review fix #11512 independently verified"
+    }
+  ]
+}

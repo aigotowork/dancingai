@@ -1,0 +1,21 @@
+{
+  "changeAfterChrome": "API #185901: include originalRequest in Chrome-lost reply/status mutation and session recovery; affected 9 tests, typecheck and build pass",
+  "checks": {
+    "typecheck": true,
+    "fileStateTests": 9,
+    "inspectionTests": 14,
+    "v2Build": true
+  },
+  "candidate": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/apps/browser/dist-v2",
+  "candidateHashes": {
+    "service-worker.js": "b353aae5e82e2bc6d6c8eb29be9abec0667aa8941b9a7aaae9c97e2a2b8b1407",
+    "sidepanel.js": "262670ffde04b4ac0da3191c0217a844d06e09615acebcdb140f5d937980dc66",
+    "feedback-capture.js": "7aec4676d759914439097769c6cc5eefe9a9c15357c69f76360974591b499346",
+    "content.js": "9d0a6328581835d1bdc31f6c4d5f29d1f12dd7bac4d5fc89c3a9a7fc18476090",
+    "manifest.json": "f7a867915572654e9aceb5d0708711c2552132e148f397278dbd6e1741e668e7"
+  },
+  "realChromeRuns": [
+    "accepted/result.json",
+    "visible/result.json"
+  ]
+}

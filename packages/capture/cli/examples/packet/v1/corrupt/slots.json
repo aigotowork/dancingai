@@ -1,0 +1,340 @@
+[
+  {
+    "status": "item",
+    "itemId": "item-annotation-unsaved",
+    "item": {
+      "itemId": "item-annotation-unsaved",
+      "annotation": {
+        "annotationId": "annotation-unsaved",
+        "projectId": "fixture-project",
+        "target": {
+          "targetId": "target-unsaved",
+          "resourceId": "fixture-unsaved-file",
+          "revisionId": "revision-buffer-v2",
+          "kind": "text",
+          "selectors": [
+            {
+              "type": "text-quote",
+              "exact": "const total = 2;"
+            },
+            {
+              "type": "line-range",
+              "startLine": 1,
+              "endLine": 1,
+              "side": "single"
+            }
+          ],
+          "capturedLabel": "Unsaved total",
+          "sourceCapabilities": [
+            "buffer",
+            "text"
+          ]
+        },
+        "body": {
+          "bodyVersionId": "body-unsaved-1",
+          "text": "Keep this change from the unsaved buffer.",
+          "createdAt": "2026-09-22T01:00:00.000Z",
+          "createdBy": {
+            "actorId": "fixture-user",
+            "kind": "user",
+            "displayName": "Fixture author"
+          }
+        },
+        "evidenceIds": [
+          "evidence-unsaved-buffer"
+        ],
+        "threadId": "thread-unsaved",
+        "labels": [],
+        "workflow": "submitted",
+        "locationStatus": "captured",
+        "createdBy": {
+          "actorId": "fixture-user",
+          "kind": "user",
+          "displayName": "Fixture author"
+        },
+        "createdAt": "2026-09-22T01:00:00.000Z",
+        "version": 2,
+        "reviewId": "review-cross-source"
+      },
+      "target": {
+        "targetId": "target-unsaved",
+        "resourceId": "fixture-unsaved-file",
+        "revisionId": "revision-buffer-v2",
+        "kind": "text",
+        "selectors": [
+          {
+            "type": "text-quote",
+            "exact": "const total = 2;"
+          },
+          {
+            "type": "line-range",
+            "startLine": 1,
+            "endLine": 1,
+            "side": "single"
+          }
+        ],
+        "capturedLabel": "Unsaved total",
+        "sourceCapabilities": [
+          "buffer",
+          "text"
+        ]
+      },
+      "thread": [],
+      "evidence": [
+        {
+          "evidenceId": "evidence-unsaved-buffer",
+          "revisionId": "revision-buffer-v2",
+          "role": "primary",
+          "mediaType": "text/typescript",
+          "completeness": "complete",
+          "digest": "sha256:55810060bc57597edb2dd82d08d34c2c3c8486889189c80788f0a0aa06ea7a86"
+        }
+      ]
+    },
+    "gaps": []
+  },
+  {
+    "status": "item",
+    "itemId": "item-annotation-deleted",
+    "item": {
+      "itemId": "item-annotation-deleted",
+      "annotation": {
+        "annotationId": "annotation-deleted",
+        "projectId": "fixture-project",
+        "target": {
+          "targetId": "target-deleted",
+          "resourceId": "fixture-deleted-file",
+          "revisionId": "revision-deleted-base",
+          "kind": "diff",
+          "selectors": [
+            {
+              "type": "path",
+              "path": "src/legacy.ts",
+              "commit": "fixture-base-commit",
+              "side": "base"
+            },
+            {
+              "type": "diff-hunk",
+              "hunk": "@@ -1,2 +0,0 @@\n-export function legacy() {\n-  return 42;\n",
+              "oldRange": {
+                "startLine": 1,
+                "endLine": 2
+              },
+              "oldPath": "src/legacy.ts",
+              "newPath": "/dev/null"
+            },
+            {
+              "type": "line-range",
+              "startLine": 1,
+              "endLine": 2,
+              "side": "base"
+            }
+          ],
+          "capturedLabel": "Deleted legacy implementation",
+          "sourceCapabilities": [
+            "git-diff",
+            "base-side"
+          ]
+        },
+        "body": {
+          "bodyVersionId": "body-deleted-1",
+          "text": "Confirm this removed behavior is no longer required.",
+          "createdAt": "2026-09-22T01:00:00.000Z",
+          "createdBy": {
+            "actorId": "fixture-user",
+            "kind": "user",
+            "displayName": "Fixture author"
+          }
+        },
+        "evidenceIds": [
+          "evidence-deleted-hunk"
+        ],
+        "threadId": "thread-deleted",
+        "labels": [],
+        "workflow": "submitted",
+        "locationStatus": "partial",
+        "createdBy": {
+          "actorId": "fixture-user",
+          "kind": "user",
+          "displayName": "Fixture author"
+        },
+        "createdAt": "2026-09-22T01:00:00.000Z",
+        "version": 2,
+        "reviewId": "review-cross-source"
+      },
+      "target": {
+        "targetId": "target-deleted",
+        "resourceId": "fixture-deleted-file",
+        "revisionId": "revision-deleted-base",
+        "kind": "diff",
+        "selectors": [
+          {
+            "type": "path",
+            "path": "src/legacy.ts",
+            "commit": "fixture-base-commit",
+            "side": "base"
+          },
+          {
+            "type": "diff-hunk",
+            "hunk": "@@ -1,2 +0,0 @@\n-export function legacy() {\n-  return 42;\n",
+            "oldRange": {
+              "startLine": 1,
+              "endLine": 2
+            },
+            "oldPath": "src/legacy.ts",
+            "newPath": "/dev/null"
+          },
+          {
+            "type": "line-range",
+            "startLine": 1,
+            "endLine": 2,
+            "side": "base"
+          }
+        ],
+        "capturedLabel": "Deleted legacy implementation",
+        "sourceCapabilities": [
+          "git-diff",
+          "base-side"
+        ]
+      },
+      "thread": [],
+      "evidence": [
+        {
+          "evidenceId": "evidence-deleted-hunk",
+          "revisionId": "revision-deleted-base",
+          "role": "primary",
+          "mediaType": "text/x-diff",
+          "completeness": "complete"
+        }
+      ]
+    },
+    "gaps": []
+  },
+  {
+    "status": "item",
+    "itemId": "item-annotation-page",
+    "item": {
+      "itemId": "item-annotation-page",
+      "annotation": {
+        "annotationId": "annotation-page",
+        "projectId": "fixture-project",
+        "target": {
+          "targetId": "target-dynamic-row",
+          "resourceId": "fixture-dynamic-page",
+          "revisionId": "revision-dynamic-page",
+          "kind": "element",
+          "selectors": [
+            {
+              "type": "dom",
+              "testId": "order-row",
+              "role": "button",
+              "textQuote": "Review"
+            },
+            {
+              "type": "text-quote",
+              "exact": "Review"
+            },
+            {
+              "type": "rect",
+              "x": 10,
+              "y": 50,
+              "width": 200,
+              "height": 40,
+              "coordinate": "viewport-css-px"
+            }
+          ],
+          "capturedLabel": "Review action in repeated order list",
+          "sourceCapabilities": [
+            "dom",
+            "text",
+            "viewport"
+          ]
+        },
+        "body": {
+          "bodyVersionId": "body-page-1",
+          "text": "The Review action is ambiguous after list reordering.",
+          "createdAt": "2026-09-22T01:00:00.000Z",
+          "createdBy": {
+            "actorId": "fixture-user",
+            "kind": "user",
+            "displayName": "Fixture author"
+          }
+        },
+        "evidenceIds": [
+          "evidence-page-text",
+          "evidence-page-environment",
+          "evidence-missing-screenshot"
+        ],
+        "threadId": "thread-page",
+        "labels": [],
+        "workflow": "submitted",
+        "locationStatus": "partial",
+        "createdBy": {
+          "actorId": "fixture-user",
+          "kind": "user",
+          "displayName": "Fixture author"
+        },
+        "createdAt": "2026-09-22T01:00:00.000Z",
+        "version": 2,
+        "reviewId": "review-cross-source"
+      },
+      "target": {
+        "targetId": "target-dynamic-row",
+        "resourceId": "fixture-dynamic-page",
+        "revisionId": "revision-dynamic-page",
+        "kind": "element",
+        "selectors": [
+          {
+            "type": "dom",
+            "testId": "order-row",
+            "role": "button",
+            "textQuote": "Review"
+          },
+          {
+            "type": "text-quote",
+            "exact": "Review"
+          },
+          {
+            "type": "rect",
+            "x": 10,
+            "y": 50,
+            "width": 200,
+            "height": 40,
+            "coordinate": "viewport-css-px"
+          }
+        ],
+        "capturedLabel": "Review action in repeated order list",
+        "sourceCapabilities": [
+          "dom",
+          "text",
+          "viewport"
+        ]
+      },
+      "thread": [],
+      "evidence": [
+        {
+          "evidenceId": "evidence-page-text",
+          "revisionId": "revision-dynamic-page",
+          "role": "primary",
+          "mediaType": "text/plain",
+          "completeness": "complete"
+        },
+        {
+          "evidenceId": "evidence-page-environment",
+          "revisionId": "revision-dynamic-page",
+          "role": "environment",
+          "mediaType": "application/json",
+          "completeness": "complete"
+        },
+        {
+          "evidenceId": "evidence-missing-screenshot",
+          "revisionId": "revision-dynamic-page",
+          "role": "visual",
+          "mediaType": "image/png",
+          "completeness": "complete"
+        }
+      ]
+    },
+    "gaps": []
+  }
+]

@@ -1,0 +1,868 @@
+{
+  "status": "fail",
+  "candidate": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/apps/browser/dist-v2",
+  "hashes": {
+    "assets/index-CbpLo5Bn.css": "fa6344f828fb630c1bab6ce5d217f10d12585b0adf10b70f71e2cd146324af1f",
+    "assets/panel-CwymIDK3.css": "c69feccd5178e072e89bb0ca57673e947fcd7e2f367aeb09622efde9785297f6",
+    "assets/sidepanel-DTtMyjAC.css": "efc8ba698f7810565e27c22022f01b23778fa8fa76ebad40a1334b6aefbfafd8",
+    "chunks/contracts-Cj4zc8uL.js": "082894fb60acca79958095a2735f6cb674f5c1db7f224f89c0e6c8d6d6beb363",
+    "chunks/contracts-DeHc1rEM.js": "942298372bf668a60c7a314613fb9ead7e9189f087ee86018c43ee384ae85e6c",
+    "chunks/index-B8VzakmB.js": "ee3002fbfb203130a73186313165a216145819d20e6d4ab150becd21ddff23b4",
+    "chunks/index-VSmWS_or.js": "b1519e7d48eddc4375a01c3ca3caf977b003f29b1f34bb3942fa737011d82471",
+    "chunks/panel-Bqnrsm-0.js": "b90576975f1f99472770b6952f11eeb077973a9dab2e4f66e8e690c7a45bc842",
+    "content.js": "86ac12b25411f3ee43a9b68d7b012c11be2a7018e90fb37d145d5c58840d8118",
+    "feedback-capture.js": "08d973ed5d5a063b5544c7c987e40b3e52a91a2b12d13d9c5fdebeadc5f4b2e7",
+    "manifest.json": "f7a867915572654e9aceb5d0708711c2552132e148f397278dbd6e1741e668e7",
+    "service-worker.js": "3c50df0982b20004a57b37da0e66c61ebb82412001f0d0d971477325a18c30b6",
+    "sidepanel/index.html": "6ade4472dc44639df05a8189aa2571eb9eaba32f1cd89c63452fbbfd6af95c7a",
+    "sidepanel.js": "59a3c9177ac0ecc58ceda21a63b030321d9a60049c63620693cf19054f92bf66"
+  },
+  "checks": [
+    "Actual MV3 sidepanel connects disposable project and shows the original Runtime, v2 three-tab workspace and independent tray.",
+    "Opinion scope/status/type navigation remains inside a 320px viewport; project history available separately from Runtime.",
+    "Real Feedback preview, original text/viewport evidence, draft survives tab switches and appears in tray; double click sends exactly one canonical save.",
+    "Saved ordinary feedback is read back from project history through the real Browser API.",
+    "Real component branch and named state read; before/after visual snapshots and canonical comparison report changes or explicit incompatibility without inventing a diff.",
+    "Real component submit operation is discovered from its explicit form, requires confirmation and increments the original fixture exactly once.",
+    "Real Runtime Issue create succeeds with deliberately dropped reply; v2 freezes original draft and confirms original receipt without another create.",
+    "Canonical Inspection Issue resolve and reopen each retain exact original Issue/revision, independently of Feedback workflow."
+  ],
+  "errors": [],
+  "wire": [
+    {
+      "at": 1791256149818,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791256149825,
+      "ok": true
+    },
+    {
+      "at": 1791256149820,
+      "type": "dancingai.connection.request",
+      "action": "snapshot",
+      "end": 1791256149826,
+      "replyType": "dancingai.connection.result"
+    },
+    {
+      "at": 1791256149820,
+      "channel": "harness:local-server/1",
+      "operation": "state",
+      "end": 1791256149827,
+      "ok": true
+    },
+    {
+      "at": 1791256149820,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791256149827,
+      "ok": true
+    },
+    {
+      "at": 1791256149830,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791256149835,
+      "ok": true
+    },
+    {
+      "at": 1791256149840,
+      "channel": "harness:local-server/1",
+      "operation": "connect",
+      "end": 1791256149954,
+      "ok": true
+    },
+    {
+      "at": 1791256149841,
+      "type": "dancingai.sidepanel.targets.request",
+      "action": "snapshot",
+      "end": 1791256149845,
+      "replyType": "dancingai.sidepanel.targets.result"
+    },
+    {
+      "at": 1791256149841,
+      "channel": "harness:page-picker/1",
+      "action": "state",
+      "end": 1791256149846,
+      "ok": true
+    },
+    {
+      "at": 1791256149843,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791256149853,
+      "ok": true
+    },
+    {
+      "at": 1791256149843,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791256149853,
+      "ok": true
+    },
+    {
+      "at": 1791256149845,
+      "type": "dancingai.sidepanel.targets.request",
+      "action": "snapshot",
+      "end": 1791256149852,
+      "replyType": "dancingai.sidepanel.targets.result"
+    },
+    {
+      "at": 1791256149846,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791256149853,
+      "ok": true
+    },
+    {
+      "at": 1791256149850,
+      "channel": "harness:local-server/1",
+      "operation": "state",
+      "end": 1791256149864,
+      "ok": true
+    },
+    {
+      "at": 1791256149853,
+      "type": "dancingai.sidepanel.targets.request",
+      "action": "snapshot",
+      "end": 1791256149864,
+      "replyType": "dancingai.sidepanel.targets.result"
+    },
+    {
+      "at": 1791256149853,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791256149864,
+      "ok": true
+    },
+    {
+      "at": 1791256149883,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791256149885,
+      "ok": true
+    },
+    {
+      "at": 1791256149883,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791256149885,
+      "ok": true
+    },
+    {
+      "at": 1791256149884,
+      "type": "dancingai.sidepanel.targets.request",
+      "action": "snapshot",
+      "end": 1791256149884,
+      "replyType": "dancingai.sidepanel.targets.result"
+    },
+    {
+      "at": 1791256149884,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791256149887,
+      "ok": true
+    },
+    {
+      "at": 1791256149885,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791256149887,
+      "ok": true
+    },
+    {
+      "at": 1791256149886,
+      "type": "dancingai.sidepanel.targets.request",
+      "action": "snapshot",
+      "end": 1791256149893,
+      "replyType": "dancingai.sidepanel.targets.result"
+    },
+    {
+      "at": 1791256149887,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791256149894,
+      "ok": true
+    },
+    {
+      "at": 1791256149906,
+      "type": "dancingai.sidepanel.targets.request",
+      "action": "snapshot",
+      "end": 1791256149907,
+      "replyType": "dancingai.sidepanel.targets.result"
+    },
+    {
+      "at": 1791256149953,
+      "type": "dancingai.sidepanel.targets.request",
+      "action": "snapshot",
+      "end": 1791256149954,
+      "replyType": "dancingai.sidepanel.targets.result"
+    },
+    {
+      "at": 1791256149955,
+      "type": "dancingai.sidepanel.targets.request",
+      "action": "snapshot",
+      "end": 1791256149958,
+      "replyType": "dancingai.sidepanel.targets.result"
+    },
+    {
+      "at": 1791256149972,
+      "channel": "harness:local-server/1",
+      "operation": "state",
+      "end": 1791256149972,
+      "ok": true
+    },
+    {
+      "at": 1791256149976,
+      "channel": "harness:feedback/1",
+      "operation": "capture",
+      "end": 1791256150314,
+      "ok": true
+    },
+    {
+      "at": 1791256149976,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791256149977,
+      "ok": true
+    },
+    {
+      "at": 1791256150041,
+      "channel": "harness:project-comments/1",
+      "end": 1791256150044,
+      "ok": true
+    },
+    {
+      "at": 1791256150043,
+      "channel": "harness:project-comments/1",
+      "end": 1791256150045,
+      "ok": true
+    },
+    {
+      "at": 1791256150045,
+      "channel": "harness:project-comments/1",
+      "end": 1791256150051,
+      "ok": true
+    },
+    {
+      "at": 1791256150309,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791256150310,
+      "ok": true
+    },
+    {
+      "at": 1791256150314,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791256150315,
+      "ok": true
+    },
+    {
+      "at": 1791256150315,
+      "channel": "harness:feedback/1",
+      "operation": "capture",
+      "end": 1791256150361,
+      "ok": true
+    },
+    {
+      "at": 1791256150316,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791256150316,
+      "ok": true
+    },
+    {
+      "at": 1791256150356,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791256150358,
+      "ok": true
+    },
+    {
+      "at": 1791256150361,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791256150363,
+      "ok": true
+    },
+    {
+      "at": 1791256150405,
+      "channel": "harness:feedback/1",
+      "operation": "save",
+      "end": 1791256150441,
+      "ok": true
+    },
+    {
+      "at": 1791256150488,
+      "channel": "harness:project-comments/1",
+      "end": 1791256150490,
+      "ok": true
+    },
+    {
+      "at": 1791256150490,
+      "channel": "harness:project-comments/1",
+      "end": 1791256150493,
+      "ok": true
+    },
+    {
+      "at": 1791256150541,
+      "channel": "harness:project-comments/1",
+      "end": 1791256150542,
+      "ok": true
+    },
+    {
+      "at": 1791256150543,
+      "channel": "harness:project-comments/1",
+      "end": 1791256150545,
+      "ok": true
+    },
+    {
+      "at": 1791256150545,
+      "channel": "harness:project-comments/1",
+      "end": 1791256150547,
+      "ok": true
+    },
+    {
+      "at": 1791256150545,
+      "channel": "harness:project-comments/1",
+      "end": 1791256150549,
+      "ok": true
+    },
+    {
+      "at": 1791256150622,
+      "channel": "harness:project-comments/1",
+      "end": 1791256150626,
+      "ok": true
+    },
+    {
+      "at": 1791256150626,
+      "channel": "harness:project-comments/1",
+      "end": 1791256150627,
+      "ok": true
+    },
+    {
+      "at": 1791256150627,
+      "channel": "harness:project-comments/1",
+      "end": 1791256150629,
+      "ok": true
+    },
+    {
+      "at": 1791256150629,
+      "channel": "harness:project-comments/1",
+      "end": 1791256150631,
+      "ok": true
+    },
+    {
+      "at": 1791256150629,
+      "channel": "harness:project-comments/1",
+      "end": 1791256150633,
+      "ok": true
+    },
+    {
+      "at": 1791256150678,
+      "type": "dancingai.sidepanel.workflow.request",
+      "action": "children",
+      "end": 1791256150694,
+      "replyType": "dancingai.sidepanel.workflow.result"
+    },
+    {
+      "at": 1791256150733,
+      "type": "dancingai.sidepanel.workflow.request",
+      "action": "source",
+      "end": 1791256150751,
+      "replyType": "dancingai.sidepanel.workflow.result"
+    },
+    {
+      "at": 1791256150789,
+      "type": "dancingai.sidepanel.workflow.request",
+      "action": "state",
+      "end": 1791256150814,
+      "replyType": "dancingai.sidepanel.workflow.result",
+      "resultState": {
+        "status": "found",
+        "componentId": "component_e844b0fddfe64ac78c6534cf934400da",
+        "snapshot": {
+          "componentId": "component_e844b0fddfe64ac78c6534cf934400da",
+          "hooks": [
+            {
+              "index": 0,
+              "name": "reviewCount",
+              "kind": "useState",
+              "value": 7,
+              "source": {
+                "file": "src/App.tsx",
+                "line": 6,
+                "column": 40
+              }
+            }
+          ],
+          "capturedAt": 1791256150810
+        },
+        "cacheStatus": "miss",
+        "adapterErrors": []
+      }
+    },
+    {
+      "at": 1791256150887,
+      "type": "dancingai.sidepanel.inspection-feature.request",
+      "command": {
+        "method": "create_visual_snapshot",
+        "params": {
+          "target": {
+            "type": "component",
+            "componentId": "component_e844b0fddfe64ac78c6534cf934400da"
+          },
+          "includeComputedStyle": true,
+          "includeRelations": true,
+          "includeAnomalies": true,
+          "maxBoxes": 32,
+          "maxCssProperties": 24,
+          "maxAnomalies": 16
+        }
+      },
+      "end": 1791256150903,
+      "replyType": "dancingai.sidepanel.inspection-feature.result",
+      "resultStatus": "created"
+    },
+    {
+      "at": 1791256150957,
+      "type": "dancingai.sidepanel.inspection-feature.request",
+      "command": {
+        "method": "create_visual_snapshot",
+        "params": {
+          "target": {
+            "type": "component",
+            "componentId": "component_e844b0fddfe64ac78c6534cf934400da"
+          },
+          "includeComputedStyle": true,
+          "includeRelations": true,
+          "includeAnomalies": true,
+          "maxBoxes": 32,
+          "maxCssProperties": 24,
+          "maxAnomalies": 16
+        }
+      },
+      "end": 1791256151004,
+      "replyType": "dancingai.sidepanel.inspection-feature.result",
+      "resultStatus": "created"
+    },
+    {
+      "at": 1791256151012,
+      "type": "dancingai.sidepanel.inspection-feature.request",
+      "command": {
+        "method": "compare_visual_snapshot",
+        "params": {
+          "beforeSnapshotId": "visual-snapshot_59aed58b226f4fd7b430fe2618ce0633",
+          "afterSnapshotId": "visual-snapshot_8c40929a8bac406e8ed5649bc4247442",
+          "maxChanges": 100
+        }
+      },
+      "end": 1791256151038,
+      "replyType": "dancingai.sidepanel.inspection-feature.result",
+      "resultStatus": "incompatible"
+    },
+    {
+      "at": 1791256151090,
+      "type": "dancingai.sidepanel.inspection-feature.request",
+      "command": {
+        "method": "get_component_operations",
+        "params": {
+          "componentId": "component_e844b0fddfe64ac78c6534cf934400da"
+        }
+      },
+      "end": 1791256151106,
+      "replyType": "dancingai.sidepanel.inspection-feature.result",
+      "resultStatus": "found"
+    },
+    {
+      "at": 1791256151190,
+      "type": "dancingai.sidepanel.inspection-feature.request",
+      "command": {
+        "method": "invoke_component_operation",
+        "params": {
+          "componentId": "component_e844b0fddfe64ac78c6534cf934400da",
+          "operationId": "component_e844b0fddfe64ac78c6534cf934400da:ui:submit",
+          "discoveryRevision": "5:9:0",
+          "args": [],
+          "confirmed": true,
+          "initiator": "human"
+        }
+      },
+      "end": 1791256151222,
+      "replyType": "dancingai.sidepanel.inspection-feature.result",
+      "resultStatus": "succeeded"
+    },
+    {
+      "at": 1791256151224,
+      "type": "dancingai.sidepanel.inspection-feature.request",
+      "command": {
+        "method": "get_recent_operation_traces",
+        "params": {
+          "limit": 20,
+          "componentId": "component_e844b0fddfe64ac78c6534cf934400da"
+        }
+      },
+      "end": 1791256151257,
+      "replyType": "dancingai.sidepanel.inspection-feature.result",
+      "resultStatus": "found"
+    },
+    {
+      "at": 1791256151273,
+      "type": "dancingai.sidepanel.workflow.request",
+      "action": "plan",
+      "end": 1791256151297,
+      "replyType": "dancingai.sidepanel.workflow.result"
+    },
+    {
+      "at": 1791256151333,
+      "type": "dancingai.sidepanel.workflow.request",
+      "action": "create",
+      "end": 1791256151416,
+      "replyType": "dancingai.sidepanel.workflow.result",
+      "resultStatus": "confirmed"
+    },
+    {
+      "at": 1791256151463,
+      "type": "dancingai.sidepanel.workflow.request",
+      "action": "submission",
+      "end": 1791256151475,
+      "replyType": "dancingai.sidepanel.workflow.result",
+      "resultStatus": "confirmed"
+    },
+    {
+      "at": 1791256151477,
+      "channel": "harness:local-server/1",
+      "operation": "screenshot",
+      "end": 1791256151485,
+      "ok": true
+    },
+    {
+      "at": 1791256151564,
+      "type": "dancingai.sidepanel.workflow.request",
+      "action": "issues",
+      "end": 1791256151596,
+      "replyType": "dancingai.sidepanel.workflow.result",
+      "resultStatus": "found"
+    },
+    {
+      "at": 1791256151618,
+      "type": "dancingai.sidepanel.workflow.request",
+      "action": "trace",
+      "end": 1791256151653,
+      "replyType": "dancingai.sidepanel.workflow.result",
+      "resultStatus": "found"
+    },
+    {
+      "at": 1791256151659,
+      "type": "dancingai.sidepanel.workflow.request",
+      "action": "context",
+      "end": 1791256151686,
+      "replyType": "dancingai.sidepanel.workflow.result",
+      "resultStatus": "found"
+    },
+    {
+      "at": 1791256151725,
+      "type": "dancingai.sidepanel.inspection-feature.request",
+      "command": {
+        "method": "resolve_issue",
+        "params": {
+          "issueId": "issue_91533782e7ce4cd9a8350b67d4b0d011",
+          "clientMutationId": "ecce52b3-7051-43f9-bb6f-6bb2d2371b23",
+          "expectedRevision": 1,
+          "action": "resolve"
+        }
+      },
+      "end": 1791256151740,
+      "replyType": "dancingai.sidepanel.inspection-feature.result",
+      "resultStatus": "updated"
+    },
+    {
+      "at": 1791256151742,
+      "type": "dancingai.sidepanel.workflow.request",
+      "action": "trace",
+      "end": 1791256151762,
+      "replyType": "dancingai.sidepanel.workflow.result",
+      "resultStatus": "found"
+    },
+    {
+      "at": 1791256151765,
+      "type": "dancingai.sidepanel.workflow.request",
+      "action": "context",
+      "end": 1791256151787,
+      "replyType": "dancingai.sidepanel.workflow.result",
+      "resultStatus": "found"
+    },
+    {
+      "at": 1791256151794,
+      "type": "dancingai.sidepanel.inspection-feature.request",
+      "command": {
+        "method": "resolve_issue",
+        "params": {
+          "issueId": "issue_91533782e7ce4cd9a8350b67d4b0d011",
+          "clientMutationId": "1fba97ac-71db-41a8-8e78-faab8778db60",
+          "expectedRevision": 2,
+          "action": "reopen"
+        }
+      },
+      "end": 1791256151815,
+      "replyType": "dancingai.sidepanel.inspection-feature.result",
+      "resultStatus": "updated"
+    },
+    {
+      "at": 1791256151816,
+      "type": "dancingai.sidepanel.workflow.request",
+      "action": "trace",
+      "end": 1791256151840,
+      "replyType": "dancingai.sidepanel.workflow.result",
+      "resultStatus": "found"
+    },
+    {
+      "at": 1791256151843,
+      "type": "dancingai.sidepanel.workflow.request",
+      "action": "context",
+      "end": 1791256151874,
+      "replyType": "dancingai.sidepanel.workflow.result",
+      "resultStatus": "found"
+    },
+    {
+      "at": 1791256151852,
+      "channel": "harness:local-server/1",
+      "operation": "screenshot",
+      "end": 1791256151856,
+      "ok": false,
+      "error": "Browser operation could not be completed (409); retain the original project and any pending reference"
+    },
+    {
+      "at": 1791256151913,
+      "channel": "harness:page-picker/1",
+      "action": "start-region",
+      "end": 1791256151934,
+      "ok": true
+    },
+    {
+      "at": 1791256154822,
+      "channel": "harness:local-server/1",
+      "operation": "state",
+      "end": 1791256154823,
+      "ok": true
+    },
+    {
+      "at": 1791256159821,
+      "channel": "harness:local-server/1",
+      "operation": "state",
+      "end": 1791256159822,
+      "ok": true
+    }
+  ],
+  "error": "Error: Sidepanel wait failed: actual canonical region selected; 选择项目\n订单项目\n已连接\n127.0.0.1:51981/\nRuntime 在线\n反馈\n意见\n检查\n反馈对象\n组件\n区域\n整页\n文字\n请在原页面拖动框选区域，按 Esc 取消。\n取消选择\n框选页面中的一个区域\n\n先固定反馈对象，再填写正文和参考图。\n\n开始框选\n读取当前页面\n意见与讨论\n当前页面的已存检查意见与标记\n读取意见\n刷新页面标记\n组件意见：这里需要更清晰的交互反馈。\n\n仅当前读取窗口，最多 20 条；历史与协作讨论请进入意见。\n\n草稿 / 待核对\n暂无",
+  "state": {
+    "ok": true,
+    "state": {
+      "workerInstanceId": "a3493859-7af8-4f9e-b578-cb0c1ac40c35",
+      "revision": 10,
+      "preferences": {
+        "version": 1,
+        "origin": "http://127.0.0.1:51980",
+        "projectId": "091eb7b3-cd84-497e-b9ea-ff6783949341",
+        "reconnect": true
+      },
+      "status": "ready",
+      "directory": {
+        "schemaVersion": "harness.projects/1",
+        "profile": "loopback-multi-project",
+        "instanceId": "721cef9e-2ac3-4dc8-ae34-ae013abd9f79",
+        "projects": [
+          {
+            "projectId": "091eb7b3-cd84-497e-b9ea-ff6783949341",
+            "name": "订单项目",
+            "status": "ready",
+            "instanceId": "5baf5f4d-cec5-4ff6-a331-4ca2b4dc6e1b",
+            "httpPath": "/projects/091eb7b3-cd84-497e-b9ea-ff6783949341/5baf5f4d-cec5-4ff6-a331-4ca2b4dc6e1b",
+            "runtimePath": "/projects/091eb7b3-cd84-497e-b9ea-ff6783949341/5baf5f4d-cec5-4ff6-a331-4ca2b4dc6e1b/runtime",
+            "clientPath": "/projects/091eb7b3-cd84-497e-b9ea-ff6783949341/5baf5f4d-cec5-4ff6-a331-4ca2b4dc6e1b/client",
+            "session": {
+              "schemaVersion": "harness.api/1",
+              "profile": "loopback-single-project",
+              "projectId": "091eb7b3-cd84-497e-b9ea-ff6783949341",
+              "instanceId": "5baf5f4d-cec5-4ff6-a331-4ca2b4dc6e1b",
+              "feedback": {
+                "sessionPath": "/workbench/session"
+              },
+              "inspection": {
+                "sessionsPath": "/api/v1/inspection/sessions",
+                "runtimePath": "/runtime",
+                "clientPath": "/client"
+              },
+              "pageReview": {
+                "sessionPath": "/api/v1/page-review/session"
+              }
+            },
+            "sessions": [
+              {
+                "id": "session_2387c8563640469eb2ac5ae008b5fe3b",
+                "projectId": "091eb7b3-cd84-497e-b9ea-ff6783949341",
+                "appName": "订单项目",
+                "connectedAt": 1791256149673,
+                "route": "/",
+                "url": "http://127.0.0.1:51981/"
+              }
+            ],
+            "pages": [
+              {
+                "session": {
+                  "id": "session_2387c8563640469eb2ac5ae008b5fe3b",
+                  "projectId": "091eb7b3-cd84-497e-b9ea-ff6783949341",
+                  "appName": "订单项目",
+                  "connectedAt": 1791256149673,
+                  "route": "/",
+                  "url": "http://127.0.0.1:51981/"
+                },
+                "presence": {
+                  "route": "/",
+                  "url": "http://127.0.0.1:51981/",
+                  "title": "Browser Inspection fixture",
+                  "capabilities": [
+                    "runtime-info",
+                    "component-index",
+                    "adapters",
+                    "bounded-interaction-control",
+                    "component-at-point",
+                    "component-exploration",
+                    "component-operations",
+                    "detect_review_anomalies",
+                    "get_audit_run",
+                    "get_review_context",
+                    "hook-state",
+                    "interaction-control",
+                    "issue-screenshot",
+                    "overlay-inspect",
+                    "promote_issue",
+                    "prove_runtime_document",
+                    "review-issue-capture-plan",
+                    "review-issues",
+                    "run_component_audit",
+                    "run_page_audit",
+                    "style-attribution",
+                    "timeline",
+                    "visual-anomalies",
+                    "visual-comparison",
+                    "visual-context"
+                  ],
+                  "componentReadiness": "ready"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "project": {
+        "projectId": "091eb7b3-cd84-497e-b9ea-ff6783949341",
+        "name": "订单项目",
+        "status": "ready",
+        "instanceId": "5baf5f4d-cec5-4ff6-a331-4ca2b4dc6e1b",
+        "httpPath": "/projects/091eb7b3-cd84-497e-b9ea-ff6783949341/5baf5f4d-cec5-4ff6-a331-4ca2b4dc6e1b",
+        "runtimePath": "/projects/091eb7b3-cd84-497e-b9ea-ff6783949341/5baf5f4d-cec5-4ff6-a331-4ca2b4dc6e1b/runtime",
+        "clientPath": "/projects/091eb7b3-cd84-497e-b9ea-ff6783949341/5baf5f4d-cec5-4ff6-a331-4ca2b4dc6e1b/client",
+        "session": {
+          "schemaVersion": "harness.api/1",
+          "profile": "loopback-single-project",
+          "projectId": "091eb7b3-cd84-497e-b9ea-ff6783949341",
+          "instanceId": "5baf5f4d-cec5-4ff6-a331-4ca2b4dc6e1b",
+          "feedback": {
+            "sessionPath": "/workbench/session"
+          },
+          "inspection": {
+            "sessionsPath": "/api/v1/inspection/sessions",
+            "runtimePath": "/runtime",
+            "clientPath": "/client"
+          },
+          "pageReview": {
+            "sessionPath": "/api/v1/page-review/session"
+          }
+        },
+        "sessions": [
+          {
+            "id": "session_2387c8563640469eb2ac5ae008b5fe3b",
+            "projectId": "091eb7b3-cd84-497e-b9ea-ff6783949341",
+            "appName": "订单项目",
+            "connectedAt": 1791256149673,
+            "route": "/",
+            "url": "http://127.0.0.1:51981/"
+          }
+        ],
+        "pages": [
+          {
+            "session": {
+              "id": "session_2387c8563640469eb2ac5ae008b5fe3b",
+              "projectId": "091eb7b3-cd84-497e-b9ea-ff6783949341",
+              "appName": "订单项目",
+              "connectedAt": 1791256149673,
+              "route": "/",
+              "url": "http://127.0.0.1:51981/"
+            },
+            "presence": {
+              "route": "/",
+              "url": "http://127.0.0.1:51981/",
+              "title": "Browser Inspection fixture",
+              "capabilities": [
+                "runtime-info",
+                "component-index",
+                "adapters",
+                "bounded-interaction-control",
+                "component-at-point",
+                "component-exploration",
+                "component-operations",
+                "detect_review_anomalies",
+                "get_audit_run",
+                "get_review_context",
+                "hook-state",
+                "interaction-control",
+                "issue-screenshot",
+                "overlay-inspect",
+                "promote_issue",
+                "prove_runtime_document",
+                "review-issue-capture-plan",
+                "review-issues",
+                "run_component_audit",
+                "run_page_audit",
+                "style-attribution",
+                "timeline",
+                "visual-anomalies",
+                "visual-comparison",
+                "visual-context"
+              ],
+              "componentReadiness": "ready"
+            }
+          }
+        ]
+      },
+      "page": {
+        "ref": {
+          "workerInstanceId": "a27d15fc-e665-47e9-b4ac-e901f86c1e7c",
+          "targetId": "f7e401ef-c6e1-4a37-87a2-ee0a52fd19e2:1",
+          "targetRevision": 2,
+          "selectionRevision": 1
+        },
+        "tabId": 497253000,
+        "windowId": 497252998,
+        "origin": "http://127.0.0.1:51981",
+        "binding": {
+          "contentDocumentId": "1aa3cc06-0191-45f4-9b30-d2141466bdb5",
+          "contentGeneration": 1,
+          "chromeDocumentId": "C8AB8A384ABF862327E29A1241517DF2",
+          "runtimeSessionId": "session_2387c8563640469eb2ac5ae008b5fe3b",
+          "projectId": "091eb7b3-cd84-497e-b9ea-ff6783949341"
+        }
+      },
+      "pageStatus": "ready",
+      "notice": null,
+      "failure": null,
+      "pageFailure": null
+    }
+  },
+  "panel": "选择项目\n订单项目\n已连接\n127.0.0.1:51981/\nRuntime 在线\n反馈\n意见\n检查\n反馈对象\n组件\n区域\n整页\n文字\n请在原页面拖动框选区域，按 Esc 取消。\n取消选择\n框选页面中的一个区域\n\n先固定反馈对象，再填写正文和参考图。\n\n开始框选\n读取当前页面\n意见与讨论\n当前页面的已存检查意见与标记\n读取意见\n刷新页面标记\n组件意见：这里需要更清晰的交互反馈。\n\n仅当前读取窗口，最多 20 条；历史与协作讨论请进入意见。\n\n草稿 / 待核对\n暂无",
+  "cleanup": {
+    "closed": true,
+    "removed": true
+  }
+}

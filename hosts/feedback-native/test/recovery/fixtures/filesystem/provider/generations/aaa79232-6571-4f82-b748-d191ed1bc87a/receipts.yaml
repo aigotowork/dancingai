@@ -1,0 +1,77 @@
+"schemaVersion": 1
+"items":
+  - "key": "[\"capture-project\",\"capture-user\",\"initializeProject\",\"9d5b0a1a-9934-44f1-b877-a32c6a6cc3be\"]"
+    "value":
+      "signature": "{\"project\":{\"createdAt\":\"2026-09-22T02:00:00.000Z\",\"createdBy\":{\"actorId\":\"capture-user\",\"kind\":\"user\"},\"members\":[{\"actor\":{\"actorId\":\"capture-user\",\"kind\":\"user\"},\"role\":\"owner\"}],\"name\":\"Capture\",\"projectId\":\"capture-project\",\"resourceIds\":[],\"sourceIds\":[\"capture-source\"]},\"review\":{\"annotationIds\":[],\"createdAt\":\"2026-09-22T02:00:00.000Z\",\"createdBy\":{\"actorId\":\"capture-user\",\"kind\":\"user\"},\"projectId\":\"capture-project\",\"reviewId\":\"capture-review\",\"status\":\"draft\",\"title\":\"Round\",\"version\":1},\"source\":{\"createdAt\":\"2026-09-22T02:00:00.000Z\",\"externalIdentity\":\"workspace-a\",\"label\":\"CLI\",\"profile\":{\"canCaptureFullRevision\":true,\"canResolve\":true,\"evidenceKinds\":[\"inline-text\",\"blob\",\"structured\",\"external\"],\"selectorTypes\":[\"text-quote\",\"text-position\",\"path\",\"line-range\",\"diff-hunk\"],\"sourceType\":\"cli.bundle\",\"targetKinds\":[\"whole-resource\",\"text\",\"diff\"],\"version\":\"cli-profile/1\"},\"projectId\":\"capture-project\",\"sourceId\":\"capture-source\",\"sourceType\":\"cli.bundle\",\"sourceVersion\":\"0.0.0\",\"status\":\"active\"}}"
+      "value":
+        "project":
+          "projectId": "capture-project"
+          "name": "Capture"
+          "members":
+            - "actor":
+                "actorId": "capture-user"
+                "kind": "user"
+              "role": "owner"
+          "sourceIds":
+            - "capture-source"
+          "resourceIds": []
+          "createdBy":
+            "actorId": "capture-user"
+            "kind": "user"
+          "createdAt": "2026-09-22T02:00:00.000Z"
+        "source":
+          "sourceId": "capture-source"
+          "projectId": "capture-project"
+          "sourceType": "cli.bundle"
+          "sourceVersion": "0.0.0"
+          "label": "CLI"
+          "externalIdentity": "workspace-a"
+          "profile":
+            "sourceType": "cli.bundle"
+            "version": "cli-profile/1"
+            "targetKinds":
+              - "whole-resource"
+              - "text"
+              - "diff"
+            "selectorTypes":
+              - "text-quote"
+              - "text-position"
+              - "path"
+              - "line-range"
+              - "diff-hunk"
+            "evidenceKinds":
+              - "inline-text"
+              - "blob"
+              - "structured"
+              - "external"
+            "canResolve": true
+            "canCaptureFullRevision": true
+          "status": "active"
+          "createdAt": "2026-09-22T02:00:00.000Z"
+        "review":
+          "reviewId": "capture-review"
+          "projectId": "capture-project"
+          "title": "Round"
+          "status": "draft"
+          "annotationIds": []
+          "createdAt": "2026-09-22T02:00:00.000Z"
+          "createdBy":
+            "actorId": "capture-user"
+            "kind": "user"
+          "version": 1
+      "retainUntil": "2026-10-11T17:31:27.162Z"
+  - "key": "[\"capture-project\",\"capture-user\",\"createReview\",\"8a3a6e7e-2d88-4802-913f-559c494529b2\"]"
+    "value":
+      "signature": "{\"review\":{\"annotationIds\":[],\"createdAt\":\"2026-09-22T02:00:00.000Z\",\"createdBy\":{\"actorId\":\"capture-user\",\"kind\":\"user\"},\"projectId\":\"capture-project\",\"reviewId\":\"original-readonly-review\",\"status\":\"draft\",\"title\":\"原结果未知的 Review\",\"version\":1}}"
+      "value":
+        "annotationIds": []
+        "createdAt": "2026-09-22T02:00:00.000Z"
+        "createdBy":
+          "actorId": "capture-user"
+          "kind": "user"
+        "projectId": "capture-project"
+        "reviewId": "original-readonly-review"
+        "status": "draft"
+        "title": "原结果未知的 Review"
+        "version": 1
+      "retainUntil": "2026-10-11T17:31:27.284Z"

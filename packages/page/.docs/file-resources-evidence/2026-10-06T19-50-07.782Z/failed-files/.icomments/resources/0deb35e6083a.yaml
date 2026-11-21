@@ -1,0 +1,12 @@
+schema: feedback-resource
+name: screenshot-component
+mediaType: image/png
+byteLength: 12952
+digest: sha256:26b72057fd2a147df64f5b886f61462abade2fc3c26f192a55bb8a9b51a78dc5
+location:
+  file: ../attachments/0deb35e6083a-screenshot-component
+created_at: 2026-10-06T19:50:30.228Z
+source:
+  kind: page-material
+  purpose: evidence
+content: ""

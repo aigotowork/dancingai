@@ -1,0 +1,207 @@
+{
+  "status": "fail",
+  "checks": [
+    "F10/F11 actual image picker creates empty-body c100; automatic screenshot alone remains disabled; user PNG persists through canonical resources with exact original bytes. 320px draft has no horizontal overflow."
+  ],
+  "errors": [],
+  "error": "AssertionError [ERR_ASSERTION]: [aria-label=\"添加文件附件\"]",
+  "panel": "文件反馈\n已连接\n127.0.0.1:53329/\n网页资料\n保存到本地目录\n选择保存根目录\nWorkspace · /private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-resources-u1AYQz/workspace\nOther · /private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-resources-u1AYQz/other\n应用目录\n/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-resources-u1AYQz/workspace/.\n反馈\n意见\n检查\n反馈对象\n组件\n元素\n区域\n整页\n文字\n连接当前页 Runtime\n意见已保存到文件\n.icomments/comments.yaml#comments/c100\n路径基准：/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-resources-u1AYQz/workspace\n\n查看意见与讨论复制给 Agent再提一条\n原页面截图\n查看大图\n实际采集的原页面截图\nPNG · 814 × 1271 px\n草稿 / 待核对\n0 项",
+  "wire": [
+    {
+      "operation": "connect"
+    },
+    {
+      "operation": "select"
+    },
+    {
+      "operation": "capture"
+    },
+    {
+      "operation": "save",
+      "result": {
+        "state": "saved",
+        "address": ".icomments/comments.yaml#comments/c100",
+        "target": ".icomments/page-e7591774-d8b4-418a-bf4d-b539bd169f19.yaml",
+        "materials": [
+          {
+            "name": "observation",
+            "state": "saved",
+            "resource": ".icomments/resources/4c45164d2feb.yaml",
+            "path": ".icomments/attachments/4c45164d2feb-observation",
+            "mediaType": "application/json",
+            "digest": "sha256:0eda79dbbc905925f9c461b3facd3ac78de20752296be2df94ed1c8ddb2038ee",
+            "byteLength": 4790,
+            "importResult": {
+              "ok": true,
+              "value": {
+                "address": ".icomments/resources/4c45164d2feb.yaml",
+                "record": {
+                  "address": ".icomments/resources/4c45164d2feb.yaml",
+                  "content": "",
+                  "metadata": {
+                    "schema": "feedback-resource",
+                    "name": "observation",
+                    "mediaType": "application/json",
+                    "byteLength": 4790,
+                    "digest": "sha256:0eda79dbbc905925f9c461b3facd3ac78de20752296be2df94ed1c8ddb2038ee",
+                    "location": {
+                      "file": "../attachments/4c45164d2feb-observation"
+                    },
+                    "created_at": "2026-10-06T19:51:44.396Z",
+                    "source": {
+                      "kind": "page-material",
+                      "purpose": "evidence"
+                    }
+                  }
+                },
+                "location": {
+                  "kind": "file",
+                  "file": ".icomments/attachments/4c45164d2feb-observation"
+                }
+              },
+              "steps": [
+                {
+                  "kind": "bytes",
+                  "address": ".icomments/attachments/4c45164d2feb-observation",
+                  "effect": "saved"
+                },
+                {
+                  "kind": "resource",
+                  "address": ".icomments/resources/4c45164d2feb.yaml",
+                  "effect": "saved"
+                }
+              ]
+            }
+          },
+          {
+            "name": "feedback-screenshot.png",
+            "state": "saved",
+            "resource": ".icomments/resources/94cc6b46a2d8.yaml",
+            "path": ".icomments/attachments/94cc6b46a2d8-feedback-screenshot.png",
+            "mediaType": "image/png",
+            "digest": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9",
+            "byteLength": 44212,
+            "importResult": {
+              "ok": true,
+              "value": {
+                "address": ".icomments/resources/94cc6b46a2d8.yaml",
+                "record": {
+                  "address": ".icomments/resources/94cc6b46a2d8.yaml",
+                  "content": "",
+                  "metadata": {
+                    "schema": "feedback-resource",
+                    "name": "feedback-screenshot.png",
+                    "mediaType": "image/png",
+                    "byteLength": 44212,
+                    "digest": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9",
+                    "location": {
+                      "file": "../attachments/94cc6b46a2d8-feedback-screenshot.png"
+                    },
+                    "created_at": "2026-10-06T19:51:44.419Z",
+                    "source": {
+                      "kind": "page-material",
+                      "purpose": "evidence"
+                    }
+                  }
+                },
+                "location": {
+                  "kind": "file",
+                  "file": ".icomments/attachments/94cc6b46a2d8-feedback-screenshot.png"
+                }
+              },
+              "steps": [
+                {
+                  "kind": "bytes",
+                  "address": ".icomments/attachments/94cc6b46a2d8-feedback-screenshot.png",
+                  "effect": "saved"
+                },
+                {
+                  "kind": "resource",
+                  "address": ".icomments/resources/94cc6b46a2d8.yaml",
+                  "effect": "saved"
+                }
+              ]
+            }
+          },
+          {
+            "name": "user-reference.png",
+            "state": "saved",
+            "resource": ".icomments/resources/06001fde02cc.yaml",
+            "path": ".icomments/attachments/06001fde02cc-user-reference.png",
+            "mediaType": "image/png",
+            "digest": "sha256:1be4f6dfad6333ada718a3afd694046c03b9e29112235411261956337757bab6",
+            "byteLength": 21918,
+            "importResult": {
+              "ok": true,
+              "value": {
+                "address": ".icomments/resources/06001fde02cc.yaml",
+                "record": {
+                  "address": ".icomments/resources/06001fde02cc.yaml",
+                  "content": "",
+                  "metadata": {
+                    "schema": "feedback-resource",
+                    "name": "user-reference.png",
+                    "mediaType": "image/png",
+                    "byteLength": 21918,
+                    "digest": "sha256:1be4f6dfad6333ada718a3afd694046c03b9e29112235411261956337757bab6",
+                    "location": {
+                      "file": "../attachments/06001fde02cc-user-reference.png"
+                    },
+                    "created_at": "2026-10-06T19:51:44.424Z",
+                    "source": {
+                      "kind": "page-material",
+                      "purpose": "content"
+                    }
+                  }
+                },
+                "location": {
+                  "kind": "file",
+                  "file": ".icomments/attachments/06001fde02cc-user-reference.png"
+                }
+              },
+              "steps": [
+                {
+                  "kind": "bytes",
+                  "address": ".icomments/attachments/06001fde02cc-user-reference.png",
+                  "effect": "saved"
+                },
+                {
+                  "kind": "resource",
+                  "address": ".icomments/resources/06001fde02cc.yaml",
+                  "effect": "saved"
+                }
+              ]
+            }
+          }
+        ],
+        "gaps": [],
+        "recipe": {
+          "address": ".icomments/comments.yaml#comments/c100",
+          "workspace": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-resources-u1AYQz/workspace",
+          "executable": "icomment",
+          "argv": [
+            "file",
+            "get",
+            "--workspace",
+            "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-resources-u1AYQz/workspace",
+            "--format",
+            "text",
+            "--",
+            ".icomments/comments.yaml#comments/c100"
+          ],
+          "command": "icomment file get --workspace '/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-resources-u1AYQz/workspace' --format text -- '.icomments/comments.yaml#comments/c100'"
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "profileAndStageRemoved": true,
+    "chromeClosed": true,
+    "host": {
+      "drained": true,
+      "transportClosed": true,
+      "providersClosed": true,
+      "errors": []
+    }
+  }
+}

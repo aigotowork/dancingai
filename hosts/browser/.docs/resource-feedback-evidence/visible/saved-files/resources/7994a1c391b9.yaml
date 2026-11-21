@@ -1,0 +1,12 @@
+schema: feedback-resource
+name: component
+mediaType: image/webp
+byteLength: 4020
+digest: sha256:3728b806ad8496f40a5c322af810b0a6fe089969646fb3f83db3dd1a0adc4308
+location:
+  file: ../attachments/7994a1c391b9-component
+created_at: 2026-10-06T19:55:14.459Z
+source:
+  kind: page-material
+  purpose: evidence
+content: ""

@@ -1,0 +1,146 @@
+{
+  "binary": {
+    "ok": true,
+    "value": {
+      "address": ".icomments/resources/258e8438ad20.yaml",
+      "record": {
+        "address": ".icomments/resources/258e8438ad20.yaml",
+        "content": "",
+        "metadata": {
+          "schema": "feedback-resource",
+          "name": "agent-report.bin",
+          "mediaType": "application/octet-stream",
+          "byteLength": 7,
+          "digest": "sha256:bfd375cdd2fd4f73124bcbfbb055eb40cdbe6061080a87aae5e5a04034c2294a",
+          "location": {
+            "file": "../attachments/258e8438ad20-agent-report.bin"
+          },
+          "created_at": "2026-10-06T19:51:50.209Z"
+        }
+      },
+      "location": {
+        "kind": "file",
+        "file": ".icomments/attachments/258e8438ad20-agent-report.bin"
+      },
+      "localPath": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/apps/inspection-page/test/.native-page-Imi3Nn/data/.icomments/attachments/258e8438ad20-agent-report.bin"
+    },
+    "steps": [
+      {
+        "kind": "bytes",
+        "address": ".icomments/attachments/258e8438ad20-agent-report.bin",
+        "effect": "saved"
+      },
+      {
+        "kind": "resource",
+        "address": ".icomments/resources/258e8438ad20.yaml",
+        "effect": "saved"
+      }
+    ]
+  },
+  "image": {
+    "ok": true,
+    "value": {
+      "address": ".icomments/resources/936849e970e8.yaml",
+      "record": {
+        "address": ".icomments/resources/936849e970e8.yaml",
+        "content": "",
+        "metadata": {
+          "schema": "feedback-resource",
+          "name": "agent-review.png",
+          "mediaType": "image/png",
+          "byteLength": 7841,
+          "digest": "sha256:211d2d8e532eccd96af9eed119f67956bf8a0ebfb130fac000e2fa22b3d4b99a",
+          "location": {
+            "file": "../attachments/936849e970e8-agent-review.png"
+          },
+          "created_at": "2026-10-06T19:51:50.836Z"
+        }
+      },
+      "location": {
+        "kind": "file",
+        "file": ".icomments/attachments/936849e970e8-agent-review.png"
+      },
+      "localPath": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/apps/inspection-page/test/.native-page-Imi3Nn/data/.icomments/attachments/936849e970e8-agent-review.png"
+    },
+    "steps": [
+      {
+        "kind": "bytes",
+        "address": ".icomments/attachments/936849e970e8-agent-review.png",
+        "effect": "saved"
+      },
+      {
+        "kind": "resource",
+        "address": ".icomments/resources/936849e970e8.yaml",
+        "effect": "saved"
+      }
+    ]
+  },
+  "attached": {
+    "operation": "resource attach",
+    "address": ".icomments/comments.yaml#comments/c100",
+    "resource": ".icomments/resources/258e8438ad20.yaml",
+    "result": {
+      "ok": true,
+      "value": {
+        "address": ".icomments/comments.yaml#comments/c100"
+      }
+    }
+  },
+  "reply": {
+    "steps": [
+      {
+        "operation": "reply",
+        "address": ".icomments/comments.yaml#comments/c100/replies/r1",
+        "result": {
+          "ok": true,
+          "value": {
+            "address": ".icomments/comments.yaml#comments/c100/replies/r1"
+          }
+        }
+      }
+    ]
+  },
+  "exported": {
+    "resource": {
+      "state": "bytes",
+      "resource": {
+        "address": ".icomments/resources/258e8438ad20.yaml",
+        "record": {
+          "address": ".icomments/resources/258e8438ad20.yaml",
+          "metadata": {
+            "schema": "feedback-resource",
+            "name": "agent-report.bin",
+            "mediaType": "application/octet-stream",
+            "byteLength": 7,
+            "digest": "sha256:bfd375cdd2fd4f73124bcbfbb055eb40cdbe6061080a87aae5e5a04034c2294a",
+            "location": {
+              "file": "../attachments/258e8438ad20-agent-report.bin"
+            },
+            "created_at": "2026-10-06T19:51:50.209Z"
+          },
+          "content": ""
+        },
+        "location": {
+          "kind": "file",
+          "file": ".icomments/attachments/258e8438ad20-agent-report.bin"
+        },
+        "localPath": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/apps/inspection-page/test/.native-page-Imi3Nn/data/.icomments/attachments/258e8438ad20-agent-report.bin"
+      },
+      "file": ".icomments/attachments/258e8438ad20-agent-report.bin",
+      "byteLength": 7,
+      "digest": "sha256:bfd375cdd2fd4f73124bcbfbb055eb40cdbe6061080a87aae5e5a04034c2294a",
+      "verification": {
+        "byteLength": true,
+        "digest": true
+      },
+      "localPath": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/apps/inspection-page/test/.native-page-Imi3Nn/data/.icomments/attachments/258e8438ad20-agent-report.bin"
+    },
+    "output": {
+      "ok": true,
+      "value": {
+        "path": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/apps/inspection-page/test/.native-page-Imi3Nn/exported.bin",
+        "byteLength": 7
+      }
+    }
+  }
+}

@@ -1,0 +1,116 @@
+[
+  {
+    "text": "检查",
+    "trusted": false,
+    "path": [
+      "BUTTON",
+      "NAV",
+      "DIV",
+      "MAIN",
+      "BODY",
+      "HTML"
+    ]
+  },
+  {
+    "text": "在页面上点选",
+    "trusted": false,
+    "path": [
+      "BUTTON",
+      "DIV",
+      "DIV",
+      "DIV",
+      "DIV",
+      "DIV",
+      "DIV",
+      "MAIN",
+      "BODY",
+      "HTML"
+    ]
+  },
+  {
+    "text": "对此组件评论",
+    "trusted": false,
+    "path": [
+      "BUTTON",
+      "SECTION",
+      "DIV",
+      "DIV",
+      "DIV",
+      "DIV",
+      "DIV",
+      "MAIN",
+      "BODY",
+      "HTML"
+    ]
+  },
+  {
+    "text": "保存意见",
+    "trusted": false,
+    "path": [
+      "BUTTON",
+      "DIV",
+      "SECTION",
+      "DIV",
+      "DIV",
+      "DIV",
+      "DIV",
+      "MAIN",
+      "BODY",
+      "HTML"
+    ]
+  },
+  {
+    "text": "查看意见与讨论",
+    "trusted": false,
+    "path": [
+      "BUTTON",
+      "DIV",
+      "SECTION",
+      "DIV",
+      "DIV",
+      "DIV",
+      "DIV",
+      "MAIN",
+      "BODY",
+      "HTML"
+    ]
+  },
+  {
+    "text": "admin selection-time evidence kept after live change待处理Bug · SidebarGroupLabelhttp://127.0.0.1:53232/tasks历史现场 · 资料不完整2026/10/6 13:03:14",
+    "trusted": false,
+    "path": [
+      "BUTTON",
+      "LI",
+      "UL",
+      "DIV",
+      "SECTION",
+      "DIV",
+      "DIV",
+      "DIV",
+      "MAIN",
+      "BODY",
+      "HTML"
+    ]
+  },
+  {
+    "text": "查看大图",
+    "trusted": false,
+    "path": [
+      "BUTTON",
+      "FIGURE",
+      "DETAILS",
+      "SECTION",
+      "DIV",
+      "SECTION",
+      "ARTICLE",
+      "DIV",
+      "SECTION",
+      "DIV",
+      "DIV",
+      "DIV",
+      "MAIN",
+      "BODY",
+      "HTML"
+    ]
+  }
+]

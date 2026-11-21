@@ -1,0 +1,166 @@
+{
+  "status": "pass",
+  "node": "v24.21.0",
+  "chrome": "153.0.8010.53",
+  "session": {
+    "id": "session_fa8571637e1a4e7fb5ca65826f371db6",
+    "projectId": "Visual evidence fixture",
+    "appName": "Visual evidence fixture",
+    "connectedAt": 1790566264799,
+    "route": "/",
+    "url": "http://127.0.0.1:60328/"
+  },
+  "component": {
+    "id": "component_943aa520818046d99a6e999a101ec44c",
+    "useSiteId": "dus_15fb2bb91188414dcfc06892805ebaf0",
+    "displayName": "VisualSample",
+    "childCount": 0,
+    "flags": {},
+    "lastSeenAt": 1790566264841,
+    "source": {
+      "file": "src/main.tsx",
+      "line": 9,
+      "column": 52
+    }
+  },
+  "info": {
+    "protocolVersion": 5,
+    "appName": "Visual evidence fixture",
+    "componentCount": 1,
+    "capabilities": [
+      "runtime-info",
+      "component-index",
+      "adapters",
+      "component-operations",
+      "detect_review_anomalies",
+      "get_audit_run",
+      "get_review_context",
+      "hook-state",
+      "interaction-control",
+      "overlay-inspect",
+      "promote_issue",
+      "prove_runtime_document",
+      "review-issue-capture-plan",
+      "review-issues",
+      "run_component_audit",
+      "style-attribution",
+      "timeline",
+      "visual-anomalies",
+      "visual-comparison",
+      "visual-context"
+    ],
+    "route": "/",
+    "url": "http://127.0.0.1:60328/"
+  },
+  "before": {
+    "status": "created",
+    "snapshot": {
+      "id": "visual-snapshot_5ff3dd2b421241b18c07049826629d79",
+      "projectId": "Visual evidence fixture",
+      "sessionId": "session_fa8571637e1a4e7fb5ca65826f371db6",
+      "target": {
+        "type": "component",
+        "componentId": "component_943aa520818046d99a6e999a101ec44c"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 720,
+        "deviceScaleFactor": 1
+      },
+      "capturedAt": 1790566264849,
+      "limitations": [
+        {
+          "code": "click-blocked-requires-interactive-label-evidence",
+          "message": "click-blocked-requires-interactive-label-evidence"
+        }
+      ]
+    }
+  },
+  "after": {
+    "status": "created",
+    "snapshot": {
+      "id": "visual-snapshot_18e8cf6f811c4b85a542c0d0b05bdb5b",
+      "projectId": "Visual evidence fixture",
+      "sessionId": "session_fa8571637e1a4e7fb5ca65826f371db6",
+      "target": {
+        "type": "component",
+        "componentId": "component_943aa520818046d99a6e999a101ec44c"
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 720,
+        "deviceScaleFactor": 1
+      },
+      "capturedAt": 1790566264916,
+      "limitations": [
+        {
+          "code": "click-blocked-requires-interactive-label-evidence",
+          "message": "click-blocked-requires-interactive-label-evidence"
+        }
+      ]
+    }
+  },
+  "diff": {
+    "status": "compared",
+    "diff": {
+      "projectId": "Visual evidence fixture",
+      "sessionId": "session_fa8571637e1a4e7fb5ca65826f371db6",
+      "beforeSnapshotId": "visual-snapshot_5ff3dd2b421241b18c07049826629d79",
+      "afterSnapshotId": "visual-snapshot_18e8cf6f811c4b85a542c0d0b05bdb5b",
+      "changed": true,
+      "metrics": {
+        "changedBoxCount": 2,
+        "changedStyleCount": 0,
+        "addedAnomalyCount": 0,
+        "removedAnomalyCount": 0,
+        "screenshotChanged": false
+      },
+      "changes": [
+        {
+          "kind": "box",
+          "id": "root:child:child:0:1",
+          "before": {
+            "x": 8,
+            "y": 87.875,
+            "width": 252,
+            "height": 152
+          },
+          "after": {
+            "x": 8,
+            "y": 87.875,
+            "width": 392,
+            "height": 152
+          }
+        },
+        {
+          "kind": "box",
+          "id": "root:dom:dom:0.1",
+          "before": {
+            "x": 8,
+            "y": 87.875,
+            "width": 252,
+            "height": 152
+          },
+          "after": {
+            "x": 8,
+            "y": 87.875,
+            "width": 392,
+            "height": 152
+          }
+        }
+      ],
+      "limitations": [
+        {
+          "code": "missing-screenshot-evidence",
+          "message": "missing-screenshot-evidence"
+        }
+      ],
+      "truncated": false
+    }
+  },
+  "cleanup": {
+    "directory": "/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/inspection-visual-Yv0tms",
+    "resourcesClosed": true,
+    "temporaryRemoved": true
+  }
+}

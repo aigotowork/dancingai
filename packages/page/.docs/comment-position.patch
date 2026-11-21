@@ -1,0 +1,467 @@
+--- a/src/v2/lightweight/placement.ts
++++ b/src/v2/lightweight/placement.ts
+@@ -1,36 +1,116 @@
+-/** Place only the Page editor near a native selection point; no target geometry authority. */
+-import {useLayoutEffect, type RefObject} from 'react';
++/** @aiPurpose Own automatic and manual comment placement without changing target or editor authority. */
++import {useLayoutEffect, useRef, type RefObject} from 'react';
++import {bindFloatingPanelDrag, createPanelPreferences, type FloatingPanelDrag, type FloatingPanelPosition} from '@dancingai/ui/dom';
+ export interface CommentAnchor {x: number; y: number}
+-export function useInlinePlacement(root: RefObject<HTMLElement | null>, active: boolean, anchor?: CommentAnchor) {
++export interface CommentPlacementOptions {
++  mode: 'standard' | 'lightweight';
++  active: boolean;
++  anchor?: CommentAnchor;
++}
++
++/** @aiPurpose Keep one floating comment reachable in both presentations. @aiUsage Bind the dedicated move control, not editing or selection controls; manual positions live with this mount. */
++export function useCommentPlacement(panel: RefObject<HTMLElement | null>, handle: RefObject<HTMLElement | null>, document: Document, options: CommentPlacementOptions) {
++  const latest = useRef(options), owner = useRef<{refresh(): void} | undefined>(undefined);
++  latest.current = options;
+   useLayoutEffect(() => {
+-    const element = root.current, panel = element?.querySelector<HTMLElement>('[data-surface="feedback"]');
+-    if (!active || !element || !panel) return;
+-    const view = element.ownerDocument.defaultView!;
+-    function place() {
+-      const tokens = view.getComputedStyle(element!);
+-      const inset = Number.parseFloat(tokens.getPropertyValue('--dv-light-inset'));
+-      const gap = Number.parseFloat(tokens.getPropertyValue('--dv-light-gap'));
+-      const viewport = view.visualViewport;
+-      const width = viewport?.width ?? view.innerWidth, height = viewport?.height ?? view.innerHeight;
+-      const offsetX = viewport?.offsetLeft ?? 0, offsetY = viewport?.offsetTop ?? 0;
+-      const shelf = Number.parseFloat(tokens.getPropertyValue('--dv-light-toolbar-bottom'));
+-      element!.style.setProperty('--dv-inline-max-height', `${Math.max(0, height - inset * 2 - shelf)}px`);
+-      element!.style.setProperty('--dv-inline-max-width', `${Math.max(0, width - inset * 2)}px`);
+-      const box = panel!.getBoundingClientRect();
+-      // Native pick cancellation and the original editor's show can settle separately.
+-      // Keep the last position while hidden; never place using an invisible zero box.
++    const element = panel.current, control = handle.current, view = document.defaultView;
++    if (!element || !control || !view) return;
++    const preferences = createPanelPreferences(document, 'page');
++    const positions: Partial<Record<CommentPlacementOptions['mode'], FloatingPanelPosition>> = {};
++    const stored = preferences.read('feedback').position;
++    if (stored) positions.standard = stored;
++    let lastManual: FloatingPanelPosition | undefined;
++    let binding: FloatingPanelDrag | undefined, boundMode: CommentPlacementOptions['mode'] | undefined;
++    const token = (name: string, fallback: number) => {
++      const value = Number.parseFloat(view.getComputedStyle(element).getPropertyValue(name));
++      return Number.isFinite(value) ? value : fallback;
++    };
++    function viewport() {
++      const visible = view!.visualViewport;
++      return {x: visible?.offsetLeft ?? 0, y: visible?.offsetTop ?? 0,
++        width: visible?.width ?? view!.innerWidth, height: visible?.height ?? view!.innerHeight};
++    }
++    function reachable(point: FloatingPanelPosition): FloatingPanelPosition {
++      const area = viewport(), box = element!.getBoundingClientRect(), grip = control!.getBoundingClientRect();
++      return {x: Math.max(area.x, Math.min(area.x + area.width - box.width, point.x)),
++        y: Math.max(area.y, Math.min(area.y + area.height - grip.height - (grip.top - box.top), point.y))};
++    }
++    function remember(mode: CommentPlacementOptions['mode'], position: FloatingPanelPosition, save = false) {
++      positions[mode] = {...position}; lastManual = {...position};
++      // Keep the pre-existing standard preference; inline placement adds no storage.
++      if (save && mode === 'standard') preferences.save('feedback', {position});
++    }
++    function release() {
++      binding?.dispose(); binding = undefined; boundMode = undefined;
++    }
++    function bind(position: FloatingPanelPosition, mode: CommentPlacementOptions['mode']) {
++      release();
++      binding = bindFloatingPanelDrag(element!, control!, {position,
++        onPositionChange: value => remember(mode, value, true)});
++      boundMode = mode;
++    }
++    function refresh() {
++      const current = latest.current;
++      if (!current.active) {release(); return;}
++      if (boundMode !== undefined && boundMode !== current.mode) release();
++      const area = viewport(), inset = token('--dv-light-inset', 16), shelf = token('--dv-light-toolbar-bottom', 64);
++      element!.style.setProperty('--dv-comment-max-height', `${Math.max(0, area.height - inset * 2 - (current.mode === 'lightweight' ? shelf : 0))}px`);
++      element!.style.setProperty('--dv-comment-max-width', `${Math.max(0, area.width - inset * 2)}px`);
++      let box = element!.getBoundingClientRect();
++      if (!box.width || !box.height || !control!.getBoundingClientRect().height) {release(); return;}
++      if (!binding && !positions[current.mode] && lastManual) positions[current.mode] = {...lastManual};
++      let desired = positions[current.mode];
++      if (desired && binding) {
++        binding.refresh();
++        box = element!.getBoundingClientRect();
++        desired = {x: box.left, y: box.top};
++      }
++      if (!desired) {
++        if (current.mode === 'lightweight') {
++          const narrow = area.width <= token('--dv-light-breakpoint', 600), anchor = current.anchor;
++          desired = {x: narrow ? area.x + inset : anchor ? anchor.x - box.width / 2 : area.x + area.width - box.width - inset,
++            y: narrow || !anchor ? area.y + area.height - box.height - inset - shelf : anchor.y + token('--dv-light-gap', 12)};
++          desired = {x: Math.max(area.x + inset, Math.min(area.x + area.width - box.width - inset, desired.x)),
++            y: Math.max(area.y + inset, Math.min(area.y + area.height - box.height - inset - shelf, desired.y))};
++        } else desired = {x: box.left, y: box.top};
++      }
++      const next = reachable(desired);
++      if (!binding || Math.abs(box.left - next.x) >= 0.01 || Math.abs(box.top - next.y) >= 0.01) bind(next, current.mode);
++      if (positions[current.mode]) remember(current.mode, next);
++    }
++    function claim(event: PointerEvent) {
++      if (!latest.current.active || event.button !== 0 || event.isPrimary === false || event.defaultPrevented) return;
++      const box = element!.getBoundingClientRect();
+       if (!box.width || !box.height) return;
+-      const narrow = width <= Number.parseFloat(tokens.getPropertyValue('--dv-light-breakpoint'));
+-      const desiredX = anchor ? anchor.x - box.width / 2 : width - box.width - inset;
+-      const desiredY = anchor ? anchor.y + gap : height - box.height - inset - shelf;
+-      const x = narrow ? inset : Math.max(inset, Math.min(width - box.width - inset, desiredX));
+-      const y = narrow ? height - box.height - inset - shelf : Math.max(inset, Math.min(height - box.height - inset - shelf, desiredY));
+-      element!.style.setProperty('--dv-inline-x', `${offsetX + x}px`);
+-      element!.style.setProperty('--dv-inline-y', `${offsetY + Math.max(inset, y)}px`);
++      remember(latest.current.mode, {x: box.left, y: box.top});
++      control!.focus({preventScroll: true});
+     }
+-    const observer = new view.ResizeObserver(place); observer.observe(panel);
+-    view.addEventListener('resize', place); view.visualViewport?.addEventListener('resize', place); view.visualViewport?.addEventListener('scroll', place);
+-    place();
+-    return () => {observer.disconnect(); view.removeEventListener('resize', place); view.visualViewport?.removeEventListener('resize', place); view.visualViewport?.removeEventListener('scroll', place);};
+-  }, [root, active, anchor]);
++    function key(event: KeyboardEvent) {
++      if (!latest.current.active || event.isComposing || event.altKey || event.ctrlKey || event.metaKey ||
++          !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
++      event.preventDefault(); event.stopPropagation();
++      refresh();
++      if (!binding) return;
++      const box = element!.getBoundingClientRect(), step = token('--dv-comment-key-step', 20) * (event.shiftKey ? token('--dv-comment-key-boost', 4) : 1);
++      const next = reachable({x: box.left + (event.key === 'ArrowRight' ? step : event.key === 'ArrowLeft' ? -step : 0),
++        y: box.top + (event.key === 'ArrowDown' ? step : event.key === 'ArrowUp' ? -step : 0)});
++      // position is the existing public restore port; rebind only presentation.
++      bind(next, latest.current.mode); remember(latest.current.mode, next, true);
++    }
++    control.addEventListener('pointerdown', claim, true);
++    control.addEventListener('keydown', key);
++    const observer = typeof view.ResizeObserver === 'function' ? new view.ResizeObserver(refresh) : undefined;
++    observer?.observe(element); observer?.observe(control);
++    view.addEventListener('resize', refresh);
++    view.visualViewport?.addEventListener('resize', refresh);
++    view.visualViewport?.addEventListener('scroll', refresh);
++    owner.current = {refresh}; refresh();
++    return () => {
++      owner.current = undefined; release(); observer?.disconnect();
++      control.removeEventListener('pointerdown', claim, true); control.removeEventListener('keydown', key);
++      view.removeEventListener('resize', refresh);
++      view.visualViewport?.removeEventListener('resize', refresh); view.visualViewport?.removeEventListener('scroll', refresh);
++    };
++  }, [panel, handle, document]);
++  useLayoutEffect(() => {owner.current?.refresh();});
+ }
+--- a/src/v2/lightweight/styles.ts
++++ b/src/v2/lightweight/styles.ts
+@@ -1,4 +1,4 @@
+-/** Token-based, shadow-scoped presentation. Standard panel preferences remain untouched. */
++/** @aiPurpose Keep inline sizing separate from the shared comment-position owner and standard preferences. */
+ export const lightweightStyles = `
+ .dv-tools{--dv-light-inset:16px;--dv-light-gap:12px;--dv-light-breakpoint:600px;--dv-light-ring:40px;--dv-light-ring-icon:24px;--dv-light-width:300px;--dv-light-control:32px;--dv-light-padding:10px;--dv-light-border:1px;--dv-light-small:11px;--dv-light-label:13px;--dv-light-radius:50%;--dv-light-dot:6px;--dv-light-dot-inset:4px;--dv-light-icon:16px;--dv-light-toolbar-bottom:64px;--dv-light-subject-height:28px;--dv-light-emphasis:600}
+ .dv-tools[data-mode="lightweight"] .dv-tool-launcher{position:fixed!important;inset:auto var(--dv-light-inset) var(--dv-light-inset) auto!important;transform:none!important;margin:0;gap:var(--dv-compact-gap);z-index:2}
+@@ -12,7 +12,7 @@
+ .dv-tools[data-mode="lightweight"] .dv-tool-launcher [aria-pressed="true"]{background:var(--hui-selected);color:var(--hui-accent)}
+ .dv-tools[data-mode="lightweight"][data-light-expanded="false"] .dv-tool-status,.dv-tools[data-mode="lightweight"][data-light-expanded="false"] .dv-tool-panels{display:none}
+ .dv-tools[data-mode="lightweight"] .dv-tool-status{position:fixed;right:var(--dv-light-inset);bottom:var(--dv-light-toolbar-bottom);max-width:calc(100vw - var(--dv-light-inset)*2);z-index:3}
+-.dv-tools[data-mode="lightweight"] .dv-tool-panel[data-surface="feedback"]{position:fixed!important;left:var(--dv-inline-x,var(--dv-light-inset))!important;top:var(--dv-inline-y,var(--dv-light-inset))!important;right:auto!important;bottom:auto!important;transform:none!important;width:var(--dv-light-width);min-width:0;height:auto!important;min-height:0;max-height:var(--dv-inline-max-height,calc(100dvh - var(--dv-light-inset)*2 - var(--dv-light-toolbar-bottom)));max-width:var(--dv-inline-max-width,calc(100vw - var(--dv-light-inset)*2));z-index:1}
++.dv-tools[data-mode="lightweight"] .dv-tool-panel[data-surface="feedback"]{position:fixed!important;left:var(--dv-comment-origin)!important;top:var(--dv-comment-origin)!important;right:auto!important;bottom:auto!important;transform:none!important;width:var(--dv-light-width);min-width:0;height:auto!important;min-height:0;max-height:var(--dv-comment-max-height,calc(100dvh - var(--dv-light-inset)*2 - var(--dv-light-toolbar-bottom)));max-width:var(--dv-comment-max-width,calc(100vw - var(--dv-light-inset)*2));z-index:1}
+ .dv-tools[data-mode="lightweight"] .dv-tool-feedback>.dv-tool-content{overflow:auto}
+ .dv-tools[data-mode="lightweight"] .dv-tool-feedback>.dv-tool-content>section{overflow:visible}
+ .dv-tools[data-mode="lightweight"] .dv-tool-feedback>.dv-tool-resize{display:none}
+--- a/src/v2/layouts/two-panel-layout.tsx
++++ b/src/v2/layouts/two-panel-layout.tsx
+@@ -5,6 +5,7 @@
+ import {bindFloatingPanelDrag, createPanelPreferences, type FloatingPanelDrag} from '@dancingai/ui/dom';
+ import {usePanelLayout} from '../panel-layout.js';
+ import {runtimePresentationStyles} from '../investigation/presentation/styles.js';
++import {useCommentPlacement, type CommentPlacementOptions} from '../lightweight/placement.js';
+ export type ToolSurface = 'feedback' | 'html' | 'runtime' | 'css';
+ const PanelHeading = createContext<((heading: HTMLElement | null) => void) | undefined>(undefined);
+ export const useToolPanelHeading = () => useContext(PanelHeading);
+@@ -31,13 +32,15 @@
+   </nav>;
+ }
+ /** @aiPurpose Keep the same tool root through disclosure. @aiUsage Compact controls stay inside children; the shell owns expand and close. */
+-export function ToolPanel({surface, name, open, compact = false, onCompactChange, onClose, onActivate, children, document, subject, contentHeading = false, picking = false}: {surface: ToolSurface; document: Document; subject: boolean; contentHeading?: boolean; name: string; open: boolean; compact?: boolean; onCompactChange?(compact: boolean): void; onClose(): void; onActivate?(): void; children: ReactNode; picking?: boolean}) {
++export function ToolPanel({surface, name, open, compact = false, onCompactChange, onClose, onActivate, children, document, subject, contentHeading = false, picking = false, commentPlacement}: {surface: ToolSurface; document: Document; subject: boolean; contentHeading?: boolean; name: string; open: boolean; compact?: boolean; onCompactChange?(compact: boolean): void; onClose(): void; onActivate?(): void; children: ReactNode; picking?: boolean; commentPlacement?: CommentPlacementOptions}) {
+   const shell = useRef<HTMLDivElement>(null), [height, setHeight] = useState<number>();
+   const heading = useRef<HTMLElement>(null), drag = useRef<FloatingPanelDrag | null>(null);
++  const commentHandle = useRef<HTMLButtonElement>(null);
++  useCommentPlacement(shell, commentHandle, document, commentPlacement ?? {mode: 'standard', active: open});
+   const ownHeading = !contentHeading || compact;
+   const attachHeading = useCallback((element: HTMLElement | null) => {
+     drag.current?.dispose(); drag.current = null;
+-    if (subject || !element || !shell.current) return;
++    if (subject || surface === 'feedback' || !element || !shell.current) return;
+     const preferences = createPanelPreferences(document, 'page');
+     drag.current = bindFloatingPanelDrag(shell.current, element, {position: preferences.read(surface).position, onPositionChange: position => preferences.save(surface, {position})});
+   }, [document, subject, surface]);
+@@ -48,20 +51,27 @@
+   useLayoutEffect(() => {drag.current?.refresh();});
+   const layout = usePanelLayout(shell, document, patch => {if (patch.height !== undefined) setHeight(patch.height);});
+   return <div ref={shell} data-surface={surface} data-compact={compact} onPointerDownCapture={onActivate} onFocusCapture={onActivate} style={!subject && !compact && height !== undefined ? {height} : undefined} className={`dv-tool-panel${compact ? ' hui-toolbar' : ''}${surface === 'feedback' ? ' dv-tool-feedback' : ' dv-tool-inspection'}${picking ? ' dv-tool-panel-picking' : ''}`} role="region" aria-label={name} hidden={!open}>
+-    {ownHeading && <header ref={heading} data-harness-panel-drag-handle={subject ? undefined : ''} className="dv-tool-heading"><div title={name}>{surface === 'css' ? <Paintbrush size={16} aria-hidden="true"/> : surface === 'html' ? <Code size={16} aria-hidden="true"/> : surface === 'feedback' ? <MessageSquare size={16} aria-hidden="true"/> : <Layers size={16} aria-hidden="true"/>}<h2>{name}</h2></div><div>{onCompactChange && <IconButton variant="quiet" onClick={() => onCompactChange(!compact)} label={`${compact ? '展开' : '收起'}${name}`} aria-expanded={!compact}>{compact ? <Maximize2 size={16}/> : <Minimize2 size={16}/>}</IconButton>}<IconButton variant="quiet" onClick={onClose} label={`关闭${name}`}><X size={16}/></IconButton></div></header>}
++    {!subject && surface === 'feedback' && <CommentMoveHandle ref={commentHandle}/>}
++    {ownHeading && <header ref={heading} data-harness-panel-drag-handle={subject || surface === 'feedback' ? undefined : ''} className="dv-tool-heading"><div title={name}>{surface === 'css' ? <Paintbrush size={16} aria-hidden="true"/> : surface === 'html' ? <Code size={16} aria-hidden="true"/> : surface === 'feedback' ? <MessageSquare size={16} aria-hidden="true"/> : <Layers size={16} aria-hidden="true"/>}<h2>{name}</h2></div><div>{onCompactChange && <IconButton variant="quiet" onClick={() => onCompactChange(!compact)} label={`${compact ? '展开' : '收起'}${name}`} aria-expanded={!compact}>{compact ? <Maximize2 size={16}/> : <Minimize2 size={16}/>}</IconButton>}<IconButton variant="quiet" onClick={onClose} label={`关闭${name}`}><X size={16}/></IconButton></div></header>}
+     <div className="dv-tool-content"><PanelHeading.Provider value={ownHeading ? undefined : attachHeading}>{children}</PanelHeading.Provider></div>
+     {!subject && !compact && <Button variant="quiet" className="dv-tool-resize" aria-label={`调整${name}高度`} onPointerDown={event => layout.drag(event, 'bottom')} onKeyDown={event => layout.key(event, 'bottom')}/>}
+   </div>;
+ }
++/** @aiPurpose Expose a safe move target outside the scrolling editor. @aiUsage Pointer drag and focused arrow keys move presentation only. */
++function CommentMoveHandle({ref}: {ref: Ref<HTMLButtonElement>}) {
++  return <div className="dv-comment-movebar"><Button ref={ref} type="button" variant="quiet" className="dv-comment-move" data-harness-panel-drag-handle="" aria-label="移动评论" aria-description="按方向键移动，Shift 加速。" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown" title="拖动移动；方向键微调，Shift 加速"><GripVertical size={16} aria-hidden="true"/>移动</Button></div>;
++}
+ export const twoPanelStyles = `
+-.dv-tools{--dv-compact-panel-min:44px;--dv-compact-panel-max:200px;--dv-compact-gap:4px;--dv-compact-padding:4px;--dv-compact-icon-inset:8px;--dv-compact-identity-width:32px;--dv-compact-actions-width:64px;position:fixed;top:16px;right:16px;max-width:calc(100vw - 32px);pointer-events:none;font:13px/1.5 var(--hui-font);color:var(--hui-text)}
++.dv-tools{--dv-comment-origin:0px;--dv-comment-min-width:280px;--dv-comment-min-height:240px;--dv-comment-border:1px;--dv-comment-control:32px;--dv-comment-key-step:20px;--dv-comment-key-boost:4;--dv-compact-panel-min:44px;--dv-compact-panel-max:200px;--dv-compact-gap:4px;--dv-compact-padding:4px;--dv-compact-icon-inset:8px;--dv-compact-identity-width:32px;--dv-compact-actions-width:64px;position:fixed;top:16px;right:16px;max-width:calc(100vw - 32px);pointer-events:none;font:13px/1.5 var(--hui-font);color:var(--hui-text)}
+ .dv-tool-launcher{position:relative;z-index:1;justify-content:flex-end;width:fit-content;max-width:100%;margin:0 0 8px auto;pointer-events:auto}
+ .dv-tool-launcher>span{font-size:12px;color:var(--hui-muted);max-width:180px}
+ .dv-tool-launcher-drag{display:flex;align-items:center;align-self:stretch;padding:4px;flex:none}
+ .dv-tool-status{pointer-events:auto;margin:0 0 8px auto;padding:4px 8px;width:fit-content;max-width:380px;background:var(--hui-surface);border:1px solid var(--hui-border);border-radius:var(--hui-radius);font-size:12px}
+ .dv-tool-panels{position:relative;z-index:0;display:flex;align-items:flex-start;gap:12px;max-width:100%;pointer-events:none}
+ .dv-tool-panel{pointer-events:auto;background:var(--hui-surface);border:1px solid var(--hui-border);border-radius:var(--hui-radius);box-shadow:var(--hui-shadow);width:380px;min-width:280px;max-width:calc(100vw - 32px);height:min(640px,calc(100dvh - 90px));min-height:240px;position:relative;z-index:0;overflow:hidden;display:flex;flex-direction:column}
+-.dv-tool-feedback{height:auto;width:454px;max-height:calc(100dvh - 90px)}
++.dv-tool-feedback{height:auto;width:454px;min-width:min(var(--dv-comment-min-width),var(--dv-comment-max-width,calc(100vw - 32px)));min-height:min(var(--dv-comment-min-height),var(--dv-comment-max-height,calc(100dvh - 90px)));max-width:var(--dv-comment-max-width,calc(100vw - 32px));max-height:var(--dv-comment-max-height,calc(100dvh - 90px))}
++.dv-comment-movebar{display:flex;justify-content:flex-end;flex:none;padding:var(--dv-compact-padding);border-bottom:var(--dv-comment-border) solid var(--hui-border)}
++.dv-comment-movebar .dv-comment-move{min-height:var(--dv-comment-control);gap:var(--dv-compact-gap)}
+ .dv-tool-feedback>.dv-tool-content{padding:0;overflow:hidden}
+ .dv-tool-feedback>.dv-tool-content>section{min-height:0;max-height:100%;overflow:auto}
+ .dv-tool-panel[hidden]{display:none}
+--- a/src/v2/workspace.tsx
++++ b/src/v2/workspace.tsx
+@@ -11,7 +11,7 @@
+ import type {PageV2RootOptions} from './contracts.js';
+ import {readPreferences, savePreferences, type PageMode, type SavedDraft} from './preferences.js';
+ import {LightweightLauncher, InlineSubject, type InlineTarget} from './lightweight/controls.js';
+-import {useInlinePlacement, type CommentAnchor} from './lightweight/placement.js';
++import {type CommentAnchor} from './lightweight/placement.js';
+ import {readElementContext} from '@icomment/sources/browser/context';
+ import {isHtmlTool} from '../context-workspace/html/provider.js';
+ import {captureRuntimeContext} from '../context-workspace/capture.js';
+@@ -97,7 +97,6 @@
+   const canPick = !cssPicking && (foreground === 'html' ? htmlOpen && !htmlPicking && htmlProvider.isCurrent()
+     : foreground === 'runtime' && runtimeOpen && inspectionSnapshot.task !== 'inspect-selecting' && !!scope?.isCurrent() && !!(inspectionSnapshot.canStartInspect || inspectionSnapshot.canRetryInspect));
+   const picking = inspectionSnapshot.task === 'inspect-selecting' || htmlPicking;
+-  useInlinePlacement(tools, lightweight && lightExpanded && feedbackOpen && !lightDetails && !picking, commentAnchor);
+   useInspectionShortcut(tools, lightweight ? lightExpanded && !htmlPicking && inspectionSnapshot.task !== 'inspect-selecting' : canPick, () => {if (lightweight) {pickInline(); return;} if (foreground === 'html') htmlPicker.current?.startPick(); else if (foreground === 'runtime') runtimePicker.current?.startPick();});
+   const quickActions: NonNullable<ContextComposerOptions['quickActions']> = {
+     pageStructure: signal => captureHtmlPageContext(htmlProvider, options.document, 'structure', signal),
+@@ -229,7 +228,7 @@
+   </>} status={saved || notice || unknownRequest ? <>
+     {saved && <Disclosure summary="原站点草稿"><Textarea readOnly aria-label="原站点草稿" value={saved.annotation}/>{saved.uncertain && <p>原提交结果待核对；草稿未迁移。</p>}</Disclosure>}
+     {notice && <span role="status">{notice}</span>}{unknownRequest && <Button onClick={() => void feedbackSession.outcome(unknownRequest).then(report)}>核对原添加结果</Button>}
+-  </> : undefined} feedback={<ToolPanel surface="feedback" contentHeading document={options.document} subject={options.role === "subject"} name="想法" open={feedbackOpen} onActivate={() => activate('feedback')} onClose={() => {setFeedbackOpen(false); activate(remainingInspection());}}>
++  </> : undefined} feedback={<ToolPanel surface="feedback" contentHeading document={options.document} subject={options.role === "subject"} name="想法" open={feedbackOpen} commentPlacement={{mode, active: feedbackOpen && (!lightweight || lightExpanded && !lightDetails && !picking), ...(commentAnchor ? {anchor: commentAnchor} : {})}} onActivate={() => activate('feedback')} onClose={() => {setFeedbackOpen(false); activate(remainingInspection());}}>
+     {lightweight && <InlineSubject {...(inlineTarget ? {target: inlineTarget} : {})} stale={targetStale} details={lightDetails} onDetails={() => {if (!inlineTarget || !targetIsCurrent()) {setNotice('原对象已失效；可查看已留存引用或重新选择。'); return;} setLightDetails(true); openInspection(inlineTarget.basis);}}/>}
+     {feedbackMounted && <FeedbackPanel presentation={lightweight ? 'inline' : 'standard'} options={options} controller={controller} adapter={adapter} fileFeedback={fileFeedback} composer={composer}
+       open={feedbackOpen} saved={saved} quickActions={quickActions} onMounted={feedbackSession.mount.attach} onBrowse={() => lightweight ? pickInline() : openInspection(scope?.isCurrent() ? 'runtime' : 'html')} onClose={() => {if (lightweight) closeInlineComment(); else {setFeedbackOpen(false); activate(remainingInspection());}}}/>}
+--- a/test/portable/composer.test.tsx
++++ b/test/portable/composer.test.tsx
+@@ -1,12 +1,15 @@
++/** @aiPurpose Verify editor continuity and the floating comment's placement/input lifetimes. */
+ // @vitest-environment jsdom
+ import {act} from 'react';
+ import {createRoot} from 'react-dom/client';
+ import {afterEach, expect, it, vi} from 'vitest';
+ import {ContextComposerPanel} from '../../src/context-workspace/composer.js';
++import {ToolPanel} from '../../src/v2/layouts/two-panel-layout.js';
++import type {CommentPlacementOptions} from '../../src/v2/lightweight/placement.js';
+ import type {ContextComposer, ContextComposerOptions, ContextComposerPersistence, PromptDraft} from '@dancingai/feedback-ui/context-composer';
+ Object.assign(globalThis, {IS_REACT_ACT_ENVIRONMENT: true});
+ const cleanup: Array<() => void> = [];
+-afterEach(async () => {await act(async () => cleanup.splice(0).forEach(close => close()));});
++afterEach(async () => {await act(async () => cleanup.splice(0).forEach(close => close())); vi.restoreAllMocks(); vi.unstubAllGlobals();});
+ 
+ it('updates late Runtime quick actions without replacing the shared draft, title or caret', async () => {
+   const container = document.createElement('div'); document.body.append(container);
+@@ -35,3 +38,128 @@
+   componentButton.click(); await act(async () => {}); expect(componentStructure).toHaveBeenCalledOnce();
+   await render({pageStructure}); expect(componentButton.hidden).toBe(true); expect(composer.current).toBe(owner);
+ });
++
++/** Real Page shell and public drag adapter; jsdom supplies controlled layout only. */
++async function movingComment(subject = false) {
++  localStorage.clear();
++  const oldWidth = window.innerWidth, oldHeight = window.innerHeight;
++  Object.defineProperty(window, 'innerWidth', {configurable: true, value: 1200});
++  Object.defineProperty(window, 'innerHeight', {configurable: true, value: 900});
++  cleanup.push(() => {
++    Object.defineProperty(window, 'innerWidth', {configurable: true, value: oldWidth});
++    Object.defineProperty(window, 'innerHeight', {configurable: true, value: oldHeight});
++  });
++  const observers = new Set<{notify(): void}>();
++  vi.stubGlobal('ResizeObserver', class {
++    constructor(private readonly callback: () => void) {observers.add(this);}
++    observe() {}
++    disconnect() {observers.delete(this);}
++    notify() {this.callback();}
++  });
++  let options: CommentPlacementOptions = {mode: 'lightweight', active: true, anchor: {x: 500, y: 120}}, contentHeight = 220;
++  const container = document.createElement('div'); document.body.append(container);
++  const root = createRoot(container);
++  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
++    const panel = this.matches('[data-surface="feedback"]') ? this : this.closest<HTMLElement>('[data-surface="feedback"]');
++    if (!panel || panel.hidden) return new DOMRect();
++    const shift = panel.style.translate.split(' ').map(Number.parseFloat), inline = options.mode === 'lightweight';
++    const limit = Number.parseFloat(panel.style.getPropertyValue('--dv-comment-max-width')) || 1200;
++    const x = (inline ? 0 : 720) + (shift[0] || 0), y = (inline ? 0 : 80) + (shift[1] || 0);
++    const width = Math.min(inline ? 300 : 454, limit);
++    return this === panel ? new DOMRect(x, y, width, contentHeight)
++      : this.matches('[aria-label="移动评论"]') ? new DOMRect(x + width - 84, y + 4, 80, 32) : new DOMRect();
++  });
++  const render = async (patch: Partial<CommentPlacementOptions> = {}) => {
++    options = {...options, ...patch};
++    await act(async () => root.render(<div className="dv-tools" data-mode={options.mode}>
++      <ToolPanel surface="feedback" name="想法" document={document} subject={subject} contentHeading open={options.active} commentPlacement={options} onClose={() => {}}>
++        <textarea aria-label="Original body" defaultValue="Original [#1]"/>
++        <input aria-label="Original object" defaultValue="component-original"/>
++        <button data-submit>Submit original</button><span data-material>Frozen material #1</span>
++      </ToolPanel>
++    </div>));
++  };
++  let mounted = true;
++  const unmount = async () => {if (mounted) {await act(async () => root.unmount()); mounted = false;}};
++  cleanup.push(() => {if (mounted) root.unmount(); container.remove();});
++  await render();
++  const panel = container.querySelector<HTMLElement>('[data-surface="feedback"]')!, move = panel.querySelector<HTMLButtonElement>('[aria-label="移动评论"]');
++  const captures = new Set<number>();
++  if (move) Object.assign(move, {setPointerCapture: (id: number) => captures.add(id), hasPointerCapture: (id: number) => captures.has(id), releasePointerCapture: (id: number) => captures.delete(id)});
++  const rect = () => panel.getBoundingClientRect();
++  const key = async (name: string, shiftKey = false) => act(async () => move!.dispatchEvent(new KeyboardEvent('keydown', {key: name, shiftKey, bubbles: true, cancelable: true})));
++  async function pointer(target: EventTarget, type: string, x: number, y: number, id = 1, primary = true) {
++    const event = new MouseEvent(type, {button: 0, clientX: x, clientY: y, bubbles: true, cancelable: true});
++    Object.defineProperties(event, {pointerId: {value: id}, isPrimary: {value: primary}, pointerType: {value: 'touch'}});
++    await act(async () => target.dispatchEvent(event));
++  }
++  const resize = async (height = contentHeight) => {contentHeight = height; await act(async () => [...observers].forEach(observer => observer.notify()));};
++  return {container, panel, move, captures, rect, key, pointer, render, resize, unmount};
++}
++
++it('keeps a manually moved inline comment when target and content change, without storing an inline position', async () => {
++  const f = await movingComment(), body = f.panel.querySelector('textarea')!, material = f.panel.querySelector('[data-material]');
++  expect([f.rect().x, f.rect().y]).toEqual([350, 132]);
++  await f.key('ArrowLeft');
++  const moved = [f.rect().x, f.rect().y];
++  expect(moved).toEqual([330, 132]);
++  body.value = 'Edited [#1]';
++  await f.render({anchor: {x: 100, y: 400}}); await f.resize(360);
++  expect([f.rect().x, f.rect().y]).toEqual(moved);
++  expect(f.panel.querySelector('textarea')).toBe(body); expect(body.value).toBe('Edited [#1]');
++  expect(f.panel.querySelector('[data-material]')).toBe(material);
++  expect(f.panel.querySelector('input')!.value).toBe('component-original');
++  expect(localStorage.length).toBe(0);
++});
++it('restores each mode position across close/reopen and mode changes on the same comment root', async () => {
++  const f = await movingComment(), original = f.panel.querySelector('textarea');
++  await f.key('ArrowLeft'); const inline = [f.rect().x, f.rect().y];
++  await f.render({mode: 'standard'});
++  expect([f.rect().x, f.rect().y]).toEqual(inline);
++  await f.key('ArrowRight', true); const standard = [f.rect().x, f.rect().y];
++  expect(standard).toEqual([inline[0]! + 80, inline[1]]);
++  await f.render({active: false}); await f.render({active: true});
++  expect([f.rect().x, f.rect().y]).toEqual(standard);
++  await f.render({mode: 'lightweight'}); expect([f.rect().x, f.rect().y]).toEqual(inline);
++  await f.render({mode: 'standard'}); expect([f.rect().x, f.rect().y]).toEqual(standard);
++  expect(f.panel.querySelector('textarea')).toBe(original);
++});
++it('moves only from the dedicated primary touch handle and ends movement on cancel or hiding', async () => {
++  const f = await movingComment(), before = [f.rect().x, f.rect().y];
++  for (const element of [f.panel.querySelector('textarea')!, f.panel.querySelector('input')!, f.panel.querySelector('[data-submit]')!]) {
++    await f.pointer(element, 'pointerdown', 500, 150); await f.pointer(window, 'pointermove', 200, 300); await f.pointer(window, 'pointerup', 200, 300);
++    expect([f.rect().x, f.rect().y]).toEqual(before);
++  }
++  await f.pointer(f.move!, 'pointerdown', 500, 150, 2, false); await f.pointer(window, 'pointermove', 200, 300, 2);
++  expect([f.rect().x, f.rect().y]).toEqual(before);
++  await f.pointer(f.move!, 'pointerdown', 500, 150);
++  expect(f.captures.has(1)).toBe(true);
++  await f.pointer(window, 'pointermove', 380, 210);
++  expect([f.rect().x, f.rect().y]).toEqual([230, 192]);
++  await f.pointer(window, 'pointercancel', 380, 210);
++  expect(f.captures.size).toBe(0);
++  await f.pointer(window, 'pointermove', 600, 500); expect([f.rect().x, f.rect().y]).toEqual([230, 192]);
++  await f.pointer(f.move!, 'pointerdown', 380, 210); await f.render({active: false});
++  expect(f.captures.size).toBe(0);
++  await f.render({active: true}); expect([f.rect().x, f.rect().y]).toEqual([230, 192]);
++});
++it('keeps the move control inside a smaller visual viewport after content grows', async () => {
++  const f = await movingComment(); await f.key('ArrowRight', true);
++  const viewport = Object.assign(new EventTarget(), {width: 390, height: 260, offsetLeft: 10, offsetTop: 30});
++  vi.stubGlobal('visualViewport', viewport);
++  await act(async () => window.dispatchEvent(new Event('resize'))); await f.resize(500);
++  const grip = f.move!.getBoundingClientRect();
++  expect(grip.left).toBeGreaterThanOrEqual(10); expect(grip.right).toBeLessThanOrEqual(400);
++  expect(grip.top).toBeGreaterThanOrEqual(30); expect(grip.bottom).toBeLessThanOrEqual(290);
++  expect(f.panel.style.getPropertyValue('--dv-comment-max-width')).toBe('358px');
++  await f.render({mode: 'standard'});
++  expect(f.move!.getBoundingClientRect().right).toBeLessThanOrEqual(400);
++});
++it('releases a captured comment gesture on disposal and excludes embedded subject panels', async () => {
++  const f = await movingComment(); await f.pointer(f.move!, 'pointerdown', 500, 150);
++  await f.unmount(); expect(f.captures.size).toBe(0);
++  const released = f.panel.style.translate;
++  await f.pointer(window, 'pointermove', 200, 400); expect(f.panel.style.translate).toBe(released);
++  const embedded = await movingComment(true);
++  expect(embedded.move).toBeNull(); expect(embedded.panel.style.translate).toBe('');
++});
+--- a/test/panel-drag-browser.mjs
++++ b/test/panel-drag-browser.mjs
+@@ -38,11 +38,14 @@
+   await page.evaluate(() => window.mountPanels(false));
+   await page.waitForFunction(() => window.panelShadow.querySelectorAll('[data-harness-panel-drag-handle]').length === 2);
+   const selector = name => `.dv-tool-panel[aria-label="${name}"]`;
+-  const rect = (name, header = false) => page.evaluate(({selector, header}) => window.panelShadow.querySelector(selector + (header ? '>header' : '')).getBoundingClientRect().toJSON(), {selector:selector(name), header});
++  const rect = (name, header = false) => page.evaluate(({selector, header}) => {
++    const panel = window.panelShadow.querySelector(selector);
++    return (header ? panel.querySelector('[aria-label="移动评论"]') ?? panel.querySelector('header') : panel).getBoundingClientRect().toJSON();
++  }, {selector:selector(name), header});
+   async function move(name, dx, dy) {
+-    const box = await rect(name, true);
+-    await page.mouse.move(box.x+24,box.y+20); await page.mouse.down();
+-    await page.mouse.move(box.x+24+dx,box.y+20+dy,{steps:8}); await page.mouse.up();
++    const box = await rect(name, true), offsetX = Math.min(24,box.width/2), offsetY = Math.min(20,box.height/2);
++    await page.mouse.move(box.x+offsetX,box.y+offsetY); await page.mouse.down();
++    await page.mouse.move(box.x+offsetX+dx,box.y+offsetY+dy,{steps:8}); await page.mouse.up();
+   }
+   async function change(patch) {
+     await page.evaluate(patch => window.setPanelState(patch), patch);
+--- /dev/null
++++ b/test/lightweight/comment-movement.mjs
+@@ -0,0 +1,41 @@
++/** Finite public UI actions for an already visible real comment; launches nothing. */
++export async function verifyVisibleCommentMovement({page, comment, expect, readInvariant}) {
++  // The caller reads the original public bundle/session, never injected product state.
++  const beforeInvariant = await readInvariant();
++  const move = comment.getByRole('button', {name: '移动评论', exact: true});
++  await expect(move).toBeVisible(); await expect(move).toBeEnabled();
++  const before = await comment.boundingBox();
++  if (!before) throw new Error('The original comment is not visible');
++  const viewport = page.viewportSize();
++  if (!viewport) throw new Error('The finite movement scene needs a declared viewport');
++  const firstGrip = await move.boundingBox();
++  if (!firstGrip) throw new Error('The original move control has no visible bounds');
++  const route = [
++    {key: 'ArrowLeft', axis: 'x', delta: -20, room: before.x},
++    {key: 'ArrowRight', axis: 'x', delta: 20, room: viewport.width - before.x - before.width},
++    {key: 'ArrowUp', axis: 'y', delta: -20, room: before.y},
++    {key: 'ArrowDown', axis: 'y', delta: 20, room: viewport.height - firstGrip.y - firstGrip.height},
++  ].find(option => option.room >= 20);
++  if (!route) throw new Error('This finite scene needs at least 20px of reachable movement');
++  await move.focus(); await page.keyboard.press(route.key);
++  await expect.poll(async () => (await comment.boundingBox())?.[route.axis]).toBe(before[route.axis] + route.delta);
++  const keyed = await comment.boundingBox(), grip = await move.boundingBox();
++  if (!keyed || !grip) throw new Error('The move control disappeared after keyboard movement');
++  const dx = keyed.x >= viewport.width - keyed.x - keyed.width
++    ? -Math.min(60, keyed.x) : Math.min(60, viewport.width - keyed.x - keyed.width);
++  const dy = keyed.y >= viewport.height - grip.y - grip.height
++    ? -Math.min(40, keyed.y) : Math.min(40, viewport.height - grip.y - grip.height);
++  const x = grip.x + grip.width / 2, y = grip.y + grip.height / 2;
++  await page.mouse.move(x, y); await page.mouse.down();
++  try {await page.mouse.move(x + dx, y + dy, {steps: 6});}
++  finally {await page.mouse.up();}
++  await expect.poll(async () => (await comment.boundingBox())?.x).toBe(keyed.x + dx);
++  await expect.poll(async () => (await comment.boundingBox())?.y).toBe(keyed.y + dy);
++  const reached = await move.boundingBox();
++  if (!reached) throw new Error('The move control disappeared after pointer movement');
++  expect(reached.x).toBeGreaterThanOrEqual(0); expect(reached.y).toBeGreaterThanOrEqual(0);
++  expect(reached.x + reached.width).toBeLessThanOrEqual(viewport.width);
++  expect(reached.y + reached.height).toBeLessThanOrEqual(viewport.height);
++  expect(await readInvariant()).toEqual(beforeInvariant);
++  return {before, keyboard: keyed, moved: await comment.boundingBox(), invariantPreserved: true};
++}

@@ -1,0 +1,2 @@
+/* The live consumer has a header and canvas; the prototype-only scenario banner is absent. */
+.studio-live-app{grid-template-rows:var(--studio-header) minmax(0,1fr)}

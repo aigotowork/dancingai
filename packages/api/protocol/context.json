@@ -1,0 +1,1877 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Context HTTP projection",
+    "version": "1"
+  },
+  "paths": {
+    "/api/v1/context/import": {
+      "post": {
+        "operationId": "importCapture",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "capture": {
+                    "readOnly": true,
+                    "type": "object",
+                    "properties": {
+                      "snapshot": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "element"
+                              },
+                              "basis": {
+                                "type": "string",
+                                "const": "dom-derived"
+                              },
+                              "page": {
+                                "type": "object",
+                                "properties": {
+                                  "url": {
+                                    "type": "string",
+                                    "format": "uri"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "url",
+                                  "title"
+                                ],
+                                "additionalProperties": {}
+                              },
+                              "capturedAt": {
+                                "type": "string"
+                              },
+                              "feedbackAnchor": {
+                                "type": "object",
+                                "properties": {
+                                  "pageUrl": {
+                                    "type": "string",
+                                    "maxLength": 4096
+                                  },
+                                  "domId": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 256,
+                                    "pattern": "^[^\\u0000\\t\\n\\f\\r ]+$"
+                                  }
+                                },
+                                "required": [
+                                  "pageUrl",
+                                  "domId"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "element": {
+                                "type": "object",
+                                "properties": {
+                                  "tag": {
+                                    "type": "string"
+                                  },
+                                  "role": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "maxLength": 4000
+                                  }
+                                },
+                                "required": [
+                                  "tag",
+                                  "text"
+                                ],
+                                "additionalProperties": {}
+                              },
+                              "accessibility": {
+                                "type": "object",
+                                "properties": {
+                                  "description": {
+                                    "type": "string",
+                                    "maxLength": 512
+                                  },
+                                  "attributes": {
+                                    "type": "object",
+                                    "propertyNames": {
+                                      "type": "string"
+                                    },
+                                    "additionalProperties": {
+                                      "type": "string",
+                                      "maxLength": 512
+                                    }
+                                  },
+                                  "hidden": {
+                                    "type": "boolean"
+                                  },
+                                  "focusable": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "attributes",
+                                  "hidden",
+                                  "focusable"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "children": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "tag": {
+                                      "type": "string"
+                                    },
+                                    "role": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "text": {
+                                      "type": "string",
+                                      "maxLength": 256
+                                    }
+                                  },
+                                  "required": [
+                                    "tag"
+                                  ],
+                                  "additionalProperties": {}
+                                }
+                              },
+                              "rect": {
+                                "type": "object",
+                                "properties": {
+                                  "x": {
+                                    "type": "number"
+                                  },
+                                  "y": {
+                                    "type": "number"
+                                  },
+                                  "width": {
+                                    "type": "number"
+                                  },
+                                  "height": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "x",
+                                  "y",
+                                  "width",
+                                  "height"
+                                ],
+                                "additionalProperties": {}
+                              },
+                              "viewport": {
+                                "type": "object",
+                                "properties": {
+                                  "width": {
+                                    "type": "number"
+                                  },
+                                  "height": {
+                                    "type": "number"
+                                  },
+                                  "scrollX": {
+                                    "type": "number"
+                                  },
+                                  "scrollY": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "width",
+                                  "height",
+                                  "scrollX",
+                                  "scrollY"
+                                ],
+                                "additionalProperties": {}
+                              },
+                              "locators": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "type": "string",
+                                      "const": "css"
+                                    },
+                                    "value": {
+                                      "type": "string"
+                                    },
+                                    "matches": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "value",
+                                    "matches"
+                                  ],
+                                  "additionalProperties": {}
+                                }
+                              },
+                              "gaps": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "basis",
+                              "page",
+                              "capturedAt",
+                              "element",
+                              "children",
+                              "viewport",
+                              "locators",
+                              "gaps"
+                            ],
+                            "additionalProperties": {}
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "component"
+                              },
+                              "basis": {
+                                "type": "string",
+                                "const": "runtime"
+                              },
+                              "page": {
+                                "type": "object",
+                                "properties": {
+                                  "url": {
+                                    "type": "string",
+                                    "format": "uri"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "url",
+                                  "title"
+                                ],
+                                "additionalProperties": {}
+                              },
+                              "capturedAt": {
+                                "type": "string"
+                              },
+                              "feedbackAnchor": {
+                                "type": "object",
+                                "properties": {
+                                  "pageUrl": {
+                                    "type": "string",
+                                    "maxLength": 4096
+                                  },
+                                  "domId": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 256,
+                                    "pattern": "^[^\\u0000\\t\\n\\f\\r ]+$"
+                                  }
+                                },
+                                "required": [
+                                  "pageUrl",
+                                  "domId"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "component": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "displayName": {
+                                    "type": "string"
+                                  },
+                                  "parentId": {
+                                    "type": "string"
+                                  },
+                                  "source": {
+                                    "type": "object",
+                                    "properties": {
+                                      "file": {
+                                        "type": "string"
+                                      },
+                                      "line": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "column": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      }
+                                    },
+                                    "required": [
+                                      "file",
+                                      "line"
+                                    ],
+                                    "additionalProperties": {}
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "displayName"
+                                ],
+                                "additionalProperties": {}
+                              },
+                              "scope": {
+                                "type": "object",
+                                "properties": {
+                                  "sessionId": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "sessionId"
+                                ],
+                                "additionalProperties": {}
+                              },
+                              "state": {
+                                "$ref": "#/$defs/__schema0"
+                              },
+                              "props": {
+                                "$ref": "#/$defs/__schema0"
+                              },
+                              "rendered": {
+                                "type": "object",
+                                "properties": {
+                                  "roots": {
+                                    "maxItems": 16,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "tag": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 128
+                                        },
+                                        "role": {
+                                          "type": "string",
+                                          "maxLength": 512
+                                        },
+                                        "name": {
+                                          "type": "string",
+                                          "maxLength": 512
+                                        },
+                                        "description": {
+                                          "type": "string",
+                                          "maxLength": 512
+                                        },
+                                        "text": {
+                                          "type": "string",
+                                          "maxLength": 4000
+                                        }
+                                      },
+                                      "required": [
+                                        "tag",
+                                        "text"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "truncated": {
+                                    "type": "boolean"
+                                  },
+                                  "gaps": {
+                                    "maxItems": 32,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "maxLength": 512
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "roots",
+                                  "truncated",
+                                  "gaps"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "gaps": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "basis",
+                              "page",
+                              "capturedAt",
+                              "component",
+                              "scope",
+                              "gaps"
+                            ],
+                            "additionalProperties": {}
+                          }
+                        ]
+                      },
+                      "structure": {
+                        "type": "object",
+                        "properties": {
+                          "basis": {
+                            "type": "string",
+                            "enum": [
+                              "dom-derived",
+                              "runtime"
+                            ]
+                          },
+                          "capturedAt": {
+                            "type": "string"
+                          },
+                          "selectedId": {
+                            "type": "string"
+                          },
+                          "nodes": {
+                            "maxItems": 2000,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 512
+                                },
+                                "parentId": {
+                                  "type": "string",
+                                  "maxLength": 512
+                                },
+                                "label": {
+                                  "type": "string",
+                                  "maxLength": 4096
+                                },
+                                "tag": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 128
+                                },
+                                "semantic": {
+                                  "type": "boolean"
+                                },
+                                "childCount": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "source": {
+                                  "type": "object",
+                                  "properties": {
+                                    "file": {
+                                      "type": "string",
+                                      "maxLength": 4096
+                                    },
+                                    "line": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "column": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    }
+                                  },
+                                  "required": [
+                                    "file",
+                                    "line"
+                                  ],
+                                  "additionalProperties": {}
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "label"
+                              ],
+                              "additionalProperties": {}
+                            }
+                          },
+                          "gaps": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "basis",
+                          "capturedAt",
+                          "nodes",
+                          "gaps"
+                        ],
+                        "additionalProperties": {}
+                      },
+                      "visual": {
+                        "readOnly": true,
+                        "maxItems": 4,
+                        "type": "array",
+                        "items": {
+                          "readOnly": true,
+                          "type": "object",
+                          "properties": {
+                            "role": {
+                              "type": "string",
+                              "enum": [
+                                "selected",
+                                "parent",
+                                "page"
+                              ]
+                            },
+                            "basis": {
+                              "type": "string",
+                              "enum": [
+                                "dom-derived",
+                                "runtime"
+                              ]
+                            },
+                            "capturedAt": {
+                              "type": "string"
+                            },
+                            "mediaType": {
+                              "type": "string",
+                              "enum": [
+                                "image/png",
+                                "image/jpeg",
+                                "image/webp"
+                              ]
+                            },
+                            "resourceId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1024
+                            }
+                          },
+                          "required": [
+                            "basis",
+                            "capturedAt",
+                            "mediaType",
+                            "resourceId"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "snapshot"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "capture"
+                ],
+                "additionalProperties": false,
+                "$defs": {
+                  "__schema0": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/$defs/__schema0"
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {
+                          "$ref": "#/$defs/__schema0"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Original Context result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "result": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "const": "saved"
+                            },
+                            "reference": {
+                              "type": "object",
+                              "properties": {
+                                "resourceAddress": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1024
+                                },
+                                "summary": {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "type": "string",
+                                      "enum": [
+                                        "element",
+                                        "component"
+                                      ]
+                                    },
+                                    "basis": {
+                                      "type": "string",
+                                      "enum": [
+                                        "dom-derived",
+                                        "runtime"
+                                      ]
+                                    },
+                                    "page": {
+                                      "type": "object",
+                                      "properties": {
+                                        "url": {
+                                          "type": "string",
+                                          "format": "uri"
+                                        },
+                                        "title": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "url",
+                                        "title"
+                                      ],
+                                      "additionalProperties": {}
+                                    },
+                                    "capturedAt": {
+                                      "type": "string"
+                                    },
+                                    "label": {
+                                      "type": "string",
+                                      "maxLength": 256
+                                    },
+                                    "lanes": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "enum": [
+                                          "summary",
+                                          "snapshot",
+                                          "structure",
+                                          "source",
+                                          "state",
+                                          "visual"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "basis",
+                                    "page",
+                                    "capturedAt",
+                                    "label",
+                                    "lanes"
+                                  ],
+                                  "additionalProperties": {}
+                                }
+                              },
+                              "required": [
+                                "resourceAddress",
+                                "summary"
+                              ],
+                              "additionalProperties": {}
+                            },
+                            "steps": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "bytes",
+                                      "resource"
+                                    ]
+                                  },
+                                  "address": {
+                                    "type": "string"
+                                  },
+                                  "effect": {
+                                    "type": "string",
+                                    "enum": [
+                                      "not_attempted",
+                                      "none",
+                                      "saved",
+                                      "unknown"
+                                    ]
+                                  },
+                                  "error": {
+                                    "type": "object",
+                                    "properties": {
+                                      "code": {
+                                        "type": "string"
+                                      },
+                                      "message": {
+                                        "type": "string"
+                                      },
+                                      "address": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "code",
+                                      "message"
+                                    ],
+                                    "additionalProperties": {}
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "address",
+                                  "effect"
+                                ],
+                                "additionalProperties": {}
+                              }
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "reference",
+                            "steps"
+                          ],
+                          "additionalProperties": {}
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "const": "failed"
+                            },
+                            "effect": {
+                              "type": "string",
+                              "enum": [
+                                "none",
+                                "partial",
+                                "unknown"
+                              ]
+                            },
+                            "message": {
+                              "type": "string"
+                            },
+                            "steps": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "bytes",
+                                      "resource"
+                                    ]
+                                  },
+                                  "address": {
+                                    "type": "string"
+                                  },
+                                  "effect": {
+                                    "type": "string",
+                                    "enum": [
+                                      "not_attempted",
+                                      "none",
+                                      "saved",
+                                      "unknown"
+                                    ]
+                                  },
+                                  "error": {
+                                    "type": "object",
+                                    "properties": {
+                                      "code": {
+                                        "type": "string"
+                                      },
+                                      "message": {
+                                        "type": "string"
+                                      },
+                                      "address": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "code",
+                                      "message"
+                                    ],
+                                    "additionalProperties": {}
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "address",
+                                  "effect"
+                                ],
+                                "additionalProperties": {}
+                              }
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "effect",
+                            "message",
+                            "steps"
+                          ],
+                          "additionalProperties": {}
+                        }
+                      ]
+                    },
+                    "readUrl": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  },
+                  "required": [
+                    "result"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/context/read": {
+      "get": {
+        "operationId": "read",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "resourceAddress",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            }
+          },
+          {
+            "in": "query",
+            "name": "lane",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "summary",
+                "snapshot",
+                "structure",
+                "source",
+                "state",
+                "visual"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Original Context result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "const": "available"
+                        },
+                        "resourceAddress": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1024
+                        },
+                        "lane": {
+                          "type": "string",
+                          "const": "summary"
+                        },
+                        "value": {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "element",
+                                "component"
+                              ]
+                            },
+                            "basis": {
+                              "type": "string",
+                              "enum": [
+                                "dom-derived",
+                                "runtime"
+                              ]
+                            },
+                            "page": {
+                              "type": "object",
+                              "properties": {
+                                "url": {
+                                  "type": "string",
+                                  "format": "uri"
+                                },
+                                "title": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "url",
+                                "title"
+                              ],
+                              "additionalProperties": {}
+                            },
+                            "capturedAt": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string",
+                              "maxLength": 256
+                            },
+                            "lanes": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "summary",
+                                  "snapshot",
+                                  "structure",
+                                  "source",
+                                  "state",
+                                  "visual"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "basis",
+                            "page",
+                            "capturedAt",
+                            "label",
+                            "lanes"
+                          ],
+                          "additionalProperties": {}
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "resourceAddress",
+                        "lane",
+                        "value"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "const": "available"
+                        },
+                        "resourceAddress": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1024
+                        },
+                        "lane": {
+                          "type": "string",
+                          "const": "snapshot"
+                        },
+                        "value": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "element"
+                                },
+                                "basis": {
+                                  "type": "string",
+                                  "const": "dom-derived"
+                                },
+                                "page": {
+                                  "type": "object",
+                                  "properties": {
+                                    "url": {
+                                      "type": "string",
+                                      "format": "uri"
+                                    },
+                                    "title": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "url",
+                                    "title"
+                                  ],
+                                  "additionalProperties": {}
+                                },
+                                "capturedAt": {
+                                  "type": "string"
+                                },
+                                "feedbackAnchor": {
+                                  "type": "object",
+                                  "properties": {
+                                    "pageUrl": {
+                                      "type": "string",
+                                      "maxLength": 4096
+                                    },
+                                    "domId": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 256,
+                                      "pattern": "^[^\\u0000\\t\\n\\f\\r ]+$"
+                                    }
+                                  },
+                                  "required": [
+                                    "pageUrl",
+                                    "domId"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "element": {
+                                  "type": "object",
+                                  "properties": {
+                                    "tag": {
+                                      "type": "string"
+                                    },
+                                    "role": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "text": {
+                                      "type": "string",
+                                      "maxLength": 4000
+                                    }
+                                  },
+                                  "required": [
+                                    "tag",
+                                    "text"
+                                  ],
+                                  "additionalProperties": {}
+                                },
+                                "accessibility": {
+                                  "type": "object",
+                                  "properties": {
+                                    "description": {
+                                      "type": "string",
+                                      "maxLength": 512
+                                    },
+                                    "attributes": {
+                                      "type": "object",
+                                      "propertyNames": {
+                                        "type": "string"
+                                      },
+                                      "additionalProperties": {
+                                        "type": "string",
+                                        "maxLength": 512
+                                      }
+                                    },
+                                    "hidden": {
+                                      "type": "boolean"
+                                    },
+                                    "focusable": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "attributes",
+                                    "hidden",
+                                    "focusable"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "children": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "tag": {
+                                        "type": "string"
+                                      },
+                                      "role": {
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "text": {
+                                        "type": "string",
+                                        "maxLength": 256
+                                      }
+                                    },
+                                    "required": [
+                                      "tag"
+                                    ],
+                                    "additionalProperties": {}
+                                  }
+                                },
+                                "rect": {
+                                  "type": "object",
+                                  "properties": {
+                                    "x": {
+                                      "type": "number"
+                                    },
+                                    "y": {
+                                      "type": "number"
+                                    },
+                                    "width": {
+                                      "type": "number"
+                                    },
+                                    "height": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "x",
+                                    "y",
+                                    "width",
+                                    "height"
+                                  ],
+                                  "additionalProperties": {}
+                                },
+                                "viewport": {
+                                  "type": "object",
+                                  "properties": {
+                                    "width": {
+                                      "type": "number"
+                                    },
+                                    "height": {
+                                      "type": "number"
+                                    },
+                                    "scrollX": {
+                                      "type": "number"
+                                    },
+                                    "scrollY": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "width",
+                                    "height",
+                                    "scrollX",
+                                    "scrollY"
+                                  ],
+                                  "additionalProperties": {}
+                                },
+                                "locators": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "kind": {
+                                        "type": "string",
+                                        "const": "css"
+                                      },
+                                      "value": {
+                                        "type": "string"
+                                      },
+                                      "matches": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      }
+                                    },
+                                    "required": [
+                                      "kind",
+                                      "value",
+                                      "matches"
+                                    ],
+                                    "additionalProperties": {}
+                                  }
+                                },
+                                "gaps": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "basis",
+                                "page",
+                                "capturedAt",
+                                "element",
+                                "children",
+                                "viewport",
+                                "locators",
+                                "gaps"
+                              ],
+                              "additionalProperties": {}
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "component"
+                                },
+                                "basis": {
+                                  "type": "string",
+                                  "const": "runtime"
+                                },
+                                "page": {
+                                  "type": "object",
+                                  "properties": {
+                                    "url": {
+                                      "type": "string",
+                                      "format": "uri"
+                                    },
+                                    "title": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "url",
+                                    "title"
+                                  ],
+                                  "additionalProperties": {}
+                                },
+                                "capturedAt": {
+                                  "type": "string"
+                                },
+                                "feedbackAnchor": {
+                                  "type": "object",
+                                  "properties": {
+                                    "pageUrl": {
+                                      "type": "string",
+                                      "maxLength": 4096
+                                    },
+                                    "domId": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 256,
+                                      "pattern": "^[^\\u0000\\t\\n\\f\\r ]+$"
+                                    }
+                                  },
+                                  "required": [
+                                    "pageUrl",
+                                    "domId"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "component": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "displayName": {
+                                      "type": "string"
+                                    },
+                                    "parentId": {
+                                      "type": "string"
+                                    },
+                                    "source": {
+                                      "type": "object",
+                                      "properties": {
+                                        "file": {
+                                          "type": "string"
+                                        },
+                                        "line": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "column": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991
+                                        }
+                                      },
+                                      "required": [
+                                        "file",
+                                        "line"
+                                      ],
+                                      "additionalProperties": {}
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "displayName"
+                                  ],
+                                  "additionalProperties": {}
+                                },
+                                "scope": {
+                                  "type": "object",
+                                  "properties": {
+                                    "sessionId": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    }
+                                  },
+                                  "required": [
+                                    "sessionId"
+                                  ],
+                                  "additionalProperties": {}
+                                },
+                                "state": {
+                                  "$ref": "#/$defs/__schema0"
+                                },
+                                "props": {
+                                  "$ref": "#/$defs/__schema0"
+                                },
+                                "rendered": {
+                                  "type": "object",
+                                  "properties": {
+                                    "roots": {
+                                      "maxItems": 16,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "tag": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 128
+                                          },
+                                          "role": {
+                                            "type": "string",
+                                            "maxLength": 512
+                                          },
+                                          "name": {
+                                            "type": "string",
+                                            "maxLength": 512
+                                          },
+                                          "description": {
+                                            "type": "string",
+                                            "maxLength": 512
+                                          },
+                                          "text": {
+                                            "type": "string",
+                                            "maxLength": 4000
+                                          }
+                                        },
+                                        "required": [
+                                          "tag",
+                                          "text"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "truncated": {
+                                      "type": "boolean"
+                                    },
+                                    "gaps": {
+                                      "maxItems": 32,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "maxLength": 512
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "roots",
+                                    "truncated",
+                                    "gaps"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "gaps": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "basis",
+                                "page",
+                                "capturedAt",
+                                "component",
+                                "scope",
+                                "gaps"
+                              ],
+                              "additionalProperties": {}
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "resourceAddress",
+                        "lane",
+                        "value"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "const": "available"
+                        },
+                        "resourceAddress": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1024
+                        },
+                        "lane": {
+                          "type": "string",
+                          "const": "structure"
+                        },
+                        "value": {
+                          "type": "object",
+                          "properties": {
+                            "basis": {
+                              "type": "string",
+                              "enum": [
+                                "dom-derived",
+                                "runtime"
+                              ]
+                            },
+                            "capturedAt": {
+                              "type": "string"
+                            },
+                            "selectedId": {
+                              "type": "string"
+                            },
+                            "nodes": {
+                              "maxItems": 2000,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 512
+                                  },
+                                  "parentId": {
+                                    "type": "string",
+                                    "maxLength": 512
+                                  },
+                                  "label": {
+                                    "type": "string",
+                                    "maxLength": 4096
+                                  },
+                                  "tag": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 128
+                                  },
+                                  "semantic": {
+                                    "type": "boolean"
+                                  },
+                                  "childCount": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "source": {
+                                    "type": "object",
+                                    "properties": {
+                                      "file": {
+                                        "type": "string",
+                                        "maxLength": 4096
+                                      },
+                                      "line": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "column": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      }
+                                    },
+                                    "required": [
+                                      "file",
+                                      "line"
+                                    ],
+                                    "additionalProperties": {}
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "label"
+                                ],
+                                "additionalProperties": {}
+                              }
+                            },
+                            "gaps": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "basis",
+                            "capturedAt",
+                            "nodes",
+                            "gaps"
+                          ],
+                          "additionalProperties": {}
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "resourceAddress",
+                        "lane",
+                        "value"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "const": "available"
+                        },
+                        "resourceAddress": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1024
+                        },
+                        "lane": {
+                          "type": "string",
+                          "const": "source"
+                        },
+                        "value": {
+                          "type": "object",
+                          "properties": {
+                            "file": {
+                              "type": "string"
+                            },
+                            "line": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "column": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "file",
+                            "line"
+                          ],
+                          "additionalProperties": {}
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "resourceAddress",
+                        "lane",
+                        "value"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "const": "available"
+                        },
+                        "resourceAddress": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1024
+                        },
+                        "lane": {
+                          "type": "string",
+                          "const": "state"
+                        },
+                        "value": {
+                          "$ref": "#/$defs/__schema0"
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "resourceAddress",
+                        "lane",
+                        "value"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "const": "available"
+                        },
+                        "resourceAddress": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1024
+                        },
+                        "lane": {
+                          "type": "string",
+                          "const": "visual"
+                        },
+                        "value": {
+                          "readOnly": true,
+                          "maxItems": 4,
+                          "type": "array",
+                          "items": {
+                            "readOnly": true,
+                            "type": "object",
+                            "properties": {
+                              "role": {
+                                "type": "string",
+                                "enum": [
+                                  "selected",
+                                  "parent",
+                                  "page"
+                                ]
+                              },
+                              "basis": {
+                                "type": "string",
+                                "enum": [
+                                  "dom-derived",
+                                  "runtime"
+                                ]
+                              },
+                              "capturedAt": {
+                                "type": "string"
+                              },
+                              "mediaType": {
+                                "type": "string",
+                                "enum": [
+                                  "image/png",
+                                  "image/jpeg",
+                                  "image/webp"
+                                ]
+                              },
+                              "base64": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "basis",
+                              "capturedAt",
+                              "mediaType",
+                              "base64"
+                            ],
+                            "additionalProperties": {}
+                          }
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "resourceAddress",
+                        "lane",
+                        "value"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "not-found",
+                            "unavailable"
+                          ]
+                        },
+                        "resourceAddress": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1024
+                        },
+                        "lane": {
+                          "type": "string",
+                          "enum": [
+                            "summary",
+                            "snapshot",
+                            "structure",
+                            "source",
+                            "state",
+                            "visual"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "resourceAddress",
+                        "lane",
+                        "message"
+                      ],
+                      "additionalProperties": {}
+                    }
+                  ],
+                  "$defs": {
+                    "__schema0": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/$defs/__schema0"
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "$ref": "#/$defs/__schema0"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/context/image-data": {
+      "get": {
+        "operationId": "readImage",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "resourceAddress",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            }
+          },
+          {
+            "in": "query",
+            "name": "index",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Original Context result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "resourceAddress": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024
+                    },
+                    "index": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "mediaType": {
+                      "type": "string",
+                      "enum": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/webp"
+                      ]
+                    },
+                    "bytesBase64": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "resourceAddress",
+                    "index",
+                    "mediaType",
+                    "bytesBase64"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

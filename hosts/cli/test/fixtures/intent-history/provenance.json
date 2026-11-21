@@ -1,0 +1,16 @@
+{
+  "producer": "ifx-commands-kure",
+  "recipeOriginalPath": "apps/feedback-cli/test/fixtures/intent-history/producer.mjs",
+  "recipeSha256": "0e2bd7aad3715af2095b89840cda3eb4a24e9d5ef2191eb395ecaec0a0e4bcf1",
+  "recordManifest": "retained/manifest.json",
+  "manifestSha256": "dd7567a6e5ef183e8a8b769d68f3a6ef84e720171dacf041c848dacc78022892",
+  "publicProducers": [
+    "@dancingai/feedback",
+    "@dancingai/feedback/journal",
+    "@icomment/storage",
+    "@icomment/sources/delivery/node",
+    "@icomment/sources/cli"
+  ],
+  "archiveOwner": "kiro",
+  "normalTestsRunProducer": false
+}

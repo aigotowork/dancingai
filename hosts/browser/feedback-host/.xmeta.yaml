@@ -1,0 +1,13 @@
+schema: package
+description: Independent Capture preview and current Native file/recovery entry points; retired Project leaves await exact archive.
+artifacts:
+  - {kind: implementation, path: background.ts, description: Handles explicit native activation of top-frame temporary review and installs the screenshot broker.}
+  - {kind: implementation, path: content-script.ts, description: Loads review controls into the isolated world after explicit extension activation.}
+  - {kind: configuration, path: manifest.json, description: Declares MV3 permissions and extension activation/resource entries for the loadable artifact.}
+  - {kind: implementation, path: ../../../capabilities/capture/browser/src/chrome/project-capture.ts, description: Permitted-document capture and explicit navigation with bounded attachment wire conversion.}
+  - {kind: entry, path: public.ts, description: Explicit pure Capture sampling, frozen history and navigation exports for capture-preview.}
+  - {kind: entry, path: current-view.ts, description: Current Native files and resource UI on the configured original physical root.}
+  - {kind: entry, path: legacy-recovery.ts, description: Independent readonly original intent and receipt observation.}
+  - {kind: implementation, path: native-runtime.ts, description: Shared trusted Chrome native runtime adapter for current and recovery.}
+  - {kind: implementation, path: review-view.ts, description: Temporary native selection/screenshot controls with frozen evidence and unsaved editable body.}
+  - {kind: implementation, path: ../../../capabilities/capture/browser/src/chrome/screenshot-broker.ts, description: Shared document-checked native screenshot broker with finite listener cleanup.}

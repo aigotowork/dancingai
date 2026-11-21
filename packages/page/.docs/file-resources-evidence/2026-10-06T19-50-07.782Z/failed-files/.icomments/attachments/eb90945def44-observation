@@ -1,0 +1,150 @@
+{
+  "document": {
+    "documentId": "95ee8708-3bc0-4976-a75f-52f18f4e52da",
+    "url": "http://127.0.0.1:51534/?dai-p=review"
+  },
+  "capturedAt": "2026-10-06T19:50:32.027Z",
+  "selection": {
+    "selectionId": "page_issue_1_mux3fmit_1",
+    "target": {
+      "type": "page",
+      "anchor": "订单页面"
+    },
+    "selectedAt": 1791316231877
+  },
+  "runtime": {
+    "projectId": "native-page-runtime",
+    "sessionId": "session_4e03763d8cbb4d65bfa1407146296a67",
+    "route": "/",
+    "url": "http://127.0.0.1:51534/?dai-p=review",
+    "previewId": "preview_7a788bf2bba042aebce398bf211b06de"
+  },
+  "facts": {
+    "severity": "bug",
+    "referenceImages": [],
+    "state": {
+      "status": "unavailable",
+      "reason": "not-requested"
+    },
+    "visual": {
+      "status": "unavailable",
+      "reason": "not-requested"
+    },
+    "timeline": {
+      "status": "captured",
+      "capturedAt": 1791316232027,
+      "value": [
+        {
+          "id": "network_1",
+          "type": "network",
+          "timestamp": 1791316231339,
+          "payload": {
+            "durationMs": 20,
+            "finishedAt": 1791316231359,
+            "id": "network_1",
+            "method": "POST",
+            "outcome": "succeeded",
+            "startedAt": 1791316231339,
+            "status": 200,
+            "statusText": "OK",
+            "transport": "fetch",
+            "url": "http://127.0.0.1:51535/api/v1/local-feedback/session"
+          }
+        },
+        {
+          "id": "network_2",
+          "type": "network",
+          "timestamp": 1791316231362,
+          "payload": {
+            "durationMs": 8,
+            "finishedAt": 1791316231370,
+            "id": "network_2",
+            "method": "POST",
+            "outcome": "succeeded",
+            "startedAt": 1791316231362,
+            "status": 200,
+            "statusText": "OK",
+            "transport": "fetch",
+            "url": "http://127.0.0.1:51535/api/v1/local-feedback/rpc"
+          }
+        },
+        {
+          "id": "interaction_3",
+          "type": "interaction",
+          "timestamp": 1791316231861,
+          "payload": {
+            "id": "interaction_3",
+            "pointerButton": 0,
+            "target": {
+              "tagName": "div"
+            },
+            "timestamp": 1791316231861,
+            "type": "pointer-down"
+          }
+        },
+        {
+          "id": "interaction_4",
+          "type": "interaction",
+          "timestamp": 1791316231861,
+          "payload": {
+            "id": "interaction_4",
+            "pointerButton": 0,
+            "target": {
+              "tagName": "div"
+            },
+            "timestamp": 1791316231861,
+            "type": "click"
+          }
+        },
+        {
+          "id": "interaction_5",
+          "type": "interaction",
+          "timestamp": 1791316231938,
+          "payload": {
+            "id": "interaction_5",
+            "target": {
+              "tagName": "div"
+            },
+            "timestamp": 1791316231938,
+            "type": "input"
+          }
+        },
+        {
+          "id": "interaction_6",
+          "type": "interaction",
+          "timestamp": 1791316232023,
+          "payload": {
+            "id": "interaction_6",
+            "pointerButton": 0,
+            "target": {
+              "tagName": "div"
+            },
+            "timestamp": 1791316232023,
+            "type": "pointer-down"
+          }
+        },
+        {
+          "id": "interaction_7",
+          "type": "interaction",
+          "timestamp": 1791316232024,
+          "payload": {
+            "id": "interaction_7",
+            "pointerButton": 0,
+            "target": {
+              "tagName": "div"
+            },
+            "timestamp": 1791316232024,
+            "type": "click"
+          }
+        }
+      ]
+    },
+    "screenshots": [
+      {
+        "role": "page",
+        "status": "unavailable",
+        "reason": "capture-unsupported"
+      }
+    ]
+  }
+}

@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "/absolute/standalone/node" "/absolute/my-harness/apps/feedback-native/dist/recovery/main.js" --config "/absolute/native-recovery-v2-config.json" "$@"

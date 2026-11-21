@@ -1,0 +1,15 @@
+# Browser page launcher
+
+Read the root [AGENTS.md](../../AGENTS.md), [maintainer map](../../.docs/maintenance.md), and [usage](README.md).
+
+The default Chrome MV3 extension opens Page directly from the extension action, without a popup. `src/background.ts` handles the explicit action; `src/options` owns optional service settings; `src/launcher.ts` owns exact-Document native injection. The Page package owns all page tools, feedback and inspection. Build from the root workspace with `pnpm build:hosts browser`; the Page package must be built first.
+
+Use `activeTab` only after the user's extension action. Probe the selected top-level Document, then bind every injection step to its returned `documentId`; navigation must fail rather than inject into a replacement page. Reveal an existing Page without replacing its persistence or Runtime. A nonempty endpoint explicitly connects the current local owner through the public browser connectService operation; an empty endpoint only reveals. Preserve original pending/unknown request destination locks and host-owned credentials/Runtime transports. New injection consumes the public `@dancingai/inspection-page/browser/global` artifact and an optional configured service endpoint; a blank endpoint explicitly selects `service: false`. It may borrow an existing instrumented Runtime; ordinary pages use HTML inspection. Do not invent Runtime evidence, inject credentials or add a second UI/composer.
+
+There is no Sidebar, automatic content script, extension file workspace, independent inspector or privileged HTTP proxy in the default build. The public Page's service admission, CORS and original-request recovery still apply. Settings expose only the optional service endpoint, without a manual iframe-site or permission-request form. Preserve existing grants; after the explicit action, allFrames discovery covers only browser-admitted documents and every injection remains bound to the returned documentId. Public connectFrames configures exact admitted origins without replacing existing endpoint or persistence.
+
+The background worker only handles explicit actions and reports failures through the action badge/title. A successfully revealed UI does not establish that its service is connected.
+
+`pnpm --dir hosts/browser typecheck`, `pnpm --dir hosts/browser test`, and `pnpm --dir hosts/browser test:browser` select current source and finite consumer scenarios. Browser checks use a temporary profile and only task-owned servers; never modify an installed user extension/profile. Older `test/`, `docs/` and `.docs/` evidence describes retired hosts and is not current acceptance. Independent `feedback-host`/`profiles/native` assemblies remain separate from the default launcher and retain their existing public platform contracts.
+
+Preserve `.local`, private recovery material, feedback databases and running instances. Builds replace only `hosts/browser/dist`. User settings from the retired extension are not imported, cleared or interpreted as live authority.

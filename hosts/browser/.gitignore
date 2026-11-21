@@ -1,0 +1,4 @@
+.artifacts/
+dist/
+dist-*/
+node_modules/

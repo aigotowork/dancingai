@@ -1,0 +1,96 @@
+{
+  "status": "passed",
+  "scope": "Isolated real Chrome React fixture; controlled retained readers, synthetic PNGs. Not installed extension or server integration.",
+  "checks": [
+    "five automatic exact-reference reads",
+    "320px narrow no horizontal overflow",
+    "long/wide thumbnails max 180px high and contain",
+    "keyboard Enter opens native modal",
+    "2x detail scrolls inside viewport",
+    "Escape and close button return focus",
+    "collapse/reopen does not reread",
+    "1200px wide modal bounded",
+    "no page errors"
+  ],
+  "thumbnails": [
+    {
+      "alt": "组件截图",
+      "width": 224,
+      "height": 32,
+      "naturalWidth": 224,
+      "naturalHeight": 32,
+      "fit": "contain"
+    },
+    {
+      "alt": "父级截图",
+      "width": 272,
+      "height": 170,
+      "naturalWidth": 480,
+      "naturalHeight": 300,
+      "fit": "contain"
+    },
+    {
+      "alt": "页面截图",
+      "width": 84,
+      "height": 180,
+      "naturalWidth": 700,
+      "naturalHeight": 1500,
+      "fit": "contain"
+    },
+    {
+      "alt": "参考图：long-reference.png",
+      "width": 1.796875,
+      "height": 179.6875,
+      "naturalWidth": 24,
+      "naturalHeight": 2400,
+      "fit": "contain"
+    },
+    {
+      "alt": "参考图：wide-reference.png",
+      "width": 272,
+      "height": 2.71875,
+      "naturalWidth": 2400,
+      "naturalHeight": 24,
+      "fit": "contain"
+    }
+  ],
+  "dialogBounds": {
+    "x": 100,
+    "y": 66.75,
+    "width": 1000,
+    "height": 766.5
+  },
+  "reads": [
+    {
+      "retainedSessionId": "original-session",
+      "issueId": "synthetic-issue",
+      "expectedRevision": 2,
+      "referenceId": "component"
+    },
+    {
+      "retainedSessionId": "original-session",
+      "issueId": "synthetic-issue",
+      "expectedRevision": 2,
+      "referenceId": "parent"
+    },
+    {
+      "retainedSessionId": "original-session",
+      "issueId": "synthetic-issue",
+      "expectedRevision": 2,
+      "referenceId": "page"
+    },
+    {
+      "retainedSessionId": "original-session",
+      "issueId": "synthetic-issue",
+      "expectedRevision": 2,
+      "referenceId": "long"
+    },
+    {
+      "retainedSessionId": "original-session",
+      "issueId": "synthetic-issue",
+      "expectedRevision": 2,
+      "referenceId": "wide"
+    }
+  ],
+  "aria": "- main:\n  - heading \"Saved image reading fixture\" [level=2]\n  - region \"保存的图片\":\n    - group:\n      - text: 图片 · 5\n      - figure \"组件截图 · PNG · 224 × 32 px\":\n        - button \"查看大图：组件截图\":\n          - img \"组件截图\"\n          - text: 查看大图\n        - text: 组件截图 · PNG · 224 × 32 px\n      - figure \"父级截图 · PNG · 480 × 300 px\":\n        - button \"查看大图：父级截图\":\n          - img \"父级截图\"\n          - text: 查看大图\n        - text: 父级截图 · PNG · 480 × 300 px\n      - figure \"页面截图 · PNG · 700 × 1500 px\":\n        - button \"查看大图：页面截图\":\n          - img \"页面截图\"\n          - text: 查看大图\n        - text: 页面截图 · PNG · 700 × 1500 px\n      - figure \"参考图：long-reference.png · PNG · 24 × 2400 px\":\n        - button \"查看大图：参考图：long-reference.png\":\n          - img \"参考图：long-reference.png\"\n          - text: 查看大图\n        - text: 参考图：long-reference.png · PNG · 24 × 2400 px\n      - figure \"参考图：wide-reference.png · PNG · 2400 × 24 px\":\n        - button \"查看大图：参考图：wide-reference.png\":\n          - img \"参考图：wide-reference.png\"\n          - text: 查看大图\n        - text: 参考图：wide-reference.png · PNG · 2400 × 24 px"
+}

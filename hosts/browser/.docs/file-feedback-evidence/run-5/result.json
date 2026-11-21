@@ -1,0 +1,1590 @@
+{
+  "status": "fail",
+  "checks": [
+    "F5 ordinary page: actual text and PNG save one native c100; root switch retains draft and disables save; double click yields one record.",
+    "F6 closed page: official CLI reads original text and replies/changes status in native file; actual Browser refresh reads same discussion and retained PNG."
+  ],
+  "errors": [],
+  "error": "Error: Sidepanel wait failed: 原地址已不存在; 文件反馈\n已连接\n在目标网页点击扩展图标\n网页资料\n保存到本地目录\n选择保存根目录\nWorkspace · /private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-q2RExb/workspace\nOther · /private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-q2RExb/other\n应用目录\n/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-q2RExb/workspace/.\n反馈\n意见\n检查\n直属目录\n目录子树\n刷新列表\nc100 · addressed\n\n普通页面文件意见：按钮反馈不明确。\n\n.icomments/comments.yaml#comments/c100\n读取范围与诊断\n原文件与当前讨论\n.icomments/comments.yaml#comments/c100\n刷新讨论\n读取范围与诊断\n读取范围与诊断\n读取原资料与图片\n查看大图\n原文件关联的已保存图片\nPNG · 814 × 1271 px\n原资料、来源与缺口\n回复\n发送回复\n标记已处理\n重新打开\n复制给 Agent\n\n可手动选择并复制读取命令\n\n草稿 / 待核对\n0 项",
+  "panel": "文件反馈\n已连接\n在目标网页点击扩展图标\n网页资料\n保存到本地目录\n选择保存根目录\nWorkspace · /private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-q2RExb/workspace\nOther · /private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-q2RExb/other\n应用目录\n/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-q2RExb/workspace/.\n反馈\n意见\n检查\n直属目录\n目录子树\n刷新列表\nc100 · addressed\n\n普通页面文件意见：按钮反馈不明确。\n\n.icomments/comments.yaml#comments/c100\n读取范围与诊断\n原文件与当前讨论\n.icomments/comments.yaml#comments/c100\n刷新讨论\n读取范围与诊断\n读取范围与诊断\n读取原资料与图片\n查看大图\n原文件关联的已保存图片\nPNG · 814 × 1271 px\n原资料、来源与缺口\n回复\n发送回复\n标记已处理\n重新打开\n复制给 Agent\n\n可手动选择并复制读取命令\n\n草稿 / 待核对\n0 项",
+  "wire": [
+    {
+      "operation": "connect"
+    },
+    {
+      "operation": "select"
+    },
+    {
+      "operation": "capture"
+    },
+    {
+      "operation": "select"
+    },
+    {
+      "operation": "select"
+    },
+    {
+      "operation": "capture"
+    },
+    {
+      "operation": "save",
+      "result": {
+        "state": "saved",
+        "address": ".icomments/comments.yaml#comments/c100",
+        "target": ".icomments/page-286caa76-d91b-4868-8ccb-8cbe95e9c471.yaml",
+        "materials": [
+          {
+            "name": "observation",
+            "state": "saved",
+            "path": ".icomments/evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/0.json",
+            "mediaType": "application/json",
+            "digest": "sha256:281b01927160fdf3a72ba4b3b481721d1bedd26b7d875e995ff81f7e30b8d81a",
+            "byteLength": 4719,
+            "resource": ".icomments/material-286caa76-d91b-4868-8ccb-8cbe95e9c471-0.yaml"
+          },
+          {
+            "name": "feedback-screenshot.png",
+            "state": "saved",
+            "path": ".icomments/evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/1.png",
+            "mediaType": "image/png",
+            "digest": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9",
+            "byteLength": 44212,
+            "resource": ".icomments/material-286caa76-d91b-4868-8ccb-8cbe95e9c471-1.yaml"
+          }
+        ],
+        "gaps": [],
+        "recipe": {
+          "address": ".icomments/comments.yaml#comments/c100",
+          "workspace": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-q2RExb/workspace",
+          "executable": "icomment",
+          "argv": [
+            "file",
+            "get",
+            "--workspace",
+            "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-q2RExb/workspace",
+            "--format",
+            "text",
+            "--",
+            ".icomments/comments.yaml#comments/c100"
+          ],
+          "command": "icomment file get --workspace '/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-q2RExb/workspace' --format text -- '.icomments/comments.yaml#comments/c100'"
+        }
+      }
+    },
+    {
+      "operation": "list",
+      "result": {
+        "items": [
+          {
+            "state": "valid",
+            "record": {
+              "address": ".icomments/comments.yaml#comments/c100",
+              "metadata": {
+                "target": {
+                  "kind": "resource",
+                  "ref": "./page-286caa76-d91b-4868-8ccb-8cbe95e9c471.yaml"
+                },
+                "status": "addressed",
+                "resources": [
+                  "./page-286caa76-d91b-4868-8ccb-8cbe95e9c471.yaml",
+                  "./material-286caa76-d91b-4868-8ccb-8cbe95e9c471-0.yaml",
+                  "./material-286caa76-d91b-4868-8ccb-8cbe95e9c471-1.yaml"
+                ],
+                "pageFeedback": {
+                  "document": {
+                    "documentId": "8A0E3C5F46633C1008303DAE288EE465",
+                    "url": "http://127.0.0.1:54813/"
+                  },
+                  "observation": {
+                    "capturedAt": "2026-10-06T18:52:16.762Z",
+                    "selection": {
+                      "kind": "text",
+                      "revisionKey": "page",
+                      "selectors": [
+                        {
+                          "css": "html:nth-of-type(1) > body:nth-of-type(1) > h1:nth-of-type(1)",
+                          "type": "dom"
+                        },
+                        {
+                          "exact": "普通网页原始文本",
+                          "type": "text-quote"
+                        },
+                        {
+                          "coordinate": "viewport-css-px",
+                          "height": 56,
+                          "type": "rect",
+                          "width": 320,
+                          "x": 68,
+                          "y": 94.796875
+                        }
+                      ],
+                      "sourceCapabilities": [
+                        "text",
+                        "element",
+                        "dom",
+                        "text-quote",
+                        "rect",
+                        "inline-text"
+                      ]
+                    },
+                    "facts": {
+                      "resource": {
+                        "addresses": [
+                          {
+                            "kind": "url",
+                            "redactions": [],
+                            "value": "http://127.0.0.1:54813/"
+                          }
+                        ],
+                        "kind": "web-page",
+                        "label": "文件反馈普通网页"
+                      },
+                      "revisions": [
+                        {
+                          "availability": "partial",
+                          "capturedAt": "2026-10-06T18:52:16.762Z",
+                          "gaps": [
+                            {
+                              "canContinue": true,
+                              "code": "full-revision-unavailable",
+                              "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.",
+                              "severity": "warning"
+                            }
+                          ],
+                          "identity": {
+                            "kind": "web",
+                            "loadedAt": "2026-10-06T18:52:15.179Z",
+                            "title": "文件反馈普通网页",
+                            "url": "http://127.0.0.1:54813/",
+                            "viewport": {
+                              "devicePixelRatio": 1,
+                              "height": 1271,
+                              "scrollX": 0,
+                              "scrollY": 0,
+                              "width": 814
+                            }
+                          },
+                          "revisionKey": "page"
+                        },
+                        {
+                          "availability": "partial",
+                          "capturedAt": "2026-10-06T18:52:16.861Z",
+                          "gaps": [
+                            {
+                              "canContinue": true,
+                              "code": "full-revision-unavailable",
+                              "description": "One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.",
+                              "severity": "warning"
+                            }
+                          ],
+                          "identity": {
+                            "kind": "web",
+                            "loadedAt": "2026-10-06T18:52:15.179Z",
+                            "title": "文件反馈普通网页",
+                            "url": "http://127.0.0.1:54813/",
+                            "viewport": {
+                              "devicePixelRatio": 1,
+                              "height": 1271,
+                              "scrollX": 0,
+                              "scrollY": 0,
+                              "width": 814
+                            }
+                          },
+                          "revisionKey": "feedback-screenshot"
+                        }
+                      ],
+                      "evidence": [
+                        {
+                          "capturedAt": "2026-10-06T18:52:16.762Z",
+                          "completeness": "bounded",
+                          "content": {
+                            "kind": "inline-text",
+                            "text": "普通网页原始文本"
+                          },
+                          "evidenceKey": "selected-text",
+                          "mediaType": "text/plain;charset=utf-8",
+                          "redactions": [],
+                          "revisionKey": "page",
+                          "role": "primary",
+                          "state": "inline"
+                        },
+                        {
+                          "bytes": {
+                            "byteLength": 44212,
+                            "digest": {
+                              "algorithm": "sha256",
+                              "value": "f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9"
+                            },
+                            "normalization": {
+                              "kind": "none"
+                            },
+                            "redactions": [],
+                            "representation": {
+                              "kind": "binary"
+                            }
+                          },
+                          "capturedAt": "2026-10-06T18:52:16.861Z",
+                          "completeness": "bounded",
+                          "evidenceKey": "feedback-screenshot",
+                          "mediaType": "image/png",
+                          "redactions": [],
+                          "revisionKey": "feedback-screenshot",
+                          "role": "context",
+                          "state": "acquired"
+                        }
+                      ],
+                      "gaps": [
+                        {
+                          "canContinue": true,
+                          "code": "full-revision-unavailable",
+                          "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.",
+                          "severity": "warning"
+                        },
+                        {
+                          "canContinue": true,
+                          "code": "selector-missing",
+                          "description": "Optional Web SDK identity unavailable (missing-sdk); ordinary Browser facts are preserved.",
+                          "severity": "info"
+                        },
+                        {
+                          "canContinue": true,
+                          "code": "full-revision-unavailable",
+                          "description": "One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.",
+                          "severity": "warning"
+                        }
+                      ],
+                      "sourceMapping": "unavailable"
+                    }
+                  },
+                  "materials": [
+                    {
+                      "name": "observation",
+                      "state": "saved",
+                      "path": "./evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/0.json",
+                      "mediaType": "application/json",
+                      "digest": "sha256:281b01927160fdf3a72ba4b3b481721d1bedd26b7d875e995ff81f7e30b8d81a",
+                      "byteLength": 4719,
+                      "resource": "./material-286caa76-d91b-4868-8ccb-8cbe95e9c471-0.yaml"
+                    },
+                    {
+                      "name": "feedback-screenshot.png",
+                      "state": "saved",
+                      "path": "./evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/1.png",
+                      "mediaType": "image/png",
+                      "digest": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9",
+                      "byteLength": 44212,
+                      "resource": "./material-286caa76-d91b-4868-8ccb-8cbe95e9c471-1.yaml"
+                    }
+                  ],
+                  "gaps": [],
+                  "referenceBase": "target-resource"
+                },
+                "created_at": "2026-10-06T18:52:17.199Z",
+                "next_reply": 2,
+                "replies": {
+                  "r1": {
+                    "reply_to": "./comments.yaml#comments/c100",
+                    "thread": "./comments.yaml#comments/c100",
+                    "sequence": 1,
+                    "created_at": "2026-10-06T18:52:21.346Z",
+                    "content": "Agent 已离线修复，保留原截图。"
+                  }
+                },
+                "schema": "feedback-annotation"
+              },
+              "content": "普通页面文件意见：按钮反馈不明确。"
+            },
+            "fingerprint": "sha256:eb51d6f39733a9b5e980ef54e16d77ca0f4472497edc945ca9446c178bd0dc96"
+          }
+        ],
+        "coverage": {
+          "scope": {
+            "include": [
+              "."
+            ],
+            "exclude": [],
+            "ignore": "standard"
+          },
+          "complete": true,
+          "truncated": false,
+          "observation": "per-file",
+          "formats": [
+            "metadata:yaml-1.2-json",
+            "markdown:commonmark-0.31.2",
+            "anchors:github-slugger-2.0.0",
+            "text:utf-8"
+          ],
+          "omissions": [],
+          "ignore": {
+            "policy": "standard",
+            "sources": []
+          },
+          "freshness": "metadata-validated",
+          "change_detection": "filesystem"
+        },
+        "diagnostics": [],
+        "relations": {
+          "validity": "unchecked"
+        }
+      }
+    },
+    {
+      "operation": "discussion",
+      "result": {
+        "record": {
+          "items": [
+            {
+              "state": "valid",
+              "record": {
+                "address": ".icomments/comments.yaml#comments/c100",
+                "metadata": {
+                  "created_at": "2026-10-06T18:52:17.199Z",
+                  "next_reply": 2,
+                  "pageFeedback": {
+                    "document": {
+                      "documentId": "8A0E3C5F46633C1008303DAE288EE465",
+                      "url": "http://127.0.0.1:54813/"
+                    },
+                    "gaps": [],
+                    "materials": [
+                      {
+                        "byteLength": 4719,
+                        "digest": "sha256:281b01927160fdf3a72ba4b3b481721d1bedd26b7d875e995ff81f7e30b8d81a",
+                        "mediaType": "application/json",
+                        "name": "observation",
+                        "path": "./evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/0.json",
+                        "resource": "./material-286caa76-d91b-4868-8ccb-8cbe95e9c471-0.yaml",
+                        "state": "saved"
+                      },
+                      {
+                        "byteLength": 44212,
+                        "digest": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9",
+                        "mediaType": "image/png",
+                        "name": "feedback-screenshot.png",
+                        "path": "./evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/1.png",
+                        "resource": "./material-286caa76-d91b-4868-8ccb-8cbe95e9c471-1.yaml",
+                        "state": "saved"
+                      }
+                    ],
+                    "observation": {
+                      "capturedAt": "2026-10-06T18:52:16.762Z",
+                      "facts": {
+                        "evidence": [
+                          {
+                            "capturedAt": "2026-10-06T18:52:16.762Z",
+                            "completeness": "bounded",
+                            "content": {
+                              "kind": "inline-text",
+                              "text": "普通网页原始文本"
+                            },
+                            "evidenceKey": "selected-text",
+                            "mediaType": "text/plain;charset=utf-8",
+                            "redactions": [],
+                            "revisionKey": "page",
+                            "role": "primary",
+                            "state": "inline"
+                          },
+                          {
+                            "bytes": {
+                              "byteLength": 44212,
+                              "digest": {
+                                "algorithm": "sha256",
+                                "value": "f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9"
+                              },
+                              "normalization": {
+                                "kind": "none"
+                              },
+                              "redactions": [],
+                              "representation": {
+                                "kind": "binary"
+                              }
+                            },
+                            "capturedAt": "2026-10-06T18:52:16.861Z",
+                            "completeness": "bounded",
+                            "evidenceKey": "feedback-screenshot",
+                            "mediaType": "image/png",
+                            "redactions": [],
+                            "revisionKey": "feedback-screenshot",
+                            "role": "context",
+                            "state": "acquired"
+                          }
+                        ],
+                        "gaps": [
+                          {
+                            "canContinue": true,
+                            "code": "full-revision-unavailable",
+                            "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.",
+                            "severity": "warning"
+                          },
+                          {
+                            "canContinue": true,
+                            "code": "selector-missing",
+                            "description": "Optional Web SDK identity unavailable (missing-sdk); ordinary Browser facts are preserved.",
+                            "severity": "info"
+                          },
+                          {
+                            "canContinue": true,
+                            "code": "full-revision-unavailable",
+                            "description": "One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.",
+                            "severity": "warning"
+                          }
+                        ],
+                        "resource": {
+                          "addresses": [
+                            {
+                              "kind": "url",
+                              "redactions": [],
+                              "value": "http://127.0.0.1:54813/"
+                            }
+                          ],
+                          "kind": "web-page",
+                          "label": "文件反馈普通网页"
+                        },
+                        "revisions": [
+                          {
+                            "availability": "partial",
+                            "capturedAt": "2026-10-06T18:52:16.762Z",
+                            "gaps": [
+                              {
+                                "canContinue": true,
+                                "code": "full-revision-unavailable",
+                                "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.",
+                                "severity": "warning"
+                              }
+                            ],
+                            "identity": {
+                              "kind": "web",
+                              "loadedAt": "2026-10-06T18:52:15.179Z",
+                              "title": "文件反馈普通网页",
+                              "url": "http://127.0.0.1:54813/",
+                              "viewport": {
+                                "devicePixelRatio": 1,
+                                "height": 1271,
+                                "scrollX": 0,
+                                "scrollY": 0,
+                                "width": 814
+                              }
+                            },
+                            "revisionKey": "page"
+                          },
+                          {
+                            "availability": "partial",
+                            "capturedAt": "2026-10-06T18:52:16.861Z",
+                            "gaps": [
+                              {
+                                "canContinue": true,
+                                "code": "full-revision-unavailable",
+                                "description": "One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.",
+                                "severity": "warning"
+                              }
+                            ],
+                            "identity": {
+                              "kind": "web",
+                              "loadedAt": "2026-10-06T18:52:15.179Z",
+                              "title": "文件反馈普通网页",
+                              "url": "http://127.0.0.1:54813/",
+                              "viewport": {
+                                "devicePixelRatio": 1,
+                                "height": 1271,
+                                "scrollX": 0,
+                                "scrollY": 0,
+                                "width": 814
+                              }
+                            },
+                            "revisionKey": "feedback-screenshot"
+                          }
+                        ],
+                        "sourceMapping": "unavailable"
+                      },
+                      "selection": {
+                        "kind": "text",
+                        "revisionKey": "page",
+                        "selectors": [
+                          {
+                            "css": "html:nth-of-type(1) > body:nth-of-type(1) > h1:nth-of-type(1)",
+                            "type": "dom"
+                          },
+                          {
+                            "exact": "普通网页原始文本",
+                            "type": "text-quote"
+                          },
+                          {
+                            "coordinate": "viewport-css-px",
+                            "height": 56,
+                            "type": "rect",
+                            "width": 320,
+                            "x": 68,
+                            "y": 94.796875
+                          }
+                        ],
+                        "sourceCapabilities": [
+                          "text",
+                          "element",
+                          "dom",
+                          "text-quote",
+                          "rect",
+                          "inline-text"
+                        ]
+                      }
+                    },
+                    "referenceBase": "target-resource"
+                  },
+                  "replies": {
+                    "r1": {
+                      "content": "Agent 已离线修复，保留原截图。",
+                      "created_at": "2026-10-06T18:52:21.346Z",
+                      "reply_to": "./comments.yaml#comments/c100",
+                      "sequence": 1,
+                      "thread": "./comments.yaml#comments/c100"
+                    }
+                  },
+                  "resources": [
+                    "./page-286caa76-d91b-4868-8ccb-8cbe95e9c471.yaml",
+                    "./material-286caa76-d91b-4868-8ccb-8cbe95e9c471-0.yaml",
+                    "./material-286caa76-d91b-4868-8ccb-8cbe95e9c471-1.yaml"
+                  ],
+                  "status": "addressed",
+                  "target": {
+                    "kind": "resource",
+                    "ref": "./page-286caa76-d91b-4868-8ccb-8cbe95e9c471.yaml"
+                  },
+                  "schema": "feedback-annotation"
+                },
+                "content": "普通页面文件意见：按钮反馈不明确。"
+              },
+              "fingerprint": "sha256:eb51d6f39733a9b5e980ef54e16d77ca0f4472497edc945ca9446c178bd0dc96"
+            }
+          ],
+          "coverage": {
+            "scope": {
+              "include": [
+                "."
+              ],
+              "exclude": [],
+              "ignore": "standard"
+            },
+            "complete": false,
+            "truncated": false,
+            "observation": "per-file",
+            "formats": [
+              "metadata:yaml-1.2-json",
+              "markdown:commonmark-0.31.2",
+              "anchors:github-slugger-2.0.0",
+              "text:utf-8"
+            ],
+            "omissions": [
+              {
+                "reason": "unsupported_format",
+                "subject": {
+                  "path": ".icomments/evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/1.png"
+                }
+              }
+            ],
+            "ignore": {
+              "policy": "standard",
+              "sources": []
+            },
+            "freshness": "metadata-validated",
+            "change_detection": "filesystem"
+          },
+          "diagnostics": [
+            {
+              "code": "unsupported_format",
+              "message": "File is not valid UTF-8 text.",
+              "subject": {
+                "path": ".icomments/evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/1.png"
+              }
+            }
+          ],
+          "provenance": {
+            "kind": "query-inputs",
+            "tables": [
+              "resources"
+            ],
+            "sources": [
+              {
+                "subject": {
+                  "path": "."
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/comments.yaml"
+                },
+                "fingerprint": "sha256:eb51d6f39733a9b5e980ef54e16d77ca0f4472497edc945ca9446c178bd0dc96"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/0.json"
+                },
+                "fingerprint": "sha256:281b01927160fdf3a72ba4b3b481721d1bedd26b7d875e995ff81f7e30b8d81a"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/1.png"
+                },
+                "fingerprint": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/material-286caa76-d91b-4868-8ccb-8cbe95e9c471-0.yaml"
+                },
+                "fingerprint": "sha256:15ca55b2eafb893e08dfa6f6df7481787ee02916f0d5afe56c02b89e513bb199"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/material-286caa76-d91b-4868-8ccb-8cbe95e9c471-1.yaml"
+                },
+                "fingerprint": "sha256:269333072757bd23a8c3bbcb22dc499f7746595f51758febe34089ac1823fd09"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/page-286caa76-d91b-4868-8ccb-8cbe95e9c471.yaml"
+                },
+                "fingerprint": "sha256:8796f3aab454b6f8133f6ff6c525e0fb8533c94d9d7b934f1acacbe7cb3c134d"
+              },
+              {
+                "subject": {
+                  "path": "admin"
+                }
+              }
+            ]
+          },
+          "relations": {
+            "validity": "incomplete"
+          }
+        },
+        "responses": {
+          "items": [
+            {
+              "address": ".icomments/comments.yaml#comments/c100/replies/r1",
+              "read": {
+                "state": "valid",
+                "record": {
+                  "address": ".icomments/comments.yaml#comments/c100/replies/r1",
+                  "metadata": {
+                    "created_at": "2026-10-06T18:52:21.346Z",
+                    "reply_to": "./comments.yaml#comments/c100",
+                    "sequence": 1,
+                    "thread": "./comments.yaml#comments/c100",
+                    "schema": "feedback-response"
+                  },
+                  "content": "Agent 已离线修复，保留原截图。"
+                },
+                "fingerprint": "sha256:eb51d6f39733a9b5e980ef54e16d77ca0f4472497edc945ca9446c178bd0dc96"
+              },
+              "replyTo": {
+                "attributes": {
+                  "record_address": ".icomments/comments.yaml#comments/c100/replies/r1",
+                  "target_address": ".icomments/comments.yaml#comments/c100"
+                },
+                "evidence": {
+                  "field": [
+                    "comments",
+                    "c100",
+                    "replies",
+                    "r1",
+                    "reply_to"
+                  ],
+                  "fingerprint": "sha256:eb51d6f39733a9b5e980ef54e16d77ca0f4472497edc945ca9446c178bd0dc96",
+                  "raw": "./comments.yaml#comments/c100",
+                  "source": ".icomments/comments.yaml"
+                },
+                "from": {
+                  "part": {
+                    "field": [
+                      "comments",
+                      "c100",
+                      "replies",
+                      "r1"
+                    ]
+                  },
+                  "path": ".icomments/comments.yaml"
+                },
+                "relation": "feedback-response.reply-to",
+                "resolution": "resolved",
+                "to": {
+                  "part": {
+                    "field": [
+                      "comments",
+                      "c100"
+                    ]
+                  },
+                  "path": ".icomments/comments.yaml"
+                },
+                "depth": 1
+              }
+            }
+          ],
+          "coverage": {
+            "scope": {
+              "include": [
+                "."
+              ],
+              "exclude": [],
+              "ignore": "standard"
+            },
+            "complete": false,
+            "truncated": false,
+            "observation": "per-file",
+            "formats": [
+              "metadata:yaml-1.2-json",
+              "markdown:commonmark-0.31.2",
+              "anchors:github-slugger-2.0.0",
+              "text:utf-8"
+            ],
+            "omissions": [
+              {
+                "reason": "unsupported_format",
+                "subject": {
+                  "path": ".icomments/evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/1.png"
+                }
+              }
+            ],
+            "ignore": {
+              "policy": "standard",
+              "sources": []
+            },
+            "freshness": "metadata-validated",
+            "change_detection": "filesystem"
+          },
+          "diagnostics": [],
+          "provenance": {
+            "kind": "query-inputs",
+            "tables": [
+              "relations",
+              "resources"
+            ],
+            "sources": [
+              {
+                "subject": {
+                  "path": "."
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/comments.yaml"
+                },
+                "fingerprint": "sha256:eb51d6f39733a9b5e980ef54e16d77ca0f4472497edc945ca9446c178bd0dc96"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/0.json"
+                },
+                "fingerprint": "sha256:281b01927160fdf3a72ba4b3b481721d1bedd26b7d875e995ff81f7e30b8d81a"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/1.png"
+                },
+                "fingerprint": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/material-286caa76-d91b-4868-8ccb-8cbe95e9c471-0.yaml"
+                },
+                "fingerprint": "sha256:15ca55b2eafb893e08dfa6f6df7481787ee02916f0d5afe56c02b89e513bb199"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/material-286caa76-d91b-4868-8ccb-8cbe95e9c471-1.yaml"
+                },
+                "fingerprint": "sha256:269333072757bd23a8c3bbcb22dc499f7746595f51758febe34089ac1823fd09"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/page-286caa76-d91b-4868-8ccb-8cbe95e9c471.yaml"
+                },
+                "fingerprint": "sha256:8796f3aab454b6f8133f6ff6c525e0fb8533c94d9d7b934f1acacbe7cb3c134d"
+              },
+              {
+                "subject": {
+                  "path": "admin"
+                }
+              }
+            ]
+          },
+          "relations": {
+            "validity": "incomplete"
+          }
+        }
+      }
+    },
+    {
+      "operation": "materials",
+      "result": {
+        "document": {
+          "documentId": "8A0E3C5F46633C1008303DAE288EE465",
+          "url": "http://127.0.0.1:54813/"
+        },
+        "observation": {
+          "capturedAt": "2026-10-06T18:52:16.762Z",
+          "facts": {
+            "evidence": [
+              {
+                "capturedAt": "2026-10-06T18:52:16.762Z",
+                "completeness": "bounded",
+                "content": {
+                  "kind": "inline-text",
+                  "text": "普通网页原始文本"
+                },
+                "evidenceKey": "selected-text",
+                "mediaType": "text/plain;charset=utf-8",
+                "redactions": [],
+                "revisionKey": "page",
+                "role": "primary",
+                "state": "inline"
+              },
+              {
+                "bytes": {
+                  "byteLength": 44212,
+                  "digest": {
+                    "algorithm": "sha256",
+                    "value": "f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9"
+                  },
+                  "normalization": {
+                    "kind": "none"
+                  },
+                  "redactions": [],
+                  "representation": {
+                    "kind": "binary"
+                  }
+                },
+                "capturedAt": "2026-10-06T18:52:16.861Z",
+                "completeness": "bounded",
+                "evidenceKey": "feedback-screenshot",
+                "mediaType": "image/png",
+                "redactions": [],
+                "revisionKey": "feedback-screenshot",
+                "role": "context",
+                "state": "acquired"
+              }
+            ],
+            "gaps": [
+              {
+                "canContinue": true,
+                "code": "full-revision-unavailable",
+                "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.",
+                "severity": "warning"
+              },
+              {
+                "canContinue": true,
+                "code": "selector-missing",
+                "description": "Optional Web SDK identity unavailable (missing-sdk); ordinary Browser facts are preserved.",
+                "severity": "info"
+              },
+              {
+                "canContinue": true,
+                "code": "full-revision-unavailable",
+                "description": "One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.",
+                "severity": "warning"
+              }
+            ],
+            "resource": {
+              "addresses": [
+                {
+                  "kind": "url",
+                  "redactions": [],
+                  "value": "http://127.0.0.1:54813/"
+                }
+              ],
+              "kind": "web-page",
+              "label": "文件反馈普通网页"
+            },
+            "revisions": [
+              {
+                "availability": "partial",
+                "capturedAt": "2026-10-06T18:52:16.762Z",
+                "gaps": [
+                  {
+                    "canContinue": true,
+                    "code": "full-revision-unavailable",
+                    "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.",
+                    "severity": "warning"
+                  }
+                ],
+                "identity": {
+                  "kind": "web",
+                  "loadedAt": "2026-10-06T18:52:15.179Z",
+                  "title": "文件反馈普通网页",
+                  "url": "http://127.0.0.1:54813/",
+                  "viewport": {
+                    "devicePixelRatio": 1,
+                    "height": 1271,
+                    "scrollX": 0,
+                    "scrollY": 0,
+                    "width": 814
+                  }
+                },
+                "revisionKey": "page"
+              },
+              {
+                "availability": "partial",
+                "capturedAt": "2026-10-06T18:52:16.861Z",
+                "gaps": [
+                  {
+                    "canContinue": true,
+                    "code": "full-revision-unavailable",
+                    "description": "One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.",
+                    "severity": "warning"
+                  }
+                ],
+                "identity": {
+                  "kind": "web",
+                  "loadedAt": "2026-10-06T18:52:15.179Z",
+                  "title": "文件反馈普通网页",
+                  "url": "http://127.0.0.1:54813/",
+                  "viewport": {
+                    "devicePixelRatio": 1,
+                    "height": 1271,
+                    "scrollX": 0,
+                    "scrollY": 0,
+                    "width": 814
+                  }
+                },
+                "revisionKey": "feedback-screenshot"
+              }
+            ],
+            "sourceMapping": "unavailable"
+          },
+          "selection": {
+            "kind": "text",
+            "revisionKey": "page",
+            "selectors": [
+              {
+                "css": "html:nth-of-type(1) > body:nth-of-type(1) > h1:nth-of-type(1)",
+                "type": "dom"
+              },
+              {
+                "exact": "普通网页原始文本",
+                "type": "text-quote"
+              },
+              {
+                "coordinate": "viewport-css-px",
+                "height": 56,
+                "type": "rect",
+                "width": 320,
+                "x": 68,
+                "y": 94.796875
+              }
+            ],
+            "sourceCapabilities": [
+              "text",
+              "element",
+              "dom",
+              "text-quote",
+              "rect",
+              "inline-text"
+            ]
+          }
+        },
+        "materials": [
+          {
+            "byteLength": 4719,
+            "digest": "sha256:281b01927160fdf3a72ba4b3b481721d1bedd26b7d875e995ff81f7e30b8d81a",
+            "mediaType": "application/json",
+            "name": "observation",
+            "path": ".icomments/evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/0.json",
+            "resource": ".icomments/material-286caa76-d91b-4868-8ccb-8cbe95e9c471-0.yaml",
+            "state": "saved"
+          },
+          {
+            "byteLength": 44212,
+            "digest": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9",
+            "mediaType": "image/png",
+            "name": "feedback-screenshot.png",
+            "path": ".icomments/evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/1.png",
+            "resource": ".icomments/material-286caa76-d91b-4868-8ccb-8cbe95e9c471-1.yaml",
+            "state": "saved"
+          }
+        ],
+        "gaps": []
+      }
+    },
+    {
+      "operation": "readMaterial",
+      "result": {
+        "path": ".icomments/evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/1.png",
+        "mediaType": "image/png",
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAy4AAAT3CAYAAAAPJSTCAAAQAElEQVR4AezdCbxtY90H8Ofey6VkqJdkDFGkIgqVMUOmzCJDyRSZZUiUKQlFpkJkLLNUNFCmJClKhUok85AyZJ7e/V/37mOP5+xzzh7W2vvba+29hmc963m+z7nvZ//2GvbE1/yPAAECBAgQIECAAAECOReYmPyPAIFxCtidAAECBAgQIECg0wKCS6eF1U+AAAECIwsoQYAAAQIERhAQXEYAspkAAQIECBAgUAQBbSTQ7wKCS7+PsP4RIECAAAECBAgQ6AOBLgSXPlDSBQIECBAgQIAAAQIEeioguPSU38EJtCigGAECBAgQIEBgwAUElwH/A9B9AgQIDIqAfhIgQIBAsQUEl2KPn9YTIECAAAECBLol4DgEeioguPSU38EJECBAgAABAgQIEGhFoD+CSys9VYYAAQIECBAgQIAAgcIKCC6FHToNJ9BeAbURIECAAAECBPIsILjkeXS0jQABAgSKJKCtBAgQINBBAcGlg7iqJkCAAAECBAgQGI2AsgSaCwguzW1sIUCAAAECBAgQIEAgJwKCS4sDoRgBAgQIECBAgAABAr0TEFx6Z+/IBAZNQH8JECBAgAABAmMWEFzGTGdHAgQIECDQbQHHI0CAwOAKCC6DO/Z6ToAAAQIECBAYPAE9LqyA4FLYodNwAgQIECBAgAABAoMjILjkZ6y1hAABAgQIECBAgACBJgKCSxMYqwkQKKKANhMgQIAAAQL9KiC49OvI6hcBAgQIEBiLgH0IECCQUwHBJacDo1kECBAgQIAAAQLFFNDqzggILp1xVSsBAgQIECBAgAABAm0UEFzaiJn/qrSQAAECBAgQIECAQDEFBJdijptWEyDQKwHHJUCAAAECBHoiILj0hN1BCRAgQIDA4AroOQECBMYiILiMRc0+BAgQIECAAAECBHonMJBHFlwGcth1mgABAgQIECBAgECxBASXYo1X/lurhQQIECBAgAABAgQ6ICC4dABVlQQIEBiPgH0JECBAgACBegHBpd7EGgIECBAgQKDYAlpPgEAfCggufTioukSAAAECBAgQIEBgfAL521twyd+YaBEBAgQIECBAgAABAjUCgksNiMX8C2ghAQIECBAgQIDA4AkILoM35npMgAABAgQIECBAoHACgkvhhkyDCRAgQIAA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a4rjP/PMM+mll15K8X7aaadlZ2p23XXX9LWvfS397Gc/S+uvv342H2dwvvSlL6UISA888EBWjxcCHRVQOQECBAgQINA3AoJLQYby0UcfTdtvv33W2gkTJmTvc801V9phhx3SiiuumD7wgQ+kNdZYI8XlWW9605uy7eWXuGxrr732Sl/5ylfSfffdl5WPfcrToosummJ65JFHsl0++9nPprhULKbbbrstO5tz6623ppNPPjnbHi/LL798mnbaadPaa6+dItxEaIlLx2688cZUniJkRdk4C1NeF+9xNibOwMQ2EwECBAjkW0DrCBAgkBcBwSUvIzFCO771rW9lZ1rmnHPOoZIRAv7+979nN+kvtthiKeZj2nbbbYfKxGVeO+64Y3rxxRdT3OMSASfKlKc4KzLbbLOlE088Mb3tbW/L9ouA85vf/CbNNNNMKR4GsNNOO6VPf/rT2eVfcc9LTHHZWdR70UUXZZeezTLLLOnII49MK6+88tD9NnFGJpX+d8cddwytKy1m5VZYYYWYNREgQIAAAQIE+l1A/9okILi0CbLT1Xz84x9PJ5xwwtBhVl999VSe4mxKnBEpL8d7PP3rtddeS/vss0/6wQ9+kCKcTDPNNEP7x0wEkC984Qspwsdmm20Wq7Ipys4999xp8uTJ2fIMM8yQLr300uwG/4svvjirL+qMm/srHwQQhePsSpyJ2XPPPVPcf3PhhRemmI8pLj2LhwhEORMBAgQIECBAgACB0QgILqPR6mHZeIrYG9/4xqEWROCIaeaZZ05xv0mciYnLuj7zmc+kWB+XcMVlYT//+c+zS71ix/vvvz8LPxGAYvpBKdC89a1vTdddd122Ps66RNiJsrXTBRdckBZccMHs3pizzz47xXGiTNy/Eu+V05NPPpn+9re/1U3x1LHKcuYJECBAgAABAgQItCoguLQqlbNycX/Km9/85uwSrP333z87oxI33sfZk7j/ZJFFFknzzjtvuuWWW9LCCy+ctT5uzn/44YdTeXrqqaeyG+rLyxEsGgWXO++8M8XZmsMOOyx7BHM8JSwuHYszPW+benlZdoCpL/GwgLi/pXaKy8+mFvFGoG8EdIQAAQIECBDojoDg0h3nth8l7huJp3TFfSVxL0ocIO5hef7557NLs+LellhXfgpYzC+00ELZDfpxD0tMG264YVpiiSWq1k2cWP0nccYZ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AgQIECBAgAABAn0kILj00WDqShEFtJkAAQIECBAgQKAVAcGlFSVlCBAgQCC/AlpGgAABAgMhILgMxDDrJAECBAgQIECguYAtBIogILgUYZS0kQABAgQIECBAgMCAC+Q8uAz46Og+AQIECBAgQIAAAQKZgOCSMXgh0McCukaAAAECBAgQ6AMBwaUPBlEXCBAgQKCzAmonQIAAgd4LCC69HwMtIECAAAECBAj0u4D+ERi3gOAybkIVECBAgAABAgQIECDQaQHBpdPC6idAgAABAgQIECBAYNwCgsu4CVVAgAABAgQIECBAgECnBQSXTgurnwABAgQIjCygBAECBAiMICC4jABkMwECBAgQIECAQBEEtLHfBQSXfh9h/SNAgAABAgQIECDQBwKCSxcG0SEIECBAgAABAgQIEBifgOAyPj97EyDQHQFHIUCAAAECBAZcQHAZ8D8A3SdAgACBQRHQTwIECBRbQHAp9vhpPQECBAgQIECAQLcEHKenAoJLT/kdnAABAgQIECBAgACBVgQEl1aU8l9GCwkQIECAAAECBAj0tYDg0tfDq3MECLQuoCQBAgQIECCQZwHBJc+jo20ECBAgQKBIAtpKgACBDgoILh3EVTUBAgQIECBAgACB0Qgo21xAcGluYwsBAgQIECBAgAABAjkREFxyMhD5b4YWEiBAgAABAgQIEOidgODSO3tHJkBg0AT0lwABAgQIEBizgOAyZjo7EiBAgAABAt0WcDwCBAZXQHAZ3LHXcwIECBAgQIAAgcETKGyPBZfCDp2GEyBAgAABAgQIEBgcAcFlcMY6/z3VQgIECBAgQIAAAQJNBASXJjBWEyBAoIgC2kyAAAECBPpVQHDp15HVLwIECBAgQGAsAvYhQCCnAoJLTgdGswgQIECAAAECBAgUU6AzrRZcOuOqVgIECBAgQIAAAQIE2igguLQRU1X5F9BCAgQIECBAgACBYgoILsUcN60mQIBArwQclwABAgQI9ERAcOkJu4MSIECAAAECgyug5wQIjEVAcBmLmn0IECBAgAABAgQIEOiqQFVw6eqRHYwAAQIECBAgQIAAgf9nv75yI0liKADq/qfeWQGDkWlTJg1NAGPUXVlMMqifR+CggOByEMoxAgQIECBAgAABAgT2CQgu++zj36xDAgQIECBAgAABAkEEBJcgi9AGAQI1BUxFgAABAgQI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",
+        "digest": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9"
+      }
+    },
+    {
+      "operation": "discussion",
+      "result": {
+        "record": {
+          "items": [
+            {
+              "state": "valid",
+              "record": {
+                "address": ".icomments/comments.yaml#comments/c100",
+                "metadata": {
+                  "created_at": "2026-10-06T18:52:17.199Z",
+                  "next_reply": 2,
+                  "pageFeedback": {
+                    "document": {
+                      "documentId": "8A0E3C5F46633C1008303DAE288EE465",
+                      "url": "http://127.0.0.1:54813/"
+                    },
+                    "gaps": [],
+                    "materials": [
+                      {
+                        "byteLength": 4719,
+                        "digest": "sha256:281b01927160fdf3a72ba4b3b481721d1bedd26b7d875e995ff81f7e30b8d81a",
+                        "mediaType": "application/json",
+                        "name": "observation",
+                        "path": "./evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/0.json",
+                        "resource": "./material-286caa76-d91b-4868-8ccb-8cbe95e9c471-0.yaml",
+                        "state": "saved"
+                      },
+                      {
+                        "byteLength": 44212,
+                        "digest": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9",
+                        "mediaType": "image/png",
+                        "name": "feedback-screenshot.png",
+                        "path": "./evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/1.png",
+                        "resource": "./material-286caa76-d91b-4868-8ccb-8cbe95e9c471-1.yaml",
+                        "state": "saved"
+                      }
+                    ],
+                    "observation": {
+                      "capturedAt": "2026-10-06T18:52:16.762Z",
+                      "facts": {
+                        "evidence": [
+                          {
+                            "capturedAt": "2026-10-06T18:52:16.762Z",
+                            "completeness": "bounded",
+                            "content": {
+                              "kind": "inline-text",
+                              "text": "普通网页原始文本"
+                            },
+                            "evidenceKey": "selected-text",
+                            "mediaType": "text/plain;charset=utf-8",
+                            "redactions": [],
+                            "revisionKey": "page",
+                            "role": "primary",
+                            "state": "inline"
+                          },
+                          {
+                            "bytes": {
+                              "byteLength": 44212,
+                              "digest": {
+                                "algorithm": "sha256",
+                                "value": "f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9"
+                              },
+                              "normalization": {
+                                "kind": "none"
+                              },
+                              "redactions": [],
+                              "representation": {
+                                "kind": "binary"
+                              }
+                            },
+                            "capturedAt": "2026-10-06T18:52:16.861Z",
+                            "completeness": "bounded",
+                            "evidenceKey": "feedback-screenshot",
+                            "mediaType": "image/png",
+                            "redactions": [],
+                            "revisionKey": "feedback-screenshot",
+                            "role": "context",
+                            "state": "acquired"
+                          }
+                        ],
+                        "gaps": [
+                          {
+                            "canContinue": true,
+                            "code": "full-revision-unavailable",
+                            "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.",
+                            "severity": "warning"
+                          },
+                          {
+                            "canContinue": true,
+                            "code": "selector-missing",
+                            "description": "Optional Web SDK identity unavailable (missing-sdk); ordinary Browser facts are preserved.",
+                            "severity": "info"
+                          },
+                          {
+                            "canContinue": true,
+                            "code": "full-revision-unavailable",
+                            "description": "One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.",
+                            "severity": "warning"
+                          }
+                        ],
+                        "resource": {
+                          "addresses": [
+                            {
+                              "kind": "url",
+                              "redactions": [],
+                              "value": "http://127.0.0.1:54813/"
+                            }
+                          ],
+                          "kind": "web-page",
+                          "label": "文件反馈普通网页"
+                        },
+                        "revisions": [
+                          {
+                            "availability": "partial",
+                            "capturedAt": "2026-10-06T18:52:16.762Z",
+                            "gaps": [
+                              {
+                                "canContinue": true,
+                                "code": "full-revision-unavailable",
+                                "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.",
+                                "severity": "warning"
+                              }
+                            ],
+                            "identity": {
+                              "kind": "web",
+                              "loadedAt": "2026-10-06T18:52:15.179Z",
+                              "title": "文件反馈普通网页",
+                              "url": "http://127.0.0.1:54813/",
+                              "viewport": {
+                                "devicePixelRatio": 1,
+                                "height": 1271,
+                                "scrollX": 0,
+                                "scrollY": 0,
+                                "width": 814
+                              }
+                            },
+                            "revisionKey": "page"
+                          },
+                          {
+                            "availability": "partial",
+                            "capturedAt": "2026-10-06T18:52:16.861Z",
+                            "gaps": [
+                              {
+                                "canContinue": true,
+                                "code": "full-revision-unavailable",
+                                "description": "One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.",
+                                "severity": "warning"
+                              }
+                            ],
+                            "identity": {
+                              "kind": "web",
+                              "loadedAt": "2026-10-06T18:52:15.179Z",
+                              "title": "文件反馈普通网页",
+                              "url": "http://127.0.0.1:54813/",
+                              "viewport": {
+                                "devicePixelRatio": 1,
+                                "height": 1271,
+                                "scrollX": 0,
+                                "scrollY": 0,
+                                "width": 814
+                              }
+                            },
+                            "revisionKey": "feedback-screenshot"
+                          }
+                        ],
+                        "sourceMapping": "unavailable"
+                      },
+                      "selection": {
+                        "kind": "text",
+                        "revisionKey": "page",
+                        "selectors": [
+                          {
+                            "css": "html:nth-of-type(1) > body:nth-of-type(1) > h1:nth-of-type(1)",
+                            "type": "dom"
+                          },
+                          {
+                            "exact": "普通网页原始文本",
+                            "type": "text-quote"
+                          },
+                          {
+                            "coordinate": "viewport-css-px",
+                            "height": 56,
+                            "type": "rect",
+                            "width": 320,
+                            "x": 68,
+                            "y": 94.796875
+                          }
+                        ],
+                        "sourceCapabilities": [
+                          "text",
+                          "element",
+                          "dom",
+                          "text-quote",
+                          "rect",
+                          "inline-text"
+                        ]
+                      }
+                    },
+                    "referenceBase": "target-resource"
+                  },
+                  "replies": {
+                    "r1": {
+                      "content": "Agent 已离线修复，保留原截图。",
+                      "created_at": "2026-10-06T18:52:21.346Z",
+                      "reply_to": "./comments.yaml#comments/c100",
+                      "sequence": 1,
+                      "thread": "./comments.yaml#comments/c100"
+                    }
+                  },
+                  "resources": [
+                    "./page-286caa76-d91b-4868-8ccb-8cbe95e9c471.yaml",
+                    "./material-286caa76-d91b-4868-8ccb-8cbe95e9c471-0.yaml",
+                    "./material-286caa76-d91b-4868-8ccb-8cbe95e9c471-1.yaml"
+                  ],
+                  "status": "addressed",
+                  "target": {
+                    "kind": "resource",
+                    "ref": "./page-286caa76-d91b-4868-8ccb-8cbe95e9c471.yaml"
+                  },
+                  "schema": "feedback-annotation"
+                },
+                "content": "手工编辑后的原意见"
+              },
+              "fingerprint": "sha256:a3c98ae1be199faf31a07397843d5a256aee519f600a1bdb874c9123b62b75aa"
+            }
+          ],
+          "coverage": {
+            "scope": {
+              "include": [
+                "."
+              ],
+              "exclude": [],
+              "ignore": "standard"
+            },
+            "complete": false,
+            "truncated": false,
+            "observation": "per-file",
+            "formats": [
+              "metadata:yaml-1.2-json",
+              "markdown:commonmark-0.31.2",
+              "anchors:github-slugger-2.0.0",
+              "text:utf-8"
+            ],
+            "omissions": [
+              {
+                "reason": "unsupported_format",
+                "subject": {
+                  "path": ".icomments/evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/1.png"
+                }
+              }
+            ],
+            "ignore": {
+              "policy": "standard",
+              "sources": []
+            },
+            "freshness": "metadata-validated",
+            "change_detection": "filesystem"
+          },
+          "diagnostics": [
+            {
+              "code": "unsupported_format",
+              "message": "File is not valid UTF-8 text.",
+              "subject": {
+                "path": ".icomments/evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/1.png"
+              }
+            }
+          ],
+          "provenance": {
+            "kind": "query-inputs",
+            "tables": [
+              "resources"
+            ],
+            "sources": [
+              {
+                "subject": {
+                  "path": "."
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/comments.yaml"
+                },
+                "fingerprint": "sha256:a3c98ae1be199faf31a07397843d5a256aee519f600a1bdb874c9123b62b75aa"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/0.json"
+                },
+                "fingerprint": "sha256:281b01927160fdf3a72ba4b3b481721d1bedd26b7d875e995ff81f7e30b8d81a"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/1.png"
+                },
+                "fingerprint": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/material-286caa76-d91b-4868-8ccb-8cbe95e9c471-0.yaml"
+                },
+                "fingerprint": "sha256:15ca55b2eafb893e08dfa6f6df7481787ee02916f0d5afe56c02b89e513bb199"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/material-286caa76-d91b-4868-8ccb-8cbe95e9c471-1.yaml"
+                },
+                "fingerprint": "sha256:269333072757bd23a8c3bbcb22dc499f7746595f51758febe34089ac1823fd09"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/page-286caa76-d91b-4868-8ccb-8cbe95e9c471.yaml"
+                },
+                "fingerprint": "sha256:8796f3aab454b6f8133f6ff6c525e0fb8533c94d9d7b934f1acacbe7cb3c134d"
+              },
+              {
+                "subject": {
+                  "path": "admin"
+                }
+              }
+            ]
+          },
+          "relations": {
+            "validity": "incomplete"
+          }
+        },
+        "responses": {
+          "items": [
+            {
+              "address": ".icomments/comments.yaml#comments/c100/replies/r1",
+              "read": {
+                "state": "valid",
+                "record": {
+                  "address": ".icomments/comments.yaml#comments/c100/replies/r1",
+                  "metadata": {
+                    "created_at": "2026-10-06T18:52:21.346Z",
+                    "reply_to": "./comments.yaml#comments/c100",
+                    "sequence": 1,
+                    "thread": "./comments.yaml#comments/c100",
+                    "schema": "feedback-response"
+                  },
+                  "content": "Agent 已离线修复，保留原截图。"
+                },
+                "fingerprint": "sha256:a3c98ae1be199faf31a07397843d5a256aee519f600a1bdb874c9123b62b75aa"
+              },
+              "replyTo": {
+                "attributes": {
+                  "record_address": ".icomments/comments.yaml#comments/c100/replies/r1",
+                  "target_address": ".icomments/comments.yaml#comments/c100"
+                },
+                "evidence": {
+                  "field": [
+                    "comments",
+                    "c100",
+                    "replies",
+                    "r1",
+                    "reply_to"
+                  ],
+                  "fingerprint": "sha256:a3c98ae1be199faf31a07397843d5a256aee519f600a1bdb874c9123b62b75aa",
+                  "raw": "./comments.yaml#comments/c100",
+                  "source": ".icomments/comments.yaml"
+                },
+                "from": {
+                  "part": {
+                    "field": [
+                      "comments",
+                      "c100",
+                      "replies",
+                      "r1"
+                    ]
+                  },
+                  "path": ".icomments/comments.yaml"
+                },
+                "relation": "feedback-response.reply-to",
+                "resolution": "resolved",
+                "to": {
+                  "part": {
+                    "field": [
+                      "comments",
+                      "c100"
+                    ]
+                  },
+                  "path": ".icomments/comments.yaml"
+                },
+                "depth": 1
+              }
+            }
+          ],
+          "coverage": {
+            "scope": {
+              "include": [
+                "."
+              ],
+              "exclude": [],
+              "ignore": "standard"
+            },
+            "complete": false,
+            "truncated": false,
+            "observation": "per-file",
+            "formats": [
+              "metadata:yaml-1.2-json",
+              "markdown:commonmark-0.31.2",
+              "anchors:github-slugger-2.0.0",
+              "text:utf-8"
+            ],
+            "omissions": [
+              {
+                "reason": "unsupported_format",
+                "subject": {
+                  "path": ".icomments/evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/1.png"
+                }
+              }
+            ],
+            "ignore": {
+              "policy": "standard",
+              "sources": []
+            },
+            "freshness": "metadata-validated",
+            "change_detection": "filesystem"
+          },
+          "diagnostics": [],
+          "provenance": {
+            "kind": "query-inputs",
+            "tables": [
+              "relations",
+              "resources"
+            ],
+            "sources": [
+              {
+                "subject": {
+                  "path": "."
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/comments.yaml"
+                },
+                "fingerprint": "sha256:a3c98ae1be199faf31a07397843d5a256aee519f600a1bdb874c9123b62b75aa"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/0.json"
+                },
+                "fingerprint": "sha256:281b01927160fdf3a72ba4b3b481721d1bedd26b7d875e995ff81f7e30b8d81a"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/1.png"
+                },
+                "fingerprint": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/material-286caa76-d91b-4868-8ccb-8cbe95e9c471-0.yaml"
+                },
+                "fingerprint": "sha256:15ca55b2eafb893e08dfa6f6df7481787ee02916f0d5afe56c02b89e513bb199"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/material-286caa76-d91b-4868-8ccb-8cbe95e9c471-1.yaml"
+                },
+                "fingerprint": "sha256:269333072757bd23a8c3bbcb22dc499f7746595f51758febe34089ac1823fd09"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/page-286caa76-d91b-4868-8ccb-8cbe95e9c471.yaml"
+                },
+                "fingerprint": "sha256:8796f3aab454b6f8133f6ff6c525e0fb8533c94d9d7b934f1acacbe7cb3c134d"
+              },
+              {
+                "subject": {
+                  "path": "admin"
+                }
+              }
+            ]
+          },
+          "relations": {
+            "validity": "incomplete"
+          }
+        }
+      }
+    },
+    {
+      "operation": "discussion",
+      "result": {
+        "record": {
+          "error": {
+            "code": "unscanned_subject",
+            "message": "Record was not observed in the selected scope.",
+            "subject": {
+              "path": ".icomments/comments.yaml#comments/c100"
+            }
+          }
+        },
+        "responses": {
+          "error": {
+            "code": "unscanned_subject",
+            "message": "Record was not observed in the selected scope.",
+            "subject": {
+              "path": ".icomments/comments.yaml#comments/c100"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "profileAndStageRemoved": true,
+    "chromeClosed": true,
+    "host": {
+      "drained": true,
+      "transportClosed": true,
+      "providersClosed": true,
+      "errors": []
+    }
+  },
+  "omittedPollingMessages": 107574
+}

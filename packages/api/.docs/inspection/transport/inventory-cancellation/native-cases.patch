@@ -1,0 +1,488 @@
+--- /dev/null
++++ b/capabilities/inspection/protocol/test/component/inventory-cancellation.test.ts
+@@ -0,0 +1,92 @@
++import { describe, expect, it } from "vitest";
++import {
++  correlateInspectionResult,
++  inspectionContract,
++  isCancellableComponentInventoryParams,
++  isCancellableComponentInventoryResult,
++  isCancelComponentInventoryParams,
++  isCancelComponentInventoryResult,
++  isComponentExplorationParams,
++  RPC_METHODS,
++} from "../../src/index.js";
++
++const read = { requestKey: "inventory_original", technical: true };
++const cancel = { requestId: "original", requestKey: read.requestKey };
++const inventory = { kind: "inventory", components: [], boxes: [], truncated: false };
++
++describe("caller-scoped inventory cancellation", () => {
++  it("keeps explicit finite params separate from the unchanged exploration method", () => {
++    expect(isCancellableComponentInventoryParams(read)).toBe(true);
++    expect(isCancellableComponentInventoryParams({ requestKey: "k" })).toBe(true);
++    expect(isComponentExplorationParams(read)).toBe(false);
++    expect(isCancellableComponentInventoryParams({ kind: "inventory" })).toBe(false);
++    for (const params of [
++      {}, { requestKey: "" }, { requestKey: " k" }, { requestKey: "k/other" },
++      { requestKey: "k".repeat(129) }, { requestKey: "k", technical: undefined },
++      { requestKey: "k", technical: "true" }, { ...read, componentId: "other" },
++      { ...read, sessionId: "other" },
++    ]) expect(isCancellableComponentInventoryParams(params)).toBe(false);
++    expect(isCancelComponentInventoryParams(cancel)).toBe(true);
++    for (const requestId of ["", " original", "original\0", "x".repeat(257)]) {
++      expect(isCancelComponentInventoryParams({ ...cancel, requestId })).toBe(false);
++    }
++    expect(isCancelComponentInventoryParams({ ...cancel, method: "effect" })).toBe(false);
++  });
++
++  it("does not read accessors or accept hidden fields before parsing", () => {
++    let reads = 0;
++    const accessor = Object.defineProperty({}, "requestKey", {
++      enumerable: true,
++      get() { reads++; return "original"; },
++    });
++    expect(isCancellableComponentInventoryParams(accessor)).toBe(false);
++    expect(isCancelComponentInventoryParams(accessor)).toBe(false);
++    expect(isCancelComponentInventoryResult(accessor, cancel)).toBe(false);
++    expect(isCancellableComponentInventoryResult(accessor)).toBe(false);
++    expect(reads).toBe(0);
++    const hidden = Object.defineProperty({ ...read }, "other", { value: true });
++    expect(isCancellableComponentInventoryParams(hidden)).toBe(false);
++  });
++
++  it("preserves the original finite inventory result and rejects other results", () => {
++    expect(isCancellableComponentInventoryResult(inventory)).toBe(true);
++    expect(isCancellableComponentInventoryResult({ kind: "summary", componentId: "c", state: [], events: [] })).toBe(false);
++    expect(isCancellableComponentInventoryResult({ ...inventory, boxes: [
++      { componentId: "missing", box: { x: 0, y: 0, width: 1, height: 1 } },
++    ] })).toBe(false);
++    expect(isCancellableComponentInventoryResult({ ...inventory, current: true })).toBe(false);
++    expect(isCancellableComponentInventoryResult({ ...inventory, truncated: undefined })).toBe(false);
++  });
++
++  it("correlates both echoed identifiers without claiming remote settlement", () => {
++    for (const status of ["requested", "not-pending"]) {
++      expect(isCancelComponentInventoryResult({ ...cancel, status }, cancel)).toBe(true);
++      expect(isCancelComponentInventoryResult({ ...cancel, requestId: "other", status }, cancel)).toBe(false);
++      expect(isCancelComponentInventoryResult({ ...cancel, requestKey: "other", status }, cancel)).toBe(false);
++    }
++    expect(isCancelComponentInventoryResult({ ...cancel, status: "settled" }, cancel)).toBe(false);
++    expect(isCancelComponentInventoryResult({ ...cancel, status: "requested", rolledBack: true }, cancel)).toBe(false);
++  });
++
++  it("requires native session scope and inspection permission on both Server methods", () => {
++    for (const [method, params] of [
++      [RPC_METHODS.getCancellableComponentInventory, read],
++      [RPC_METHODS.cancelComponentInventory, cancel],
++    ] as const) {
++      const procedure = inspectionContract[method];
++      const input = procedure["~orpc"].inputSchema;
++      if (!input) throw new Error("Expected native input schema");
++      expect(input.safeParse({ sessionId: "session", params }).success).toBe(true);
++      expect(input.safeParse({ params }).success).toBe(false);
++      expect(input.safeParse({ sessionId: " session", params }).success).toBe(false);
++      expect(procedure["~orpc"].meta).toMatchObject({ effect: "read", permissions: ["runtime:inspect"] });
++    }
++    expect(correlateInspectionResult(
++      inspectionContract[RPC_METHODS.getCancellableComponentInventory], inventory, read, { sessionId: "session" },
++    )).toBe(true);
++    expect(correlateInspectionResult(
++      inspectionContract[RPC_METHODS.cancelComponentInventory],
++      { ...cancel, requestKey: "other", status: "requested" }, cancel, { sessionId: "session" },
++    )).toBe(false);
++  });
++});
+--- a/capabilities/inspection/protocol/test/contract/native-contract.test.ts
++++ b/capabilities/inspection/protocol/test/contract/native-contract.test.ts
+@@ -10,7 +10,7 @@
+ describe('native Inspection contracts', () => {
+   it('projects every implemented operation without undefined JSON fields', () => {
+     const description = describeContract({inspection: inspectionContract});
+-    expect(description.operations).toHaveLength(75);
++    expect(description.operations).toHaveLength(77);
+     expect(description.diagnostics.filter(item => item.severity === 'error')).toEqual([]);
+     expect(INSPECTION_RESERVED_METHODS).toEqual([RPC_METHODS.getGlobalState, RPC_METHODS.getLayoutRelations]);
+     const list = description.operations.find(item => item.path.at(-1) === RPC_METHODS.serverListSessions);
+--- /dev/null
++++ b/capabilities/inspection/client-transport/test/inventory-cancellation.test.ts
+@@ -0,0 +1,153 @@
++import { isCancellableComponentInventoryParams, parseRpcMessage, RPC_METHODS, type RpcRequest } from "@dancingai/protocol";
++import { describe, expect, it } from "vitest";
++import {
++  createBrowserDevtoolsTransport,
++  type DevtoolsWebSocketEventLike,
++  type DevtoolsWebSocketLike,
++} from "../src/index.js";
++
++type EventName = "open" | "message" | "close" | "error";
++class Socket implements DevtoolsWebSocketLike {
++  readyState = 1;
++  readonly sent: RpcRequest[] = [];
++  readonly listeners = new Map<EventName, Set<(event: DevtoolsWebSocketEventLike) => void>>();
++  send(text: string): void {
++    const parsed = parseRpcMessage(text);
++    if (!parsed.ok || parsed.message.type !== "request") throw new Error("Expected request frame");
++    this.sent.push(parsed.message);
++  }
++  close(): void { this.readyState = 3; this.emit("close", {}); }
++  addEventListener(type: EventName, listener: (event: DevtoolsWebSocketEventLike) => void): void {
++    const listeners = this.listeners.get(type) ?? new Set();
++    listeners.add(listener);
++    this.listeners.set(type, listeners);
++  }
++  removeEventListener(type: EventName, listener: (event: DevtoolsWebSocketEventLike) => void): void {
++    this.listeners.get(type)?.delete(listener);
++  }
++  emit(type: EventName, event: DevtoolsWebSocketEventLike): void {
++    for (const listener of this.listeners.get(type) ?? []) listener(event);
++  }
++  reply(id: string, result: unknown): void {
++    this.emit("message", { data: JSON.stringify({ id, type: "response", ok: true, result }) });
++  }
++  frame(index: number): RpcRequest {
++    const request = this.sent[index];
++    if (!request) throw new Error("Expected sent request");
++    return request;
++  }
++}
++const inventory = { method: RPC_METHODS.getComponentExploration, sessionId: "session", params: { kind: "inventory" } } as const;
++const result = { kind: "inventory", components: [], boxes: [], truncated: false };
++function setup() {
++  const sockets: Socket[] = [];
++  const transport = createBrowserDevtoolsTransport({
++    url: "ws://localhost/client",
++    webSocketFactory: () => { const socket = new Socket(); sockets.push(socket); return socket; },
++  });
++  function socket(index = 0) {
++    const value = sockets[index];
++    if (!value) throw new Error("Expected connected socket");
++    return value;
++  }
++  return { transport, socket };
++}
++
++describe("opt-in inventory cancellation port", () => {
++  it("keeps unsignalled requests unchanged and rejects preabort or non-inventory without dispatch", async () => {
++    const { transport, socket } = setup();
++    try {
++      await transport.connect();
++      expect(transport.inventoryCancellation).toBe("scoped-v1");
++      const abort = new AbortController();
++      abort.abort();
++      await expect(transport.request(inventory, { signal: abort.signal })).rejects.toMatchObject({ stage: "cancel" });
++      const active = new AbortController();
++      await expect(transport.request({ ...inventory, params: { kind: "summary", componentId: "c" } }, { signal: active.signal })).rejects.toMatchObject({ provenance: "request-validation" });
++      await expect(transport.request({ method: RPC_METHODS.getComponentState, sessionId: "session", params: { componentId: "c" } }, { signal: active.signal })).rejects.toMatchObject({ provenance: "request-validation" });
++      await expect(transport.request({ ...inventory, sessionId: " session" }, { signal: active.signal })).rejects.toMatchObject({ provenance: "request-validation" });
++      expect(socket().sent).toHaveLength(0);
++      const legacy = transport.request(inventory);
++      expect(socket().frame(0)).toMatchObject(inventory);
++      socket().reply(socket().frame(0).id, result);
++      await expect(legacy).resolves.toEqual(result);
++    } finally { transport.dispose(); }
++  });
++
++  it("cancels only the captured tuple once, ignores late results, and keeps other work", async () => {
++    const { transport, socket } = setup();
++    try {
++      await transport.connect();
++      const abort = new AbortController();
++      const mutableRequest = { ...inventory, sessionId: "session" };
++      const stopped = transport.request(mutableRequest, { signal: abort.signal });
++      // The host may reuse its input object; cancellation retains the original envelope scope.
++      mutableRequest.sessionId = "another-session";
++      const rejection = expect(stopped).rejects.toMatchObject({ code: "REQUEST_TIMEOUT", provenance: "transport", stage: "cancel" });
++      const original = socket().frame(0);
++      expect(original).toMatchObject({ method: RPC_METHODS.getCancellableComponentInventory, sessionId: "session", params: { requestKey: expect.any(String) } });
++      expect(original.params).not.toHaveProperty("kind");
++      if (!isCancellableComponentInventoryParams(original.params)) throw new Error("Expected scoped inventory params");
++      const cancelParams = { requestId: original.id, requestKey: original.params.requestKey };
++      const other = transport.request(inventory);
++      abort.abort();
++      await rejection;
++      expect(socket().sent).toHaveLength(3);
++      expect(socket().frame(2)).toMatchObject({
++        method: RPC_METHODS.cancelComponentInventory, sessionId: "session",
++        params: cancelParams,
++      });
++      expect(socket().frame(2).id).not.toBe(original.id);
++      abort.abort();
++      expect(socket().sent).toHaveLength(3);
++      socket().reply(original.id, result);
++      socket().reply(socket().frame(2).id, { ...cancelParams, status: "requested" });
++      socket().reply(socket().frame(1).id, result);
++      await expect(other).resolves.toEqual(result);
++      expect(transport.getConnectionSnapshot().status).toBe("connected");
++    } finally { transport.dispose(); }
++  });
++
++  it("removes settled and disconnected listeners across replacement sockets", async () => {
++    const { transport, socket } = setup();
++    try {
++      await transport.connect();
++      const settled = new AbortController();
++      const first = transport.request(inventory, { signal: settled.signal });
++      socket().reply(socket().frame(0).id, result);
++      await first;
++      settled.abort();
++      expect(socket().sent).toHaveLength(1);
++      const disconnected = new AbortController();
++      const old = transport.request(inventory, { signal: disconnected.signal });
++      const rejection = expect(old).rejects.toMatchObject({ code: "CONNECTION_CLOSED" });
++      await transport.disconnect();
++      await rejection;
++      await transport.connect();
++      disconnected.abort();
++      expect(socket().sent).toHaveLength(2);
++      expect(socket(1).sent).toHaveLength(0);
++      const fresh = new AbortController();
++      const current = transport.request({ ...inventory, sessionId: "new-session" }, { signal: fresh.signal });
++      const cancelled = expect(current).rejects.toMatchObject({ stage: "cancel" });
++      fresh.abort();
++      await cancelled;
++      expect(socket(1).frame(1)).toMatchObject({ sessionId: "new-session", params: { requestId: socket(1).frame(0).id } });
++    } finally { transport.dispose(); }
++  });
++
++  it("exposes old Server refusal without fallback or closing the shared connection", async () => {
++    const { transport, socket } = setup();
++    try {
++      await transport.connect();
++      const abort = new AbortController();
++      const pending = transport.request(inventory, { signal: abort.signal });
++      const refusal = expect(pending).rejects.toMatchObject({ code: "METHOD_NOT_FOUND", provenance: "remote-protocol" });
++      socket().emit("message", { data: JSON.stringify({ id: socket().frame(0).id, type: "response", ok: false, error: { code: "METHOD_NOT_FOUND", message: "Unsupported method" } }) });
++      await refusal;
++      abort.abort();
++      expect(socket().sent).toHaveLength(1);
++      expect(transport.getConnectionSnapshot().status).toBe("connected");
++    } finally { transport.dispose(); }
++  });
++});
+--- /dev/null
++++ b/capabilities/inspection/server/test/transport/inventory-cancellation.test.ts
+@@ -0,0 +1,223 @@
++/** Authenticated relay/cancellation mapping; Runtime peers below deliberately do not execute handlers. */
++import { once } from "node:events";
++import { mkdtemp, rm } from "node:fs/promises";
++import { createServer } from "node:http";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import {
++  isAuthenticatedRuntimeSession,
++  parseRpcMessage,
++  PROTOCOL_VERSION,
++  RPC_EVENTS,
++  RPC_METHODS,
++  type RpcMessage,
++  type RpcRequest,
++  type RpcResponse,
++} from "@dancingai/protocol";
++import { describe, expect, it, vi } from "vitest";
++import { WebSocket } from "ws";
++import { createAuthenticatedInspectionBinding, createLocalRepositories } from "../../src/index.js";
++import { OPERATOR_SECRET, ORIGIN } from "../service-fixtures.js";
++
++class Peer {
++  readonly messages: RpcMessage[] = [];
++  constructor(readonly socket: WebSocket) {
++    socket.on("message", (data) => {
++      const parsed = parseRpcMessage(String(data));
++      if (!parsed.ok) throw new Error("Expected valid Server frame");
++      this.messages.push(parsed.message);
++    });
++  }
++  send(message: RpcMessage): void { this.socket.send(JSON.stringify(message)); }
++  response(id: string, occurrence = 0): Promise<RpcResponse> {
++    return vi.waitFor(() => {
++      const message = this.messages.filter((item) => item.type === "response" && item.id === id)[occurrence];
++      if (!message || message.type !== "response") throw new Error(`Waiting for response ${id}`);
++      return message;
++    });
++  }
++  request(index: number): Promise<RpcRequest> {
++    return vi.waitFor(() => {
++      const message = this.messages.filter((item) => item.type === "request")[index];
++      if (!message || message.type !== "request") throw new Error("Waiting for forwarded request");
++      return message;
++    });
++  }
++  cancel(index: number) {
++    return vi.waitFor(() => {
++      const message = this.messages.filter((item) => item.type === "event" && item.event === RPC_EVENTS.runtimeCancelRequest)[index];
++      if (!message || message.type !== "event") throw new Error("Waiting for Runtime cancellation");
++      return message;
++    });
++  }
++  async exchange(request: RpcRequest): Promise<RpcResponse> {
++    this.send(request);
++    return this.response(request.id);
++  }
++}
++const inventory = { kind: "inventory", components: [], boxes: [], truncated: false };
++
++async function fixture() {
++  const directory = await mkdtemp(join(tmpdir(), "inventory-cancellation-"));
++  const binding = createAuthenticatedInspectionBinding({
++    mode: "authenticated-local", profile: "durable-v1",
++    foundation: { operatorSecret: OPERATOR_SECRET, repositories: createLocalRepositories({ directory }) },
++  });
++  const sockets: WebSocket[] = [];
++  const http = createServer((request, response) => {
++    if (!binding.handleRequest(request, response)) response.writeHead(404).end();
++  });
++  http.on("upgrade", (request, socket, head) => {
++    if (!binding.handleUpgrade(request, socket, head)) socket.destroy();
++  });
++  async function cleanup() {
++    for (const socket of sockets) socket.terminate();
++    await binding.close();
++    http.closeAllConnections();
++    await new Promise<void>((resolve) => http.close(() => resolve()));
++    await rm(directory, { recursive: true, force: true });
++  }
++  try {
++    await binding.open();
++    http.listen(0, "127.0.0.1");
++    await once(http, "listening");
++    const address = http.address();
++    if (!address || typeof address === "string") throw new Error("Expected TCP listener");
++    const endpoint = `ws://127.0.0.1:${address.port}`;
++    const service = binding.service;
++    const operator = service.authenticateOperator(OPERATOR_SECRET);
++    const project = await service.projects.create(operator, {
++      name: "Scoped cancellation", mutationId: "project", allowedOrigins: [ORIGIN],
++    });
++    const owner = await service.forProject(operator, project.id);
++    const admin = await service.auth.createCredential(owner, {
++      principalId: "admin", preset: "admin", issuanceId: "admin",
++    });
++    const viewer = await service.auth.createCredential(owner, {
++      principalId: "viewer", preset: "viewer", issuanceId: "viewer",
++    });
++    if (admin.status !== "issued" || viewer.status !== "issued") throw new Error("Expected fresh credentials");
++    const adminContext = await service.authenticate(admin.token);
++    const viewerContext = await service.authenticate(viewer.token);
++    const review = await service.reviews.create(adminContext, { label: "Cancellation fixture", mutationId: "review" });
++    async function connect(role: "runtime" | "client", targetSessionId?: string) {
++      const ticket = await service.auth.issueTicket(
++        role === "runtime" ? adminContext : viewerContext,
++        role === "runtime"
++          ? { role, profile: "durable-v1", origin: ORIGIN, reviewSessionId: review.id }
++          : { role, profile: "durable-v1", origin: ORIGIN, ...(targetSessionId === undefined ? {} : { targetSessionId }) },
++      );
++      const socket = new WebSocket(`${endpoint}/${role}`, { origin: ORIGIN });
++      sockets.push(socket);
++      const peer = new Peer(socket);
++      await once(socket, "open");
++      expect(await peer.exchange({
++        id: "authenticate", type: "request", method: RPC_METHODS.authenticate,
++        params: { protocolVersion: PROTOCOL_VERSION, profile: "durable-v1", role, ticket: ticket.ticket },
++      })).toMatchObject({ ok: true });
++      return peer;
++    }
++    async function runtime() {
++      const peer = await connect("runtime");
++      const registration = { protocolVersion: PROTOCOL_VERSION, role: "runtime" as const, appName: "Controlled cancellation peer" };
++      const response = await peer.exchange({ id: "register", type: "request", method: RPC_METHODS.registerAuthenticatedRuntime, params: registration });
++      if (!response.ok || !isAuthenticatedRuntimeSession(response.result, { projectId: project.id }, registration)) throw new Error("Expected registered Runtime");
++      return { peer, sessionId: response.result.session.id };
++    }
++    return { connect, runtime, cleanup };
++  } catch (error) { await cleanup(); throw error; }
++}
++function read(sessionId: string, id = "original", requestKey = "key-original"): RpcRequest {
++  return { id, type: "request", method: RPC_METHODS.getCancellableComponentInventory, sessionId, params: { requestKey, technical: true } };
++}
++function cancel(sessionId: string, id: string, requestId = "original", requestKey = "key-original"): RpcRequest {
++  return { id, type: "request", method: RPC_METHODS.cancelComponentInventory, sessionId, params: { requestId, requestKey } };
++}
++
++describe("authenticated caller-scoped inventory relay", () => {
++  it("maps only the owning socket/session/id/key and fences late responses and reused ids", async () => {
++    const f = await fixture();
++    try {
++      const a = await f.runtime();
++      const b = await f.runtime();
++      const caller = await f.connect("client");
++      const other = await f.connect("client");
++      caller.send(read(a.sessionId));
++      const forwarded = await a.peer.request(0);
++      expect(forwarded).toMatchObject({ method: RPC_METHODS.getComponentExploration, sessionId: a.sessionId, params: { kind: "inventory", technical: true }, budget: { timeoutMs: expect.any(Number) } });
++      expect(forwarded.id).not.toBe("original");
++      expect(forwarded.params).not.toHaveProperty("requestKey");
++      for (const [peer, request] of [
++        [other, cancel(a.sessionId, "foreign-socket")],
++        [caller, cancel(b.sessionId, "foreign-session")],
++        [caller, cancel(a.sessionId, "foreign-key", "original", "wrong-key")],
++        [caller, cancel(a.sessionId, "foreign-id", "another")],
++      ] as const) {
++        expect(await peer.exchange(request)).toMatchObject({ ok: true, result: { status: "not-pending" } });
++      }
++      expect(await caller.exchange(cancel(a.sessionId, "cancel-own"))).toMatchObject({ ok: true, result: { requestId: "original", requestKey: "key-original", status: "requested" } });
++      expect(await caller.response("original")).toMatchObject({ ok: false, error: { code: "REQUEST_TIMEOUT", data: { reason: "cancelled", execution: "unknown" } } });
++      expect(await a.peer.cancel(0)).toEqual({ type: "event", event: RPC_EVENTS.runtimeCancelRequest, payload: { requestId: forwarded.id } });
++      expect(await caller.exchange(cancel(a.sessionId, "cancel-again"))).toMatchObject({ result: { status: "not-pending" } });
++      // Reusing an original caller id with a new key cannot be cancelled by a late old key.
++      caller.send(read(a.sessionId, "original", "new-key"));
++      const replacement = await a.peer.request(1);
++      expect(replacement.id).not.toBe(forwarded.id);
++      expect(await caller.exchange(cancel(a.sessionId, "late-key"))).toMatchObject({ result: { status: "not-pending" } });
++      a.peer.send({ id: forwarded.id, type: "response", ok: true, result: inventory });
++      a.peer.send({ id: replacement.id, type: "response", ok: true, result: inventory });
++      expect(await caller.response("original", 1)).toMatchObject({ ok: true, result: inventory });
++      expect(await caller.exchange(cancel(a.sessionId, "settled", "original", "new-key"))).toMatchObject({ result: { status: "not-pending" } });
++      expect(a.peer.messages.filter((item) => item.type === "event" && item.event === RPC_EVENTS.runtimeCancelRequest)).toHaveLength(1);
++      expect(b.peer.messages.filter((item) => item.type === "request")).toHaveLength(0);
++    } finally { await f.cleanup(); }
++  }, 20_000);
++
++  it("rejects invalid opt-in inputs, duplicate live identity, effects and wrong targets", async () => {
++    const f = await fixture();
++    try {
++      const { peer: runtime, sessionId } = await f.runtime();
++      const caller = await f.connect("client", sessionId);
++      expect(await caller.exchange({ ...read(sessionId), id: "invalid", params: { requestKey: "key", kind: "detail" } })).toMatchObject({ ok: false, error: { code: "INVALID_PARAMS" } });
++      expect(await caller.exchange({ id: "missing-session", type: "request", method: RPC_METHODS.getCancellableComponentInventory, params: { requestKey: "key" } })).toMatchObject({ ok: false, error: { code: "INVALID_PARAMS" } });
++      expect(await caller.exchange({ ...cancel(sessionId, "invalid-cancel"), params: { requestId: "original", requestKey: "key", forwardId: "forged" } })).toMatchObject({ ok: false, error: { code: "INVALID_PARAMS" } });
++      expect(await caller.exchange({ ...read(sessionId), id: "effect", method: "custom.effect" })).toMatchObject({ ok: false, error: { code: "AUTHORIZATION_DENIED" } });
++      expect(await caller.exchange({ ...read("not-admitted"), id: "wrong-target" })).toMatchObject({ ok: false, error: { code: "SCOPED_RESOURCE_NOT_FOUND" } });
++      caller.send(read(sessionId));
++      const forwarded = await runtime.request(0);
++      expect(await caller.exchange(read(sessionId, "duplicate-key"))).toMatchObject({ ok: false, error: { code: "INVALID_PARAMS" } });
++      caller.send(read(sessionId, "original", "different-key"));
++      expect(await caller.response("original")).toMatchObject({ ok: false, error: { code: "INVALID_PARAMS" } });
++      // A summary-shaped success must never cross the new inventory-only wrapper.
++      runtime.send({ id: forwarded.id, type: "response", ok: true, result: { kind: "summary", componentId: "c", state: [], events: [] } });
++      expect(await caller.response("original", 1)).toMatchObject({ ok: false, error: { code: "INTERNAL_ERROR" } });
++      // Legacy requests carry no opt-in key and are ineligible for this control.
++      caller.send({ id: "legacy", type: "request", method: RPC_METHODS.getComponentExploration, sessionId, params: { kind: "inventory" } });
++      const legacy = await runtime.request(1);
++      expect(await caller.exchange(cancel(sessionId, "cannot-cancel-legacy", "legacy"))).toMatchObject({ result: { status: "not-pending" } });
++      runtime.send({ id: legacy.id, type: "response", ok: true, result: inventory });
++      expect(await caller.response("legacy")).toMatchObject({ ok: true, result: inventory });
++      expect(runtime.messages.filter((item) => item.type === "request")).toHaveLength(2);
++      expect(runtime.messages.filter((item) => item.type === "event" && item.event === RPC_EVENTS.runtimeCancelRequest)).toHaveLength(0);
++    } finally { await f.cleanup(); }
++  }, 20_000);
++
++  it("cleans disconnected ownership without granting a replacement socket the old scope", async () => {
++    const f = await fixture();
++    try {
++      const { peer: runtime, sessionId } = await f.runtime();
++      const old = await f.connect("client", sessionId);
++      old.send(read(sessionId));
++      const forwarded = await runtime.request(0);
++      old.socket.close();
++      expect(await runtime.cancel(0)).toMatchObject({ payload: { requestId: forwarded.id } });
++      const replacement = await f.connect("client", sessionId);
++      expect(await replacement.exchange(cancel(sessionId, "old-scope"))).toMatchObject({ result: { status: "not-pending" } });
++      replacement.send(read(sessionId, "original", "replacement-key"));
++      const current = await runtime.request(1);
++      runtime.send({ id: forwarded.id, type: "response", ok: true, result: inventory });
++      runtime.send({ id: current.id, type: "response", ok: true, result: inventory });
++      expect(await replacement.response("original")).toMatchObject({ ok: true, result: inventory });
++    } finally { await f.cleanup(); }
++  }, 20_000);
++});

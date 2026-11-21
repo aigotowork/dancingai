@@ -1,0 +1,12 @@
+"schemaVersion": 1
+"items":
+  - "key": "[\"original-project\",\"6027fd86-d826-4dbf-a964-59c164274695\",\"def8ef96-a5f1-418f-93d9-53d574ffcb46\"]"
+    "value":
+      "digest": "sha256:0f752c5886d686c87ffb7429be7582025dda1ab9ff88e78f23dabbbd83a37bef"
+      "mediaType": "text/plain;charset=utf-8"
+      "byteLength": 36
+      "representation":
+        "kind": "text"
+        "encoding": "utf-8"
+        "newline": "none"
+        "bom": false

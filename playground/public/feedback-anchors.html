@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>页面反馈 · DOM ID</title>
+<style>body{font:16px/1.6 system-ui;margin:0;background:#f5f4ef;color:#272a25}main{max-width:760px;margin:12vh auto;padding:32px}article{background:white;border:1px solid #d9ded3;border-radius:16px;padding:28px;margin-bottom:24px}button{font:inherit;padding:10px 20px;border-radius:8px;border:1px solid #87917e;background:#f2f7ed;cursor:pointer}small{color:#626b5b}h1{font-size:28px}p{max-width:50em}</style></head>
+<body><main><small>DancingAI · 精准页面反馈</small><h1>订单 #42</h1><article><h2>退款申请</h2><p>选择下面的退款按钮，将当前面板内容加入反馈并提交。刷新同一页面后，打开工具栏中的“本页反馈”。</p><button id="refund:42">申请退款</button> <button id="refund-help">退款帮助</button></article><p>只有显式选中且具有唯一 DOM ID 的元素，才会显示已提交反馈的入口。</p><button>无 ID 的按钮</button></main>
+<script src="/dancingai/dancingai.js"></script>
+<script>
+const endpoint = new URL('/dancingai/', location.href).href;
+window.feedbackDemo = DancingAI.mount({mode:'html', endpoint, frames:false});
+window.feedbackDemoConnect = () => DancingAI.connectService(endpoint);
+</script></body></html>

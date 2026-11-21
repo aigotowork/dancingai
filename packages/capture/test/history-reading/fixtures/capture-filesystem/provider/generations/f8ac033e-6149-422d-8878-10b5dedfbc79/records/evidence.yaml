@@ -1,0 +1,18 @@
+"schemaVersion": 1
+"items":
+  - "projectId": "capture-project"
+    "kind": "evidence"
+    "id": "1a5e3fe4-e33e-4058-8230-898bc6566a5f"
+    "version": 1
+    "value":
+      "evidenceId": "1a5e3fe4-e33e-4058-8230-898bc6566a5f"
+      "revisionId": "0fecd72b-da0b-4bdd-8730-e79e585602eb"
+      "role": "primary"
+      "mediaType": "text/plain"
+      "capturedAt": "2026-09-22T02:00:00.000Z"
+      "completeness": "complete"
+      "content":
+        "kind": "blob"
+        "blobRef": "dd56bb85-4fec-4b1b-b0b0-7b7942df2dc7"
+        "byteLength": 18
+      "digest": "sha256:749a0824c9f6c27e93340189780d3e90f712e5d0fb59737c85b055d590355e18"

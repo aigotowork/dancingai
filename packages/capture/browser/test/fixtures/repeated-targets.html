@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Controlled local Browser navigation</title>
+<style>body{font:18px system-ui;padding:30px}button{margin:20px;padding:15px}.gap{height:100px}</style>
+<h1>Current unsaved v2</h1><p id="historical-marker">Saved-local-v1 stays in supplied frozen data.</p>
+<main id="targets"><button id="a" class="plan" role="button" data-testid="plan">Pro</button><div class="gap"></div><button id="b" class="plan" role="button" data-testid="plan">Pro</button></main>
+<p id="other">Unrelated page text</p><iframe id="frame" src="/frame"></iframe>
+<script type="application/json" id="basis">
+{"target":{"targetId":"controlled-local-target","resourceId":"controlled-page","revisionId":"controlled-original-v1","kind":"element","selectors":[{"type":"dom","css":".plan"},{"type":"text-quote","exact":"Pro"},{"type":"dom","testId":"plan"},{"type":"dom","role":"button"}],"capturedLabel":"saved-local-v1 Pro","sourceCapabilities":["dom","text-quote"]},"originalRevision":{"revisionId":"controlled-original-v1","resourceId":"controlled-page","sourceId":"controlled-browser-source","capturedAt":"2026-09-24T10:00:00.000Z","identity":{"kind":"web","url":"http://127.0.0.1:19642/","loadedAt":"2026-09-24T09:00:00.000Z"},"availability":"partial","gaps":[{"code":"full-revision-unavailable","severity":"warning","canContinue":true,"description":"Controlled local saved-v1 fragment, not persisted application history."}]},"association":{"sourceId":"controlled-browser-source","resourceId":"controlled-page","sessionId":"controlled-review-session","projectId":"controlled-project"}}
+</script>
+<script>window.businessCalls=0; document.addEventListener('click',event=>{if(event.target.closest('.plan'))window.businessCalls++});</script>
+</html>

@@ -1,0 +1,318 @@
+{
+  "f": {
+    "root": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/icomment-workbench-sqlite-jTHe3C",
+    "scope": {
+      "projectId": "capture-project",
+      "actor": {
+        "actorId": "capture-user",
+        "kind": "user"
+      }
+    },
+    "initRequest": {
+      "clientMutationId": "wb-initialize-sqlite",
+      "initialization": {
+        "project": {
+          "projectId": "capture-project",
+          "name": "Workbench sqlite",
+          "members": [
+            {
+              "actor": {
+                "actorId": "capture-user",
+                "kind": "user"
+              },
+              "role": "owner"
+            }
+          ],
+          "sourceIds": [
+            "capture-source"
+          ],
+          "resourceIds": [],
+          "createdBy": {
+            "actorId": "capture-user",
+            "kind": "user"
+          },
+          "createdAt": "2026-09-22T02:00:00.000Z"
+        },
+        "source": {
+          "sourceId": "capture-source",
+          "projectId": "capture-project",
+          "sourceType": "cli.bundle",
+          "sourceVersion": "0.0.0",
+          "label": "CLI",
+          "externalIdentity": "workspace-a",
+          "profile": {
+            "sourceType": "cli.bundle",
+            "version": "cli-profile/1",
+            "targetKinds": [
+              "whole-resource",
+              "text",
+              "diff"
+            ],
+            "selectorTypes": [
+              "text-quote",
+              "text-position",
+              "path",
+              "line-range",
+              "diff-hunk"
+            ],
+            "evidenceKinds": [
+              "inline-text",
+              "blob",
+              "structured",
+              "external"
+            ],
+            "canResolve": true,
+            "canCaptureFullRevision": true
+          },
+          "status": "active",
+          "createdAt": "2026-09-22T02:00:00.000Z"
+        },
+        "review": {
+          "reviewId": "wb-review-sqlite",
+          "projectId": "capture-project",
+          "title": "Round",
+          "status": "draft",
+          "annotationIds": [],
+          "createdAt": "2026-09-22T02:00:00.000Z",
+          "createdBy": {
+            "actorId": "capture-user",
+            "kind": "user"
+          },
+          "version": 1
+        }
+      }
+    },
+    "captured": {
+      "resource": {
+        "projectId": "capture-project",
+        "resourceId": "69a6fce2-71d7-4f6a-84a3-b319b4a266e6",
+        "kind": "file",
+        "canonicalKey": "18c6ae09-70bb-4551-bceb-aaf737d474c5",
+        "label": "Original",
+        "aliases": [],
+        "createdAt": "2026-10-10T17:28:42.159Z"
+      },
+      "revisions": [
+        {
+          "capturedAt": "2026-09-22T02:00:00.000Z",
+          "availability": "available",
+          "gaps": [],
+          "revisionId": "3ced8516-6b96-4f78-a542-088c5d43ffaa",
+          "resourceId": "69a6fce2-71d7-4f6a-84a3-b319b4a266e6",
+          "sourceId": "capture-source",
+          "identity": {
+            "kind": "snapshot",
+            "mediaType": "text/plain",
+            "snapshotRef": {
+              "evidenceId": "f83451ef-21b4-493b-b67b-e09f2b2073ba",
+              "revisionId": "3ced8516-6b96-4f78-a542-088c5d43ffaa"
+            }
+          }
+        }
+      ],
+      "draft": {
+        "draftId": "d24553e3-4d9e-46f6-92cc-d5def010abfe",
+        "annotation": {
+          "annotationId": "aee1d02b-854b-4bae-94f9-247a5e7b3084",
+          "projectId": "capture-project",
+          "reviewId": "wb-review-sqlite",
+          "target": {
+            "kind": "text",
+            "selectors": [
+              {
+                "type": "text-quote",
+                "exact": "你好😀\r\n"
+              },
+              {
+                "type": "text-position",
+                "start": 0,
+                "end": 6,
+                "unit": "utf16"
+              }
+            ],
+            "sourceCapabilities": [
+              "capture.text"
+            ],
+            "targetId": "73b56f71-e2b7-4be7-8be1-d24bef8bd8e0",
+            "resourceId": "69a6fce2-71d7-4f6a-84a3-b319b4a266e6",
+            "revisionId": "3ced8516-6b96-4f78-a542-088c5d43ffaa"
+          },
+          "body": {
+            "text": "Original comment",
+            "bodyVersionId": "52814202-fb63-428a-9988-07a28cd517be",
+            "createdAt": "2026-10-10T17:28:42.159Z",
+            "createdBy": {
+              "actorId": "capture-user",
+              "kind": "user"
+            }
+          },
+          "evidenceIds": [
+            "f83451ef-21b4-493b-b67b-e09f2b2073ba"
+          ],
+          "threadId": "64e9b53a-c2b4-4709-877e-84b239ed72f5",
+          "labels": [],
+          "workflow": "draft",
+          "locationStatus": "captured",
+          "createdBy": {
+            "actorId": "capture-user",
+            "kind": "user"
+          },
+          "createdAt": "2026-10-10T17:28:42.159Z",
+          "version": 1
+        },
+        "evidence": [
+          {
+            "evidenceId": "f83451ef-21b4-493b-b67b-e09f2b2073ba",
+            "revisionId": "3ced8516-6b96-4f78-a542-088c5d43ffaa",
+            "role": "primary",
+            "mediaType": "text/plain",
+            "capturedAt": "2026-09-22T02:00:00.000Z",
+            "completeness": "complete",
+            "content": {
+              "kind": "blob",
+              "blobRef": "4f8b9007-2d68-4233-8611-481f85918cd9",
+              "byteLength": 28
+            },
+            "digest": "sha256:839815bed7ce9fadf4e69615a0c18372702cf89485b54d3085d65ee3572c12d2"
+          }
+        ],
+        "gaps": [],
+        "warnings": [],
+        "clientMutationId": "wb-capture-sqlite"
+      },
+      "revisionBindings": [
+        {
+          "revisionKey": "base",
+          "revisionId": "3ced8516-6b96-4f78-a542-088c5d43ffaa"
+        }
+      ],
+      "evidenceBindings": [
+        {
+          "evidenceKey": "text",
+          "ref": {
+            "evidenceId": "f83451ef-21b4-493b-b67b-e09f2b2073ba",
+            "revisionId": "3ced8516-6b96-4f78-a542-088c5d43ffaa"
+          },
+          "stageId": "b317c03e-8afa-4657-9a23-2d0aa2601f54"
+        }
+      ]
+    },
+    "annotation": {
+      "annotationId": "aee1d02b-854b-4bae-94f9-247a5e7b3084",
+      "projectId": "capture-project",
+      "reviewId": "wb-review-sqlite",
+      "target": {
+        "kind": "text",
+        "selectors": [
+          {
+            "type": "text-quote",
+            "exact": "你好😀\r\n"
+          },
+          {
+            "type": "text-position",
+            "start": 0,
+            "end": 6,
+            "unit": "utf16"
+          }
+        ],
+        "sourceCapabilities": [
+          "capture.text"
+        ],
+        "targetId": "73b56f71-e2b7-4be7-8be1-d24bef8bd8e0",
+        "resourceId": "69a6fce2-71d7-4f6a-84a3-b319b4a266e6",
+        "revisionId": "3ced8516-6b96-4f78-a542-088c5d43ffaa"
+      },
+      "body": {
+        "text": "Original comment",
+        "bodyVersionId": "52814202-fb63-428a-9988-07a28cd517be",
+        "createdAt": "2026-10-10T17:28:42.159Z",
+        "createdBy": {
+          "actorId": "capture-user",
+          "kind": "user"
+        }
+      },
+      "evidenceIds": [
+        "f83451ef-21b4-493b-b67b-e09f2b2073ba"
+      ],
+      "threadId": "64e9b53a-c2b4-4709-877e-84b239ed72f5",
+      "labels": [],
+      "workflow": "draft",
+      "locationStatus": "captured",
+      "createdBy": {
+        "actorId": "capture-user",
+        "kind": "user"
+      },
+      "createdAt": "2026-10-10T17:28:42.159Z",
+      "version": 1
+    },
+    "bytes": {
+      "type": "Buffer",
+      "data": [
+        239,
+        187,
+        191,
+        119,
+        111,
+        114,
+        107,
+        98,
+        101,
+        110,
+        99,
+        104,
+        32,
+        98,
+        121,
+        116,
+        101,
+        115,
+        32,
+        228,
+        184,
+        173,
+        240,
+        159,
+        152,
+        128,
+        13,
+        10
+      ]
+    },
+    "storage": {
+      "backend": "sqlite",
+      "dataDir": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/icomment-workbench-sqlite-jTHe3C/store",
+      "receiptRetentionMs": 120000,
+      "querySnapshotRetentionMs": 120000,
+      "busyTimeoutMs": 2000,
+      "stageRetentionMs": 120000
+    },
+    "launch": {
+      "configPath": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/icomment-workbench-sqlite-jTHe3C/config.json",
+      "sessionPath": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/icomment-workbench-sqlite-jTHe3C/init.plan.json",
+      "journal": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/icomment-workbench-sqlite-jTHe3C/workbench-journal",
+      "ui": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/icomment-workbench-sqlite-jTHe3C/ui",
+      "port": 0
+    }
+  },
+  "packet": {
+    "packetId": "82094c17-03e0-4b2a-8594-58c029a8b159",
+    "projectId": "capture-project",
+    "reviewId": "wb-review-sqlite",
+    "itemIds": [
+      "item-aee1d02b-854b-4bae-94f9-247a5e7b3084"
+    ],
+    "createdAt": "2026-10-10T17:28:42.185Z",
+    "sourceSnapshot": [
+      {
+        "annotationId": "aee1d02b-854b-4bae-94f9-247a5e7b3084",
+        "version": 2,
+        "targetRevisionId": "3ced8516-6b96-4f78-a542-088c5d43ffaa"
+      }
+    ],
+    "schemaVersion": "packet/1",
+    "readPolicy": "on-demand-evidence",
+    "gaps": []
+  },
+  "known": "410ef7c9-c5a6-443f-ae77-2f8ea102710a",
+  "unknown": "35146661-a518-4d65-81c0-718d29b2d3be"
+}

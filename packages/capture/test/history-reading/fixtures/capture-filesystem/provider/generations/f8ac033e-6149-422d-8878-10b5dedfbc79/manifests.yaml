@@ -1,0 +1,12 @@
+"schemaVersion": 1
+"items":
+  - "key": "[\"capture-project\",\"1a5e3fe4-e33e-4058-8230-898bc6566a5f\",\"0fecd72b-da0b-4bdd-8730-e79e585602eb\"]"
+    "value":
+      "digest": "sha256:749a0824c9f6c27e93340189780d3e90f712e5d0fb59737c85b055d590355e18"
+      "mediaType": "text/plain"
+      "byteLength": 18
+      "representation":
+        "bom": true
+        "encoding": "utf-8"
+        "kind": "text"
+        "newline": "crlf"

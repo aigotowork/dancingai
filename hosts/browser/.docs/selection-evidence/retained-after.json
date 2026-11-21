@@ -1,0 +1,87 @@
+{
+  "sampledAt": "2026-10-06T05:10:46.971Z",
+  "authority": "online-public-api",
+  "originalIssuesUnchanged": true,
+  "projects": [
+    {
+      "projectId": "c356e76b-ae57-4927-8d15-30cd44151349",
+      "issues": [
+        {
+          "issueId": "issue_80b5b345c1554c889a471a8cfc3f7be2",
+          "revision": 1,
+          "unchanged": true
+        },
+        {
+          "issueId": "issue_bdfd8a0db62448178a0a7522b7777a30",
+          "revision": 1,
+          "unchanged": true
+        },
+        {
+          "issueId": "issue_1d527a00655c4ed4a5c95a7acd508736",
+          "revision": 1,
+          "unchanged": true
+        },
+        {
+          "issueId": "issue_61662505417e4bf382a9729da2e9eefd",
+          "revision": 1,
+          "unchanged": true
+        },
+        {
+          "issueId": "issue_5fff1346f8db457393c2828ad640aa89",
+          "revision": 1,
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "projectId": "95bfdecc-c26b-47c2-b392-05b55dfc820d",
+      "issues": [
+        {
+          "issueId": "issue_6a190008853645938454cf8c540265df",
+          "revision": 1,
+          "unchanged": true
+        },
+        {
+          "issueId": "issue_d1414d9f8cb141138bb7f93f54d3844c",
+          "revision": 1,
+          "unchanged": true
+        },
+        {
+          "issueId": "issue_5ddd4826032f4d02bab275d8049bab58",
+          "revision": 1,
+          "unchanged": true
+        },
+        {
+          "issueId": "issue_8458fc14e6564064ab65115973ec6868",
+          "revision": 1,
+          "unchanged": true
+        },
+        {
+          "issueId": "issue_6a7a26b448f9436fbb9ecc9c2dca9365",
+          "revision": 1,
+          "unchanged": true
+        },
+        {
+          "issueId": "issue_464187172ba24de0844aece9e1d95c84",
+          "revision": 1,
+          "unchanged": true
+        },
+        {
+          "issueId": "issue_5394993967254ba981de1e96d770e60e",
+          "revision": 1,
+          "unchanged": true
+        },
+        {
+          "issueId": "issue_ae6d78fc53d04199bcee518097c6d7e3",
+          "revision": 1,
+          "unchanged": true
+        },
+        {
+          "issueId": "issue_7a50b264090c48279cd88be366e08002",
+          "revision": 1,
+          "unchanged": true
+        }
+      ]
+    }
+  ]
+}

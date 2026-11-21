@@ -1,0 +1,13 @@
+/* Preview frame only, never part of production styles. */
+.preview-page { margin: 0; padding: 24px; background: #ececf2; color: #292936; font: 14px/1.5 system-ui; }
+.preview-page > header { max-width: 1180px; margin: 0 auto 20px; }
+.preview-page > header h1 { font-size: 24px; margin: 0 0 8px; }
+.preview-page nav { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; }
+.preview-page nav a { color: #5844bd; }
+#preview { max-width: 1180px; margin: auto; }
+.preview-scene { border: 1px solid var(--hui-border); border-radius: 8px; }
+.preview-stack { display: grid; gap: 16px; }
+.preview-content, .preview-list { padding: var(--hui-panel-space); }
+.preview-material { padding: 28px 12px; text-align: center; background: var(--hui-canvas); border: 1px dashed var(--hui-input-border); border-radius: var(--hui-radius); }
+.preview-outside { margin: 16px 0; }
+@media (max-width: 600px) { .preview-page { padding: 12px; } }

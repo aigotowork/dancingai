@@ -1,0 +1,28 @@
+"schemaVersion": 1
+"items":
+  - "projectId": "fixture-project"
+    "kind": "sourceConnection"
+    "id": "fixture-editor"
+    "version": 1
+    "value":
+      "sourceId": "fixture-editor"
+      "projectId": "fixture-project"
+      "sourceType": "editor-fixture"
+      "sourceVersion": "fixture-1"
+      "label": "editor-fixture"
+      "externalIdentity": "fixture:editor-fixture"
+      "profile":
+        "targetKinds":
+          - "text"
+        "selectorTypes":
+          - "text-quote"
+          - "line-range"
+        "evidenceKinds":
+          - "inline-text"
+          - "blob"
+        "canResolve": true
+        "canCaptureFullRevision": true
+        "sourceType": "editor-fixture"
+        "version": "fixture-1"
+      "status": "active"
+      "createdAt": "2026-09-22T01:00:00.000Z"

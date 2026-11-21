@@ -1,0 +1,33 @@
+/* Extension-local layout roles; colors and typography inherit the canonical UI tokens. */
+:root{
+  --settings-width:760px;--settings-content:600px;--settings-page-space:32px;
+  --settings-header-height:80px;--settings-main-space:60px;--settings-section-gap:28px;
+  --settings-panel-space:24px;--settings-field-gap:10px;--settings-control-height:44px;
+  --settings-title-size:28px;--settings-title-leading:1.25;--settings-brand-size:18px;
+  --settings-icon-size:20px;--settings-compact-icon:18px;--settings-badge-radius:100px;
+  --settings-panel-radius:12px;--settings-letter-spacing:-.5px;--settings-transition:140ms;
+  --settings-panel-shadow:0 4px 18px #26263304;--settings-footer-space:40px;
+}
+*{box-sizing:border-box}html{min-height:100%;background:var(--hui-canvas);color:var(--hui-text);font:var(--hui-font-body)/var(--hui-line-reading) var(--hui-font)}body{margin:0}
+.settings-shell{max-width:var(--settings-width);margin-inline:auto;padding-inline:var(--settings-page-space)}
+.settings-header{min-height:var(--settings-header-height);display:flex;align-items:center;justify-content:space-between;border-bottom:var(--hui-hairline) solid var(--hui-border);gap:var(--hui-space)}
+.settings-brand{display:flex;align-items:center;gap:var(--hui-space-medium);font-size:var(--settings-brand-size);font-weight:var(--hui-weight-semibold);letter-spacing:var(--settings-letter-spacing)}
+.settings-divider{color:var(--hui-border);font-weight:normal}.settings-product,.settings-version{color:var(--hui-muted);font-size:var(--hui-font-meta);font-weight:normal;letter-spacing:normal}.settings-version{font-family:var(--hui-mono)}
+.settings-main{max-width:var(--settings-content);margin-inline:auto;padding-block:var(--settings-main-space);display:grid;gap:var(--settings-section-gap)}
+.settings-title h1{font-size:var(--settings-title-size);line-height:var(--settings-title-leading);letter-spacing:var(--settings-letter-spacing);margin:0 0 var(--hui-space-small);font-weight:var(--hui-weight-semibold)}
+.settings-title p{margin:0;color:var(--hui-muted)}
+.connection-panel{background:var(--hui-surface);border:var(--hui-hairline) solid var(--hui-border);border-radius:var(--settings-panel-radius);box-shadow:var(--settings-panel-shadow);overflow:hidden}
+.connection-heading{display:flex;align-items:center;justify-content:space-between;gap:var(--hui-space-medium);padding:var(--settings-panel-space);padding-bottom:var(--hui-space-small)}
+.connection-name{display:flex;align-items:center;gap:var(--hui-space-small)}h2{font-size:var(--hui-font-subject);font-weight:var(--hui-weight-semibold);margin:0}.connection-icon{width:var(--settings-icon-size);height:var(--settings-icon-size);color:var(--hui-accent);flex-shrink:0}
+.mode-badge{font-size:var(--hui-font-meta);padding:var(--hui-space-tight) var(--hui-space-small);border-radius:var(--settings-badge-radius);background:var(--hui-hover);color:var(--hui-muted);white-space:nowrap}.mode-badge[data-service=true]{background:var(--hui-selected);color:var(--hui-accent)}
+.connection-fields{padding:var(--settings-panel-space);padding-top:var(--hui-space-large);display:grid;gap:var(--settings-field-gap)}label{font-weight:var(--hui-weight-semibold);font-size:var(--hui-font-control)}.settings-optional{font-weight:normal;color:var(--hui-muted);margin-left:var(--hui-space-tight);font-size:var(--hui-font-meta)}
+input{width:100%;min-width:0;min-height:var(--settings-control-height);padding-inline:var(--hui-space-medium);border:var(--hui-hairline) solid var(--hui-input-border);border-radius:var(--hui-radius);background:var(--hui-surface);color:var(--hui-text);font:var(--hui-font-control)/var(--hui-line-reading) var(--hui-mono);transition:border-color var(--settings-transition)}input::placeholder{color:var(--hui-muted)}input[aria-invalid=true]{border-color:var(--hui-danger)}
+.settings-hint{font-size:var(--hui-font-meta);color:var(--hui-muted);margin:0}
+.connection-footer{display:flex;align-items:center;justify-content:space-between;gap:var(--hui-space-large);border-top:var(--hui-hairline) solid var(--hui-border);padding:var(--hui-space-large) var(--settings-panel-space)}
+.settings-status{margin:0;color:var(--hui-muted);font-size:var(--hui-font-meta);overflow-wrap:anywhere}.settings-status[data-tone=success]{color:var(--hui-success)}.settings-status[data-tone=error]{color:var(--hui-danger)}
+.save-button{min-height:var(--hui-control-height);flex-shrink:0;padding-inline:var(--hui-space-large);border:var(--hui-hairline) solid transparent;border-radius:var(--hui-radius);font:var(--hui-weight-semibold) var(--hui-font-control)/var(--hui-line-reading) var(--hui-font);background:var(--hui-accent);color:var(--hui-on-accent);cursor:pointer;transition:background var(--settings-transition)}.save-button:hover:enabled{background:var(--hui-accent-hover)}.save-button:disabled{background:var(--hui-hover);color:var(--hui-muted);cursor:default}
+:where(input,button):focus-visible{outline:var(--hui-focus-width) solid var(--hui-focus);outline-offset:var(--hui-focus-offset)}
+.usage-note{display:flex;align-items:flex-start;gap:var(--hui-space-medium);padding-inline:var(--hui-space-tight);color:var(--hui-muted)}.usage-icon{width:var(--settings-compact-icon);height:var(--settings-compact-icon);flex-shrink:0;margin-top:var(--hui-space-tight)}.usage-note h2{font-size:var(--hui-font-control);color:var(--hui-text)}.usage-note p{font-size:var(--hui-font-meta);margin:var(--hui-space-tight) 0 0}
+.settings-footer{max-width:var(--settings-content);margin-inline:auto;display:flex;justify-content:space-between;gap:var(--hui-space);color:var(--hui-muted);font-size:var(--hui-font-meta);padding-bottom:var(--settings-footer-space)}
+@media(max-width:560px){:root{--settings-page-space:20px;--settings-header-height:68px;--settings-main-space:36px;--settings-panel-space:20px;--settings-title-size:24px;--settings-section-gap:24px}.settings-brand{gap:var(--hui-space-small)}.settings-product{font-size:var(--hui-font-caption)}.connection-footer{align-items:flex-start}.settings-status{align-self:center}}
+@media(prefers-reduced-motion:reduce){input,.save-button{transition:none}}

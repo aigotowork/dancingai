@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "src/file-feedback/**/*.ts",
+    "src/desktop/current.ts",
+    "src/desktop/recovery/**/*.ts"
+  ]
+}

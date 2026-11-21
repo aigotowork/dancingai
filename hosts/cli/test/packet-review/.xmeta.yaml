@@ -1,0 +1,8 @@
+schema: package
+description: 离线 Packet 审阅的受控 bundle、无在线依赖检查和 CLI/UI 验证。
+artifacts:
+  - {kind: "source", path: "./fixtures.mjs", description: "生成新建导出 bundle 与包含恶意文本的阅读 fixture。"}
+  - {kind: "source", path: "./offline-guard.mjs", description: "通过模块加载 hook 阻止离线验证引入在线依赖。"}
+  - {kind: "test", path: "./verify-cli.mjs", description: "检查离线 HTML 发布、已有目标拒绝及命令结果。"}
+  - {kind: "test", path: "./verify-options.mjs", description: "检查离线审阅选项、路径与有限参数约束。"}
+  - {kind: "test", path: "./verify-ui.mjs", description: "在独立浏览器中验证生成页面的筛选、选择与安全呈现。"}

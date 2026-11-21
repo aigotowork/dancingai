@@ -1,0 +1,165 @@
+{
+  "document": {
+    "documentId": "DFB29A1BF5F6CE2149DD4A650CB7A3B2",
+    "url": "http://127.0.0.1:59521/"
+  },
+  "capturedAt": "2026-10-06T19:55:05.462Z",
+  "selection": {
+    "kind": "element",
+    "revisionKey": "page",
+    "selectors": [
+      {
+        "css": "html:nth-of-type(1) > body:nth-of-type(1)",
+        "type": "dom"
+      },
+      {
+        "exact": "普通网页原始文本没有 Runtime 也可以评论。保存设置",
+        "type": "text-quote"
+      },
+      {
+        "coordinate": "viewport-css-px",
+        "height": 372.59375,
+        "type": "rect",
+        "width": 798,
+        "x": 8,
+        "y": 8
+      }
+    ],
+    "sourceCapabilities": [
+      "text",
+      "element",
+      "dom",
+      "text-quote",
+      "rect",
+      "inline-text"
+    ]
+  },
+  "facts": {
+    "resource": {
+      "addresses": [
+        {
+          "kind": "url",
+          "redactions": [],
+          "value": "http://127.0.0.1:59521/"
+        }
+      ],
+      "kind": "web-page",
+      "label": "文件反馈普通网页"
+    },
+    "revisions": [
+      {
+        "availability": "partial",
+        "capturedAt": "2026-10-06T19:55:05.462Z",
+        "gaps": [
+          {
+            "canContinue": true,
+            "code": "full-revision-unavailable",
+            "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.",
+            "severity": "warning"
+          }
+        ],
+        "identity": {
+          "kind": "web",
+          "loadedAt": "2026-10-06T19:55:03.162Z",
+          "title": "文件反馈普通网页",
+          "url": "http://127.0.0.1:59521/",
+          "viewport": {
+            "devicePixelRatio": 1,
+            "height": 1271,
+            "scrollX": 0,
+            "scrollY": 0,
+            "width": 814
+          }
+        },
+        "revisionKey": "page"
+      },
+      {
+        "availability": "partial",
+        "capturedAt": "2026-10-06T19:55:05.805Z",
+        "gaps": [
+          {
+            "canContinue": true,
+            "code": "full-revision-unavailable",
+            "description": "One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.",
+            "severity": "warning"
+          }
+        ],
+        "identity": {
+          "kind": "web",
+          "loadedAt": "2026-10-06T19:55:03.162Z",
+          "title": "文件反馈普通网页",
+          "url": "http://127.0.0.1:59521/",
+          "viewport": {
+            "devicePixelRatio": 1,
+            "height": 1271,
+            "scrollX": 0,
+            "scrollY": 0,
+            "width": 814
+          }
+        },
+        "revisionKey": "feedback-screenshot"
+      }
+    ],
+    "evidence": [
+      {
+        "capturedAt": "2026-10-06T19:55:05.462Z",
+        "completeness": "bounded",
+        "content": {
+          "kind": "inline-text",
+          "text": "普通网页原始文本没有 Runtime 也可以评论。保存设置"
+        },
+        "evidenceKey": "selected-text",
+        "mediaType": "text/plain;charset=utf-8",
+        "redactions": [],
+        "revisionKey": "page",
+        "role": "primary",
+        "state": "inline"
+      },
+      {
+        "bytes": {
+          "byteLength": 44212,
+          "digest": {
+            "algorithm": "sha256",
+            "value": "f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9"
+          },
+          "normalization": {
+            "kind": "none"
+          },
+          "redactions": [],
+          "representation": {
+            "kind": "binary"
+          }
+        },
+        "capturedAt": "2026-10-06T19:55:05.805Z",
+        "completeness": "bounded",
+        "evidenceKey": "feedback-screenshot",
+        "mediaType": "image/png",
+        "redactions": [],
+        "revisionKey": "feedback-screenshot",
+        "role": "context",
+        "state": "acquired"
+      }
+    ],
+    "gaps": [
+      {
+        "canContinue": true,
+        "code": "full-revision-unavailable",
+        "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.",
+        "severity": "warning"
+      },
+      {
+        "canContinue": true,
+        "code": "selector-missing",
+        "description": "Optional Web SDK identity unavailable (missing-sdk); ordinary Browser facts are preserved.",
+        "severity": "info"
+      },
+      {
+        "canContinue": true,
+        "code": "full-revision-unavailable",
+        "description": "One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.",
+        "severity": "warning"
+      }
+    ],
+    "sourceMapping": "unavailable"
+  }
+}

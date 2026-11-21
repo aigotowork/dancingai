@@ -1,0 +1,127 @@
+{
+  "target": {
+    "backend": "filesystem",
+    "dataDir": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/page-review-izXFrL/feedback",
+    "projectId": "page-project",
+    "actor": {
+      "actorId": "reviewer",
+      "kind": "user",
+      "displayName": "Review user"
+    }
+  },
+  "reference": "d01ef5c5-aebd-4b4e-90c8-167eccb73b1e",
+  "digest": "sha256:d76e330c11d74b198e47beb5870f7aff08388591ce2e89bfb84775b77862ad26",
+  "archive": {
+    "format": "inspection-issue-trace/1",
+    "identity": {
+      "authorityId": "local-inspection",
+      "projectId": "page-project",
+      "sessionId": "session_6c83ad44f20344b08589fc5779e64764",
+      "issueId": "issue_70577fe990ec4fac85fc7d64d0db1f05",
+      "revision": 1
+    },
+    "trace": {
+      "issue": {
+        "id": "issue_70577fe990ec4fac85fc7d64d0db1f05",
+        "revision": 1,
+        "scope": {
+          "projectId": "page-project",
+          "sessionId": "session_6c83ad44f20344b08589fc5779e64764",
+          "route": "/review",
+          "url": "http://example.test/review"
+        },
+        "type": "manual_review",
+        "target": {
+          "type": "region",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 320,
+            "height": 200
+          }
+        },
+        "annotation": {
+          "content": "A real runtime observation",
+          "severity": "bug",
+          "author": "Historical observer"
+        },
+        "evidence": {
+          "state": {
+            "status": "not-requested"
+          },
+          "visual": {
+            "status": "unavailable",
+            "reason": "component-not-found"
+          },
+          "screenshot": {
+            "status": "unavailable",
+            "reason": "provider-not-registered"
+          },
+          "operation": {
+            "status": "not-requested"
+          },
+          "browser": {
+            "status": "captured",
+            "capturedAt": 1791654071350,
+            "references": [],
+            "partial": false,
+            "truncated": false,
+            "limitations": [
+              {
+                "code": "browser-no-correlated-records",
+                "message": "No browser records matched this page in the capture window. This does not prove no browser activity occurred."
+              },
+              {
+                "code": "browser-limitation-1",
+                "message": "timeline-page-scope"
+              }
+            ]
+          },
+          "anomaly": {
+            "status": "unavailable",
+            "reason": "not-available"
+          },
+          "diff": {
+            "status": "unavailable",
+            "reason": "not-available"
+          },
+          "timeline": {
+            "status": "captured",
+            "capturedAt": 1791654071350,
+            "references": [],
+            "partial": false,
+            "truncated": false,
+            "limitations": [
+              {
+                "code": "timeline-limitation-1",
+                "message": "timeline-page-scope"
+              }
+            ]
+          },
+          "limitations": [
+            {
+              "code": "visual-unavailable",
+              "message": "component-not-selected"
+            },
+            {
+              "code": "screenshot-unavailable",
+              "message": "provider-not-registered"
+            }
+          ]
+        },
+        "resolution": {
+          "status": "open"
+        },
+        "createdAt": 1791654071351
+      },
+      "events": [],
+      "partial": false,
+      "truncated": false,
+      "limitations": []
+    },
+    "content": "{\"format\":\"inspection-issue-trace/1\",\"identity\":{\"authorityId\":\"local-inspection\",\"issueId\":\"issue_70577fe990ec4fac85fc7d64d0db1f05\",\"projectId\":\"page-project\",\"revision\":1,\"sessionId\":\"session_6c83ad44f20344b08589fc5779e64764\"},\"trace\":{\"events\":[],\"issue\":{\"annotation\":{\"author\":\"Historical observer\",\"content\":\"A real runtime observation\",\"severity\":\"bug\"},\"createdAt\":1791654071351,\"evidence\":{\"anomaly\":{\"reason\":\"not-available\",\"status\":\"unavailable\"},\"browser\":{\"capturedAt\":1791654071350,\"limitations\":[{\"code\":\"browser-no-correlated-records\",\"message\":\"No browser records matched this page in the capture window. This does not prove no browser activity occurred.\"},{\"code\":\"browser-limitation-1\",\"message\":\"timeline-page-scope\"}],\"partial\":false,\"references\":[],\"status\":\"captured\",\"truncated\":false},\"diff\":{\"reason\":\"not-available\",\"status\":\"unavailable\"},\"limitations\":[{\"code\":\"visual-unavailable\",\"message\":\"component-not-selected\"},{\"code\":\"screenshot-unavailable\",\"message\":\"provider-not-registered\"}],\"operation\":{\"status\":\"not-requested\"},\"screenshot\":{\"reason\":\"provider-not-registered\",\"status\":\"unavailable\"},\"state\":{\"status\":\"not-requested\"},\"timeline\":{\"capturedAt\":1791654071350,\"limitations\":[{\"code\":\"timeline-limitation-1\",\"message\":\"timeline-page-scope\"}],\"partial\":false,\"references\":[],\"status\":\"captured\",\"truncated\":false},\"visual\":{\"reason\":\"component-not-found\",\"status\":\"unavailable\"}},\"id\":\"issue_70577fe990ec4fac85fc7d64d0db1f05\",\"resolution\":{\"status\":\"open\"},\"revision\":1,\"scope\":{\"projectId\":\"page-project\",\"route\":\"/review\",\"sessionId\":\"session_6c83ad44f20344b08589fc5779e64764\",\"url\":\"http://example.test/review\"},\"target\":{\"rect\":{\"height\":200,\"width\":320,\"x\":0,\"y\":0},\"type\":\"region\"},\"type\":\"manual_review\"},\"limitations\":[],\"partial\":false,\"truncated\":false}}",
+    "digest": "sha256:4c4f0f7fdf64d7836c18c3339e8aba87a7a8dd9d47f3441b785b5f7b79081d10"
+  },
+  "delivery": "unknown",
+  "submitCount": 1
+}

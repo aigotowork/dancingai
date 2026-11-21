@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "harness.native-recovery/2",
+  "runtimeExecutable": "/absolute/standalone/node",
+  "extensionId": "knldjmfmopnpolahpmmgbagdohdnhkik",
+  "limits": {
+    "maxMetadataBytes": 262144,
+    "maxBinaryBytes": 8388608,
+    "maxInFlight": 8,
+    "requestTimeoutMs": 20000,
+    "closeTimeoutMs": 3000
+  },
+  "transport": {
+    "maxPacketBytes": 524288,
+    "fragmentBytes": 196608,
+    "maxEncodedFrameBytes": 16777216,
+    "maxQueuedBytes": 33554432,
+    "maxQueuedFrames": 24,
+    "partialTimeoutMs": 5000
+  },
+  "profiles": [
+    {
+      "id": "original",
+      "label": "Original closed copies",
+      "target": {
+        "backend": "sqlite",
+        "dataDir": "/absolute/original-provider-identity",
+        "projectId": "original-project",
+        "actor": {
+          "actorId": "original-user",
+          "kind": "user",
+          "displayName": "Original User"
+        }
+      },
+      "intentLimits": {
+        "maxEntries": 256,
+        "maxFileBytes": 1048576,
+        "maxTotalBytes": 16777216
+      },
+      "copies": {
+        "intents": {
+          "review": "/absolute/closed-action-copy/review",
+          "native": "/absolute/closed-action-copy/native",
+          "registration": "/absolute/closed-action-copy/registration"
+        },
+        "history": {
+          "sourceId": "original-closed-copy",
+          "dataDirectory": "/absolute/closed-provider-copy",
+          "limits": {
+            "metadataBytes": 16777216,
+            "records": 10000,
+            "commits": 10000,
+            "evidenceBytes": 8388608
+          }
+        }
+      }
+    }
+  ]
+}

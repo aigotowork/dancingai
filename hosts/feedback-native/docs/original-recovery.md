@@ -1,0 +1,9 @@
+# Original read-only recovery
+
+`@dancingai/feedback-native/recovery/stdio` and `createBrowserRecoveryPort` use `harness.native-recovery/2` configuration and a separate `recovery-request/2` protocol. The process imports only independent Product intent and historical receipt readers plus pure Core/Clients values. It does not open the old application, writable provider, Capture coordinator or journal executor.
+
+The deployment selects the original complete `backend/dataDir/projectId/actor`, one or more existing family copy directories (`registration`, `review`, `native`), finite `intentLimits`, and an optional closed historical provider copy. The original `target.dataDir` remains identity; `copies.history.dataDirectory` and `copies.intents` locate copies. A missing provider copy stays unavailable. A missing receipt stays unknown. Neither authorizes replay.
+
+Browser methods are `list(family)`, `inspect(family, originalReference)`, `observe(family, originalReference)` and `lookupReceipt(originalKey)`. Observation returns local dispatch/outcome separately from provider receipt facts. It never writes a recovered receipt sidecar. Family directories preserve original UUID filenames and extensions; malformed files, full Actor mismatch, signatures, conflicting outcomes, unsafe entries and exceeded budgets are explicit failures.
+
+Use `apps/browser/profiles/native/recovery-config.template.json` with the matching launcher. Old `native/main.js --recover-only` and ordinary Project writer source selectors are retired. Use the explicit `/recovery/stdio` entry and v2 configuration. Fixed historical assemblies retain their own captured entry and semantics. This source product neither changes nor installs Chrome native registration. A directly started Node process and a disclosed MV3 stdio test adapter do not prove installed lookup.

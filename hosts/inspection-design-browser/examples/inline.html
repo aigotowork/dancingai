@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-design-project="checkout-demo" data-design-revision="preview-1" data-design-document="checkout-document" data-design-page="checkout">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inline design publication consumer</title></head>
+<body>
+  <main>
+    <h1>Confirm order</h1>
+    <section data-design-region="payment">
+      <h2>Payment summary</h2><p>Total: $42</p>
+      <button id="confirm-top" data-design-instance="confirm-top">Confirm order</button>
+      <p>Delivery: standard</p>
+      <button id="confirm-bottom" data-design-instance="confirm-bottom">Confirm order</button>
+    </section>
+    <p>Confirmations: <output id="confirmation-count">0</output></p>
+    <button id="missing-design" data-design-id="component.unpublished">Unpublished design</button>
+    <button id="add-instance">Add confirmation instance</button>
+    <p id="design-notes">Both confirmation buttons use the same published component design.</p>
+  </main>
+  <script>
+    let confirmations = 0;
+    document.addEventListener('click', event => {
+      if (event.target.closest('[data-design-instance]')) document.getElementById('confirmation-count').value = String(++confirmations);
+      if (event.target.id === 'add-instance') {
+        const button = document.createElement('button');
+        button.textContent = 'Another confirmation';
+        button.setAttribute('data-design-id', 'component.confirm');
+        button.setAttribute('data-design-instance', 'confirm-bottom');
+        document.querySelector('[data-design-region]').append(button);
+      }
+    });
+  </script>
+  <script type="application/json" id="design-publication">__INSPECTION_DESIGN_PUBLICATION__</script>
+  <script src="../dist/inspection-design.js" data-inspection-auto data-inspection-inline="design-publication"></script>
+</body>
+</html>

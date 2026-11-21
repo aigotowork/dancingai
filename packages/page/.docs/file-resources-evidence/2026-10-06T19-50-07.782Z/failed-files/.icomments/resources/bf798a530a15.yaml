@@ -1,0 +1,12 @@
+schema: feedback-resource
+name: screenshot-parent
+mediaType: image/png
+byteLength: 49983
+digest: sha256:4572ddb9785e4f2e273b8a74b61d56d72ec951eeb055540479ec81b1060f8574
+location:
+  file: ../attachments/bf798a530a15-screenshot-parent
+created_at: 2026-10-06T19:50:14.043Z
+source:
+  kind: page-material
+  purpose: evidence
+content: ""

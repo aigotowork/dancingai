@@ -1,0 +1,33 @@
+{
+  "status": "pass",
+  "candidate": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/apps/browser/dist-v2",
+  "hashes": {
+    "assets/index-CbpLo5Bn.css": "fa6344f828fb630c1bab6ce5d217f10d12585b0adf10b70f71e2cd146324af1f",
+    "assets/panel-CwymIDK3.css": "c69feccd5178e072e89bb0ca57673e947fcd7e2f367aeb09622efde9785297f6",
+    "assets/sidepanel-DTtMyjAC.css": "efc8ba698f7810565e27c22022f01b23778fa8fa76ebad40a1334b6aefbfafd8",
+    "chunks/contracts-CzkDDrYH.js": "4a98178cc513eeba5b27847b41c97fe356f803a4f1137fde015dde01c9b3751d",
+    "chunks/contracts-DeHc1rEM.js": "942298372bf668a60c7a314613fb9ead7e9189f087ee86018c43ee384ae85e6c",
+    "chunks/index-CxU7XbN7.js": "d25684254247a078a19b7470a3cb1beca577f4b4565d9c9de69028f5e65a93db",
+    "chunks/index-D-St1Ds0.js": "a0c6012800e2df3eb8bf547ae803680640ffe068d90ac8becd1e285032d7a5ad",
+    "chunks/panel-0jaUGD_o.js": "5cff8cc294f4ff18ac8b97a112b338a1acf445d1c122c2f512104889d89e1e15",
+    "content.js": "e58b7c8725b009a6398c88d13ef9d23780a0d6ffb5be95d23926165154574d31",
+    "feedback-capture.js": "08d973ed5d5a063b5544c7c987e40b3e52a91a2b12d13d9c5fdebeadc5f4b2e7",
+    "manifest.json": "f7a867915572654e9aceb5d0708711c2552132e148f397278dbd6e1741e668e7",
+    "service-worker.js": "cac576dcfdf820ff5c0408569daee0a4e8b26490e24081e86fc9d20c953a125d",
+    "sidepanel/index.html": "2f058aa9f8c6d65c591acc36b6ae8c57ffe9614f7a68b1df2869a93d7aa48c51",
+    "sidepanel.js": "a1f1b755798efd16ea60b9d8ffb7fb5bc06a9f6c2baa0cc5d9cbd6971d8557be"
+  },
+  "checks": [
+    "Actual MV3 sidepanel connects disposable project and shows the original Runtime, v2 three-tab workspace and independent tray.",
+    "Opinion scope/status/type navigation remains inside a 320px viewport; project history available separately from Runtime.",
+    "Real Feedback preview, original text/viewport evidence, draft survives tab switches and appears in tray; double click sends exactly one canonical save.",
+    "Saved ordinary feedback is read back from project history through the real Browser API.",
+    "Real component branch and named state read; before/after visual snapshots and canonical comparison report changes or explicit incompatibility without inventing a diff.",
+    "Real Runtime Issue create succeeds with deliberately dropped reply; v2 freezes original draft and confirms original receipt without another create."
+  ],
+  "errors": [],
+  "cleanup": {
+    "closed": true,
+    "removed": true
+  }
+}

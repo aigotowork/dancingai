@@ -1,0 +1,106 @@
+[
+  {
+    "url": "http://127.0.0.1:5530/@fs/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/dist/index.js",
+    "scriptId": "10",
+    "matches": [
+      {
+        "index": 6083,
+        "context": [
+          "}",
+          "function mapSourceReason(reason) {",
+          "\tif (reason === \"disposed\") return \"disposed\";",
+          "\tif (reason === \"session-unavailable\" || reason === \"scope-mismatch\") return \"session-unavailable\";",
+          "\tif (reason === \"capture-invalidated\") return \"stale-generation\";",
+          "\treturn \"provider-unavailable\";",
+          "}"
+        ]
+      }
+    ],
+    "sha256": "0cca55b4e551880b94714ca4e6d7e66f11d8e3ff7887f9ee7bda577b16ea8c70",
+    "byteLength": 1080460
+  },
+  {
+    "url": "http://127.0.0.1:5530/@fs/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/runtime-core/dist/index.js",
+    "scriptId": "33",
+    "matches": [
+      {
+        "index": 3903,
+        "context": [
+          "\t\t\t\tviewport: this.#viewport",
+          "\t\t\t});",
+          "\t\t\tif (!request.target || !isScopeCurrent(scope)) return {",
+          "\t\t\t\tstatus: \"unavailable\",",
+          "\t\t\t\treason: \"capture-invalidated\"",
+          "\t\t\t};",
+          "\t\t\tlet component;"
+        ]
+      },
+      {
+        "index": 3985,
+        "context": [
+          "\t\t\tconst documentScope = scope;",
+          "\t\t\tconst current2 = () => !this.#disposed && this.#sessionEpoch === epoch && this.#sessionId === sessionId && isScopeCurrent(documentScope);",
+          "\t\t\tif (captured === void 0 || controller.signal.aborted || !current2() || this.#registry.generation !== generation || request.includeScreenshot && this.#screenshotPortGeneration !== portGeneration) return {",
+          "\t\t\t\tstatus: \"unavailable\",",
+          "\t\t\t\treason: \"capture-invalidated\"",
+          "\t\t\t};",
+          "\t\t\tconst [evidence, screenshots] = captured;"
+        ]
+      },
+      {
+        "index": 4137,
+        "context": [
+          "\t\tconst unavailable = this.#sourceScope(stamp.scope);",
+          "\t\tif (unavailable !== void 0) return unavailable;",
+          "\t\tif (stamp.sessionEpoch !== this.#sessionEpoch || stamp.registryGeneration !== this.#registry.generation) return {",
+          "\t\t\tstatus: \"unavailable\",",
+          "\t\t\treason: \"capture-invalidated\"",
+          "\t\t};",
+          "\t\treturn void 0;"
+        ]
+      }
+    ],
+    "sha256": "0c66ff85caf6dc23ef9060960995a30645f274bca695ae570d3f3b7713759546",
+    "byteLength": 802657
+  },
+  {
+    "url": "http://127.0.0.1:5530/@fs/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/protocol/dist/index.js",
+    "scriptId": "34",
+    "matches": [
+      {
+        "index": 6273,
+        "context": [
+          "\t\t\t\"sessionId\"",
+          "\t\t]) && value.projectId === scope.projectId && value.sessionId === scope.sessionId && [",
+          "\t\t\t\"runtime-not-ready\",",
+          "\t\t\t\"target-unavailable\",",
+          "\t\t\t\"capture-invalidated\",",
+          "\t\t\t\"capacity-exhausted\",",
+          "\t\t\t\"capture-failed\""
+        ]
+      }
+    ],
+    "sha256": "1773766f1dea3a4447b207dcc2a14111a7fd3ed89d7d00d223681005560ebef9",
+    "byteLength": 899227
+  },
+  {
+    "url": "http://127.0.0.1:5530/node_modules/.vite/deps/@harness_inspection-page.js?v=5f444d9e",
+    "scriptId": "308",
+    "matches": [
+      {
+        "index": 5900,
+        "context": [
+          "\t\t\t\"sessionId\"",
+          "\t\t]) && value.projectId === scope.projectId && value.sessionId === scope.sessionId && [",
+          "\t\t\t\"runtime-not-ready\",",
+          "\t\t\t\"target-unavailable\",",
+          "\t\t\t\"capture-invalidated\",",
+          "\t\t\t\"capacity-exhausted\",",
+          "\t\t\t\"capture-failed\""
+        ]
+      }
+    ],
+    "sha256": "6e915b4c760ceac12680122a770961820e02f9e6504b473c0af7e332414f5d65",
+    "byteLength": 799155
+  }
+]

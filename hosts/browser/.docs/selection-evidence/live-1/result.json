@@ -1,0 +1,70 @@
+{
+  "mode": "live-read-only",
+  "checks": [
+    "Original user SidebarGroupLabel screenshot224x32 and two reference images decode automatically, bounded thumbnails; no original record writes.",
+    "admin: real Runtime v2 component selection and final-path extension v2 original project/tree (read only)",
+    "reading-room: real Runtime v2 component selection and final-path extension v2 original project/tree (read only)",
+    "Managed independent Admin also mounts Runtime v2; no scenario execution or write initiated."
+  ],
+  "errors": [],
+  "userProfilesModified": false,
+  "extension": {
+    "id": "adlolmkppldeehnkjomifaceflibfbai",
+    "artifact": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/extensions/browser/dist",
+    "provenance": {
+      "schema": "example-browser-candidate/1",
+      "source": "apps/browser/dist-dancingai-examples-v2",
+      "sourceBuildId": "sha256:7c315baa0b9909665272a050459744649cb823dcd89e04712d9c5a467827a0af",
+      "selectedAt": "2026-10-06T05:06:43.909Z",
+      "originalFiles": {
+        "assets/index-CQKxFba3.css": "1e70b01c783a2f3085a0b0123644c214a6a40ec1bd44ee3398d3aa33e67d6b66",
+        "assets/panel-CwymIDK3.css": "c69feccd5178e072e89bb0ca57673e947fcd7e2f367aeb09622efde9785297f6",
+        "assets/sidepanel-CmTF5jU0.css": "413d373a74c37edc5b36a0e8c7a4e4088fdb31922e023ee96761ebff06dc3be1",
+        "chunks/contracts-CSbpcoWG.js": "7dde38821e22efecab39f78943a0a8eb6ac921f4c7d6ceced3ad7bee07777f2f",
+        "chunks/contracts-DeHc1rEM.js": "942298372bf668a60c7a314613fb9ead7e9189f087ee86018c43ee384ae85e6c",
+        "chunks/index-CX0x-NAx.js": "adb15db3e8d3f196889054590704029d0a9b63bbd8624202cbc57398fdbb6710",
+        "chunks/index-t4MTFBtd.js": "6812653093dc53f590182294485092401702b1ca671093fa26468627d479a8b8",
+        "chunks/panel-Cy2baGyV.js": "a39bccb603f0afafca356f79be85cd7bf859278c73f11e730b97bb302a1bb06c",
+        "content.js": "9d0a6328581835d1bdc31f6c4d5f29d1f12dd7bac4d5fc89c3a9a7fc18476090",
+        "feedback-capture.js": "08d973ed5d5a063b5544c7c987e40b3e52a91a2b12d13d9c5fdebeadc5f4b2e7",
+        "manifest.json": "f7a867915572654e9aceb5d0708711c2552132e148f397278dbd6e1741e668e7",
+        "service-worker.js": "8db1c2f0b8fd7dcc3b9651cf1b9de73feba41bb315e3824309c90061e61deeda",
+        "sidepanel/index.html": "c7a666e2a27f0a4210830170de1ae2a6c244193d66ea2950edc5d45dec13d5a6",
+        "sidepanel.js": "bb106387cad1135ff704b55ca7984b2f7f8a25a8d3f4565d842bf1d9e3992dcd"
+      },
+      "ownerProvenance": "apps/browser/.docs/selection-evidence/browser-package/browser-provenance.json",
+      "ownerArtifactIdentity": "00beb0fbe4fc2cdeb52426cf6eeb5d078c07239408b32f0dd0168051a00f2f72",
+      "ownerInputIdentity": "dae60e03b0309b684f3aef0fa6cd8a78309458c0a7e70af86183658f82165a74",
+      "identityEncoding": "SHA256 of JSON.stringify(Object.entries(map).sort()); artifact map retains owner full paths, input map combines source and producerOutputs.",
+      "api": "apps/api/dist/projects/client.js",
+      "apiSha256": "d7394d33cfec7488d617e4cb152b4cbc38df9b8ef991b4dd7c2091e7db08c8d3",
+      "note": "Exact owner-built candidate selection, not an upstream release label; all original Browser output bytes retained. Fixed product r10 remains unchanged."
+    }
+  },
+  "adoption": [
+    {
+      "project": "admin",
+      "projectId": "95bfdecc-c26b-47c2-b392-05b55dfc820d",
+      "page": "http://127.0.0.1:5430/orders?dai-p=review",
+      "runtime": "v2",
+      "extension": "v2",
+      "component": "Orders",
+      "writes": 0
+    },
+    {
+      "project": "reading-room",
+      "projectId": "c356e76b-ae57-4927-8d15-30cd44151349",
+      "page": "http://127.0.0.1:5432/?dai-p=review",
+      "runtime": "v2",
+      "extension": "v2",
+      "component": "ArticleReader",
+      "writes": 0
+    }
+  ],
+  "status": "passed",
+  "cleanup": {
+    "chromeClosed": true,
+    "disposableProfileRemoved": true,
+    "managedServicesRetained": true
+  }
+}

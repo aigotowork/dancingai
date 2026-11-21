@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>iframe 外壳</title>
+<style>body{font:16px system-ui;margin:clamp(12px,3vw,32px)}iframe{display:block;box-sizing:border-box;width:min(1100px,100%);height:680px;margin:12px 0;border:2px solid #758f81}</style>
+<h1>iframe 检查与反馈</h1><p>外层只有框架；选择内部按钮、React 组件，再使用原工作区添加反馈、复制或导出。</p>
+<button id="add">添加动态 iframe</button><button id="remove">移除第一个 iframe</button><button id="navigate">导航第一个 iframe</button><div id="frames"></div>
+<script>
+const params=new URLSearchParams(location.search), frames=document.querySelector('#frames');
+function add(src,title,sandbox){const f=document.createElement('iframe');f.title=title;if(sandbox!==undefined)f.setAttribute('sandbox',sandbox);const url=new URL(src,location.href);if(params.get('endpoint')&&/^https?:/.test(url.href))url.searchParams.set('endpoint',params.get('endpoint'));f.src=url.href;frames.append(f);return f;}
+const peer=`${location.protocol}//${location.hostname}:${location.port==='5446'?'5447':'5446'}`;
+const scenario=params.get('scenario')||'same';
+if(scenario==='same')add('/child.html','同源内部未接入');
+if(scenario==='shadow'){const host=document.createElement('section');frames.append(host);const frame=add('/child.html','Shadow 内业务');frame.style.cssText='box-sizing:border-box;width:min(1100px,100%);height:680px';host.attachShadow({mode:'open'}).append(frame);}
+if(scenario==='both')add('/child.html?mount=true','同源双方接入');
+if(scenario==='cross'||scenario==='denied')add(peer+'/child.html?mount=true'+(scenario==='cross'?'&allow=true':''),'跨域业务');
+if(scenario==='cross-empty')add(peer+'/child.html','跨域内部未接入');
+if(scenario==='srcdoc'){const f=add('about:blank','srcdoc 内容');f.srcdoc='<h1>srcdoc 业务</h1><button id="target">srcdoc target</button>';}
+if(scenario==='blank'){const f=add('about:blank','空白文档业务');f.contentDocument.body.innerHTML='<h1>blank 业务</h1><button id="target">blank target</button>';}
+if(scenario==='blob')add(URL.createObjectURL(new Blob(['<h1>blob 业务</h1><button id="target">blob target</button>'],{type:'text/html'})),'blob 文档业务');
+if(scenario==='nested')add('/child.html?nested=true','嵌套业务');
+if(scenario==='sandbox'){add('/child.html','无脚本 sandbox','allow-same-origin');}
+if(scenario==='sandbox-denied')add('/child.html','禁止访问的 sandbox','');
+if(scenario==='opaque'){add('/child.html?mount=true','opaque 独立工具','allow-scripts');}
+document.querySelector('#add').onclick=()=>add('/child.html?dynamic=true','动态业务');
+document.querySelector('#remove').onclick=()=>frames.querySelector('iframe')?.remove();
+document.querySelector('#navigate').onclick=()=>{frames.querySelector('iframe').src='/child.html?navigated=true';};
+if(params.get('outer')!=='false'){
+ const script=document.createElement('script');script.src='/dancingai.js';script.onload=()=>{window.exampleMount=DancingAI.mount({...params.get('endpoint')?{endpoint:params.get('endpoint')}:{service:false},frames:params.get('frames')==='false'?false:{allowedChildOrigins:[peer]}});};document.head.append(script);
+}
+</script></html>

@@ -1,0 +1,17 @@
+# DancingAI
+
+> DancingAI exposes page objects for JavaScript exploration and a portable HTTP Feedback service for reading, processing and reviewing feedback. Start with the task guide, then load only the contract needed for the next operation.
+
+In-page exploration uses `window.dancingai.inspection`; native objects stay in the target Document. `window.dancingai.page` is the separate JSON client for existing page/Notes tasks. For persisted feedback, obtain the actual service endpoint, space and conversation or Annotation identity from the handoff; discover server/actor/capabilities before acting. Preserve incomplete observations and reconcile unknown writes by their original requestId instead of replaying them.
+
+## Tasks
+
+- [Integrate a custom object adapter](guides/custom-adapters.md): Implement and register a provider for Canvas 2D, Cocos or application objects; includes complete code, native method metadata, optional UI, verification and cleanup. Requires access to the application's real instances and the matching SDK.
+- [Explore page and business objects](guides/global-inspection.md): Discover sources, inspect structure and relationships, describe native objects, execute ordinary JavaScript and retain/release returned objects. Requires JavaScript access to the target page, not a Feedback server.
+- [Read, process and reply to feedback](guides/feedback-workflow.md): A curl workflow for conversations and independent Annotations, attachments and retained Context, replies with evidence, handling reports, review decisions and original-request recovery.
+
+## Feedback HTTP API
+
+- [Feedback API usage](api/feedback.md): Endpoint/mount selection, authentication, identity headers, domain results, HTTP errors and the distinction between portable Feedback and other APIs.
+- [Operation index](api/feedback-operations.md): Generated routes, native operation names, effects and meanings; select an operation before reading its full schema.
+- [OpenAPI 3.1](api/feedback.openapi.json): Generated request/response schemas, supported POST/GET forms, identity headers and HTTP errors for feedback-service/v3. Runtime validation and host authorization remain authoritative.

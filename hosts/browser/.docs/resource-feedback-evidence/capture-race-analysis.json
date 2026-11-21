@@ -1,0 +1,159 @@
+{
+  "source": "capture-readiness-1/result.json",
+  "conclusion": "Capture correctly refused changed original-page viewport during native sidepanel opening; no DOM mutation observed in that interval.",
+  "captureStart": {
+    "at": 1791317784570.2998,
+    "geometry": {
+      "dpr": 1,
+      "height": 1271,
+      "visual": {
+        "height": 1271,
+        "offsetLeft": 0,
+        "offsetTop": 0,
+        "scale": 1,
+        "width": 818
+      },
+      "width": 818,
+      "x": 0,
+      "y": 0
+    },
+    "id": 2,
+    "kind": "observe",
+    "options": {
+      "attributes": true,
+      "characterData": true,
+      "childList": true,
+      "subtree": true
+    },
+    "target": "HTML"
+  },
+  "captureEnd": {
+    "at": 1791317785268.2,
+    "geometry": {
+      "dpr": 1,
+      "height": 1271,
+      "visual": {
+        "height": 1271,
+        "offsetLeft": 0,
+        "offsetTop": 0,
+        "scale": 1,
+        "width": 814
+      },
+      "width": 814,
+      "x": 0,
+      "y": 0
+    },
+    "id": 2,
+    "kind": "disconnect"
+  },
+  "events": [
+    {
+      "at": 1791317784570.2998,
+      "geometry": {
+        "dpr": 1,
+        "height": 1271,
+        "visual": {
+          "height": 1271,
+          "offsetLeft": 0,
+          "offsetTop": 0,
+          "scale": 1,
+          "width": 818
+        },
+        "width": 818,
+        "x": 0,
+        "y": 0
+      },
+      "id": 2,
+      "kind": "observe",
+      "options": {
+        "attributes": true,
+        "characterData": true,
+        "childList": true,
+        "subtree": true
+      },
+      "target": "HTML",
+      "relativeMs": 0.0
+    },
+    {
+      "at": 1791317784585.9,
+      "geometry": {
+        "dpr": 1,
+        "height": 1271,
+        "visual": {
+          "height": 1271,
+          "offsetLeft": 0,
+          "offsetTop": 0,
+          "scale": 1,
+          "width": 814
+        },
+        "width": 814,
+        "x": 0,
+        "y": 0
+      },
+      "kind": "resize",
+      "relativeMs": 15.6
+    },
+    {
+      "at": 1791317784585.9,
+      "geometry": {
+        "dpr": 1,
+        "height": 1271,
+        "visual": {
+          "height": 1271,
+          "offsetLeft": 0,
+          "offsetTop": 0,
+          "scale": 1,
+          "width": 814
+        },
+        "width": 814,
+        "x": 0,
+        "y": 0
+      },
+      "kind": "visual-resize",
+      "relativeMs": 15.6
+    },
+    {
+      "at": 1791317785268.2,
+      "geometry": {
+        "dpr": 1,
+        "height": 1271,
+        "visual": {
+          "height": 1271,
+          "offsetLeft": 0,
+          "offsetTop": 0,
+          "scale": 1,
+          "width": 814
+        },
+        "width": 814,
+        "x": 0,
+        "y": 0
+      },
+      "id": 2,
+      "kind": "takeRecords",
+      "records": [],
+      "relativeMs": 697.9
+    },
+    {
+      "at": 1791317785268.2,
+      "geometry": {
+        "dpr": 1,
+        "height": 1271,
+        "visual": {
+          "height": 1271,
+          "offsetLeft": 0,
+          "offsetTop": 0,
+          "scale": 1,
+          "width": 814
+        },
+        "width": 814,
+        "x": 0,
+        "y": 0
+      },
+      "id": 2,
+      "kind": "disconnect",
+      "relativeMs": 697.9
+    }
+  ],
+  "originalFailureWasBeforeSave": true,
+  "probeAssertionError": "Expected captured instead of actual successful available for the subsequent settled capture; original observations retained unchanged."
+}

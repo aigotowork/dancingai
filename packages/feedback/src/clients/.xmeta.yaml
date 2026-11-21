@@ -1,0 +1,14 @@
+schema: package
+description: "可移植 ProjectClient 合同、DTO 解析、调用恢复和固定历史读取；bridge 是独立公开子路径。"
+links: [../.xmeta.yaml]
+artifacts:
+  - { kind: contract, path: ./index.ts, description: "声明 ProjectClient 命令/查询、作用域和结果类型，并导出主入口工具。" }
+  - { kind: contract, path: ./capture.ts, description: "捕获 local-key 图、附件暂存、外部身份与资源匹配的传输值。" }
+  - { kind: implementation, path: ./boundary.ts, description: "解析命令/查询封装、原 mutation key、命令结果和收据恢复结果。" }
+  - { kind: implementation, path: ./boundary-checks.ts, description: "内部封闭对象、JSON、集合与基础字段检查器，供各 DTO 解析器复用。" }
+  - { kind: implementation, path: ./capture-boundary.ts, description: "校验捕获图与提交 DTO，不分配规范 ID 或提交领域对象。" }
+  - { kind: implementation, path: ./calls.ts, description: "执行一次调用并处理取消和失败，保留派发后命令结果未知及原 key。" }
+  - { kind: implementation, path: ./discovery.ts, description: "按原项目、actor、筛选和游标验证 Review/Packet 发现页。" }
+  - { kind: implementation, path: ./history-boundary.ts, description: "解析精确批注版本、目标与有序证据槽位，保留历史缺口。" }
+  - { kind: implementation, path: ./packet-reader.ts, description: "按需遍历固定 Packet 页并解析页面和证据负载，保留身份、字节和缺口。" }
+  - { kind: package, path: ./bridge, description: "完整配对 Client 会话；AGENTS.md 路由公开入口、方法注册、有限帧、查询校验与生命周期实现。" }

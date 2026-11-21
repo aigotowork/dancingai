@@ -1,0 +1,14 @@
+schema: package
+description: 由 Product 维护的 shadcn/Radix 基础控件适配；消费出口位于上级 index.ts。
+links: ["../../../design-system/README.md", "../../../design-system/LICENSE.shadcn"]
+artifacts:
+  - {kind: "source", path: "alert.tsx", description: "错误、结果和历史缺口的可访问反馈容器。"}
+  - {kind: "source", path: "badge.tsx", description: "紧凑状态与分类文字标记。"}
+  - {kind: "source", path: "button.tsx", description: "带语义 variants、受控选中行和默认非提交行为的按钮。"}
+  - {kind: "source", path: "empty.tsx", description: "已确认空结果的标题、说明与动作区域。"}
+  - {kind: "source", path: "field.tsx", description: "表单字段组、label、说明与错误组合。"}
+  - {kind: "source", path: "label.tsx", description: "与输入关联的 Radix label。"}
+  - {kind: "source", path: "separator.tsx", description: "使用实际方向属性的视觉分隔。"}
+  - {kind: "source", path: "skeleton.tsx", description: "内容尚未就绪时的占位表面。"}
+  - {kind: "source", path: "spinner.tsx", description: "等待状态的旋转图标。"}
+  - {kind: "source", path: "textarea.tsx", description: "共享主题与交互样式的多行文本输入。"}

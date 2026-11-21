@@ -1,0 +1,70 @@
+--- a/test/portable/composer.test.tsx
++++ b/test/portable/composer.test.tsx
+@@ -57,31 +57,58 @@
+   await render({ pageStructure });
+   await composer.current!.ready;
+   const owner = composer.current,
+-    host = container.querySelector<HTMLElement>("[data-harness-page-context]")!,
++    workspace = container.querySelector<HTMLElement>("[data-harness-ideas]")!,
++    workspaceRoot = workspace.shadowRoot!,
++    host = workspaceRoot.querySelector<HTMLElement>("[data-harness-page-context]")!,
+     shadow = host.shadowRoot!;
+-  const body = shadow.querySelector<HTMLTextAreaElement>('[aria-label="反馈正文"]')!;
+-  const title = shadow.querySelector<HTMLInputElement>('[aria-label="反馈标题"]')!;
++  const body = shadow.querySelector<HTMLTextAreaElement>('[aria-label="想法正文"]')!;
++  const title = shadow.querySelector<HTMLInputElement>('[aria-label="想法标题"]')!;
++  const editTitle = shadow.querySelector<HTMLButtonElement>('[aria-label="编辑想法标题"]')!;
+   const componentButton = shadow.querySelector<HTMLButtonElement>('[aria-label="添加组件结构"]')!;
++  const expectOriginalEditor = () => {
++    expect(composer.current).toBe(owner);
++    expect(container.querySelectorAll("[data-harness-ideas]")).toHaveLength(1);
++    expect(container.querySelector("[data-harness-ideas]")).toBe(workspace);
++    expect(workspace.shadowRoot).toBe(workspaceRoot);
++    expect(workspaceRoot.querySelectorAll("[data-harness-page-context]")).toHaveLength(1);
++    expect(workspaceRoot.querySelector("[data-harness-page-context]")).toBe(host);
++    expect(host.shadowRoot).toBe(shadow);
++    expect(shadow.querySelectorAll('[aria-label="想法正文"]')).toHaveLength(1);
++    expect(shadow.querySelector('[aria-label="想法正文"]')).toBe(body);
++    expect(shadow.querySelector('[aria-label="想法标题"]')).toBe(title);
++    expect(shadow.querySelector('[aria-label="添加组件结构"]')).toBe(componentButton);
++    expect(body.value).toBe("Original unsent draft");
++    expect(title.value).toBe("Original title");
++    expect([body.selectionStart, body.selectionEnd]).toEqual([3, 7]);
++    expect(owner!.getContent()).toMatchObject({
++      body: "Original unsent draft",
++      title: "Original title",
++    });
++  };
++  expect(body.disabled).toBe(false);
+   expect(componentButton.hidden).toBe(true);
+   body.value = "Original unsent draft";
+   body.dispatchEvent(new Event("input", { bubbles: true }));
++  editTitle.click();
++  expect(title.hidden).toBe(false);
+   title.value = "Original title";
+   title.dispatchEvent(new Event("input", { bubbles: true }));
+   body.focus();
+   body.setSelectionRange(3, 7);
+   await render({ pageStructure, componentStructure });
+-  expect(composer.current).toBe(owner);
+-  expect(container.querySelector("[data-harness-page-context]")).toBe(host);
+-  expect(body.value).toBe("Original unsent draft");
+-  expect(title.value).toBe("Original title");
+-  expect([body.selectionStart, body.selectionEnd]).toEqual([3, 7]);
++  expectOriginalEditor();
++  expect(shadow.activeElement).toBe(body);
+   expect(componentButton.hidden).toBe(false);
++  expect(componentButton.disabled).toBe(false);
+   componentButton.click();
+   await act(async () => {});
+   expect(componentStructure).toHaveBeenCalledOnce();
++  expectOriginalEditor();
+   await render({ pageStructure });
+   expect(componentButton.hidden).toBe(true);
+-  expect(composer.current).toBe(owner);
++  expectOriginalEditor();
++  expect(componentStructure).toHaveBeenCalledOnce();
++  expect(pageStructure).not.toHaveBeenCalled();
+ });
+ 
+ /** Real Page shell and public drag adapter; jsdom supplies controlled layout only. */

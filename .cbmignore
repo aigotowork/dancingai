@@ -1,0 +1,8 @@
+
+
+# BEGIN CBM GENERATED OUTPUT EXCLUDES
+/.agentx/
+/.codex/
+/.bin/
+/.controller/**/evidence/
+# END CBM GENERATED OUTPUT EXCLUDES

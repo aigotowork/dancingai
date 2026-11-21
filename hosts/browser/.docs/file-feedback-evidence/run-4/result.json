@@ -1,0 +1,19 @@
+{
+  "status": "fail",
+  "checks": [
+    "F5 ordinary page: actual text and PNG save one native c100; root switch retains draft and disables save; double click yields one record."
+  ],
+  "errors": [],
+  "error": "Error: Sidepanel wait failed: retained bitmap after page close; 文件反馈\n已连接\n在目标网页点击扩展图标\n网页资料\n保存到本地目录\n选择保存根目录\nWorkspace · /private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-hVuzGE/workspace\nOther · /private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-hVuzGE/other\n应用目录\n/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-hVuzGE/workspace/.\n反馈\n意见\n检查\n直属目录\n目录子树\n刷新列表\nc100 · addressed\n\n普通页面文件意见：按钮反馈不明确。\n\n.icomments/comments.yaml#comments/c100\n读取范围与诊断\n原文件与当前讨论\n.icomments/comments.yaml#comments/c100\n刷新讨论\n\n普通页面文件意见：按钮反馈不明确。\n\n· addressed\n读取范围与诊断\n\nAgent 已离线修复，保留原截图。\n\n读取范围与诊断\n读取原资料与图片\n回复\n发送回复\n标记已处理\n重新打开\n复制给 Agent\n\n可手动选择并复制读取命令\n\n草稿 / 待核对\n0 项",
+  "panel": "文件反馈\n已连接\n在目标网页点击扩展图标\n网页资料\n保存到本地目录\n选择保存根目录\nWorkspace · /private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-hVuzGE/workspace\nOther · /private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-hVuzGE/other\n应用目录\n/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-hVuzGE/workspace/.\n反馈\n意见\n检查\n直属目录\n目录子树\n刷新列表\nc100 · addressed\n\n普通页面文件意见：按钮反馈不明确。\n\n.icomments/comments.yaml#comments/c100\n读取范围与诊断\n原文件与当前讨论\n.icomments/comments.yaml#comments/c100\n刷新讨论\n\n普通页面文件意见：按钮反馈不明确。\n\n· addressed\n读取范围与诊断\n\nAgent 已离线修复，保留原截图。\n\n读取范围与诊断\n读取原资料与图片\n回复\n发送回复\n标记已处理\n重新打开\n复制给 Agent\n\n可手动选择并复制读取命令\n\n草稿 / 待核对\n0 项",
+  "cleanup": {
+    "profileAndStageRemoved": true,
+    "chromeClosed": true,
+    "host": {
+      "drained": true,
+      "transportClosed": true,
+      "providersClosed": true,
+      "errors": []
+    }
+  }
+}

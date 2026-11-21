@@ -1,0 +1,11 @@
+*
+!Dockerfile
+!package.json
+!package-lock.json
+!packages/
+!packages/**
+!run.mjs
+!admin.mjs
+!smoke.mjs
+!scripts/
+!scripts/**

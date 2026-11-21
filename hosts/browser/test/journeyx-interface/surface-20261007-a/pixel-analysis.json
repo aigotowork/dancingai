@@ -1,0 +1,186 @@
+[
+  {
+    "file": "apps/browser/test/journeyx-interface/surface-20261007-a/02-direct-390.png",
+    "width": 390,
+    "height": 844,
+    "pixelsCompared": 25320,
+    "right30EqualsLeft30": 25320,
+    "fraction": 1.0
+  },
+  {
+    "file": "apps/browser/test/journeyx-interface/surface-20261007-a/03-direct-390-beyond.png",
+    "width": 390,
+    "height": 844,
+    "pixelsCompared": 25320,
+    "right30EqualsLeft30": 25320,
+    "fraction": 1.0
+  },
+  {
+    "file": "apps/browser/test/journeyx-interface/surface-20261007-a/04-direct-390-clip.png",
+    "width": 390,
+    "height": 844,
+    "pixelsCompared": 25320,
+    "right30EqualsLeft30": 21177,
+    "fraction": 0.836374
+  },
+  {
+    "file": "apps/browser/test/journeyx-interface/surface-20261007-a/07-after-320-to-390.png",
+    "width": 390,
+    "height": 844,
+    "pixelsCompared": 25320,
+    "right30EqualsLeft30": 21177,
+    "fraction": 0.836374
+  },
+  {
+    "file": "apps/browser/test/journeyx-interface/surface-20261007-a/09-reloaded-390.png",
+    "width": 390,
+    "height": 844,
+    "pixelsCompared": 25320,
+    "right30EqualsLeft30": 21177,
+    "fraction": 0.836374
+  },
+  {
+    "file": "apps/browser/test/journeyx-interface/surface-20261007-capture320-first/03-after-capture320-390.png",
+    "width": 390,
+    "height": 844,
+    "pixelsCompared": 25320,
+    "right30EqualsLeft30": 25320,
+    "fraction": 1.0
+  },
+  {
+    "file": "apps/browser/test/journeyx-interface/surface-20261007-capture320-first/04-visible-size-390.png",
+    "width": 390,
+    "height": 844,
+    "pixelsCompared": 25320,
+    "right30EqualsLeft30": 25320,
+    "fraction": 1.0
+  },
+  {
+    "file": "apps/browser/test/journeyx-interface/surface-20261007-capture320-first/05-repeat-visible-size-390.png",
+    "width": 390,
+    "height": 844,
+    "pixelsCompared": 25320,
+    "right30EqualsLeft30": 21177,
+    "fraction": 0.836374
+  },
+  {
+    "file": "apps/browser/test/journeyx-interface/surface-20261007-clip-first/02-explicit-clip-first-390.png",
+    "width": 390,
+    "height": 844,
+    "pixelsCompared": 25320,
+    "right30EqualsLeft30": 25320,
+    "fraction": 1.0
+  },
+  {
+    "file": "apps/browser/test/journeyx-interface/surface-20261007-clip-first/03-default-after-clip.png",
+    "width": 390,
+    "height": 844,
+    "pixelsCompared": 25320,
+    "right30EqualsLeft30": 25320,
+    "fraction": 1.0
+  },
+  {
+    "file": "apps/browser/test/journeyx-interface/surface-20261007-matrix-repeat/02-direct-390.png",
+    "width": 390,
+    "height": 844,
+    "pixelsCompared": 25320,
+    "right30EqualsLeft30": 25320,
+    "fraction": 1.0
+  },
+  {
+    "file": "apps/browser/test/journeyx-interface/surface-20261007-matrix-repeat/03-direct-390-beyond.png",
+    "width": 390,
+    "height": 844,
+    "pixelsCompared": 25320,
+    "right30EqualsLeft30": 25320,
+    "fraction": 1.0
+  },
+  {
+    "file": "apps/browser/test/journeyx-interface/surface-20261007-matrix-repeat/04-direct-390-clip.png",
+    "width": 390,
+    "height": 844,
+    "pixelsCompared": 25320,
+    "right30EqualsLeft30": 25320,
+    "fraction": 1.0
+  },
+  {
+    "file": "apps/browser/test/journeyx-interface/surface-20261007-matrix-repeat/07-after-320-to-390.png",
+    "width": 390,
+    "height": 844,
+    "pixelsCompared": 25320,
+    "right30EqualsLeft30": 21177,
+    "fraction": 0.836374
+  },
+  {
+    "file": "apps/browser/test/journeyx-interface/surface-20261007-matrix-repeat/09-reloaded-390.png",
+    "width": 390,
+    "height": 844,
+    "pixelsCompared": 25320,
+    "right30EqualsLeft30": 21177,
+    "fraction": 0.836374
+  },
+  {
+    "file": "apps/browser/test/journeyx-interface/surface-20261007-resize-first/02-resize-first-390.png",
+    "width": 390,
+    "height": 844,
+    "pixelsCompared": 25320,
+    "right30EqualsLeft30": 25320,
+    "fraction": 1.0
+  },
+  {
+    "file": "apps/browser/test/journeyx-interface/surface-20261007-resize-first/03-resize-first-repeat.png",
+    "width": 390,
+    "height": 844,
+    "pixelsCompared": 25320,
+    "right30EqualsLeft30": 25320,
+    "fraction": 1.0
+  },
+  {
+    "file": "apps/browser/test/journeyx-interface/surface-20261007-warmup-a/02-first-390.png",
+    "width": 390,
+    "height": 844,
+    "pixelsCompared": 25320,
+    "right30EqualsLeft30": 25320,
+    "fraction": 1.0
+  },
+  {
+    "file": "apps/browser/test/journeyx-interface/surface-20261007-warmup-a/03-after-32-frames-390.png",
+    "width": 390,
+    "height": 844,
+    "pixelsCompared": 25320,
+    "right30EqualsLeft30": 21177,
+    "fraction": 0.836374
+  },
+  {
+    "file": "apps/browser/test/journeyx-interface/surface-20261007-warmup-a/04-repeat-390.png",
+    "width": 390,
+    "height": 844,
+    "pixelsCompared": 25320,
+    "right30EqualsLeft30": 21177,
+    "fraction": 0.836374
+  },
+  {
+    "file": "apps/browser/test/journeyx-interface/surface-20261007-warmup-b/02-first-390.png",
+    "width": 390,
+    "height": 844,
+    "pixelsCompared": 25320,
+    "right30EqualsLeft30": 25320,
+    "fraction": 1.0
+  },
+  {
+    "file": "apps/browser/test/journeyx-interface/surface-20261007-warmup-b/03-after-32-frames-390.png",
+    "width": 390,
+    "height": 844,
+    "pixelsCompared": 25320,
+    "right30EqualsLeft30": 21177,
+    "fraction": 0.836374
+  },
+  {
+    "file": "apps/browser/test/journeyx-interface/surface-20261007-warmup-b/04-repeat-390.png",
+    "width": 390,
+    "height": 844,
+    "pixelsCompared": 25320,
+    "right30EqualsLeft30": 21177,
+    "fraction": 0.836374
+  }
+]

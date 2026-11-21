@@ -1,0 +1,33 @@
+--- a/dist/pickr.min.mjs
++++ b/dist/pickr.min.mjs
+@@ -269,7 +269,7 @@
+ 		}, e),
+ 		_keyboard(e) {
+ 			let { options: n } = t, { type: r, key: i } = e;
+-			if (document.activeElement === n.wrapper) {
++			if (n.wrapper.getRootNode().activeElement === n.wrapper) {
+ 				let { lock: n } = t.options, a = i === "ArrowUp", o = i === "ArrowRight", s = i === "ArrowDown", c = i === "ArrowLeft";
+ 				if (r === "keydown" && (a || o || s || c)) {
+ 					let r, i = 0;
+@@ -320,10 +320,10 @@
+ 		},
+ 		destroy() {
+ 			let { options: e, _tapstart: n, _keyboard: r } = t;
+-			i(document, ["keydown", "keyup"], r), i([e.wrapper, e.element], "mousedown", n), i([e.wrapper, e.element], "touchstart", n, { passive: !1 });
++			i(document, ["mouseup", "touchend", "touchcancel"], t._tapstop), i(document, ["mousemove", "touchmove"], t._tapmove), i(e.wrapper, ["keydown", "keyup"], r), i([e.wrapper, e.element], "mousedown", n), i([e.wrapper, e.element], "touchstart", n, { passive: !1 });
+ 		}
+ 	}, { options: n, _tapstart: a, _keyboard: o } = t;
+-	return r([n.wrapper, n.element], "mousedown", a), r([n.wrapper, n.element], "touchstart", a, { passive: !1 }), r(document, ["keydown", "keyup"], o), t;
++	return r([n.wrapper, n.element], "mousedown", a), r([n.wrapper, n.element], "touchstart", a, { passive: !1 }), r(n.wrapper, ["keydown", "keyup"], o), t;
+ }
+ //#endregion
+ //#region src/js/libs/selectable.js
+@@ -531,7 +531,7 @@
+ 		this._nanopop = j(f, p, { margin: s }), f.setAttribute("role", "button"), f.setAttribute("aria-label", this._t("btn:toggle"));
+ 		let m = this;
+ 		this._setupAnimationFrame = requestAnimationFrame((function e() {
+-			if (!p.offsetWidth) return requestAnimationFrame(e);
++			if (!p.offsetWidth) return m._setupAnimationFrame = requestAnimationFrame(e);
+ 			m.setColor(m._color?.toHSLA().toString() ?? t.default), m._rePositioningPicker(), t.defaultRepresentation && (m._representation = t.defaultRepresentation, m.setColorRepresentation(m._representation)), t.showAlways && m.show(), m._initializingActive = !1, m._emit("init");
+ 		}));
+ 	}

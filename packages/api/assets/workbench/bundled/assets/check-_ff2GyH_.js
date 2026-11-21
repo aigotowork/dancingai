@@ -1,0 +1,2 @@
+import{I as e}from"./dist-DHQ7r28s.js";var t={name:`arrow-up-right`,size:24,node:[[`path`,{d:`M7 7h10v10`,key:`1tivn9`}],[`path`,{d:`M7 17 17 7`,key:`1vkiza`}]]};t.node;var n=e(t),r={name:`check`,size:24,node:[[`path`,{d:`M20 6 9 17l-5-5`,key:`1gmf2c`}]]};r.node;var i=e(r);export{n,i as t};
+//# sourceMappingURL=check-_ff2GyH_.js.map

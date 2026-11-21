@@ -1,0 +1,19 @@
+schema: package
+description: Browser pure and controlled project checks plus explicitly configured real Chrome capture/navigation witnesses.
+artifacts:
+  - {kind: test, path: ../../../../apps/browser/test/feedback/capture-host.test.mjs, description: Real Chrome extension activation and no-SDK text/element capture with temporary preview cleanup.}
+  - {kind: test, path: ./capture.test.mjs, description: Portable public binding of web facts with Unicode and serialized-byte budget checks.}
+  - {kind: fixture, path: ./fixtures, description: Explicitly loaded HTML scenes and synthetic project/history facts; local map distinguishes each role.}
+  - {kind: test, path: ../../../../apps/browser/test/feedback/navigation-host.test.mjs, description: Real published extension navigation and history views with retained observations and bounded identity hints.}
+  - {kind: test, path: ./navigation.test.mjs, description: Controlled history freezing and original candidate selection with forged/stale request rejection.}
+  - {kind: test, path: ./pending-intent.test.mjs, description: Exact retained attachment boundaries and rejection of inconsistent metadata or rewritten capture graphs.}
+  - {kind: test, path: ./project-capture-budget.test.mjs, description: Independent acquired-byte and metadata limits before trusted capture wire conversion.}
+  - {kind: test, path: ../../../../apps/browser/test/feedback/project-history-host.test.mjs, description: Controlled extension presenter lifecycle with late-read rejection and owned URL/view cleanup.}
+  - {kind: test, path: ./project-history.test.mjs, description: Exact history basis and ordered context-owned evidence with read failures and original gaps preserved.}
+  - {kind: test, path: ./project-host.test.mjs, description: Injected project approval/retention failures and single original-key admission before dispatch.}
+  - {kind: test, path: ../../../../apps/browser/test/feedback/.archive/project-preview.test.mjs, description: Preview replacement races that disable stale approval while retaining the editable body.}
+  - {kind: test, path: ../../../../apps/browser/test/feedback/.archive/recovery-host.test.mjs, description: Controlled installed worker and trusted UI admission with native grants and original-intent recovery.}
+  - {kind: test, path: ../../../../apps/browser/test/feedback/screenshot-host.test.mjs, description: Real Chrome viewport/region/redaction PNG evidence and measured geometry under host races.}
+  - {kind: test, path: ./screenshot.test.mjs, description: Pure image-coordinate transforms and rejection of unsupported viewport geometry.}
+  - {kind: test, path: ./submission.test.mjs, description: Exact-byte staging and original-receipt recovery after lost replies or worker restart.}
+  - {kind: test, path: ./web-identity.test.mjs, description: Bounded root/node/root descriptor reading with fallback and document/session invalidation.}

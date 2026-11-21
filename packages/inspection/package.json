@@ -1,0 +1,90 @@
+{
+  "name": "@dancingai/inspection",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "files": [
+    "dist",
+    "src",
+    "docs"
+  ],
+  "exports": {
+    "./canvas": {
+      "types": "./dist/runtime/canvas/index.d.ts",
+      "import": "./dist/runtime/canvas/index.js"
+    },
+    "./core": {
+      "types": "./dist/runtime/core/index.d.ts",
+      "import": "./dist/runtime/core/index.js"
+    },
+    "./react": {
+      "types": "./dist/runtime/react/index.d.ts",
+      "import": "./dist/runtime/react/index.js"
+    },
+    "./visual": {
+      "types": "./dist/runtime/visual/index.d.ts",
+      "import": "./dist/runtime/visual/index.js"
+    },
+    "./browser": {
+      "types": "./dist/runtime/browser/index.d.ts",
+      "import": "./dist/runtime/browser/index.js"
+    },
+    "./transport": {
+      "types": "./dist/transport/index.d.ts",
+      "import": "./dist/transport/index.js"
+    },
+    "./client/development-source": "./src/client/index.ts",
+    "./client": {
+      "types": "./dist/client/index.d.ts",
+      "import": "./dist/client/index.js"
+    },
+    "./overlay": {
+      "types": "./dist/overlay/index.d.ts",
+      "import": "./dist/overlay/index.js"
+    },
+    "./overlay/development-source": "./src/overlay/index.ts",
+    "./audit": {
+      "types": "./dist/audit/index.d.ts",
+      "import": "./dist/audit/index.js"
+    },
+    "./adapters": {
+      "types": "./dist/adapters/index.d.ts",
+      "import": "./dist/adapters/index.js"
+    },
+    "./objects": {
+      "types": "./dist/runtime/objects/index.d.ts",
+      "import": "./dist/runtime/objects/index.js"
+    },
+    "./objects/development-source": "./src/runtime/objects/index.ts",
+    "./objects/browser": {
+      "types": "./dist/runtime/objects/browser.d.ts",
+      "import": "./dist/runtime/objects/browser.js"
+    }
+  },
+  "dependencies": {
+    "@dancingai/inspection-contracts": "workspace:*",
+    "@icomment/sources": "workspace:*",
+    "@dancingai/ui": "workspace:*",
+    "@simonwep/pickr": "1.10.2",
+    "colorjs.io": "0.7.1",
+    "lucide": "1.31.0"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "scripts": {
+    "build": "node ../../scripts/build.mjs inspection"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  }
+}

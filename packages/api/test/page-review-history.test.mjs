@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp, mkdir, realpath, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {openFeedbackHistory} from '@dancingai/feedback/history-reading/node';
+import {openPageReviewHistory} from '@dancingai/api/page-review-workflow/current/node';
+import {createLocalFeedbackApplication} from '@dancingai/api/local-feedback/node';
+import {createPageReviewHistoryBinding} from '@dancingai/api/page-review/current/node';
+import {openPageReviewHistoryClient} from '@dancingai/api/page-review/current';
+import {copyPageReviewFixture} from './page-review-workflow/closed-history-fixture.mjs';
+import {fixtureInventory} from '../../feedback/test/history-reading/closed-fixture.mjs';
+import {validatePageReviewHistoryResult} from '../dist/page-review/reading-validators.js';
+
+test('public same-origin HTTP reads original page-review journal and validated receipt from closed copies', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'page-review-http-copy-')); let host, reader, providerReader;
+  t.after(async () => {await host?.close(); await reader?.close(); await providerReader?.close(); await rm(directory, {recursive: true, force: true});});
+  const expected = await copyPageReviewFixture(directory, 'committed'), target = expected.target, input = {reference: expected.reference};
+  const journal = join(directory, 'journal'), provider = join(directory, 'store'), workspace = join(directory, 'new-workspace'); await mkdir(workspace);
+  const before = await fixtureInventory(directory);
+  const history = await openFeedbackHistory({sourceId: 'closed-original', backend: target.backend, dataDirectory: provider, projectId: target.projectId}); assert.equal(history.status, 'available'); providerReader = history.value;
+  const opened = await openPageReviewHistory({directory: journal, target, limits: {maxEntries: 1024, maxBytes: 67108864, maxDatabaseBytes: 134217728}, receipts: history.value}); assert.equal(opened.status, 'available', JSON.stringify(opened));
+  reader = opened.value;
+  host = await createLocalFeedbackApplication({roots: [{directory: workspace}], pageReview: scope => createPageReviewHistoryBinding({...scope, history: reader})});
+  const origin = await host.start(), client = await openPageReviewHistoryClient({origin});
+  assert.deepEqual(client.session.source.target, target); assert.equal(client.session.source.directory, await realpath(journal));
+  assert.deepEqual((await client.list()).value, [input.reference]);
+  const observedRaw = await fetch(origin + '/api/v1/page-review-history/inspect', {method: 'POST', headers: {origin, 'content-type': 'application/json'}, body: JSON.stringify({instanceId: client.session.instanceId, reference: input.reference})}).then(r=>r.json());
+  assert(validatePageReviewHistoryResult({action: 'inspect', value: observedRaw}), JSON.stringify(validatePageReviewHistoryResult.errors?.slice(-10)));
+  assert.equal((await client.inspect(input.reference)).value.digest, expected.digest);
+  const observed = await client.observe(input.reference); assert.equal(observed.value.provider.state, 'recorded'); assert.equal(observed.value.record.delivery.status, 'committed');
+  assert.equal((await client.inspect('unavailable-key')).status, 'unavailable');
+  const denied = await fetch(origin + '/api/v1/page-review-history/observe', {method: 'POST', headers: {'content-type': 'application/json', origin}, body: JSON.stringify({instanceId: 'another-host', reference: input.reference})}); assert.equal(denied.status, 400);
+  const foreign = await fetch(origin + '/api/v1/page-review-history/session', {headers: {origin: 'chrome-extension://' + 'a'.repeat(32)}}); assert.equal(foreign.status, 403);
+  assert.deepEqual(await fixtureInventory(directory), before);
+});

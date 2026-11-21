@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {writeFile, readFile, readdir, realpath} from 'node:fs/promises';
+import {join} from 'node:path';
+import {DatabaseSync} from 'node:sqlite';
+import {workspace} from './current-files-fixture.mjs';
+
+test('real CLI selects SQLite across process reopen, preserves discussion and BLOBs, and keeps files separate', async t => {
+  const {base, root, run} = await workspace(t), database = join(await realpath(base), 'feedback.sqlite');
+  const db = (args, options) => run(['--storage', 'sqlite', '--database', database, ...args], options);
+  const input = join(base, 'annotation.json');
+  await writeFile(input, JSON.stringify({metadata: {schema: 'feedback-annotation', target: {kind: 'file', ref: 'report.md'}, status: 'open'}, content: 'Database opinion'}));
+  const created = db(['create', '--input', input, '--directory', 'notes']);
+  const address = created.result.address;
+  assert.equal(created.storage.kind, 'sqlite'); assert.equal(created.storage.database, database);
+  assert.equal(created.result.result.ok, true); assert.ok(address.startsWith('notes/'));
+  assert.ok(!/\.(?:ya?ml|md)(?:#|$)/.test(address));
+  const read = () => db(['get', address]).result;
+  assert.equal(read().items[0].record.content, 'Database opinion');
+  assert.equal(read().coverage.observation, 'database');
+  assert.equal(read().coverage.freshness, 'database-read');
+  assert.equal(read().coverage.complete, true);
+  db(['edit', address, '--body-file', '-'], {input: 'Edited database opinion'});
+  db(['reply', address, '--body', 'Original reply']);
+  assert.equal(read().items[0].record.metadata.status, 'open');
+  db(['status', address, 'addressed']);
+  assert.equal(read().items[0].record.metadata.status, 'addressed');
+  assert.equal(db(['discussion', address]).result.responses.items.length, 1);
+  assert.equal(db(['list', '--directory', 'notes', '--recursive', '--kind', 'annotation']).result.items.length, 1);
+  db(['review', 'create', 'rounds/one', '--member', address, '--title', 'Database round']);
+  assert.equal(db(['review', 'get', 'rounds/one']).result.members.items.length, 1);
+  const original = Buffer.from('BLOB original bytes\0\n'), attachment = join(base, 'bytes.bin');
+  await writeFile(attachment, original);
+  const imported = db(['resource', 'import', attachment, '--directory', 'notes']).result.value;
+  assert.equal(imported.location.kind, 'blob'); assert.equal(imported.localPath, undefined);
+  db(['resource', 'attach', address, imported.address]);
+  const resource = db(['resource', 'get', imported.address]).result.value;
+  assert.equal(resource.localPath, undefined); assert.equal(resource.file, undefined); assert.equal(resource.bytes, undefined);
+  const output = join(base, 'copy.bin'); db(['resource', 'export', imported.address, '--output', output]);
+  assert.deepEqual(await readFile(output), original);
+  const handoff = db(['handoff', address]).result;
+  assert.deepEqual(handoff.storage, {kind: 'sqlite', database});
+  assert.ok(handoff.argv.includes(database));
+  const replayRead = run(handoff.argv.slice(1), {env: {ICOMMENT_FILE_STORAGE: 'files', ICOMMENT_FILE_CONFIG: '/missing/files-only-config.yaml'}});
+  assert.match(replayRead, /Edited database opinion/);
+  const share = db(['share', 'submit', '--review', 'rounds/one', '--output', 'shares/one', '--title', 'Fixed database share']);
+  assert.equal(share.result.ok, true);
+  db(['create', '--input', input, '--path', address], {code: 1});
+  assert.equal(read().items[0].record.content, 'Edited database opinion');
+  db(['delete', address]); db(['get', address], {code: 1});
+  assert.deepEqual(await readdir(root), ['report.md']);
+  assert.equal(run(['list']).result.items.length, 0);
+  assert.equal(run(['list', '--storage', 'files'], {env: {ICOMMENT_FILE_STORAGE: 'sqlite', ICOMMENT_FILE_DATABASE: database}}).result.items.length, 0);
+  const sql = new DatabaseSync(database, {readOnly: true});
+  try {assert.ok(sql.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().length > 0);}
+  finally {sql.close();}
+});

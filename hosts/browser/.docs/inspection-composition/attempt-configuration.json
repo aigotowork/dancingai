@@ -1,0 +1,23 @@
+{
+  "status": "fail",
+  "error": "Error: Sidepanel wait failed: actual listener connection; Page review\nLocal workspace\nPage feedback\nDevelopment inspection\nServer connection · idle\nConnection mode\nLocal development\nApproved host\nServer endpoint\nUse profile\nConnect\nDisconnect\n\nConnection unavailable. Start the local DancingAI server, check its endpoint, then Connect.\n\nUse your local DancingAI server endpoint, apply it with Use profile, then Connect. Changing the endpoint or disconnecting clears registered targets.\n\nDancingAI\nDevelopment Review\nTARGET\nNO SELECTION\n\nChoose a development tab\n\nThe extension connection reset. Registrations ended; register a tab again.\n\nManage targets\nSelected target\nNo selected target\nNavigation policy\nFollow this tab\nPin this document\nRemove\nAdd a development tab\nDiscover pages\nDevelopment page\nRegister with policy\nFollow this tab (default)\nPin this document\nRegister and read\n\nRead this page\nOpen in DevTools\n\nComponents\nSaved Issues\nRead component list\nRoot components\n\nCaptured Time unavailable\n\nMore tools",
+  "checks": [],
+  "errors": [],
+  "hashes": {
+    "extension/assets/sidepanel-CwPtv4jQ.css": "da2cd2300f13c8eee5ca409c56d6d4295bafbf658559cd1cd08bac259bf95910",
+    "extension/chunks/contract-DFMFEcwW.js": "720641e21c95a8de1c94e38337583b5cac4c3f3bca9241a245205bf739d56143",
+    "extension/chunks/inspection-BKY-3jRp.js": "651a5a6fc95fbe65c1acb76268f584801c9f0add66ab26900ddd8a7ff2eef992",
+    "extension/chunks/projections-CJFX3isZ.js": "2224ca7e3d7fd4ce3a2aa8debb5d7d5759ba12e8fdec9078e25f8a85fef90451",
+    "extension/content.js": "77d76fa05e810043d47e73aaf83aa65d87a1de4108168fb7ee2cd19be7bc1740",
+    "extension/feedback-capture.js": "f7da8c1eeaec10e042229cef846c7c57345b32a8dcd4a68e8d069bec28af61f0",
+    "extension/manifest.json": "f7bd33b1c58087a87b874bc370959c9c9811cc0ff96c7fdd9b5ec237655a1464",
+    "extension/service-worker.js": "8cfdf76ccea1fbe2de5d14513ae98e6eeaa59c9df50e4a032598ae979d62bb09",
+    "extension/sidepanel/index.html": "211851cb45422fe491e6855e798368d20b3966e46b4b048d32c34e8a54fa2b1f",
+    "extension/sidepanel.js": "592a5e0ae502bd7416b966037e7adc9d8bdf2a607d88775431bef390e19b5060"
+  },
+  "cleanup": {
+    "directory": "/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/toto-browser-reading-lNt5u4",
+    "closed": true,
+    "removed": true
+  }
+}

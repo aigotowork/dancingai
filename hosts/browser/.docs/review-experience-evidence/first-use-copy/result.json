@@ -1,0 +1,13 @@
+{
+  "status": "pass",
+  "node": "v24.21.0",
+  "chrome": "154.0.8037.58",
+  "artifact": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/apps/browser/dist-local-project",
+  "text": "输入本机服务地址并连接，即可评审当前页面。",
+  "resourceScope": "temporary ordinary HTML listener and fresh Chrome profile only; no API/project/record created",
+  "cleanup": {
+    "closed": true,
+    "removed": true,
+    "directory": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-first-use-sqs3l7"
+  }
+}

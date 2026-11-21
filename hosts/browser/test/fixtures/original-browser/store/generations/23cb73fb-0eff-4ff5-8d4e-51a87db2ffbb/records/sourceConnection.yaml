@@ -1,0 +1,30 @@
+"schemaVersion": 1
+"items":
+  - "projectId": "original-project"
+    "kind": "sourceConnection"
+    "id": "original-browser"
+    "version": 1
+    "value":
+      "sourceId": "original-browser"
+      "projectId": "original-project"
+      "sourceType": "browser"
+      "sourceVersion": "0.0.0"
+      "externalIdentity": "original-browser"
+      "label": "Browser"
+      "profile":
+        "sourceType": "browser"
+        "version": "1"
+        "targetKinds":
+          - "text"
+          - "element"
+        "selectorTypes":
+          - "dom"
+          - "text-quote"
+          - "rect"
+          - "custom"
+        "evidenceKinds":
+          - "inline-text"
+        "canResolve": true
+        "canCaptureFullRevision": false
+      "status": "active"
+      "createdAt": "2026-10-10T17:44:55.218Z"

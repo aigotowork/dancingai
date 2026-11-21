@@ -1,0 +1,12 @@
+schema: package
+description: CLI source adapters and local import plans, plus readonly fixed Packet export and offline bundle inspection.
+artifacts:
+  - {kind: implementation, path: ./import-control.ts, description: Injected Product receipt verification and explicit prepare/apply/resume control over frozen plans.}
+  - {kind: contract, path: ./index.ts, description: Public CLI source factory and import/Packet helper exports for executable composition.}
+  - {kind: implementation, path: ./input.ts, description: Parses CLI input options and maps explicit upstream records into external source facts.}
+  - {kind: implementation, path: ./journal.ts, description: Validates and persists immutable import plans and delivery journals with exclusive locking.}
+  - {kind: implementation, path: ./native-input.ts, description: Versioned native manifest parsing and confined exact UTF-8 attachment acquisition/integrity checks.}
+  - {kind: contract, path: ./packet-bundle.ts, description: Closed bundle-v1 format and bounded Client-free offline integrity inspection.}
+  - {kind: implementation, path: ./packet-export.ts, description: Public readonly Packet/evidence traversal and create-only publication of validated local bundles.}
+  - {kind: implementation, path: ./runner.ts, description: CLI command dispatch and reports through supplied IO and optional application facade.}
+  - {kind: implementation, path: ./source.ts, description: Project-independent file source descriptor and explicit host-scope capture adapter.}

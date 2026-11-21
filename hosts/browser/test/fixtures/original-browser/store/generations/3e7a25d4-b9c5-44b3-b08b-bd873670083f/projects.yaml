@@ -1,0 +1,21 @@
+"schemaVersion": 1
+"items":
+  - "key": "original-project"
+    "value":
+      "projectId": "original-project"
+      "name": "Original"
+      "members":
+        - "actor":
+            "actorId": "original-user"
+            "kind": "user"
+            "displayName": "Original user"
+          "role": "owner"
+      "sourceIds":
+        - "original-browser"
+      "resourceIds":
+        - "bb74c94e-cd06-4728-8067-759ebedd196c"
+      "createdBy":
+        "actorId": "original-user"
+        "kind": "user"
+        "displayName": "Original user"
+      "createdAt": "2026-10-10T17:44:55.218Z"

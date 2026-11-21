@@ -1,0 +1,188 @@
+--- /dev/null
++++ b/apps/inspection-page/test/portable/inventory-cancellation.test.tsx
+@@ -0,0 +1,158 @@
++// @vitest-environment jsdom
++/** Public Page port consumption and actual Overlay lifetime, not a simulated Runtime queue. */
++import {act, useEffect, useRef} from 'react';
++import {createRoot} from 'react-dom/client';
++import {afterEach, expect, it, vi} from 'vitest';
++import {borrowedRequests} from '../../src/v2/investigation/shared.js';
++import {useComponentLayout} from '../../src/v2/component-layout.js';
++import {readRuntimeExploration} from '../../src/context-workspace/provider.js';
++import type {PageV2Scope} from '../../src/v2/contracts.js';
++import type {DevtoolsRequestOptions} from '@dancingai/inspection-client-transport';
++
++Object.assign(globalThis, {IS_REACT_ACT_ENVIRONMENT: true});
++const cleanup: Array<() => void> = [];
++afterEach(async () => {
++  await act(async () => cleanup.splice(0).forEach(fn => fn()));
++  vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks();
++});
++const component = {id: 'component_a', displayName: 'Cart', childCount: 0,
++  useSiteId: `dus_${'a'.repeat(32)}`, flags: {}, lastSeenAt: 1};
++const inventory = (label: string) => ({kind: 'inventory',
++  components: [{...component, displayName: label}], boxes: [], truncated: false});
++type Pending = {signal: AbortSignal | undefined; resolve(value: unknown): void; reject(error: Error): void};
++async function mount(marked: boolean, initiallyPaused = false) {
++  vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout']});
++  vi.stubGlobal('ResizeObserver', class {observe() {} unobserve() {} disconnect() {}});
++  const query = Element.prototype.querySelector;
++  vi.spyOn(Element.prototype, 'querySelector').mockImplementation(function (selector: string) {
++    return selector === ':popover-open' ? null : query.call(this, selector);
++  });
++  const reads: Pending[] = [];
++  const request = vi.fn(async (input: {method: string; params?: {kind?: string}}, options?: DevtoolsRequestOptions) => {
++    if (input.method !== 'get_component_exploration' || input.params?.kind !== 'inventory')
++      throw new Error('Unexpected RPC');
++    return new Promise<unknown>((resolve, reject) => {
++      const signal = options?.signal;
++      reads.push({signal, resolve, reject});
++      // Only model the documented local rejection; remote settlement is not asserted.
++      signal?.addEventListener('abort', () => reject(new Error('Cancellation requested; remote may still be completing')), {once: true});
++    });
++  });
++  let current = true;
++  const scope = {key: 'cancel-scope', session: {id: 'cancel-session'},
++    capabilities: ['component-exploration'], isCurrent: () => current,
++    transport: {...(marked ? {inventoryCancellation: 'scoped-v1'} : {}), request},
++  } as unknown as PageV2Scope;
++  const host = document.createElement('div'); document.body.append(host);
++  host.setAttribute('data-dancingai-page-tools', 'test');
++  const root = createRoot(host);
++  let mounted = true;
++  cleanup.push(() => {if (mounted) root.unmount(); host.remove();});
++  function Surface({paused}: {paused: boolean}) {
++    const container = useRef<HTMLDivElement>(null);
++    const layout = useComponentLayout(scope, document, paused, {}, container, {selectedId: component.id});
++    useEffect(() => {layout.open();}, []);
++    return <><div ref={container}/><output data-reading={layout.reading}
++      data-cancellation-requested={layout.cancellationRequested}/></>;
++  }
++  const render = async (paused = false) => act(async () => root.render(<Surface paused={paused}/>));
++  await render(initiallyPaused);
++  const status = () => host.querySelector('output')!;
++  const row = () => host.querySelector('[data-tree-node-id="component_a"]');
++  return {reads, request, render, status, row, host,
++    advance: async () => act(async () => vi.advanceTimersByTimeAsync(151)),
++    reply: async (index = 0, label = 'Current') => act(async () => reads[index]!.resolve(inventory(label))),
++    reject: async (error: Error) => act(async () => reads[0]!.reject(error)),
++    revoke() {current = false;},
++    async unmount() {await act(async () => {root.unmount(); mounted = false;});},
++  };
++}
++
++it('keeps a legacy host on the original request and reports waiting rather than cancellation', async () => {
++  const f = await mount(false);
++  expect(f.reads).toHaveLength(1);
++  expect(f.reads[0]!.signal).toBeUndefined();
++  await f.render(true);
++  expect(f.status().getAttribute('data-reading')).toBe('true');
++  expect(f.status().getAttribute('data-cancellation-requested')).toBe('false');
++  await f.reply(0, 'Withdrawn');
++  expect(f.row()).toBeNull();
++  expect(f.status().getAttribute('data-reading')).toBe('false');
++});
++
++it('aborts only the original inventory, rejects late publication and gives reentry a fresh signal', async () => {
++  const f = await mount(true, true);
++  expect(f.reads).toHaveLength(0);
++  await f.render(false);
++  const first = f.reads[0]!.signal!;
++  expect(first.aborted).toBe(false);
++  await f.render(true);
++  expect(first.aborted).toBe(true);
++  expect(f.status().getAttribute('data-reading')).toBe('false');
++  expect(f.status().getAttribute('data-cancellation-requested')).toBe('true');
++  await f.reply(0, 'Obsolete');
++  expect(f.host.textContent).not.toContain('Obsolete');
++  await f.render(false); await f.advance();
++  expect(f.reads).toHaveLength(2);
++  expect(f.reads[1]!.signal).not.toBe(first);
++  expect(f.reads[1]!.signal!.aborted).toBe(false);
++  await f.reply(1);
++  expect(f.row()?.querySelector('[aria-current="true"]')).toBeTruthy();
++  await act(async () => document.dispatchEvent(new Event('pointerleave')));
++  expect(f.reads[1]!.signal!.aborted).toBe(false);
++  expect(f.row()?.querySelector('[aria-current="true"]')).toBeTruthy();
++});
++
++it.each(['close', 'scope', 'dispose'] as const)('withdraws the owned read on %s without late reconstruction', async reason => {
++  const f = await mount(true);
++  const signal = f.reads[0]!.signal!;
++  if (reason === 'dispose') await f.unmount();
++  else {if (reason === 'scope') f.revoke(); await f.render(true);}
++  expect(signal.aborted).toBe(true);
++  await f.reply(0, 'Late'); await f.advance();
++  expect(f.row()).toBeNull();
++  expect(f.host.textContent).not.toContain('Late');
++  expect(f.reads).toHaveLength(1);
++});
++
++it('preserves an unsupported Server error without retrying an uncancellable replacement', async () => {
++  const f = await mount(true);
++  await f.reject(new Error('METHOD_NOT_FOUND: cancellable inventory unavailable'));
++  await f.advance();
++  expect(f.reads).toHaveLength(1);
++  expect(f.request).toHaveBeenCalledTimes(1);
++  expect(f.host.textContent).toContain('METHOD_NOT_FOUND');
++});
++
++it('forwards the canonical options/marker through a borrowed scope and rejects unsupported or withdrawn calls', async () => {
++  let current = true;
++  const request = vi.fn(async () => inventory('Borrowed'));
++  const scope = {session: {id: 's'}, isCurrent: () => current,
++    transport: {inventoryCancellation: 'scoped-v1', request}} as unknown as PageV2Scope;
++  const borrowed = borrowedRequests(scope, () => true);
++  const abort = new AbortController();
++  const input = {method: 'get_component_exploration', sessionId: 's', params: {kind: 'inventory'}} as const;
++  expect(borrowed.inventoryCancellation).toBe('scoped-v1');
++  await borrowed.request(input, {signal: abort.signal});
++  expect(request).toHaveBeenCalledWith(input, {signal: abort.signal});
++  current = false;
++  await expect(borrowed.request(input, {signal: abort.signal})).rejects.toThrow('失效');
++  expect(request).toHaveBeenCalledTimes(1);
++  const legacy = borrowedRequests({...scope, isCurrent: () => true, transport: {request}} as unknown as PageV2Scope, () => true);
++  expect(legacy.inventoryCancellation).toBeUndefined();
++  await expect(legacy.request(input, {signal: abort.signal})).rejects.toThrow('未提供');
++  expect(request).toHaveBeenCalledTimes(1);
++});
++
++it('checks pre-abort before dispatch and never sends a cancellation option on single-object detail', async () => {
++  const request = vi.fn(async () => ({kind: 'detail', componentId: component.id, capturedAt: 1,
++    props: {status: 'found', value: {}}, dom: {status: 'found', value: {roots: [], truncated: false, gaps: []}}}));
++  const scope = {session: {id: 's'}, isCurrent: () => true,
++    transport: {inventoryCancellation: 'scoped-v1', request}} as unknown as PageV2Scope;
++  const ended = new AbortController(); ended.abort();
++  await expect(readRuntimeExploration(scope, {kind: 'inventory'}, ended.signal)).rejects.toThrow('已结束');
++  expect(request).not.toHaveBeenCalled();
++  await readRuntimeExploration(scope, {kind: 'detail', componentId: component.id}, new AbortController().signal);
++  expect(request).toHaveBeenCalledWith({method: 'get_component_exploration', sessionId: 's',
++    params: {kind: 'detail', componentId: component.id}}, undefined);
++});
+--- a/apps/inspection-page/test/frames/cooperation.test.ts
++++ b/apps/inspection-page/test/frames/cooperation.test.ts
+@@ -102,3 +102,24 @@
+   await vi.waitFor(() => expect(bridge.releaseInteractionControl).toHaveBeenCalledWith("owned"));
+   expect(transport.dispose).toHaveBeenCalledTimes(1);
+ });
++
++it("does not advertise frame cancellation or serialize a supplied signal", async () => {
++  vi.stubGlobal("MessageChannel", NodeMessageChannel);
++  const frame = document.createElement("iframe"); document.body.append(frame);
++  let port: MessagePort | undefined;
++  vi.spyOn(frame.contentWindow!, "postMessage").mockImplementation((...args: unknown[]) => {port = (args[2] as MessagePort[])[0];});
++  const host = createFrameCooperation(document, {} as PageInspectionHostBridge, () => {throw new Error("No borrowed credentials");});
++  cleanup.push(() => host.dispose());
++  const serve = vi.fn(async () => ({kind: "inventory", components: [], boxes: [], truncated: false}));
++  const peer = createFrameChannel(port!, () => {}, serve);
++  cleanup.push(() => peer.close());
++  peer.send({kind: "notice", snapshot: {status: "ready", sessionEpoch: 1, sessionId: "child"}});
++  const target = host.getTargets()[0]!;
++  await vi.waitFor(() => expect(target.available()).toBe(true));
++  expect(target.transport.inventoryCancellation).toBeUndefined();
++  await expect(target.transport.request({method: "get_component_exploration", sessionId: "child", params: {kind: "inventory"}},
++    {signal: new AbortController().signal})).rejects.toThrow("cancellation is unavailable");
++  expect(serve).not.toHaveBeenCalled();
++  await target.transport.request({method: "get_component_exploration", sessionId: "child", params: {kind: "inventory"}});
++  expect(serve).toHaveBeenCalledTimes(1);
++});

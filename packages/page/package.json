@@ -1,0 +1,227 @@
+{
+  "name": "@dancingai/inspection-page",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "files": [
+    "dist",
+    "src",
+    "docs",
+    "schema"
+  ],
+  "exports": {
+    "./feedback-ui/agent-handoff": {"types": "./dist/feedback-ui/agent-handoff.d.ts", "import": "./dist/feedback-ui/agent-handoff.js"},
+    "./local": {
+      "types": "./dist/local/index.d.ts",
+      "import": "./dist/local/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js"
+    },
+    "./experience-source": "./src/experience/index.ts",
+    "./experience": {
+      "types": "./dist/experience/index.d.ts",
+      "import": "./dist/experience/index.js"
+    },
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./screenshot-provider": {
+      "types": "./dist/screenshot-provider.d.ts",
+      "import": "./dist/screenshot-provider.js"
+    },
+    "./screenshot-provider-source": "./src/screenshot-provider.ts",
+    "./context": {
+      "types": "./dist/context/index.d.ts",
+      "import": "./dist/context/index.js"
+    },
+    "./development-source": "./src/index.ts",
+    "./host": {
+      "types": "./dist/host/index.d.ts",
+      "import": "./dist/host/index.js"
+    },
+    "./inspection-ui/workspace": {
+      "types": "./dist/inspection-ui/workspace/index.d.ts",
+      "import": "./dist/inspection-ui/workspace/index.js"
+    },
+    "./inspection-ui/workspace/react": {
+      "types": "./dist/inspection-ui/workspace/react/index.d.ts",
+      "import": "./dist/inspection-ui/workspace/react/index.js"
+    },
+    "./inspection-ui/workspace/history": {
+      "types": "./dist/inspection-ui/workspace/history/index.d.ts",
+      "import": "./dist/inspection-ui/workspace/history/index.js"
+    },
+    "./inspection-ui/workspace/authenticated-history": {
+      "types": "./dist/inspection-ui/workspace/authenticated-history/index.d.ts",
+      "import": "./dist/inspection-ui/workspace/authenticated-history/index.js"
+    },
+    "./inspection-ui/workspace/audits": {
+      "types": "./dist/inspection-ui/workspace/audits/index.d.ts",
+      "import": "./dist/inspection-ui/workspace/audits/index.js"
+    },
+    "./inspection-ui/workspace/components": {
+      "types": "./dist/inspection-ui/workspace/components/index.d.ts",
+      "import": "./dist/inspection-ui/workspace/components/index.js"
+    },
+    "./inspection-ui/workspace/operations": {
+      "types": "./dist/inspection-ui/workspace/operations/index.d.ts",
+      "import": "./dist/inspection-ui/workspace/operations/index.js"
+    },
+    "./inspection-ui/workspace/visual": {
+      "types": "./dist/inspection-ui/workspace/visual/index.d.ts",
+      "import": "./dist/inspection-ui/workspace/visual/index.js"
+    },
+    "./inspection-ui/workspace/review-composer": {
+      "types": "./dist/inspection-ui/workspace/review-composer/index.d.ts",
+      "import": "./dist/inspection-ui/workspace/review-composer/index.js"
+    },
+    "./inspection-ui/workspace/resolution": {
+      "types": "./dist/inspection-ui/workspace/resolution/index.d.ts",
+      "import": "./dist/inspection-ui/workspace/resolution/index.js"
+    },
+    "./inspection-ui/workspace/investigation": {
+      "types": "./dist/inspection-ui/workspace/investigation/index.d.ts",
+      "import": "./dist/inspection-ui/workspace/investigation/index.js"
+    },
+    "./inspection-ui/workspace/react/experience": {
+      "types": "./dist/inspection-ui/workspace/react/experience/index.d.ts",
+      "import": "./dist/inspection-ui/workspace/react/experience/index.js"
+    },
+    "./inspection-ui/presentation": {
+      "types": "./dist/inspection-ui/presentation/index.d.ts",
+      "import": "./dist/inspection-ui/presentation/index.js"
+    },
+    "./inspection-ui/presentation/foundation": {
+      "types": "./dist/inspection-ui/presentation/foundation/index.d.ts",
+      "import": "./dist/inspection-ui/presentation/foundation/index.js"
+    },
+    "./inspection-ui/presentation/experience": {
+      "types": "./dist/inspection-ui/presentation/experience/index.d.ts",
+      "import": "./dist/inspection-ui/presentation/experience/index.js"
+    },
+    "./inspection-ui/control": {
+      "types": "./dist/inspection-ui/control/index.d.ts",
+      "import": "./dist/inspection-ui/control/index.js"
+    },
+    "./inspection-ui/control/submission": {
+      "types": "./dist/inspection-ui/control/submission.d.ts",
+      "import": "./dist/inspection-ui/control/submission.js"
+    },
+    "./feedback-ui/context-composer/local": {
+      "types": "./dist/feedback-ui/context-composer/local.d.ts",
+      "import": "./dist/feedback-ui/context-composer/local.js"
+    },
+    "./feedback-ui/model": {
+      "types": "./dist/feedback-ui/features/current-files/experience-model.d.ts",
+      "import": "./dist/feedback-ui/features/current-files/experience-model.js"
+    },
+    "./feedback-ui": {
+      "types": "./dist/feedback-ui/index.d.ts",
+      "import": "./dist/feedback-ui/index.js"
+    },
+    "./feedback-ui/query": {
+      "types": "./dist/feedback-ui/query/index.d.ts",
+      "import": "./dist/feedback-ui/query/index.js"
+    },
+    "./feedback-ui/design-system": {
+      "types": "./dist/feedback-ui/design-system/index.d.ts",
+      "import": "./dist/feedback-ui/design-system/index.js"
+    },
+    "./feedback-ui/tokens.css": "./dist/feedback-ui/design-system/tokens.css",
+    "./feedback-ui/attempts": {
+      "types": "./dist/feedback-ui/features/current-files/attempts.d.ts",
+      "import": "./dist/feedback-ui/features/current-files/attempts.js"
+    },
+    "./feedback-ui/recovery-storage": {
+      "types": "./dist/feedback-ui/features/current-files/recovery-storage.d.ts",
+      "import": "./dist/feedback-ui/features/current-files/recovery-storage.js"
+    },
+    "./feedback-ui/attachments/drafts": {
+      "types": "./dist/feedback-ui/features/current-files/attachments/drafts.d.ts",
+      "import": "./dist/feedback-ui/features/current-files/attachments/drafts.js"
+    },
+    "./feedback-ui/attachments/recovery": {
+      "types": "./dist/feedback-ui/features/current-files/attachments/recovery.d.ts",
+      "import": "./dist/feedback-ui/features/current-files/attachments/recovery.js"
+    },
+    "./feedback-ui/attachments/import-drafts": {
+      "types": "./dist/feedback-ui/features/current-files/attachments/import-drafts.d.ts",
+      "import": "./dist/feedback-ui/features/current-files/attachments/import-drafts.js"
+    },
+    "./feedback-ui/attachments.css": "./dist/feedback-ui/features/current-files/attachments/attachments.css",
+    "./feedback-ui/history-reading": {
+      "types": "./dist/feedback-ui/features/history-reading/index.d.ts",
+      "import": "./dist/feedback-ui/features/history-reading/index.js"
+    },
+    "./feedback-ui/context-composer": {
+      "types": "./dist/feedback-ui/context-composer/index.d.ts",
+      "import": "./dist/feedback-ui/context-composer/index.js"
+    },
+    "./feedback-ui/context-composer/development-source": "./src/feedback-ui/context-composer/index.ts",
+    "./feedback-ui/session": {
+      "types": "./dist/feedback-ui/feedback-session/index.d.ts",
+      "import": "./dist/feedback-ui/feedback-session/index.js"
+    },
+    "./feedback-ui/session/browser": {
+      "types": "./dist/feedback-ui/feedback-session/browser.d.ts",
+      "import": "./dist/feedback-ui/feedback-session/browser.js"
+    },
+    "./feedback-ui/ideas": {
+      "types": "./dist/feedback-ui/ideas/index.d.ts",
+      "import": "./dist/feedback-ui/ideas/index.js"
+    },
+    "./feedback-ui/ideas/development-source": "./src/feedback-ui/ideas/index.ts",
+    "./browser": {
+      "types": "./dist/browser/index.d.ts",
+      "import": "./dist/browser/dancingai.js"
+    },
+    "./browser/global": "./dist/browser/dancingai.global.js",
+    "./client": {
+      "types": "./dist/client/index.d.ts",
+      "import": "./dist/client/index.js"
+    },
+    "./client/schema.json": "./schema/page-capabilities.json"
+  },
+  "dependencies": {
+    "lucide-react": "1.48.0",
+    "@dancingai/ui": "workspace:*",
+    "@dancingai/feedback": "workspace:*",
+    "@dancingai/api": "workspace:*",
+    "@dancingai/cli": "workspace:*",
+    "@dancingai/inspection": "workspace:*",
+    "@dancingai/inspection-contracts": "workspace:*",
+    "html2canvas-pro": "2.5.1",
+    "@icomment/sources": "workspace:*",
+    "@radix-ui/react-tabs": "1.1.21",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "lucide": "1.31.0",
+    "radix-ui": "1.6.7",
+    "tailwind-merge": "3.7.0",
+    "@dancingai/service-contract": "workspace:*",
+    "@orpc/contract": "1.16.1",
+    "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18",
+    "@dancingai/api": "workspace:*"
+  },
+  "scripts": {
+    "build": "node ../../scripts/build.mjs page"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": false
+    },
+    "react-dom": {
+      "optional": false
+    }
+  }
+}

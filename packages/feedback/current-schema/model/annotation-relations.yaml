@@ -1,0 +1,5 @@
+type: feedback-annotation
+relations:
+  target: {field: [target, ref], cardinality: one}
+  related: {field: [related], cardinality: many, target_schema: feedback-annotation}
+  resource: {field: [resources], cardinality: many, target_schema: feedback-resource}

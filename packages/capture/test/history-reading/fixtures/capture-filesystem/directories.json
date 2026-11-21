@@ -1,0 +1,20 @@
+[
+  "journal",
+  "provider",
+  "provider/commits",
+  "provider/evidence-objects",
+  "provider/evidence-objects/.pending",
+  "provider/generations",
+  "provider/generations/26ffe383-5aad-4a32-a139-c73f3e7492fb",
+  "provider/generations/26ffe383-5aad-4a32-a139-c73f3e7492fb/records",
+  "provider/generations/999937ca-51e1-4158-a336-63c43169afa6",
+  "provider/generations/999937ca-51e1-4158-a336-63c43169afa6/records",
+  "provider/generations/d6786ef9-4d89-42aa-9ba5-6aeeb09d7a63",
+  "provider/generations/d6786ef9-4d89-42aa-9ba5-6aeeb09d7a63/records",
+  "provider/generations/ed957766-6dbc-426e-9441-772b55c7aff3",
+  "provider/generations/ed957766-6dbc-426e-9441-772b55c7aff3/records",
+  "provider/generations/ef816cde-dad5-4761-975d-70f3896203ce",
+  "provider/generations/ef816cde-dad5-4761-975d-70f3896203ce/records",
+  "provider/generations/f8ac033e-6149-422d-8878-10b5dedfbc79",
+  "provider/generations/f8ac033e-6149-422d-8878-10b5dedfbc79/records"
+]

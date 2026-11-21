@@ -1,0 +1,59 @@
+/** The canonical feedback heading owns optional host connection controls. */
+import {useLayoutEffect, useRef, useState, useSyncExternalStore} from 'react';
+import {Button, Dialog, Input, Select} from '@dancingai/ui';
+import {Link2} from 'lucide-react';
+import {addressedProject} from '@dancingai/api/service';
+import {StudioTool} from '../context-workspace/studio-controls.js';
+import {ToolPanelTools} from '../v2/layouts/two-panel-layout.js';
+import type {FeedbackConnectionState} from './local/contracts.js';
+
+export interface FeedbackConnectionSnapshot {
+  readonly connection: FeedbackConnectionState;
+  readonly message: string;
+  readonly serviceAttention: string;
+  readonly enhancements: readonly {id: string; label: string; busy: boolean; active: boolean}[];
+}
+export interface FeedbackConnectionControls {
+  getSnapshot(): FeedbackConnectionSnapshot;
+  subscribe(listener: () => void): () => void;
+  connect(endpoint: string, token?: string): Promise<void>;
+  selectSpace(id: string): Promise<void>;
+  disconnect(): void;
+  enhance(id: string): void;
+}
+
+const connectionControls = {form:'page-feedback-connection', endpoint:'page-feedback-endpoint', token:'page-feedback-project-token', connect:'page-feedback-connect'} as const;
+
+export function FeedbackConnection({controls}: {controls: FeedbackConnectionControls}) {
+  const state = useSyncExternalStore(controls.subscribe, controls.getSnapshot), connection = state.connection;
+  const message = state.serviceAttention || state.message || connection.message;
+  const [open, setOpen] = useState(false), [endpoint, setEndpoint] = useState(connection.endpoint), [error, setError] = useState('');
+  const [token, setToken] = useState('');
+  let project = false; try {project = !!addressedProject(endpoint);} catch { /* incomplete address */ }
+  const trigger = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {if (!open) {setEndpoint(connection.endpoint); setError(''); setToken('');}}, [connection.endpoint, open]);
+  async function run(action: () => Promise<void>) {try {setError(''); await action();} catch (error) {setError(error instanceof Error ? error.message : String(error));}}
+  return <>
+    <style>{connectionStyles}</style>
+    <ToolPanelTools><StudioTool ref={trigger} label="反馈连接" title={message || (connection.status === 'connected' ? '反馈服务已连接' : '连接反馈服务')}
+      aria-haspopup="dialog" aria-expanded={open} data-attention={!!message} onClick={() => setOpen(true)}><Link2/></StudioTool></ToolPanelTools>
+    {open && <span onKeyDown={event => {if (event.key === 'Escape') event.stopPropagation();}}><Dialog open title="反馈连接" returnFocus={trigger.current} onOpenChange={setOpen}>
+      <div id={connectionControls.form} className="dv-feedback-connection">
+        <label>服务地址<Input id={connectionControls.endpoint} aria-label="反馈服务地址" value={endpoint} onChange={event => setEndpoint(event.target.value)} disabled={connection.busy || connection.locked}/></label>
+        {project && <label>项目提交令牌<Input id={connectionControls.token} type="password" autoComplete="off" value={token} onChange={event => setToken(event.target.value)} disabled={connection.busy}/></label>}
+        <div><Button id={connectionControls.connect} disabled={connection.busy} onClick={() => void run(() => controls.connect(endpoint, token || undefined))}>{connection.busy ? '连接中…' : '连接 / 重连'}</Button>{connection.status === 'connected' && <Button variant="quiet" onClick={controls.disconnect}>断开连接</Button>}</div>
+        {!connection.project && connection.spaces.length > 0 && <label>反馈空间<Select aria-label="反馈空间" value={connection.spaceId} disabled={connection.status !== 'connected' || connection.busy || (connection.locked && !!connection.spaceId)} onChange={event => void run(() => controls.selectSpace(event.target.value))}>
+          <option value="" disabled>选择空间</option>{connection.spaces.map(space => <option key={space.id} value={space.id}>{space.name}</option>)}</Select></label>}
+        {(error || message) && <p role="status">{error || message}</p>}
+        {state.enhancements.length > 0 && <div>{state.enhancements.map(action => <Button key={action.id} variant="quiet" aria-pressed={action.active} disabled={action.busy} onClick={() => {setOpen(false); controls.enhance(action.id);}}>{action.label}</Button>)}</div>}
+      </div>
+    </Dialog></span>}
+  </>;
+}
+const connectionStyles = `
+.dv-heading-tools [data-attention=true]{color:var(--hui-warning)}
+.dv-feedback-connection{display:flex;flex-direction:column;gap:var(--hui-studio-gap);min-width:0}
+.dv-feedback-connection label{display:flex;flex-direction:column;gap:var(--hui-studio-xs)}
+.dv-feedback-connection label>input,.dv-feedback-connection label>select{min-width:0;width:100%;box-sizing:border-box}
+.dv-feedback-connection p{margin:0;color:var(--hui-muted);font-size:var(--hui-studio-font-xs);overflow-wrap:anywhere}
+`;

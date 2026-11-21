@@ -1,0 +1,12 @@
+"schemaVersion": 1
+"items":
+  - "key": "[\"fixture-project\",\"evidence-unsaved-buffer\",\"revision-buffer-v2\"]"
+    "value":
+      "digest": "sha256:93a99c123430b623976324a80eaf8f0fc4d1c5f3ce9688486eb372fe9e8b1010"
+      "byteLength": 17
+      "mediaType": "text/typescript"
+      "representation":
+        "kind": "text"
+        "encoding": "utf-8"
+        "newline": "lf"
+        "bom": false

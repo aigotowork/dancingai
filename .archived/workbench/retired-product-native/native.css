@@ -1,0 +1,83 @@
+.product-presentation .native-controls,
+.product-presentation .native-document-picker,
+.product-presentation .native-component-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--hui-space-control);
+  min-width: 0;
+}
+
+.product-presentation .inspection-grid {
+  grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr);
+  align-items: start;
+}
+
+.product-presentation .native-detail {
+  display: grid;
+  gap: var(--hui-space-large);
+  min-width: 0;
+}
+
+.product-presentation .native-document-details > summary {
+  cursor: pointer;
+  padding: var(--hui-space-control) var(--hui-space-large);
+  color: var(--hui-workbench-muted);
+}
+
+@media (max-width: 900px) {
+  .product-presentation .inspection-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.product-presentation .native-document-picker select,
+.product-presentation .native-controls input {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.product-presentation .native-component-list {
+  list-style: none;
+  margin: 0;
+  padding-inline-start: var(--hui-space-control);
+}
+
+.product-presentation .native-component-name {
+  background: transparent;
+  border: 0;
+  border-radius: var(--hui-radius-small);
+  color: inherit;
+  cursor: pointer;
+  padding: var(--hui-space-control);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.product-presentation .native-component-name:hover {
+  background: var(--hui-hover);
+}
+
+.product-presentation .native-component-name[aria-pressed="true"] {
+  background: var(--hui-selected);
+  color: var(--hui-accent);
+}
+
+.product-presentation .native-state,
+.product-presentation .native-reading-note {
+  padding: var(--hui-space-control) var(--hui-space-large);
+}
+
+.product-presentation .native-feedback {
+  padding: var(--hui-space-large);
+}
+
+.product-presentation .native-feedback fieldset {
+  border: 0;
+  padding: 0;
+  margin-block-end: var(--hui-space-control);
+}
+
+.product-presentation .native-feedback label {
+  display: flex;
+  gap: var(--hui-space-control);
+  padding-block: var(--hui-space-tight);
+}

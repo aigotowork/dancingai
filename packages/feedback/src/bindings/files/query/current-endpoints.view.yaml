@@ -1,0 +1,31 @@
+name: current-endpoints
+description: Present physical relation endpoints and their logical collection/reply records.
+parameters: {}
+query:
+  op: sql
+  sql: |
+    WITH present AS (
+      SELECT * FROM "feedback-endpoints" WHERE state = 'present'
+    ), roots AS (
+      SELECT path, path AS carrier, '[]' AS field, metadata, fingerprint, model, kind, 0 AS ordinal
+      FROM present WHERE metadata IS NOT NULL AND coalesce(json_extract(metadata, '$.schema'), '') <> 'feedback-collection'
+      UNION ALL
+      SELECT r.path || '#comments/' || c.key, r.path, json_array('comments', c.key),
+        json_set(c.value, '$.schema', 'feedback-annotation'), r.fingerprint, r.model, r.kind, c.id
+      FROM present r, json_each(r.metadata, '$.comments') c
+      WHERE r.kind = 'file' AND json_extract(r.metadata, '$.schema') = 'feedback-collection' AND c.type = 'object'
+    )
+    SELECT * FROM roots
+    UNION ALL
+    SELECT a.path || CASE WHEN a.field = '[]' THEN '#replies/' ELSE '/replies/' END || r.key,
+      a.carrier, json_insert(a.field, '$[#]', 'replies', '$[#]', r.key),
+      json_set(r.value, '$.schema', 'feedback-response', '$.reply_to', coalesce(json_extract(r.value, '$.reply_to'), a.path),
+        '$.thread', coalesce(json_extract(r.value, '$.thread'), json_extract(a.metadata, '$.thread'), a.path)), a.fingerprint, a.model, a.kind, r.id
+    FROM roots a, json_each(a.metadata, '$.replies') r WHERE r.type = 'object'
+      AND a.kind = 'file' AND json_extract(a.metadata, '$.schema') IN ('feedback-annotation','feedback-response','feedback-review')
+    UNION ALL
+    SELECT path, path AS carrier, '[]' AS field, NULL AS metadata, fingerprint, model, kind, 0 AS ordinal
+    FROM present WHERE metadata IS NULL
+    UNION ALL
+    SELECT path, path AS carrier, '[]' AS field, metadata, fingerprint, model, kind, 0 AS ordinal
+    FROM present WHERE json_extract(metadata, '$.schema') = 'feedback-collection'

@@ -1,0 +1,24 @@
+name: current-work
+description: Address-keyset current Annotation candidates; exact statuses are checked before display omissions.
+parameters:
+  after: {type: string}
+  prefix: {type: string}
+  statuses: {type: string}
+  limit: {type: integer, minimum: 1, maximum: 1001}
+query:
+  op: sql
+  limit: {$param: limit}
+  parameters: {after: {$param: after}, prefix: {$param: prefix}, statuses: {$param: statuses}}
+  sql: |
+    SELECT s.*,
+      CASE WHEN json_type(d.metadata, '$.status') = 'text' AND EXISTS (SELECT 1 FROM json_each(:statuses) x
+        WHERE x.type = 'text' AND x.value = json_extract(d.metadata, '$.status') COLLATE BINARY)
+        THEN 1 ELSE 0 END AS status_matches
+    FROM "current-summary-data" s
+    JOIN "current-data" d ON d.path = s.path
+    WHERE s.kind = 'file' AND s.schema = 'feedback-annotation'
+      AND s.path COLLATE BINARY > :after
+      AND (:prefix = '' OR s.path = :prefix
+        OR substr(s.path, 1, length(:prefix) + 1) = :prefix || '/'
+        OR substr(s.path, 1, length(:prefix) + 1) = :prefix || '#')
+    ORDER BY s.path COLLATE BINARY

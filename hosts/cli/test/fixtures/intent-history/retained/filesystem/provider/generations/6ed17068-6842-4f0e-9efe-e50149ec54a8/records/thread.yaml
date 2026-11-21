@@ -1,0 +1,55 @@
+"schemaVersion": 1
+"items":
+  - "projectId": "fixture-project"
+    "kind": "thread"
+    "id": "thread-p3-0"
+    "version": 1
+    "value":
+      "threadId": "thread-p3-0"
+      "projectId": "fixture-project"
+      "annotationId": "annotation-p3-0"
+      "version": 1
+      "messages": []
+  - "projectId": "fixture-project"
+    "kind": "thread"
+    "id": "thread-p3-1"
+    "version": 1
+    "value":
+      "threadId": "thread-p3-1"
+      "projectId": "fixture-project"
+      "annotationId": "annotation-p3-1"
+      "version": 1
+      "messages": []
+  - "projectId": "fixture-project"
+    "kind": "thread"
+    "id": "thread-p3-2"
+    "version": 1
+    "value":
+      "threadId": "thread-p3-2"
+      "projectId": "fixture-project"
+      "annotationId": "annotation-p3-2"
+      "version": 1
+      "messages": []
+  - "projectId": "fixture-project"
+    "kind": "thread"
+    "id": "thread-p3-0"
+    "version": 2
+    "value":
+      "threadId": "thread-p3-0"
+      "projectId": "fixture-project"
+      "annotationId": "annotation-p3-0"
+      "version": 2
+      "messages":
+        - "messageId": "69e52f7d-290a-49cb-96bf-728cb3ccf54b"
+          "threadId": "thread-p3-0"
+          "author":
+            "actorId": "fixture-user"
+            "kind": "user"
+            "displayName": "Fixture author"
+          "kind": "processing-note"
+          "text": "Original external proposal"
+          "createdAt": "2026-10-10T17:28:21.944Z"
+          "evidenceIds": []
+          "basedOn":
+            - "packetId": "80b193e7-e3c9-4e01-af67-d9ccc136f985"
+              "annotationVersion": 2

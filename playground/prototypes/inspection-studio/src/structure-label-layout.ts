@@ -1,0 +1,28 @@
+/** @aiPurpose Place exterior component callouts deterministically with collision rejection and traceable boundary anchors. */
+import {subjectParents,type SubjectId} from './fixtures';
+
+export type LabelRect={x:number;y:number;width:number;height:number};
+export type StructureBox=LabelRect&{id:SubjectId;level:number;name:string};
+export type StructureLabel=LabelRect&{id:SubjectId;level:number;side:'top'|'left'|'right'|'bottom';anchor:{x:number;y:number};port:{x:number;y:number};leader:string;parent:SubjectId|null};
+const spacing={height:20,edge:3,gap:7,separation:5,character:6.2,padding:32,maximumWidth:190};
+function clamp(value:number,min:number,max:number){return Math.max(min,Math.min(max,value));}
+function intersects(a:LabelRect,b:LabelRect,gap=0){return a.x<b.x+b.width+gap&&a.x+a.width+gap>b.x&&a.y<b.y+b.height+gap&&a.y+a.height+gap>b.y;}
+function center(rect:LabelRect){return {x:rect.x+rect.width/2,y:rect.y+rect.height/2};}
+function endpoint(box:StructureBox,label:LabelRect,side:StructureLabel['side']){const middle=center(label);if(side==='top')return {anchor:{x:clamp(middle.x,box.x,box.x+box.width),y:box.y},port:{x:middle.x,y:label.y+label.height}};if(side==='bottom')return {anchor:{x:clamp(middle.x,box.x,box.x+box.width),y:box.y+box.height},port:{x:middle.x,y:label.y}};if(side==='left')return {anchor:{x:box.x,y:clamp(middle.y,box.y,box.y+box.height)},port:{x:label.x+label.width,y:middle.y}};return {anchor:{x:box.x+box.width,y:clamp(middle.y,box.y,box.y+box.height)},port:{x:label.x,y:middle.y}};}
+function leaderPath(anchor:{x:number;y:number},port:{x:number;y:number},side:StructureLabel['side']){if(side==='top'||side==='bottom'){const y=(anchor.y+port.y)/2;return `M ${anchor.x} ${anchor.y} L ${anchor.x} ${y} L ${port.x} ${y} L ${port.x} ${port.y}`;}const x=(anchor.x+port.x)/2;return `M ${anchor.x} ${anchor.y} L ${x} ${anchor.y} L ${x} ${port.y} L ${port.x} ${port.y}`;}
+/** @aiPurpose Search all exterior sides before withholding a name; never put a displaced label back inside its own box. @aiUsage Obstacles include the inspector and page tools; omitted names remain available in the structure tree. */
+export function placeStructureLabels(boxes:StructureBox[],viewport:{width:number;height:number},obstacles:LabelRect[],previous:Map<SubjectId,StructureLabel>=new Map()):StructureLabel[]{
+ const placed:StructureLabel[]=[];
+ for(const box of boxes){const width=Math.min(spacing.maximumWidth,box.name.length*spacing.character+spacing.padding,viewport.width-spacing.edge*2),height=spacing.height;let best:{label:StructureLabel;score:number}|undefined;
+  const parent=placed.find(label=>label.id===subjectParents[box.id]);
+  function candidate(x:number,y:number,side:StructureLabel['side']){const rect={x,y,width,height};if(x<spacing.edge||y<spacing.edge||x+width>viewport.width-spacing.edge||y+height>viewport.height-spacing.edge||intersects(rect,box,spacing.gap-1)||obstacles.some(obstacle=>intersects(rect,obstacle,spacing.separation))||placed.some(label=>intersects(rect,label,spacing.separation)))return;const {anchor,port}=endpoint(box,rect,side),last=previous.get(box.id);const distance=Math.abs(anchor.x-port.x)+Math.abs(anchor.y-port.y),relation=parent?Math.abs(center(rect).x-center(parent).x)*.035:0,stability=last?Math.min(20,Math.abs(last.x-x)+Math.abs(last.y-y))*.15:0,preference=side==='top'?0:side==='left'?10:side==='right'?12:18;const label:StructureLabel={...rect,id:box.id,level:box.level,side,anchor,port,leader:leaderPath(anchor,port,side),parent:subjectParents[box.id]};const score=distance+preference+relation+stability;if(!best||score<best.score)best={label,score};}
+  const top=box.y-height-spacing.gap,bottom=box.y+box.height+spacing.gap,left=box.x-width-spacing.gap,right=box.x+box.width+spacing.gap;
+  const preferredX=clamp(box.x,spacing.edge,viewport.width-width-spacing.edge),preferredY=clamp(box.y,spacing.edge,viewport.height-height-spacing.edge),xStep=width+spacing.separation,yStep=height+spacing.separation;
+  for(let row=0;row<=Math.ceil(viewport.height/yStep);row++){for(let column=0;column<=Math.ceil(viewport.width/xStep);column++){for(const sign of column===0?[1]:[1,-1]){const x=preferredX+column*xStep*sign;candidate(x,top-row*yStep,'top');candidate(x,bottom+row*yStep,'bottom');}}}
+  for(let column=0;column<=Math.ceil(viewport.width/xStep);column++){for(let row=0;row<=Math.ceil(viewport.height/yStep);row++){for(const sign of row===0?[1]:[1,-1]){const y=preferredY+row*yStep*sign;candidate(left-column*xStep,y,'left');candidate(right+column*xStep,y,'right');}}}
+  if(best)placed.push(best.label);
+ }
+ return placed;
+}
+/** @aiPurpose Connect visible parent/child names without making displaced labels appear unrelated. @aiUsage If a parent's name cannot fit, use the closest named ancestor and retain the actual component leader. */
+export function structureRelations(labels:StructureLabel[]){return labels.flatMap(child=>{let parentId=child.parent;while(parentId&&!labels.some(label=>label.id===parentId))parentId=subjectParents[parentId];const parent=labels.find(label=>label.id===parentId);if(!parent)return [];const a=center(parent),b=center(child),horizontal=Math.abs(a.x-b.x)>Math.abs(a.y-b.y),start=horizontal?{x:a.x+(b.x>a.x?parent.width/2:-parent.width/2),y:a.y}:{x:a.x,y:a.y+(b.y>a.y?parent.height/2:-parent.height/2)},end=horizontal?{x:b.x+(a.x>b.x?child.width/2:-child.width/2),y:b.y}:{x:b.x,y:b.y+(a.y>b.y?child.height/2:-child.height/2)},middle=horizontal?(start.x+end.x)/2:(start.y+end.y)/2;return [{parent:parent.id,child:child.id,path:horizontal?`M ${start.x} ${start.y} C ${middle} ${start.y} ${middle} ${end.y} ${end.x} ${end.y}`:`M ${start.x} ${start.y} C ${start.x} ${middle} ${end.x} ${middle} ${end.x} ${end.y}`}];});}

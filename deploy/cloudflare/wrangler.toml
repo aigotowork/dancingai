@@ -1,0 +1,39 @@
+name = "dancingai-feedback"
+main = "worker.ts"
+compatibility_date = "2026-11-21"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+preview_urls = false
+
+[assets]
+directory = "./dist/assets"
+binding = "ASSETS"
+run_worker_first = true
+html_handling = "none"
+not_found_handling = "none"
+
+[vars]
+PUBLIC_ORIGIN = "http://127.0.0.1:8787"
+PROJECTS_CONFIG = '{"server":{"id":"dancingai-local","name":"DancingAI Feedback"},"projects":[{"id":"feedback","name":"Feedback","credentials":{"submit":"FEEDBACK_SUBMIT","manage":"FEEDBACK_MANAGE"}}]}'
+
+[[d1_databases]]
+binding = "FEEDBACK_DB"
+database_name = "dancingai-feedback"
+database_id = "00000000-0000-4000-8000-000000000001"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "FEEDBACK_BYTES"
+bucket_name = "dancingai-feedback-bytes"
+
+[[durable_objects.bindings]]
+name = "FEEDBACK_WRITES"
+class_name = "FeedbackWrites"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["FeedbackWrites"]
+
+[dev]
+ip = "127.0.0.1"
+port = 8787

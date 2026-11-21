@@ -1,0 +1,507 @@
+--- a/capabilities/inspection/protocol/src/transport/catalog.ts
++++ b/capabilities/inspection/protocol/src/transport/catalog.ts
+@@ -44,6 +44,8 @@
+   diveIntoComponent: "dive_into_component",
+   searchComponents: "search_components",
+   getComponentExploration: "get_component_exploration",
++  getCancellableComponentInventory: "get_cancellable_component_inventory",
++  cancelComponentInventory: "cancel_component_inventory",
+   getComponentAtPoint: "get_component_at_point",
+   getComponentSummary: "get_component_summary",
+   getComponentSource: "get_component_source",
+--- /dev/null
++++ b/capabilities/inspection/protocol/src/schema/inventory-cancellation.ts
+@@ -0,0 +1,19 @@
++/** Server-owned inventory reads and caller-scoped cancellation; no Runtime capability. */
++import { z } from "zod";
++import { ComponentExplorationResultSchema } from "./component.js";
++
++const requestKey = z.string().min(1).max(128).regex(/^[A-Za-z0-9][A-Za-z0-9._:-]*$/);
++const requestId = z.string().min(1).max(256)
++  .refine((value) => value.trim() === value && !value.includes("\0"));
++
++export const CancellableComponentInventoryParamsSchema = z.object({
++  requestKey,
++  technical: z.boolean().optional(),
++}).strict();
++export const CancellableComponentInventoryResultSchema = ComponentExplorationResultSchema.options[0];
++export const CancelComponentInventoryParamsSchema = z.object({ requestId, requestKey }).strict();
++export const CancelComponentInventoryResultSchema = z.object({
++  requestId,
++  requestKey,
++  status: z.enum(["requested", "not-pending"]),
++}).strict();
+--- /dev/null
++++ b/capabilities/inspection/protocol/src/component/inventory-cancellation.ts
+@@ -0,0 +1,38 @@
++/** Only an explicitly cancellable inventory may be withdrawn; never component effects. */
++import type { z } from "zod";
++import {
++  CancellableComponentInventoryParamsSchema,
++  CancelComponentInventoryParamsSchema,
++  CancelComponentInventoryResultSchema,
++} from "../schema/inventory-cancellation.js";
++import { isRpcDataValue } from "../transport/json.js";
++import {
++  type ComponentExplorationResult,
++  isComponentExplorationResult,
++} from "./exploration.js";
++
++export type CancellableComponentInventoryParams = z.infer<typeof CancellableComponentInventoryParamsSchema>;
++export type CancellableComponentInventoryResult = Extract<ComponentExplorationResult, { kind: "inventory" }>;
++export type CancelComponentInventoryParams = z.infer<typeof CancelComponentInventoryParamsSchema>;
++export type CancelComponentInventoryResult = z.infer<typeof CancelComponentInventoryResultSchema>;
++
++export function isCancellableComponentInventoryParams(value: unknown): value is CancellableComponentInventoryParams {
++  return isRpcDataValue(value) && CancellableComponentInventoryParamsSchema.safeParse(value).success;
++}
++
++export function isCancellableComponentInventoryResult(value: unknown): value is CancellableComponentInventoryResult {
++  return isRpcDataValue(value) && isComponentExplorationResult(value, { kind: "inventory" });
++}
++
++export function isCancelComponentInventoryParams(value: unknown): value is CancelComponentInventoryParams {
++  return isRpcDataValue(value) && CancelComponentInventoryParamsSchema.safeParse(value).success;
++}
++
++export function isCancelComponentInventoryResult(
++  value: unknown,
++  params: CancelComponentInventoryParams,
++): value is CancelComponentInventoryResult {
++  if (!isCancelComponentInventoryParams(params) || !isRpcDataValue(value)) return false;
++  const parsed = CancelComponentInventoryResultSchema.safeParse(value);
++  return parsed.success && parsed.data.requestId === params.requestId && parsed.data.requestKey === params.requestKey;
++}
+--- a/capabilities/inspection/protocol/src/contracts.ts
++++ b/capabilities/inspection/protocol/src/contracts.ts
+@@ -1,3 +1,15 @@
++import {
++  isCancellableComponentInventoryParams,
++  isCancellableComponentInventoryResult,
++  isCancelComponentInventoryParams,
++  isCancelComponentInventoryResult,
++} from "./component/inventory-cancellation.js";
++import {
++  CancellableComponentInventoryParamsSchema,
++  CancellableComponentInventoryResultSchema,
++  CancelComponentInventoryParamsSchema,
++  CancelComponentInventoryResultSchema,
++} from "./schema/inventory-cancellation.js";
+ /** Authoritative executable RPC surface. Wire names retain their existing catalog identities. */
+ import {z} from 'zod';
+ import type {ContractRouterClient} from '@orpc/contract';
+@@ -45,6 +57,39 @@
+ import {isSaasParams, isSaasResult} from "./service/request.js";
+ 
+ export const inspectionContract = {
++  [RPC_METHODS.getCancellableComponentInventory]: inspectionOperation({
++    params: CancellableComponentInventoryParamsSchema,
++    result: CancellableComponentInventoryResultSchema,
++    session: "required",
++    validateParams: isCancellableComponentInventoryParams,
++    correlate: (value): boolean => isCancellableComponentInventoryResult(value),
++    meta: {
++      title: "Read caller-owned cancellable inventory",
++      effect: "read",
++      idempotent: true,
++      permissions: ["runtime:inspect"],
++      cli: { inputField: "params" },
++    },
++  }),
++  [RPC_METHODS.cancelComponentInventory]: inspectionOperation({
++    params: CancelComponentInventoryParamsSchema,
++    result: CancelComponentInventoryResultSchema,
++    session: "required",
++    validateParams: isCancelComponentInventoryParams,
++    correlate: (value, params): boolean => isCancelComponentInventoryResult(value, params),
++    meta: {
++      title: "Request cancellation of own inventory",
++      effect: "read",
++      idempotent: true,
++      permissions: ["runtime:inspect"],
++      cli: { inputField: "params" },
++      projectionNotes: [{
++        direction: "output",
++        path: "status",
++        message: "requested confirms cancellation intent only, never handler settlement or rollback. not-pending reveals no other caller's work.",
++      }],
++    },
++  }),
+   [RPC_METHODS.getComponentExploration]: inspectionOperation({
+     params: ComponentExplorationParamsSchema, result: ComponentExplorationResultSchema, session: "required",
+     validateParams: isComponentExplorationParams,
+--- a/capabilities/inspection/protocol/src/index.ts
++++ b/capabilities/inspection/protocol/src/index.ts
+@@ -1,3 +1,13 @@
++export {
++  type CancellableComponentInventoryParams,
++  type CancellableComponentInventoryResult,
++  type CancelComponentInventoryParams,
++  type CancelComponentInventoryResult,
++  isCancellableComponentInventoryParams,
++  isCancellableComponentInventoryResult,
++  isCancelComponentInventoryParams,
++  isCancelComponentInventoryResult,
++} from "./component/inventory-cancellation.js";
+ export { isRunPageAuditParams, isRunPageAuditResult } from "./review/page-audit.js";
+ export type { RunPageAuditParams, RunPageAuditResult } from "./review/page-audit.js";
+ export type {
+--- a/capabilities/inspection/client-transport/src/contracts.ts
++++ b/capabilities/inspection/client-transport/src/contracts.ts
+@@ -26,7 +26,8 @@
+   | "decode"
+   | "remote-rejection"
+   | "request"
+-  | "authentication";
++  | "authentication"
++  | "cancel";
+ 
+ export interface DevtoolsTransportFailure {
+   readonly code: DevtoolsTransportErrorCode;
+@@ -53,6 +54,11 @@
+   readonly sessionId?: string;
+ }
+ 
++export interface DevtoolsRequestOptions {
++  /** Only strict component inventory supports cancellation; settlement remains remote-owned. */
++  readonly signal?: AbortSignal;
++}
++
+ export type DevtoolsTransportUnsubscribe = () => void;
+ 
+ /**
+@@ -60,10 +66,15 @@
+  * @aiUsage Guard each unknown result and its request/session correlation before consumption.
+  */
+ export interface DevtoolsTransport {
++  /** This port speaks the explicit scoped wire extension; it does not prove Server support or remote settlement. */
++  readonly inventoryCancellation?: "scoped-v1";
+   getConnectionSnapshot(): DevtoolsConnectionSnapshot;
+   connect(): Promise<void>;
+   disconnect(): Promise<void>;
+-  request<M extends RpcContractMethod>(request: DevtoolsTransportRequest<M>): Promise<unknown>;
++  request<M extends RpcContractMethod>(
++    request: DevtoolsTransportRequest<M>,
++    options?: DevtoolsRequestOptions,
++  ): Promise<unknown>;
+   subscribeConnection(
+     listener: (snapshot: DevtoolsConnectionSnapshot) => void,
+   ): DevtoolsTransportUnsubscribe;
+--- a/capabilities/inspection/client-transport/src/index.ts
++++ b/capabilities/inspection/client-transport/src/index.ts
+@@ -15,6 +15,7 @@
+   type DevtoolsTransportFailureProvenance,
+   type DevtoolsTransportFailureStage,
+   type DevtoolsTransportRequest,
++  type DevtoolsRequestOptions,
+   type DevtoolsTransportUnsubscribe,
+ } from "./contracts.js";
+ export {
+--- a/capabilities/inspection/client-transport/src/websocket.ts
++++ b/capabilities/inspection/client-transport/src/websocket.ts
+@@ -1,6 +1,7 @@
+ import {
+   AUTHENTICATION_DEADLINE_MS,
+   isJsonValue,
++  isComponentExplorationParams,
+   isSaasMethod,
+   type JsonValue,
+   parseRpcMessage,
+@@ -22,6 +23,7 @@
+   DevtoolsTransportError,
+   type DevtoolsTransportFailure,
+   type DevtoolsTransportRequest,
++  type DevtoolsRequestOptions,
+ } from "./contracts.js";
+ import { DevtoolsMessageReader } from "./message-reader.js";
+ 
+@@ -62,6 +64,7 @@
+ }
+ 
+ interface PendingRequest {
++  readonly removeAbortListener?: () => void;
+   readonly generation: number;
+   readonly method: string;
+   readonly resolve: (value: unknown) => void;
+@@ -87,6 +90,7 @@
+ }
+ 
+ class DefaultBrowserDevtoolsTransport implements BrowserDevtoolsTransport {
++  readonly inventoryCancellation = "scoped-v1" as const;
+   readonly #url: string;
+   readonly #createSocket: DevtoolsWebSocketFactory;
+   readonly #requestTimeoutMs: number;
+@@ -244,7 +248,10 @@
+     return Promise.resolve();
+   }
+ 
+-  request<M extends RpcContractMethod>(request: DevtoolsTransportRequest<M>): Promise<unknown> {
++  request<M extends RpcContractMethod>(
++    request: DevtoolsTransportRequest<M>,
++    options?: DevtoolsRequestOptions,
++  ): Promise<unknown> {
+     this.#assertActive();
+     this.#expireIfNeeded();
+     const socket = this.#socket;
+@@ -280,19 +287,69 @@
+           transportFailure("DevTools pending request limit reached", "send"),
+         ),
+       );
++    const signal = options?.signal;
++    if (
++      signal && (
++        request.method !== RPC_METHODS.getComponentExploration ||
++        !isComponentExplorationParams(request.params) || request.params.kind !== "inventory" ||
++        typeof request.sessionId !== "string" || request.sessionId.trim() !== request.sessionId ||
++        !request.sessionId || request.sessionId.length > 256 || request.sessionId.includes("\0")
++      )
++    )
++      return Promise.reject(new DevtoolsTransportError(requestValidationFailure()));
++    const cancelled = () => new DevtoolsTransportError({
++      code: "REQUEST_TIMEOUT",
++      message: "Inventory cancellation requested; remote work may still be completing",
++      provenance: "transport",
++      stage: "cancel",
++    });
++    if (signal?.aborted) return Promise.reject(cancelled());
+     const params = request.params as JsonValue | undefined;
++    let requestKey: string | undefined;
++    if (signal) {
++      try {
++        const words = globalThis.crypto.getRandomValues(new Uint32Array(4));
++        requestKey = `inventory_${Array.from(words, (word) => word.toString(16).padStart(8, "0")).join("")}`;
++      } catch {
++        return Promise.reject(new DevtoolsTransportError(
++          transportFailure("Scoped inventory identity is unavailable", "send"),
++        ));
++      }
++    }
++    const technical = signal && isComponentExplorationParams(request.params) && request.params.kind === "inventory"
++      ? request.params.technical : undefined;
+     const id = `devtools_${++this.#requestSequence}`;
+     const envelope: RpcRequest = {
+       id,
+       type: "request",
+-      method: request.method,
+-      ...(params === undefined ? {} : { params }),
++      method: requestKey === undefined ? request.method : RPC_METHODS.getCancellableComponentInventory,
++      ...(requestKey === undefined
++        ? (params === undefined ? {} : { params })
++        : { params: { requestKey, ...(technical === undefined ? {} : { technical }) } }),
+       ...(request.sessionId === undefined ||
+       request.method === RPC_METHODS.serverSetEventAssociation
+         ? {}
+         : { sessionId: request.sessionId }),
+     };
+     return new Promise<unknown>((resolve, reject) => {
++      let sent = false;
++      const abort = () => {
++        if (!this.#pending.has(id) || !this.#isCurrent(socket, generation)) return;
++        this.#rejectPending(id, cancelled());
++        if (!sent || requestKey === undefined || socket.readyState !== WEB_SOCKET_OPEN) return;
++        // This is a caller-owned Server command, never a forged Runtime control event.
++        try {
++          socket.send(JSON.stringify({
++            id: `devtools_${++this.#requestSequence}`,
++            type: "request",
++            method: RPC_METHODS.cancelComponentInventory,
++            sessionId: envelope.sessionId,
++            params: { requestId: id, requestKey },
++          }));
++        } catch {
++          // Local cancellation is not a delivery or remote-settlement guarantee.
++        }
++      };
+       const timer = setTimeout(() => {
+         this.#rejectPending(
+           id,
+@@ -305,13 +362,20 @@
+         );
+       }, this.#requestTimeoutMs);
+       this.#pending.set(id, {
++        ...(signal ? { removeAbortListener: () => signal.removeEventListener("abort", abort) } : {}),
+         generation,
+         method: request.method,
+         resolve,
+         reject,
+         timer,
+       });
++      signal?.addEventListener("abort", abort, { once: true });
++      if (signal?.aborted) {
++        abort();
++        return;
++      }
+       try {
++        sent = true;
+         socket.send(JSON.stringify(envelope));
+       } catch {
+         this.#failCurrent(
+@@ -420,6 +484,7 @@
+       if (!waiting || waiting.generation !== generation) return;
+       this.#pending.delete(message.id);
+       clearTimeout(waiting.timer);
++      waiting.removeAbortListener?.();
+       if (message.ok) waiting.resolve(message.result);
+       else
+         waiting.reject(
+@@ -560,6 +625,7 @@
+     if (!waiting) return;
+     this.#pending.delete(id);
+     clearTimeout(waiting.timer);
++    waiting.removeAbortListener?.();
+     waiting.reject(error);
+   }
+ 
+--- a/capabilities/inspection/server/src/transport/connection-authority.ts
++++ b/capabilities/inspection/server/src/transport/connection-authority.ts
+@@ -431,6 +431,8 @@
+   RPC_METHODS.searchComponents,
+   RPC_METHODS.getComponentAtPoint,
+   RPC_METHODS.getComponentExploration,
++  RPC_METHODS.getCancellableComponentInventory,
++  RPC_METHODS.cancelComponentInventory,
+   RPC_METHODS.getComponentSummary,
+   RPC_METHODS.getComponentSource,
+   RPC_METHODS.getComponentState,
+--- a/capabilities/inspection/server/src/runtime/relay.ts
++++ b/capabilities/inspection/server/src/runtime/relay.ts
+@@ -5,6 +5,9 @@
+   isRuntimePresence,
+   isComponentSelectedEvent,
+   isJsonValue,
++  isCancellableComponentInventoryParams,
++  isCancellableComponentInventoryResult,
++  isCancelComponentInventoryParams,
+   isRuntimeRegistration,
+   isSetEventAssociationResult,
+   MAX_RPC_REQUEST_TIMEOUT_MS,
+@@ -70,6 +73,7 @@
+ }
+ 
+ interface PendingForward {
++  readonly inventoryRequestKey?: string;
+   readonly client?: WebSocket;
+   readonly owner?: WebSocket;
+   readonly request: RpcRequest;
+@@ -324,6 +328,41 @@
+       }
+       if (options.authorization && request.sessionId)
+         await options.authorization.target(socket, request.sessionId, request.method);
++      if (request.method === RPC_METHODS.getCancellableComponentInventory) {
++        if (!isInventorySession(request.sessionId) || !isCancellableComponentInventoryParams(request.params)) {
++          send(socket, rpcFailure(request.id, "INVALID_PARAMS", "Invalid cancellable inventory"));
++          return;
++        }
++        const { requestKey, technical } = request.params;
++        forwardClientRequest(socket, {
++          ...request,
++          method: RPC_METHODS.getComponentExploration,
++          params: { kind: "inventory", ...(technical === undefined ? {} : { technical }) },
++        }, requestKey);
++        return;
++      }
++      if (request.method === RPC_METHODS.cancelComponentInventory) {
++        if (!isInventorySession(request.sessionId) || !isCancelComponentInventoryParams(request.params)) {
++          send(socket, rpcFailure(request.id, "INVALID_PARAMS", "Invalid inventory cancellation"));
++          return;
++        }
++        const params = request.params;
++        const match = [...pending].find(([, item]) =>
++          item.client === socket && item.sessionId === request.sessionId &&
++          item.request.id === params.requestId && item.inventoryRequestKey === params.requestKey,
++        );
++        if (match) {
++          completePendingWithError(match[0], {
++            code: "REQUEST_TIMEOUT",
++            message: "Inventory cancellation requested",
++            data: { reason: "cancelled", execution: "unknown" },
++          });
++        }
++        send(socket, rpcSuccess(request.id, {
++          ...params, status: match ? "requested" : "not-pending",
++        }), request.sessionId);
++        return;
++      }
+       if (options.issues.handles(request.method)) {
+         const runtime: RuntimeCallPort = {
+           async callRuntime<T>(sessionId: string, method: string, params?: unknown): Promise<T> {
+@@ -395,7 +434,11 @@
+     send(client, rpcSuccess(request.id, result), connection.session.id);
+   }
+ 
+-  function forwardClientRequest(client: WebSocket, request: RpcRequest): void {
++  function forwardClientRequest(
++    client: WebSocket,
++    request: RpcRequest,
++    inventoryRequestKey?: string,
++  ): void {
+     if (!request.sessionId) {
+       send(client, rpcFailure(request.id, "INVALID_PARAMS", "sessionId is required"));
+       return;
+@@ -449,7 +492,10 @@
+       send(client, rpcFailure(request.id, "SESSION_NOT_FOUND", `Session not found: ${sessionId}`));
+       return;
+     }
+-    createForward(client, reviewValidation.request, connection.socket, sessionId);
++    createForward(
++      client, reviewValidation.request, connection.socket, sessionId,
++      undefined, undefined, client, inventoryRequestKey,
++    );
+   }
+ 
+   function createForward(
+@@ -460,6 +506,7 @@
+     resolve?: (value: unknown) => void,
+     reject?: (error: Error) => void,
+     owner = client,
++    inventoryRequestKey?: string,
+   ): void {
+     const failAdmission = (error: RpcError) => {
+       reject?.(new DebugServerRpcError(error));
+@@ -473,6 +520,14 @@
+       });
+       return;
+     }
++    if (
++      inventoryRequestKey !== undefined && [...pending.values()].some((item) =>
++        item.client === client && (item.request.id === request.id || item.inventoryRequestKey === inventoryRequestKey),
++      )
++    ) {
++      failAdmission({ code: "INVALID_PARAMS", message: "Inventory request is already pending" });
++      return;
++    }
+     const budget = serverBudget(request.budget);
+     if (budget.timeoutMs <= 0 || budget.expiresAt <= Date.now()) {
+       failAdmission({
+@@ -497,6 +552,7 @@
+       });
+     }, budget.timeoutMs);
+     pending.set(forwardId, {
++      ...(inventoryRequestKey === undefined ? {} : { inventoryRequestKey }),
+       ...(client === undefined ? {} : { client }),
+       ...(owner === undefined ? {} : { owner }),
+       request,
+@@ -539,6 +595,10 @@
+     clearTimeout(item.timer);
+ 
+     if (response.ok) {
++      if (item.inventoryRequestKey !== undefined && !isCancellableComponentInventoryResult(response.result)) {
++        if (item.client) send(item.client, rpcFailure(item.request.id, "INTERNAL_ERROR", "Invalid inventory result"), item.sessionId);
++        return;
++      }
+       const projectId = options.sessions.getProjectId(item.sessionId);
+       const reviewError =
+         projectId === undefined
+@@ -721,6 +781,12 @@
+   }
+ }
+ 
++/** Match the native required-session input contract before any new inventory forwarding. */
++function isInventorySession(value: unknown): value is string {
++  return typeof value === "string" && value.length > 0 && value.length <= 256 &&
++    value.trim() === value && !value.includes("\0");
++}
++
+ function sendRaw(socket: WebSocket, message: unknown): boolean {
+   if (socket.readyState !== WebSocket.OPEN) return false;
+   try {

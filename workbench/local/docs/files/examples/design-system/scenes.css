@@ -1,0 +1,13 @@
+.gw-scene-viewport { height: 100dvh; min-height: 32rem; }
+.gw-root .gw-scene-nav-label { color: var(--gw-muted); font-size: 12px; padding: 0 10px 10px; }
+.gw-root .gw-scene-current { color: var(--gw-selected-text); background: var(--gw-selected); border-inline-start: 3px solid var(--gw-accent); border-radius: 4px; font-weight: 600; padding: 9px 10px; font-size: 13px; }
+.gw-root .gw-scene-nav-foot { color: var(--gw-muted); font-size: 12px; margin-top: auto; padding: 16px 10px; }
+.gw-root .gw-scene-steps { display: flex; flex-wrap: wrap; gap: 4px; }
+.gw-root .gw-scene-step-number { color: var(--gw-muted); font: 12px var(--gw-mono); }
+.gw-root .gw-scene-input { margin-block: 14px; }
+.gw-root .gw-scene-image { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 32px 12px; margin-block-start: 16px; background: var(--gw-canvas); border: 1px solid var(--gw-border); color: var(--gw-muted); font-size: 13px; }
+.gw-root .gw-scene-image strong { font-size: 32px; color: var(--gw-text); }
+@media (max-width: 63.999rem) {
+  .gw-root .gw-scene-nav-label { padding: 9px; }
+  .gw-root .gw-scene-nav-foot { display: none; }
+}

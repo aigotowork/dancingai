@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "system": "product",
+  "id": "product/workspace",
+  "kind": "board",
+  "title": "代表性反馈工作区",
+  "summary": "消费 @dancingai/ui 同一正式实现，业务数据与效果由应用提供。",
+  "maturity": "stable",
+  "source": [
+    "./product.web.ts"
+  ],
+  "design": "./workspace.design.md",
+  "useWhen": [
+    "组合紧凑任务工作区与局部披露"
+  ],
+  "avoidWhen": [
+    "不要把场景夹具或状态颜色当作业务权限与持久化结果"
+  ],
+  "dependencies": [
+    "product/layout",
+    "product/controls"
+  ],
+  "events": [
+    {
+      "name": "select",
+      "description": "选择一个展示主体"
+    },
+    {
+      "name": "draft",
+      "description": "受控草稿变更，仅记录主体和长度"
+    },
+    {
+      "name": "disclose",
+      "description": "请求打开/关闭本地证据"
+    },
+    {
+      "name": "relation-intent",
+      "description": "显式关系导航意图"
+    },
+    {
+      "name": "navigate-intent",
+      "description": "九入口导航意图，场景不调用业务路由"
+    },
+    {
+      "name": "action-intent",
+      "description": "业务动作意图，不伪造效果"
+    },
+    {
+      "name": "submit-intent",
+      "description": "一次被接受的本地提交意图，不自动清空草稿"
+    },
+    {
+      "name": "receipt-intent",
+      "description": "请求查询原回执，不重新写入"
+    },
+    {
+      "name": "reset",
+      "description": "显式重置本地夹具"
+    }
+  ],
+  "states": [
+    {
+      "id": "editing",
+      "title": "可编辑草稿",
+      "description": "可编辑草稿",
+      "scene": "feedback"
+    },
+    {
+      "id": "reading",
+      "title": "本地证据披露",
+      "description": "本地证据披露",
+      "scene": "feedback"
+    },
+    {
+      "id": "uncertain",
+      "title": "未知冻结原输入",
+      "description": "未知冻结原输入",
+      "scene": "feedback"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "evidence-return",
+      "title": "阅读证据并返回草稿",
+      "trigger": "打开现场材料 → Escape/关闭",
+      "from": "editing",
+      "to": "editing",
+      "events": [
+        "disclose"
+      ],
+      "scene": "feedback",
+      "result": "同一主体和草稿仍挂载，关闭回到触发器",
+      "interruption": "窄屏为native modal；宽屏单一inline reader"
+    },
+    {
+      "id": "submit",
+      "title": "接受提交意图",
+      "trigger": "填写草稿 → 发送回复",
+      "from": "editing",
+      "to": "editing",
+      "events": [
+        "submit-intent"
+      ],
+      "scene": "feedback",
+      "result": "场景记录本地意图，无业务成功或自动清空",
+      "interruption": "进行中/只读/未知禁止提交；未知仅查询原回执"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "feedback",
+      "title": "完整反馈工作区",
+      "description": "展示夹具：队列、正文、固定草稿与单一证据reader；没有业务服务调用。",
+      "kind": "interaction",
+      "controls": [
+        {
+          "id": "phase",
+          "label": "调用结果展示",
+          "type": "select",
+          "default": "idle",
+          "options": [
+            {
+              "value": "idle",
+              "label": "可编辑"
+            },
+            {
+              "value": "readonly",
+              "label": "只读"
+            },
+            {
+              "value": "pending",
+              "label": "进行中"
+            },
+            {
+              "value": "error",
+              "label": "失败"
+            },
+            {
+              "value": "partial",
+              "label": "部分"
+            },
+            {
+              "value": "unknown",
+              "label": "未知"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "subject",
+          "title": "主体与固定编辑区",
+          "resource": "product/layout",
+          "controls": []
+        }
+      ]
+    },
+    {
+      "id": "feedback-flow",
+      "title": "实际Feedback → Context完整流程",
+      "description": "嵌入6212正式全工作台及同源typed Mock；保会话/评论/草稿和材料往返，独立于旧primitive演示。",
+      "kind": "interaction",
+      "controls": [
+        {
+          "id": "scenario",
+          "label": "受控native场景",
+          "type": "select",
+          "default": "default",
+          "options": [
+            {
+              "value": "default",
+              "label": "可编辑"
+            },
+            {
+              "value": "readonly",
+              "label": "只读"
+            },
+            {
+              "value": "missing",
+              "label": "缺项"
+            },
+            {
+              "value": "unknown",
+              "label": "未知结果"
+            },
+            {
+              "value": "partial",
+              "label": "逐项部分效果"
+            },
+            {
+              "value": "refused",
+              "label": "明确拒绝"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "usage": {
+    "entry": "./product.web.ts",
+    "symbols": [
+      "WorkbenchShell",
+      "WorkspaceLayout",
+      "SubjectLayout",
+      "ReplyComposer"
+    ]
+  }
+}

@@ -1,0 +1,185 @@
+"schemaVersion": 1
+"items":
+  - "key": "[\"original-project\",\"original-user\",\"initializeProject\",\"a7a2cac2-cf0f-4296-b0bb-82dcbf06ad9f\"]"
+    "value":
+      "signature": "{\"project\":{\"createdAt\":\"2026-10-10T17:44:55.218Z\",\"createdBy\":{\"actorId\":\"original-user\",\"displayName\":\"Original user\",\"kind\":\"user\"},\"members\":[{\"actor\":{\"actorId\":\"original-user\",\"displayName\":\"Original user\",\"kind\":\"user\"},\"role\":\"owner\"}],\"name\":\"Original\",\"projectId\":\"original-project\",\"resourceIds\":[],\"sourceIds\":[\"original-browser\"]},\"review\":{\"annotationIds\":[],\"createdAt\":\"2026-10-10T17:44:55.218Z\",\"createdBy\":{\"actorId\":\"original-user\",\"displayName\":\"Original user\",\"kind\":\"user\"},\"projectId\":\"original-project\",\"reviewId\":\"original-review\",\"status\":\"draft\",\"title\":\"Original\",\"version\":1},\"source\":{\"createdAt\":\"2026-10-10T17:44:55.218Z\",\"externalIdentity\":\"original-browser\",\"label\":\"Browser\",\"profile\":{\"canCaptureFullRevision\":false,\"canResolve\":true,\"evidenceKinds\":[\"inline-text\"],\"selectorTypes\":[\"dom\",\"text-quote\",\"rect\",\"custom\"],\"sourceType\":\"browser\",\"targetKinds\":[\"text\",\"element\"],\"version\":\"1\"},\"projectId\":\"original-project\",\"sourceId\":\"original-browser\",\"sourceType\":\"browser\",\"sourceVersion\":\"0.0.0\",\"status\":\"active\"}}"
+      "value":
+        "project":
+          "projectId": "original-project"
+          "name": "Original"
+          "members":
+            - "actor":
+                "actorId": "original-user"
+                "kind": "user"
+                "displayName": "Original user"
+              "role": "owner"
+          "sourceIds":
+            - "original-browser"
+          "resourceIds": []
+          "createdBy":
+            "actorId": "original-user"
+            "kind": "user"
+            "displayName": "Original user"
+          "createdAt": "2026-10-10T17:44:55.218Z"
+        "source":
+          "sourceId": "original-browser"
+          "projectId": "original-project"
+          "sourceType": "browser"
+          "sourceVersion": "0.0.0"
+          "externalIdentity": "original-browser"
+          "label": "Browser"
+          "profile":
+            "sourceType": "browser"
+            "version": "1"
+            "targetKinds":
+              - "text"
+              - "element"
+            "selectorTypes":
+              - "dom"
+              - "text-quote"
+              - "rect"
+              - "custom"
+            "evidenceKinds":
+              - "inline-text"
+            "canResolve": true
+            "canCaptureFullRevision": false
+          "status": "active"
+          "createdAt": "2026-10-10T17:44:55.218Z"
+        "review":
+          "reviewId": "original-review"
+          "projectId": "original-project"
+          "title": "Original"
+          "status": "draft"
+          "annotationIds": []
+          "createdAt": "2026-10-10T17:44:55.218Z"
+          "createdBy":
+            "actorId": "original-user"
+            "kind": "user"
+            "displayName": "Original user"
+          "version": 1
+      "retainUntil": "2026-10-10T17:46:55.241Z"
+  - "key": "[\"original-project\",\"original-user\",\"submitCapture\",\"d425fff4-9be4-4d9b-8ddf-327cad01ff97\"]"
+    "value":
+      "signature": "{\"acceptedGaps\":[{\"canContinue\":true,\"code\":\"full-revision-unavailable\",\"description\":\"Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.\",\"severity\":\"warning\"},{\"canContinue\":true,\"code\":\"selector-missing\",\"description\":\"Optional Web SDK identity unavailable (missing-sdk); ordinary Browser facts are preserved.\",\"severity\":\"info\"}],\"acceptedMissingEvidenceKeys\":[],\"body\":{\"text\":\"旧反馈原正文\"},\"graph\":{\"captureId\":\"29b642b0-9717-4f71-a0c2-2570d2747ddc\",\"evidence\":[{\"capturedAt\":\"2026-10-10T17:44:54.947Z\",\"completeness\":\"bounded\",\"content\":{\"kind\":\"inline-text\",\"text\":\"原页面需要保留的原文字。\"},\"evidenceKey\":\"selected-text\",\"mediaType\":\"text/plain;charset=utf-8\",\"redactions\":[],\"revisionKey\":\"page\",\"role\":\"primary\",\"state\":\"inline\"}],\"gaps\":[{\"canContinue\":true,\"code\":\"full-revision-unavailable\",\"description\":\"Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.\",\"severity\":\"warning\"},{\"canContinue\":true,\"code\":\"selector-missing\",\"description\":\"Optional Web SDK identity unavailable (missing-sdk); ordinary Browser facts are preserved.\",\"severity\":\"info\"}],\"resourceHint\":{\"addresses\":[{\"kind\":\"url\",\"redactions\":[],\"value\":\"http://127.0.0.1:54479/original\"}],\"kind\":\"web-page\",\"label\":\"Original recovery fixture\",\"sourceId\":\"original-browser\"},\"revisions\":[{\"availability\":\"partial\",\"capturedAt\":\"2026-10-10T17:44:54.947Z\",\"gaps\":[{\"canContinue\":true,\"code\":\"full-revision-unavailable\",\"description\":\"Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.\",\"severity\":\"warning\"}],\"identity\":{\"kind\":\"web\",\"loadedAt\":\"2026-10-10T17:44:54.896Z\",\"title\":\"Original recovery fixture\",\"url\":\"http://127.0.0.1:54479/original\",\"viewport\":{\"devicePixelRatio\":1,\"height\":720,\"scrollX\":0,\"scrollY\":0,\"width\":1280}},\"revisionKey\":\"page\"}],\"source\":{\"capabilities\":[\"text\",\"element\",\"dom\",\"text-quote\",\"rect\",\"inline-text\"],\"sourceId\":\"original-browser\",\"sourceType\":\"browser\",\"sourceVersion\":\"0.0.0\"},\"target\":{\"kind\":\"element\",\"revisionKey\":\"page\",\"selectors\":[{\"css\":\"html:nth-of-type(1) > body:nth-of-type(1)\",\"type\":\"dom\"},{\"exact\":\"原页面需要保留的原文字。\",\"type\":\"text-quote\"},{\"coordinate\":\"viewport-css-px\",\"height\":696,\"type\":\"rect\",\"width\":1264,\"x\":8,\"y\":8}],\"sourceCapabilities\":[\"text\",\"element\",\"dom\",\"text-quote\",\"rect\",\"inline-text\"]}},\"resourceChoice\":{\"kind\":\"create-new\"}}"
+      "value":
+        "disposition": "created"
+        "capture":
+          "resource":
+            "projectId": "original-project"
+            "resourceId": "bb74c94e-cd06-4728-8067-759ebedd196c"
+            "kind": "web-page"
+            "canonicalKey": "ac6ff5af-673e-4d04-a786-de4d081b0776"
+            "label": "Original recovery fixture"
+            "aliases": []
+            "createdAt": "2026-10-10T17:44:55.474Z"
+          "revisions":
+            - "capturedAt": "2026-10-10T17:44:54.947Z"
+              "availability": "partial"
+              "gaps":
+                - "code": "full-revision-unavailable"
+                  "severity": "warning"
+                  "canContinue": true
+                  "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired."
+              "revisionId": "def8ef96-a5f1-418f-93d9-53d574ffcb46"
+              "resourceId": "bb74c94e-cd06-4728-8067-759ebedd196c"
+              "sourceId": "original-browser"
+              "identity":
+                "kind": "web"
+                "url": "http://127.0.0.1:54479/original"
+                "title": "Original recovery fixture"
+                "loadedAt": "2026-10-10T17:44:54.896Z"
+                "viewport":
+                  "width": 1280
+                  "height": 720
+                  "devicePixelRatio": 1
+                  "scrollX": 0
+                  "scrollY": 0
+          "draft":
+            "draftId": "abe7ec18-9906-43ba-8d7c-6b535ed6bec2"
+            "annotation":
+              "annotationId": "c1da73b7-40ab-4d5f-859e-21467d99a257"
+              "projectId": "original-project"
+              "target":
+                "kind": "element"
+                "selectors":
+                  - "type": "dom"
+                    "css": "html:nth-of-type(1) > body:nth-of-type(1)"
+                  - "type": "text-quote"
+                    "exact": "原页面需要保留的原文字。"
+                  - "type": "rect"
+                    "x": 8
+                    "y": 8
+                    "width": 1264
+                    "height": 696
+                    "coordinate": "viewport-css-px"
+                "sourceCapabilities":
+                  - "text"
+                  - "element"
+                  - "dom"
+                  - "text-quote"
+                  - "rect"
+                  - "inline-text"
+                "targetId": "6ddf57ba-2313-4656-964b-1c021fc6b473"
+                "resourceId": "bb74c94e-cd06-4728-8067-759ebedd196c"
+                "revisionId": "def8ef96-a5f1-418f-93d9-53d574ffcb46"
+              "body":
+                "text": "旧反馈原正文"
+                "bodyVersionId": "603a577f-984d-4f55-8b5f-188f60fff0fa"
+                "createdAt": "2026-10-10T17:44:55.474Z"
+                "createdBy":
+                  "actorId": "original-user"
+                  "kind": "user"
+                  "displayName": "Original user"
+              "evidenceIds":
+                - "6027fd86-d826-4dbf-a964-59c164274695"
+              "threadId": "db0d6b05-71ad-4005-87c0-52d88b4633f8"
+              "labels": []
+              "workflow": "draft"
+              "locationStatus": "partial"
+              "createdBy":
+                "actorId": "original-user"
+                "kind": "user"
+                "displayName": "Original user"
+              "createdAt": "2026-10-10T17:44:55.474Z"
+              "version": 1
+            "evidence":
+              - "evidenceId": "6027fd86-d826-4dbf-a964-59c164274695"
+                "revisionId": "def8ef96-a5f1-418f-93d9-53d574ffcb46"
+                "role": "primary"
+                "mediaType": "text/plain;charset=utf-8"
+                "capturedAt": "2026-10-10T17:44:54.947Z"
+                "redactions": []
+                "completeness": "bounded"
+                "content":
+                  "kind": "inline-text"
+                  "text": "原页面需要保留的原文字。"
+                "digest": "sha256:0f752c5886d686c87ffb7429be7582025dda1ab9ff88e78f23dabbbd83a37bef"
+            "gaps":
+              - "code": "full-revision-unavailable"
+                "severity": "warning"
+                "canContinue": true
+                "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired."
+              - "code": "selector-missing"
+                "severity": "info"
+                "canContinue": true
+                "description": "Optional Web SDK identity unavailable (missing-sdk); ordinary Browser facts are preserved."
+            "warnings": []
+            "clientMutationId": "d425fff4-9be4-4d9b-8ddf-327cad01ff97"
+          "revisionBindings":
+            - "revisionKey": "page"
+              "revisionId": "def8ef96-a5f1-418f-93d9-53d574ffcb46"
+          "evidenceBindings":
+            - "evidenceKey": "selected-text"
+              "ref":
+                "evidenceId": "6027fd86-d826-4dbf-a964-59c164274695"
+                "revisionId": "def8ef96-a5f1-418f-93d9-53d574ffcb46"
+        "gaps":
+          - "code": "full-revision-unavailable"
+            "severity": "warning"
+            "canContinue": true
+            "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired."
+          - "code": "selector-missing"
+            "severity": "info"
+            "canContinue": true
+            "description": "Optional Web SDK identity unavailable (missing-sdk); ordinary Browser facts are preserved."
+      "retainUntil": "2026-10-10T17:46:55.511Z"

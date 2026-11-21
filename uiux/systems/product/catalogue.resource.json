@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "system": "product",
+  "id": "product/catalogue",
+  "kind": "layout",
+  "title": "目录、阅读器与能力事实",
+  "summary": "非反馈组合：实际公共目录行、六侧面Tabs、代码/媒体、显式正文和方法表承载。",
+  "maturity": "stable",
+  "source": ["./product.web.ts", "./catalogue.scenes.tsx"],
+  "design": "./catalogue.design.md",
+  "useWhen": ["目录选择和局部阅读需要共存", "事实/关系/方法需要同屏区分"],
+  "avoidWhen": ["不以场景夹具证明真实权限或九页接受"],
+  "dependencies": ["product/theme", "product/controls", "product/layout"],
+  "events": [
+    {"name":"select","description":"本地选择材料夹具"},
+    {"name":"directory","description":"返回目录并恢复所选项焦点"},
+    {"name":"lane","description":"受控阅读侧面变化"},
+    {"name":"return-intent","description":"返回关联反馈的意图，无领域导航"},
+    {"name":"navigate-intent","description":"工作区导航意图，无远端操作"},
+    {"name":"receipt-intent","description":"查询原回执意图，无模拟结果"},
+    {"name":"fixture-reset","description":"显式重建Context同源Mock观察，generation递增"}
+  ],
+  "states": [
+    {"id":"available","title":"部分可用","description":"视觉/状态/摘要夹具","scene":"materials"},
+    {"id":"missing","title":"侧面缺失","description":"保留侧面入口并显示缺失","scene":"materials"},
+    {"id":"native-visual","title":"实际Context图像","description":"真实ContextBrowser读取native-v2八条同源Mock","scene":"context-actual"},
+    {"id":"native-summary","title":"实际Context摘要","description":"原身份、native摘要与侧面读取","scene":"context-summary"},
+    {"id":"native-unavailable","title":"DOM源码缺项","description":"DOM记录没有可信source/state，native unavailable保持缺失","scene":"context-missing"}
+  ],
+  "interactions": [],
+  "scenes": [
+    {"id":"materials","title":"材料目录与六侧面阅读","description":"选择、目录返回、缺失侧面和连续节点。内容均为显式夹具。","kind":"interaction"},
+    {"id":"capabilities","title":"职责、关系、方法与独立身份","description":"显式PanelBody、贴边表格/集合行与事实组合，不授予能力。","kind":"overview"},
+    {"id":"context-actual","title":"实际Context · 同源图像与目录","description":"消费正式ContextBrowser、ContextReading和native-v2 Mock；选择/搜索/六侧面/窄屏返回可操作。","kind":"interaction"},
+    {"id":"context-summary","title":"实际Context · 原身份与摘要","description":"同一实际组件和Mock的确定摘要状态，非第二实现。","kind":"state"},
+    {"id":"context-missing","title":"实际Context · DOM源码未提供","description":"元素记录原生缺项；其他侧面可继续阅读，不编造源码或组件状态。","kind":"state"}
+  ],
+  "usage": {"entry":"./product.web.ts","symbols":["ListDetail","Panel","PanelBody","PanelGrid","CollectionRow","ReaderSurface","CodeBlock","MediaFrame","ObjectHeader","Tabs","TabsList","TabsTrigger","TabsContent"]}
+}

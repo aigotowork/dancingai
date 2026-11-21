@@ -1,0 +1,1100 @@
+{
+  "status": "pass",
+  "node": "v24.21.0",
+  "chrome": "154.0.8037.58",
+  "extensionId": "imcmlalmkdmcihmoiinkjfpdfdgckggo",
+  "candidate": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/apps/browser/dist-local-project",
+  "hashes": {
+    "assets/sidepanel-t3IVXFfP.css": "a62e1d90fb4dadde3389baf021d17e6caa2d6654fbb3854eb326671a2a7e4739",
+    "chunks/contracts-DUEJednw.js": "ce7c48a771e7c4e7e11aa5b58d96ade2a54c308c198abb5f8b9a2ea67dde02ed",
+    "chunks/inspection-BCLYl4PG.js": "457e5ef748a96ba911a0fed0439891d6944c5a5b9895318700eaacbb3151e444",
+    "chunks/projections-Cgdxk7-n.js": "a104c428b43298c6b5d3b1bec10452ab03830151f1bc1c77feb73cace8ce5508",
+    "content.js": "157298080de1d62e52d20cf16ee4c64919d92d7a771fb5191b8f92f6a8c85c54",
+    "feedback-capture.js": "f7da8c1eeaec10e042229cef846c7c57345b32a8dcd4a68e8d069bec28af61f0",
+    "manifest.json": "86cc487d4b0f7a0036171b0dad54ec3c8619cb2a80bf873c86112416f8800925",
+    "service-worker.js": "3ce93f54c9126e266e2033e2b2ec1e3d37c68f330183591b4b2306fcf3c6609e",
+    "sidepanel/index.html": "be62bdb5e0a6bd765e8b420586016608ce554e12dedc970897dd7ae26f402fbe",
+    "sidepanel.js": "849b317379f8dcf92bb044ba16e6f990a67d0dcc3aa293ed3dd1cfc28bebd9c0"
+  },
+  "alpha": {
+    "workerInstanceId": "a5a03806-6d9a-498b-8a12-f202dfd27303",
+    "revision": 8,
+    "preferences": {
+      "version": 1,
+      "origin": "http://127.0.0.1:62238",
+      "projectId": "c440442f-5697-4272-aed5-eb20f0c6a3d3",
+      "reconnect": true
+    },
+    "status": "ready",
+    "directory": {
+      "schemaVersion": "harness.projects/1",
+      "profile": "loopback-multi-project",
+      "instanceId": "f40bdab6-3f56-42c2-acf5-47df806a0c09",
+      "projects": [
+        {
+          "projectId": "c440442f-5697-4272-aed5-eb20f0c6a3d3",
+          "name": "Alpha",
+          "status": "ready",
+          "instanceId": "2221c470-c9dd-4cf9-88c1-f5e1f8a96b5a",
+          "httpPath": "/projects/c440442f-5697-4272-aed5-eb20f0c6a3d3/2221c470-c9dd-4cf9-88c1-f5e1f8a96b5a",
+          "runtimePath": "/projects/c440442f-5697-4272-aed5-eb20f0c6a3d3/2221c470-c9dd-4cf9-88c1-f5e1f8a96b5a/runtime",
+          "clientPath": "/projects/c440442f-5697-4272-aed5-eb20f0c6a3d3/2221c470-c9dd-4cf9-88c1-f5e1f8a96b5a/client",
+          "session": {
+            "schemaVersion": "harness.api/1",
+            "profile": "loopback-single-project",
+            "projectId": "c440442f-5697-4272-aed5-eb20f0c6a3d3",
+            "instanceId": "2221c470-c9dd-4cf9-88c1-f5e1f8a96b5a",
+            "feedback": {
+              "sessionPath": "/workbench/session"
+            },
+            "inspection": {
+              "sessionsPath": "/api/v1/inspection/sessions",
+              "runtimePath": "/runtime",
+              "clientPath": "/client"
+            },
+            "pageReview": {
+              "sessionPath": "/api/v1/page-review/session"
+            }
+          },
+          "sessions": [
+            {
+              "id": "session_dea9eaef85c94406a60e40dedf0efbc0",
+              "projectId": "c440442f-5697-4272-aed5-eb20f0c6a3d3",
+              "appName": "Alpha",
+              "connectedAt": 1790684137352,
+              "route": "/",
+              "url": "http://127.0.0.1:62239/"
+            }
+          ],
+          "pages": [
+            {
+              "session": {
+                "id": "session_dea9eaef85c94406a60e40dedf0efbc0",
+                "projectId": "c440442f-5697-4272-aed5-eb20f0c6a3d3",
+                "appName": "Alpha",
+                "connectedAt": 1790684137352,
+                "route": "/",
+                "url": "http://127.0.0.1:62239/"
+              },
+              "presence": {
+                "route": "/",
+                "url": "http://127.0.0.1:62239/",
+                "title": "Browser Inspection fixture",
+                "capabilities": [
+                  "runtime-info",
+                  "component-index",
+                  "adapters",
+                  "component-operations",
+                  "detect_review_anomalies",
+                  "get_audit_run",
+                  "get_review_context",
+                  "hook-state",
+                  "interaction-control",
+                  "overlay-inspect",
+                  "promote_issue",
+                  "prove_runtime_document",
+                  "review-issue-capture-plan",
+                  "review-issues",
+                  "run_component_audit",
+                  "style-attribution",
+                  "timeline",
+                  "visual-anomalies",
+                  "visual-comparison",
+                  "visual-context"
+                ],
+                "componentReadiness": "ready"
+              }
+            }
+          ]
+        },
+        {
+          "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+          "name": "Beta",
+          "status": "ready",
+          "instanceId": "188643e5-2ad2-44af-9e07-96513f90ea66",
+          "httpPath": "/projects/4f77998d-da2c-4cfa-ac33-3dca2e295aeb/188643e5-2ad2-44af-9e07-96513f90ea66",
+          "runtimePath": "/projects/4f77998d-da2c-4cfa-ac33-3dca2e295aeb/188643e5-2ad2-44af-9e07-96513f90ea66/runtime",
+          "clientPath": "/projects/4f77998d-da2c-4cfa-ac33-3dca2e295aeb/188643e5-2ad2-44af-9e07-96513f90ea66/client",
+          "session": {
+            "schemaVersion": "harness.api/1",
+            "profile": "loopback-single-project",
+            "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+            "instanceId": "188643e5-2ad2-44af-9e07-96513f90ea66",
+            "feedback": {
+              "sessionPath": "/workbench/session"
+            },
+            "inspection": {
+              "sessionsPath": "/api/v1/inspection/sessions",
+              "runtimePath": "/runtime",
+              "clientPath": "/client"
+            },
+            "pageReview": {
+              "sessionPath": "/api/v1/page-review/session"
+            }
+          },
+          "sessions": [
+            {
+              "id": "session_47038231c10d4ebeb8caf56ad352a504",
+              "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+              "appName": "Beta",
+              "connectedAt": 1790684137648,
+              "route": "/",
+              "url": "http://127.0.0.1:62241/"
+            }
+          ],
+          "pages": [
+            {
+              "session": {
+                "id": "session_47038231c10d4ebeb8caf56ad352a504",
+                "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+                "appName": "Beta",
+                "connectedAt": 1790684137648,
+                "route": "/",
+                "url": "http://127.0.0.1:62241/"
+              },
+              "presence": {
+                "route": "/",
+                "url": "http://127.0.0.1:62241/",
+                "title": "Browser Inspection fixture",
+                "capabilities": [
+                  "runtime-info",
+                  "component-index",
+                  "adapters",
+                  "component-operations",
+                  "detect_review_anomalies",
+                  "get_audit_run",
+                  "get_review_context",
+                  "hook-state",
+                  "interaction-control",
+                  "overlay-inspect",
+                  "promote_issue",
+                  "prove_runtime_document",
+                  "review-issue-capture-plan",
+                  "review-issues",
+                  "run_component_audit",
+                  "style-attribution",
+                  "timeline",
+                  "visual-anomalies",
+                  "visual-comparison",
+                  "visual-context"
+                ],
+                "componentReadiness": "ready"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "project": {
+      "projectId": "c440442f-5697-4272-aed5-eb20f0c6a3d3",
+      "name": "Alpha",
+      "status": "ready",
+      "instanceId": "2221c470-c9dd-4cf9-88c1-f5e1f8a96b5a",
+      "httpPath": "/projects/c440442f-5697-4272-aed5-eb20f0c6a3d3/2221c470-c9dd-4cf9-88c1-f5e1f8a96b5a",
+      "runtimePath": "/projects/c440442f-5697-4272-aed5-eb20f0c6a3d3/2221c470-c9dd-4cf9-88c1-f5e1f8a96b5a/runtime",
+      "clientPath": "/projects/c440442f-5697-4272-aed5-eb20f0c6a3d3/2221c470-c9dd-4cf9-88c1-f5e1f8a96b5a/client",
+      "session": {
+        "schemaVersion": "harness.api/1",
+        "profile": "loopback-single-project",
+        "projectId": "c440442f-5697-4272-aed5-eb20f0c6a3d3",
+        "instanceId": "2221c470-c9dd-4cf9-88c1-f5e1f8a96b5a",
+        "feedback": {
+          "sessionPath": "/workbench/session"
+        },
+        "inspection": {
+          "sessionsPath": "/api/v1/inspection/sessions",
+          "runtimePath": "/runtime",
+          "clientPath": "/client"
+        },
+        "pageReview": {
+          "sessionPath": "/api/v1/page-review/session"
+        }
+      },
+      "sessions": [
+        {
+          "id": "session_dea9eaef85c94406a60e40dedf0efbc0",
+          "projectId": "c440442f-5697-4272-aed5-eb20f0c6a3d3",
+          "appName": "Alpha",
+          "connectedAt": 1790684137352,
+          "route": "/",
+          "url": "http://127.0.0.1:62239/"
+        }
+      ],
+      "pages": [
+        {
+          "session": {
+            "id": "session_dea9eaef85c94406a60e40dedf0efbc0",
+            "projectId": "c440442f-5697-4272-aed5-eb20f0c6a3d3",
+            "appName": "Alpha",
+            "connectedAt": 1790684137352,
+            "route": "/",
+            "url": "http://127.0.0.1:62239/"
+          },
+          "presence": {
+            "route": "/",
+            "url": "http://127.0.0.1:62239/",
+            "title": "Browser Inspection fixture",
+            "capabilities": [
+              "runtime-info",
+              "component-index",
+              "adapters",
+              "component-operations",
+              "detect_review_anomalies",
+              "get_audit_run",
+              "get_review_context",
+              "hook-state",
+              "interaction-control",
+              "overlay-inspect",
+              "promote_issue",
+              "prove_runtime_document",
+              "review-issue-capture-plan",
+              "review-issues",
+              "run_component_audit",
+              "style-attribution",
+              "timeline",
+              "visual-anomalies",
+              "visual-comparison",
+              "visual-context"
+            ],
+            "componentReadiness": "ready"
+          }
+        }
+      ]
+    },
+    "page": {
+      "ref": {
+        "workerInstanceId": "6715a139-c89e-4923-9067-93f1db1499bb",
+        "targetId": "d79f2b7f-bd41-4b9e-a85e-ac51475618f5:1",
+        "targetRevision": 2,
+        "selectionRevision": 1
+      },
+      "tabId": 57056081,
+      "windowId": 57056079,
+      "origin": "http://127.0.0.1:62239",
+      "binding": {
+        "contentDocumentId": "f47c2b2b-5b91-4b65-9248-1b6c9a67a689",
+        "contentGeneration": 1,
+        "chromeDocumentId": "13EA4D8229F79D489A1D4206ED016A63",
+        "runtimeSessionId": "session_dea9eaef85c94406a60e40dedf0efbc0",
+        "projectId": "c440442f-5697-4272-aed5-eb20f0c6a3d3"
+      }
+    },
+    "pageStatus": "ready",
+    "notice": null,
+    "failure": null
+  },
+  "beta": {
+    "workerInstanceId": "a5a03806-6d9a-498b-8a12-f202dfd27303",
+    "revision": 13,
+    "preferences": {
+      "version": 1,
+      "origin": "http://127.0.0.1:62238",
+      "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+      "reconnect": true
+    },
+    "status": "ready",
+    "directory": {
+      "schemaVersion": "harness.projects/1",
+      "profile": "loopback-multi-project",
+      "instanceId": "f40bdab6-3f56-42c2-acf5-47df806a0c09",
+      "projects": [
+        {
+          "projectId": "c440442f-5697-4272-aed5-eb20f0c6a3d3",
+          "name": "Alpha",
+          "status": "ready",
+          "instanceId": "2221c470-c9dd-4cf9-88c1-f5e1f8a96b5a",
+          "httpPath": "/projects/c440442f-5697-4272-aed5-eb20f0c6a3d3/2221c470-c9dd-4cf9-88c1-f5e1f8a96b5a",
+          "runtimePath": "/projects/c440442f-5697-4272-aed5-eb20f0c6a3d3/2221c470-c9dd-4cf9-88c1-f5e1f8a96b5a/runtime",
+          "clientPath": "/projects/c440442f-5697-4272-aed5-eb20f0c6a3d3/2221c470-c9dd-4cf9-88c1-f5e1f8a96b5a/client",
+          "session": {
+            "schemaVersion": "harness.api/1",
+            "profile": "loopback-single-project",
+            "projectId": "c440442f-5697-4272-aed5-eb20f0c6a3d3",
+            "instanceId": "2221c470-c9dd-4cf9-88c1-f5e1f8a96b5a",
+            "feedback": {
+              "sessionPath": "/workbench/session"
+            },
+            "inspection": {
+              "sessionsPath": "/api/v1/inspection/sessions",
+              "runtimePath": "/runtime",
+              "clientPath": "/client"
+            },
+            "pageReview": {
+              "sessionPath": "/api/v1/page-review/session"
+            }
+          },
+          "sessions": [
+            {
+              "id": "session_dea9eaef85c94406a60e40dedf0efbc0",
+              "projectId": "c440442f-5697-4272-aed5-eb20f0c6a3d3",
+              "appName": "Alpha",
+              "connectedAt": 1790684137352,
+              "route": "/",
+              "url": "http://127.0.0.1:62239/"
+            }
+          ],
+          "pages": [
+            {
+              "session": {
+                "id": "session_dea9eaef85c94406a60e40dedf0efbc0",
+                "projectId": "c440442f-5697-4272-aed5-eb20f0c6a3d3",
+                "appName": "Alpha",
+                "connectedAt": 1790684137352,
+                "route": "/",
+                "url": "http://127.0.0.1:62239/"
+              },
+              "presence": {
+                "route": "/",
+                "url": "http://127.0.0.1:62239/",
+                "title": "Browser Inspection fixture",
+                "capabilities": [
+                  "runtime-info",
+                  "component-index",
+                  "adapters",
+                  "component-operations",
+                  "detect_review_anomalies",
+                  "get_audit_run",
+                  "get_review_context",
+                  "hook-state",
+                  "interaction-control",
+                  "overlay-inspect",
+                  "promote_issue",
+                  "prove_runtime_document",
+                  "review-issue-capture-plan",
+                  "review-issues",
+                  "run_component_audit",
+                  "style-attribution",
+                  "timeline",
+                  "visual-anomalies",
+                  "visual-comparison",
+                  "visual-context"
+                ],
+                "componentReadiness": "ready"
+              }
+            }
+          ]
+        },
+        {
+          "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+          "name": "Beta",
+          "status": "ready",
+          "instanceId": "188643e5-2ad2-44af-9e07-96513f90ea66",
+          "httpPath": "/projects/4f77998d-da2c-4cfa-ac33-3dca2e295aeb/188643e5-2ad2-44af-9e07-96513f90ea66",
+          "runtimePath": "/projects/4f77998d-da2c-4cfa-ac33-3dca2e295aeb/188643e5-2ad2-44af-9e07-96513f90ea66/runtime",
+          "clientPath": "/projects/4f77998d-da2c-4cfa-ac33-3dca2e295aeb/188643e5-2ad2-44af-9e07-96513f90ea66/client",
+          "session": {
+            "schemaVersion": "harness.api/1",
+            "profile": "loopback-single-project",
+            "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+            "instanceId": "188643e5-2ad2-44af-9e07-96513f90ea66",
+            "feedback": {
+              "sessionPath": "/workbench/session"
+            },
+            "inspection": {
+              "sessionsPath": "/api/v1/inspection/sessions",
+              "runtimePath": "/runtime",
+              "clientPath": "/client"
+            },
+            "pageReview": {
+              "sessionPath": "/api/v1/page-review/session"
+            }
+          },
+          "sessions": [
+            {
+              "id": "session_47038231c10d4ebeb8caf56ad352a504",
+              "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+              "appName": "Beta",
+              "connectedAt": 1790684137648,
+              "route": "/",
+              "url": "http://127.0.0.1:62241/"
+            }
+          ],
+          "pages": [
+            {
+              "session": {
+                "id": "session_47038231c10d4ebeb8caf56ad352a504",
+                "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+                "appName": "Beta",
+                "connectedAt": 1790684137648,
+                "route": "/",
+                "url": "http://127.0.0.1:62241/"
+              },
+              "presence": {
+                "route": "/",
+                "url": "http://127.0.0.1:62241/",
+                "title": "Browser Inspection fixture",
+                "capabilities": [
+                  "runtime-info",
+                  "component-index",
+                  "adapters",
+                  "component-operations",
+                  "detect_review_anomalies",
+                  "get_audit_run",
+                  "get_review_context",
+                  "hook-state",
+                  "interaction-control",
+                  "overlay-inspect",
+                  "promote_issue",
+                  "prove_runtime_document",
+                  "review-issue-capture-plan",
+                  "review-issues",
+                  "run_component_audit",
+                  "style-attribution",
+                  "timeline",
+                  "visual-anomalies",
+                  "visual-comparison",
+                  "visual-context"
+                ],
+                "componentReadiness": "ready"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "project": {
+      "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+      "name": "Beta",
+      "status": "ready",
+      "instanceId": "188643e5-2ad2-44af-9e07-96513f90ea66",
+      "httpPath": "/projects/4f77998d-da2c-4cfa-ac33-3dca2e295aeb/188643e5-2ad2-44af-9e07-96513f90ea66",
+      "runtimePath": "/projects/4f77998d-da2c-4cfa-ac33-3dca2e295aeb/188643e5-2ad2-44af-9e07-96513f90ea66/runtime",
+      "clientPath": "/projects/4f77998d-da2c-4cfa-ac33-3dca2e295aeb/188643e5-2ad2-44af-9e07-96513f90ea66/client",
+      "session": {
+        "schemaVersion": "harness.api/1",
+        "profile": "loopback-single-project",
+        "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+        "instanceId": "188643e5-2ad2-44af-9e07-96513f90ea66",
+        "feedback": {
+          "sessionPath": "/workbench/session"
+        },
+        "inspection": {
+          "sessionsPath": "/api/v1/inspection/sessions",
+          "runtimePath": "/runtime",
+          "clientPath": "/client"
+        },
+        "pageReview": {
+          "sessionPath": "/api/v1/page-review/session"
+        }
+      },
+      "sessions": [
+        {
+          "id": "session_47038231c10d4ebeb8caf56ad352a504",
+          "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+          "appName": "Beta",
+          "connectedAt": 1790684137648,
+          "route": "/",
+          "url": "http://127.0.0.1:62241/"
+        }
+      ],
+      "pages": [
+        {
+          "session": {
+            "id": "session_47038231c10d4ebeb8caf56ad352a504",
+            "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+            "appName": "Beta",
+            "connectedAt": 1790684137648,
+            "route": "/",
+            "url": "http://127.0.0.1:62241/"
+          },
+          "presence": {
+            "route": "/",
+            "url": "http://127.0.0.1:62241/",
+            "title": "Browser Inspection fixture",
+            "capabilities": [
+              "runtime-info",
+              "component-index",
+              "adapters",
+              "component-operations",
+              "detect_review_anomalies",
+              "get_audit_run",
+              "get_review_context",
+              "hook-state",
+              "interaction-control",
+              "overlay-inspect",
+              "promote_issue",
+              "prove_runtime_document",
+              "review-issue-capture-plan",
+              "review-issues",
+              "run_component_audit",
+              "style-attribution",
+              "timeline",
+              "visual-anomalies",
+              "visual-comparison",
+              "visual-context"
+            ],
+            "componentReadiness": "ready"
+          }
+        }
+      ]
+    },
+    "page": {
+      "ref": {
+        "workerInstanceId": "c462116e-6b4f-4108-a2d9-720c185c4b58",
+        "targetId": "9083e019-0ffc-4c21-92ef-a7613e7dfb7e:1",
+        "targetRevision": 2,
+        "selectionRevision": 1
+      },
+      "tabId": 57056082,
+      "windowId": 57056079,
+      "origin": "http://127.0.0.1:62241",
+      "binding": {
+        "contentDocumentId": "ca4130e0-51d1-4949-9cb4-2599f3136741",
+        "contentGeneration": 1,
+        "chromeDocumentId": "D34B963A3FE65E8B097D3D8F8B46522B",
+        "runtimeSessionId": "session_47038231c10d4ebeb8caf56ad352a504",
+        "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb"
+      }
+    },
+    "pageStatus": "ready",
+    "notice": null,
+    "failure": null
+  },
+  "restored": {
+    "workerInstanceId": "0294cd58-f038-45c9-a1ed-4d5e7df7fe51",
+    "revision": 5,
+    "preferences": {
+      "origin": "http://127.0.0.1:62238",
+      "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+      "reconnect": true,
+      "version": 1
+    },
+    "status": "ready",
+    "directory": {
+      "schemaVersion": "harness.projects/1",
+      "profile": "loopback-multi-project",
+      "instanceId": "f40bdab6-3f56-42c2-acf5-47df806a0c09",
+      "projects": [
+        {
+          "projectId": "c440442f-5697-4272-aed5-eb20f0c6a3d3",
+          "name": "Alpha",
+          "status": "ready",
+          "instanceId": "2221c470-c9dd-4cf9-88c1-f5e1f8a96b5a",
+          "httpPath": "/projects/c440442f-5697-4272-aed5-eb20f0c6a3d3/2221c470-c9dd-4cf9-88c1-f5e1f8a96b5a",
+          "runtimePath": "/projects/c440442f-5697-4272-aed5-eb20f0c6a3d3/2221c470-c9dd-4cf9-88c1-f5e1f8a96b5a/runtime",
+          "clientPath": "/projects/c440442f-5697-4272-aed5-eb20f0c6a3d3/2221c470-c9dd-4cf9-88c1-f5e1f8a96b5a/client",
+          "session": {
+            "schemaVersion": "harness.api/1",
+            "profile": "loopback-single-project",
+            "projectId": "c440442f-5697-4272-aed5-eb20f0c6a3d3",
+            "instanceId": "2221c470-c9dd-4cf9-88c1-f5e1f8a96b5a",
+            "feedback": {
+              "sessionPath": "/workbench/session"
+            },
+            "inspection": {
+              "sessionsPath": "/api/v1/inspection/sessions",
+              "runtimePath": "/runtime",
+              "clientPath": "/client"
+            },
+            "pageReview": {
+              "sessionPath": "/api/v1/page-review/session"
+            }
+          },
+          "sessions": [
+            {
+              "id": "session_dea9eaef85c94406a60e40dedf0efbc0",
+              "projectId": "c440442f-5697-4272-aed5-eb20f0c6a3d3",
+              "appName": "Alpha",
+              "connectedAt": 1790684137352,
+              "route": "/",
+              "url": "http://127.0.0.1:62239/"
+            }
+          ],
+          "pages": [
+            {
+              "session": {
+                "id": "session_dea9eaef85c94406a60e40dedf0efbc0",
+                "projectId": "c440442f-5697-4272-aed5-eb20f0c6a3d3",
+                "appName": "Alpha",
+                "connectedAt": 1790684137352,
+                "route": "/",
+                "url": "http://127.0.0.1:62239/"
+              },
+              "presence": {
+                "route": "/",
+                "url": "http://127.0.0.1:62239/",
+                "title": "Browser Inspection fixture",
+                "capabilities": [
+                  "runtime-info",
+                  "component-index",
+                  "adapters",
+                  "component-operations",
+                  "detect_review_anomalies",
+                  "get_audit_run",
+                  "get_review_context",
+                  "hook-state",
+                  "interaction-control",
+                  "overlay-inspect",
+                  "promote_issue",
+                  "prove_runtime_document",
+                  "review-issue-capture-plan",
+                  "review-issues",
+                  "run_component_audit",
+                  "style-attribution",
+                  "timeline",
+                  "visual-anomalies",
+                  "visual-comparison",
+                  "visual-context"
+                ],
+                "componentReadiness": "ready"
+              }
+            }
+          ]
+        },
+        {
+          "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+          "name": "Beta",
+          "status": "ready",
+          "instanceId": "188643e5-2ad2-44af-9e07-96513f90ea66",
+          "httpPath": "/projects/4f77998d-da2c-4cfa-ac33-3dca2e295aeb/188643e5-2ad2-44af-9e07-96513f90ea66",
+          "runtimePath": "/projects/4f77998d-da2c-4cfa-ac33-3dca2e295aeb/188643e5-2ad2-44af-9e07-96513f90ea66/runtime",
+          "clientPath": "/projects/4f77998d-da2c-4cfa-ac33-3dca2e295aeb/188643e5-2ad2-44af-9e07-96513f90ea66/client",
+          "session": {
+            "schemaVersion": "harness.api/1",
+            "profile": "loopback-single-project",
+            "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+            "instanceId": "188643e5-2ad2-44af-9e07-96513f90ea66",
+            "feedback": {
+              "sessionPath": "/workbench/session"
+            },
+            "inspection": {
+              "sessionsPath": "/api/v1/inspection/sessions",
+              "runtimePath": "/runtime",
+              "clientPath": "/client"
+            },
+            "pageReview": {
+              "sessionPath": "/api/v1/page-review/session"
+            }
+          },
+          "sessions": [
+            {
+              "id": "session_47038231c10d4ebeb8caf56ad352a504",
+              "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+              "appName": "Beta",
+              "connectedAt": 1790684137648,
+              "route": "/",
+              "url": "http://127.0.0.1:62241/"
+            }
+          ],
+          "pages": [
+            {
+              "session": {
+                "id": "session_47038231c10d4ebeb8caf56ad352a504",
+                "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+                "appName": "Beta",
+                "connectedAt": 1790684137648,
+                "route": "/",
+                "url": "http://127.0.0.1:62241/"
+              },
+              "presence": {
+                "route": "/",
+                "url": "http://127.0.0.1:62241/",
+                "title": "Browser Inspection fixture",
+                "capabilities": [
+                  "runtime-info",
+                  "component-index",
+                  "adapters",
+                  "component-operations",
+                  "detect_review_anomalies",
+                  "get_audit_run",
+                  "get_review_context",
+                  "hook-state",
+                  "interaction-control",
+                  "overlay-inspect",
+                  "promote_issue",
+                  "prove_runtime_document",
+                  "review-issue-capture-plan",
+                  "review-issues",
+                  "run_component_audit",
+                  "style-attribution",
+                  "timeline",
+                  "visual-anomalies",
+                  "visual-comparison",
+                  "visual-context"
+                ],
+                "componentReadiness": "ready"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "project": {
+      "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+      "name": "Beta",
+      "status": "ready",
+      "instanceId": "188643e5-2ad2-44af-9e07-96513f90ea66",
+      "httpPath": "/projects/4f77998d-da2c-4cfa-ac33-3dca2e295aeb/188643e5-2ad2-44af-9e07-96513f90ea66",
+      "runtimePath": "/projects/4f77998d-da2c-4cfa-ac33-3dca2e295aeb/188643e5-2ad2-44af-9e07-96513f90ea66/runtime",
+      "clientPath": "/projects/4f77998d-da2c-4cfa-ac33-3dca2e295aeb/188643e5-2ad2-44af-9e07-96513f90ea66/client",
+      "session": {
+        "schemaVersion": "harness.api/1",
+        "profile": "loopback-single-project",
+        "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+        "instanceId": "188643e5-2ad2-44af-9e07-96513f90ea66",
+        "feedback": {
+          "sessionPath": "/workbench/session"
+        },
+        "inspection": {
+          "sessionsPath": "/api/v1/inspection/sessions",
+          "runtimePath": "/runtime",
+          "clientPath": "/client"
+        },
+        "pageReview": {
+          "sessionPath": "/api/v1/page-review/session"
+        }
+      },
+      "sessions": [
+        {
+          "id": "session_47038231c10d4ebeb8caf56ad352a504",
+          "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+          "appName": "Beta",
+          "connectedAt": 1790684137648,
+          "route": "/",
+          "url": "http://127.0.0.1:62241/"
+        }
+      ],
+      "pages": [
+        {
+          "session": {
+            "id": "session_47038231c10d4ebeb8caf56ad352a504",
+            "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+            "appName": "Beta",
+            "connectedAt": 1790684137648,
+            "route": "/",
+            "url": "http://127.0.0.1:62241/"
+          },
+          "presence": {
+            "route": "/",
+            "url": "http://127.0.0.1:62241/",
+            "title": "Browser Inspection fixture",
+            "capabilities": [
+              "runtime-info",
+              "component-index",
+              "adapters",
+              "component-operations",
+              "detect_review_anomalies",
+              "get_audit_run",
+              "get_review_context",
+              "hook-state",
+              "interaction-control",
+              "overlay-inspect",
+              "promote_issue",
+              "prove_runtime_document",
+              "review-issue-capture-plan",
+              "review-issues",
+              "run_component_audit",
+              "style-attribution",
+              "timeline",
+              "visual-anomalies",
+              "visual-comparison",
+              "visual-context"
+            ],
+            "componentReadiness": "ready"
+          }
+        }
+      ]
+    },
+    "page": {
+      "ref": {
+        "workerInstanceId": "a4b472c8-a1b5-459e-8a6e-21db4f8d024d",
+        "targetId": "933a0b1b-dda9-4f3f-be77-7e48ea39d8d2:1",
+        "targetRevision": 2,
+        "selectionRevision": 1
+      },
+      "tabId": 57056082,
+      "windowId": 57056079,
+      "origin": "http://127.0.0.1:62241",
+      "binding": {
+        "contentDocumentId": "ca4130e0-51d1-4949-9cb4-2599f3136741",
+        "contentGeneration": 1,
+        "chromeDocumentId": "D34B963A3FE65E8B097D3D8F8B46522B",
+        "runtimeSessionId": "session_47038231c10d4ebeb8caf56ad352a504",
+        "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb"
+      }
+    },
+    "pageStatus": "ready",
+    "notice": null,
+    "failure": null
+  },
+  "restarted": {
+    "workerInstanceId": "0294cd58-f038-45c9-a1ed-4d5e7df7fe51",
+    "revision": 9,
+    "preferences": {
+      "origin": "http://127.0.0.1:62238",
+      "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+      "reconnect": true,
+      "version": 1
+    },
+    "status": "ready",
+    "directory": {
+      "schemaVersion": "harness.projects/1",
+      "profile": "loopback-multi-project",
+      "instanceId": "be29e0fc-f64b-4222-8fbc-4880b55220d0",
+      "projects": [
+        {
+          "projectId": "c440442f-5697-4272-aed5-eb20f0c6a3d3",
+          "name": "Alpha",
+          "status": "ready",
+          "instanceId": "4ec06169-6feb-4a53-b66a-6b90b4b56729",
+          "httpPath": "/projects/c440442f-5697-4272-aed5-eb20f0c6a3d3/4ec06169-6feb-4a53-b66a-6b90b4b56729",
+          "runtimePath": "/projects/c440442f-5697-4272-aed5-eb20f0c6a3d3/4ec06169-6feb-4a53-b66a-6b90b4b56729/runtime",
+          "clientPath": "/projects/c440442f-5697-4272-aed5-eb20f0c6a3d3/4ec06169-6feb-4a53-b66a-6b90b4b56729/client",
+          "session": {
+            "schemaVersion": "harness.api/1",
+            "profile": "loopback-single-project",
+            "projectId": "c440442f-5697-4272-aed5-eb20f0c6a3d3",
+            "instanceId": "4ec06169-6feb-4a53-b66a-6b90b4b56729",
+            "feedback": {
+              "sessionPath": "/workbench/session"
+            },
+            "inspection": {
+              "sessionsPath": "/api/v1/inspection/sessions",
+              "runtimePath": "/runtime",
+              "clientPath": "/client"
+            },
+            "pageReview": {
+              "sessionPath": "/api/v1/page-review/session"
+            }
+          },
+          "sessions": [
+            {
+              "id": "session_2e0be33bba9543e389fb4366921f575d",
+              "projectId": "c440442f-5697-4272-aed5-eb20f0c6a3d3",
+              "appName": "Alpha",
+              "connectedAt": 1790684138603,
+              "route": "/",
+              "url": "http://127.0.0.1:62239/"
+            }
+          ],
+          "pages": [
+            {
+              "session": {
+                "id": "session_2e0be33bba9543e389fb4366921f575d",
+                "projectId": "c440442f-5697-4272-aed5-eb20f0c6a3d3",
+                "appName": "Alpha",
+                "connectedAt": 1790684138603,
+                "route": "/",
+                "url": "http://127.0.0.1:62239/"
+              },
+              "presence": {
+                "route": "/",
+                "url": "http://127.0.0.1:62239/",
+                "title": "Browser Inspection fixture",
+                "capabilities": [
+                  "runtime-info",
+                  "component-index",
+                  "adapters",
+                  "component-operations",
+                  "detect_review_anomalies",
+                  "get_audit_run",
+                  "get_review_context",
+                  "hook-state",
+                  "interaction-control",
+                  "overlay-inspect",
+                  "promote_issue",
+                  "prove_runtime_document",
+                  "review-issue-capture-plan",
+                  "review-issues",
+                  "run_component_audit",
+                  "style-attribution",
+                  "timeline",
+                  "visual-anomalies",
+                  "visual-comparison",
+                  "visual-context"
+                ],
+                "componentReadiness": "ready"
+              }
+            }
+          ]
+        },
+        {
+          "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+          "name": "Beta",
+          "status": "ready",
+          "instanceId": "4a56d60f-d1ac-4c24-9cfe-c322945b5836",
+          "httpPath": "/projects/4f77998d-da2c-4cfa-ac33-3dca2e295aeb/4a56d60f-d1ac-4c24-9cfe-c322945b5836",
+          "runtimePath": "/projects/4f77998d-da2c-4cfa-ac33-3dca2e295aeb/4a56d60f-d1ac-4c24-9cfe-c322945b5836/runtime",
+          "clientPath": "/projects/4f77998d-da2c-4cfa-ac33-3dca2e295aeb/4a56d60f-d1ac-4c24-9cfe-c322945b5836/client",
+          "session": {
+            "schemaVersion": "harness.api/1",
+            "profile": "loopback-single-project",
+            "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+            "instanceId": "4a56d60f-d1ac-4c24-9cfe-c322945b5836",
+            "feedback": {
+              "sessionPath": "/workbench/session"
+            },
+            "inspection": {
+              "sessionsPath": "/api/v1/inspection/sessions",
+              "runtimePath": "/runtime",
+              "clientPath": "/client"
+            },
+            "pageReview": {
+              "sessionPath": "/api/v1/page-review/session"
+            }
+          },
+          "sessions": [
+            {
+              "id": "session_6b55c5ef423b497e84ba15e2371e9789",
+              "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+              "appName": "Beta",
+              "connectedAt": 1790684139607,
+              "route": "/",
+              "url": "http://127.0.0.1:62241/"
+            }
+          ],
+          "pages": [
+            {
+              "session": {
+                "id": "session_6b55c5ef423b497e84ba15e2371e9789",
+                "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+                "appName": "Beta",
+                "connectedAt": 1790684139607,
+                "route": "/",
+                "url": "http://127.0.0.1:62241/"
+              },
+              "presence": {
+                "route": "/",
+                "url": "http://127.0.0.1:62241/",
+                "title": "Browser Inspection fixture",
+                "capabilities": [
+                  "runtime-info",
+                  "component-index",
+                  "adapters",
+                  "component-operations",
+                  "detect_review_anomalies",
+                  "get_audit_run",
+                  "get_review_context",
+                  "hook-state",
+                  "interaction-control",
+                  "overlay-inspect",
+                  "promote_issue",
+                  "prove_runtime_document",
+                  "review-issue-capture-plan",
+                  "review-issues",
+                  "run_component_audit",
+                  "style-attribution",
+                  "timeline",
+                  "visual-anomalies",
+                  "visual-comparison",
+                  "visual-context"
+                ],
+                "componentReadiness": "ready"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "project": {
+      "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+      "name": "Beta",
+      "status": "ready",
+      "instanceId": "4a56d60f-d1ac-4c24-9cfe-c322945b5836",
+      "httpPath": "/projects/4f77998d-da2c-4cfa-ac33-3dca2e295aeb/4a56d60f-d1ac-4c24-9cfe-c322945b5836",
+      "runtimePath": "/projects/4f77998d-da2c-4cfa-ac33-3dca2e295aeb/4a56d60f-d1ac-4c24-9cfe-c322945b5836/runtime",
+      "clientPath": "/projects/4f77998d-da2c-4cfa-ac33-3dca2e295aeb/4a56d60f-d1ac-4c24-9cfe-c322945b5836/client",
+      "session": {
+        "schemaVersion": "harness.api/1",
+        "profile": "loopback-single-project",
+        "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+        "instanceId": "4a56d60f-d1ac-4c24-9cfe-c322945b5836",
+        "feedback": {
+          "sessionPath": "/workbench/session"
+        },
+        "inspection": {
+          "sessionsPath": "/api/v1/inspection/sessions",
+          "runtimePath": "/runtime",
+          "clientPath": "/client"
+        },
+        "pageReview": {
+          "sessionPath": "/api/v1/page-review/session"
+        }
+      },
+      "sessions": [
+        {
+          "id": "session_6b55c5ef423b497e84ba15e2371e9789",
+          "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+          "appName": "Beta",
+          "connectedAt": 1790684139607,
+          "route": "/",
+          "url": "http://127.0.0.1:62241/"
+        }
+      ],
+      "pages": [
+        {
+          "session": {
+            "id": "session_6b55c5ef423b497e84ba15e2371e9789",
+            "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb",
+            "appName": "Beta",
+            "connectedAt": 1790684139607,
+            "route": "/",
+            "url": "http://127.0.0.1:62241/"
+          },
+          "presence": {
+            "route": "/",
+            "url": "http://127.0.0.1:62241/",
+            "title": "Browser Inspection fixture",
+            "capabilities": [
+              "runtime-info",
+              "component-index",
+              "adapters",
+              "component-operations",
+              "detect_review_anomalies",
+              "get_audit_run",
+              "get_review_context",
+              "hook-state",
+              "interaction-control",
+              "overlay-inspect",
+              "promote_issue",
+              "prove_runtime_document",
+              "review-issue-capture-plan",
+              "review-issues",
+              "run_component_audit",
+              "style-attribution",
+              "timeline",
+              "visual-anomalies",
+              "visual-comparison",
+              "visual-context"
+            ],
+            "componentReadiness": "ready"
+          }
+        }
+      ]
+    },
+    "page": {
+      "ref": {
+        "workerInstanceId": "059e992b-e01e-453c-9ac6-fc7d8030341a",
+        "targetId": "716b0c3c-8fde-4748-ba45-75e875168b87:1",
+        "targetRevision": 2,
+        "selectionRevision": 1
+      },
+      "tabId": 57056082,
+      "windowId": 57056079,
+      "origin": "http://127.0.0.1:62241",
+      "binding": {
+        "contentDocumentId": "ca4130e0-51d1-4949-9cb4-2599f3136741",
+        "contentGeneration": 1,
+        "chromeDocumentId": "D34B963A3FE65E8B097D3D8F8B46522B",
+        "runtimeSessionId": "session_6b55c5ef423b497e84ba15e2371e9789",
+        "projectId": "4f77998d-da2c-4cfa-ac33-3dca2e295aeb"
+      }
+    },
+    "pageStatus": "ready",
+    "notice": null,
+    "failure": null
+  },
+  "checks": [
+    "One Server form; native Alpha action resolves real project and exact Chrome/Content/Runtime Document, reads component roots without ID registration",
+    "Native Beta action moves both original text-feedback API and Inspection to Beta; distinct Runtime and Document binding",
+    "Actual MV3 Worker stop/restart restores preferences, re-proves original Beta Document and replaces Worker identity",
+    "Server-only restart retains project, business page and state; Vite reconnects and Browser refresh validates fresh scoped instance/session",
+    "Explicit disconnect survives actual Worker restart and Refresh does not reconnect"
+  ],
+  "errors": [],
+  "cleanup": {
+    "directory": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/harness-browser-projects-hBlbGA",
+    "closed": true,
+    "removed": true
+  }
+}

@@ -1,0 +1,11 @@
+schema: package
+description: 浏览器开发宿主的扩展入口及 native messaging 部署模板。
+artifacts:
+  - {kind: "source", path: "./current-background.js", description: "当前文件与原意图只读核对的native port。"}
+  - {kind: "source", path: "./configuration.js", description: "扩展身份、传输限制和显式项目配置的非秘密部署政策。"}
+  - {kind: "source", path: "./current-launch.template", description: "用明确的 Node、native 主程序和配置路径启动本机宿主。"}
+  - {kind: "configuration", path: "./manifest.json", description: "开发扩展身份、权限与后台 worker 的声明。"}
+  - {kind: "configuration", path: "./current-config.template.json", description: "当前目录和明确Node runtime的配置模板。"}
+  - {kind: "configuration", path: "./native-manifest.template.json", description: "Chrome native messaging 名称、launcher 与允许扩展的注册模板。"}
+  - {kind: configuration, path: ./recovery-config.template.json, description: 原完整目标和关闭副本配置。}
+  - {kind: source, path: ./recovery-launch.template, description: 原意图独立只读进程launcher。}

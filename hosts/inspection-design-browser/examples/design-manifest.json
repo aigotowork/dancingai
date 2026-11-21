@@ -1,0 +1,39 @@
+{
+  "manifest": {
+    "schemaVersion": 1,
+    "projectId": "checkout-demo",
+    "revision": "preview-1",
+    "subjects": [
+      { "id": "page.checkout", "kind": "page", "title": "Confirm order", "summary": "Review the order and confirm payment in one place.", "scenarioIds": ["scenario.confirm"], "processIds": ["process.payment"] },
+      { "id": "region.payment", "kind": "region", "title": "Payment summary", "summary": "Keep the amount and confirmation action together.", "rationale": "The summary and repeated confirmation action use the same authored design without creating a separate design for each DOM instance." },
+      { "id": "component.confirm", "kind": "component", "title": "Confirm order button", "summary": "Confirm the reviewed amount.", "rationale": "A repeated button shares one stable component design; each placement retains its own explicit instance binding.", "scenarioIds": ["scenario.confirm"], "resourceIds": ["document.confirmation"] }
+    ],
+    "resources": [
+      { "id": "document.confirmation", "kind": "document", "title": "Confirmation design notes", "url": "resources/confirmation.html" }
+    ],
+    "scenarios": [
+      { "id": "scenario.confirm", "title": "Confirm a reviewed order", "subjectIds": ["page.checkout", "component.confirm"], "given": ["The total is visible"], "when": ["The customer confirms the order"], "then": ["The confirmation count increases once"] }
+    ],
+    "processes": [
+      { "id": "process.payment", "title": "Payment confirmation", "subjectIds": ["page.checkout"], "entryStepIds": ["review"], "steps": [
+        { "id": "review", "title": "Review total", "subjectIds": ["region.payment"], "nextStepIds": ["confirm"] },
+        { "id": "confirm", "title": "Confirm order", "subjectIds": ["component.confirm"], "scenarioId": "scenario.confirm", "outcome": "The customer has confirmed the amount" }
+      ] }
+    ],
+    "relationships": [
+      { "id": "checkout-payment", "kind": "contains", "from": "page.checkout", "to": "region.payment" },
+      { "id": "payment-confirm", "kind": "uses", "from": "region.payment", "to": "component.confirm" }
+    ]
+  },
+  "bindings": {
+    "schemaVersion": 1,
+    "projectId": "checkout-demo",
+    "revision": "preview-1",
+    "bindings": [
+      { "id": "checkout-page", "documentId": "checkout-document", "pageId": "checkout", "target": { "kind": "page", "id": "checkout" }, "subjectIds": ["page.checkout"] },
+      { "id": "payment-region", "documentId": "checkout-document", "pageId": "checkout", "target": { "kind": "region", "id": "payment" }, "subjectIds": ["region.payment"] },
+      { "id": "confirm-top-binding", "documentId": "checkout-document", "pageId": "checkout", "target": { "kind": "instance", "id": "confirm-top" }, "subjectIds": ["component.confirm"] },
+      { "id": "confirm-bottom-binding", "documentId": "checkout-document", "pageId": "checkout", "target": { "kind": "instance", "id": "confirm-bottom" }, "subjectIds": ["component.confirm"] }
+    ]
+  }
+}

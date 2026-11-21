@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "/absolute/standalone/node" "/absolute/my-harness/apps/feedback-native/dist/current/main.js" --config "/absolute/current-native-config.json" "$@"

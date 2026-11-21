@@ -1,0 +1,584 @@
+schema: feedback-collection
+comments:
+  c100:
+    target:
+      kind: resource
+      ref: ./page-ab84979a-c60c-4c1a-8e6c-8f070cc643cc.yaml
+    status: open
+    resources:
+      - ./page-ab84979a-c60c-4c1a-8e6c-8f070cc643cc.yaml
+      - ./resources/357a3bd1a0c1.yaml
+      - ./resources/53fa41f4578f.yaml
+      - ./resources/1667f986eb4e.yaml
+    pageFeedback:
+      document:
+        documentId: DFB29A1BF5F6CE2149DD4A650CB7A3B2
+        url: http://127.0.0.1:59521/
+      observation:
+        capturedAt: 2026-10-06T19:55:03.691Z
+        selection:
+          kind: element
+          revisionKey: page
+          selectors:
+            - css: html:nth-of-type(1) > body:nth-of-type(1)
+              type: dom
+            - exact: 普通网页原始文本没有 Runtime 也可以评论。保存设置
+              type: text-quote
+            - coordinate: viewport-css-px
+              height: 372.59375
+              type: rect
+              width: 798
+              x: 8
+              y: 8
+          sourceCapabilities:
+            - text
+            - element
+            - dom
+            - text-quote
+            - rect
+            - inline-text
+        facts:
+          resource:
+            addresses:
+              - kind: url
+                redactions: []
+                value: http://127.0.0.1:59521/
+            kind: web-page
+            label: 文件反馈普通网页
+          revisions:
+            - availability: partial
+              capturedAt: 2026-10-06T19:55:03.691Z
+              gaps:
+                - canContinue: true
+                  code: full-revision-unavailable
+                  description: Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.
+                  severity: warning
+              identity:
+                kind: web
+                loadedAt: 2026-10-06T19:55:03.162Z
+                title: 文件反馈普通网页
+                url: http://127.0.0.1:59521/
+                viewport:
+                  devicePixelRatio: 1
+                  height: 1271
+                  scrollX: 0
+                  scrollY: 0
+                  width: 814
+              revisionKey: page
+            - availability: partial
+              capturedAt: 2026-10-06T19:55:04.312Z
+              gaps:
+                - canContinue: true
+                  code: full-revision-unavailable
+                  description: One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.
+                  severity: warning
+              identity:
+                kind: web
+                loadedAt: 2026-10-06T19:55:03.162Z
+                title: 文件反馈普通网页
+                url: http://127.0.0.1:59521/
+                viewport:
+                  devicePixelRatio: 1
+                  height: 1271
+                  scrollX: 0
+                  scrollY: 0
+                  width: 814
+              revisionKey: feedback-screenshot
+          evidence:
+            - capturedAt: 2026-10-06T19:55:03.691Z
+              completeness: bounded
+              content:
+                kind: inline-text
+                text: 普通网页原始文本没有 Runtime 也可以评论。保存设置
+              evidenceKey: selected-text
+              mediaType: text/plain;charset=utf-8
+              redactions: []
+              revisionKey: page
+              role: primary
+              state: inline
+            - bytes:
+                byteLength: 44212
+                digest:
+                  algorithm: sha256
+                  value: f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9
+                normalization:
+                  kind: none
+                redactions: []
+                representation:
+                  kind: binary
+              capturedAt: 2026-10-06T19:55:04.312Z
+              completeness: bounded
+              evidenceKey: feedback-screenshot
+              mediaType: image/png
+              redactions: []
+              revisionKey: feedback-screenshot
+              role: context
+              state: acquired
+          gaps:
+            - canContinue: true
+              code: full-revision-unavailable
+              description: Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.
+              severity: warning
+            - canContinue: true
+              code: selector-missing
+              description: Optional Web SDK identity unavailable (missing-sdk); ordinary Browser facts are preserved.
+              severity: info
+            - canContinue: true
+              code: full-revision-unavailable
+              description: One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.
+              severity: warning
+          sourceMapping: unavailable
+      gaps: []
+      referenceBase: target-resource
+    created_at: 2026-10-06T19:55:04.575Z
+    content: ""
+    next_reply: 2
+    replies:
+      r1:
+        outputs:
+          - ./resources/2e6458238158.yaml
+        reply_to: ./comments.yaml#comments/c100
+        thread: ./comments.yaml#comments/c100
+        sequence: 1
+        created_at: 2026-10-06T19:55:09.009Z
+        content: ""
+  c101:
+    target:
+      kind: resource
+      ref: ./page-690bcba0-01c8-4442-8b7a-648d1d8023b9.yaml
+    status: open
+    resources:
+      - ./page-690bcba0-01c8-4442-8b7a-648d1d8023b9.yaml
+      - ./resources/e30d4b4d7493.yaml
+      - ./resources/c4326bcb2178.yaml
+      - ./resources/2e6458238158.yaml
+    pageFeedback:
+      document:
+        documentId: DFB29A1BF5F6CE2149DD4A650CB7A3B2
+        url: http://127.0.0.1:59521/
+      observation:
+        capturedAt: 2026-10-06T19:55:05.462Z
+        selection:
+          kind: element
+          revisionKey: page
+          selectors:
+            - css: html:nth-of-type(1) > body:nth-of-type(1)
+              type: dom
+            - exact: 普通网页原始文本没有 Runtime 也可以评论。保存设置
+              type: text-quote
+            - coordinate: viewport-css-px
+              height: 372.59375
+              type: rect
+              width: 798
+              x: 8
+              y: 8
+          sourceCapabilities:
+            - text
+            - element
+            - dom
+            - text-quote
+            - rect
+            - inline-text
+        facts:
+          resource:
+            addresses:
+              - kind: url
+                redactions: []
+                value: http://127.0.0.1:59521/
+            kind: web-page
+            label: 文件反馈普通网页
+          revisions:
+            - availability: partial
+              capturedAt: 2026-10-06T19:55:05.462Z
+              gaps:
+                - canContinue: true
+                  code: full-revision-unavailable
+                  description: Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.
+                  severity: warning
+              identity:
+                kind: web
+                loadedAt: 2026-10-06T19:55:03.162Z
+                title: 文件反馈普通网页
+                url: http://127.0.0.1:59521/
+                viewport:
+                  devicePixelRatio: 1
+                  height: 1271
+                  scrollX: 0
+                  scrollY: 0
+                  width: 814
+              revisionKey: page
+            - availability: partial
+              capturedAt: 2026-10-06T19:55:05.805Z
+              gaps:
+                - canContinue: true
+                  code: full-revision-unavailable
+                  description: One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.
+                  severity: warning
+              identity:
+                kind: web
+                loadedAt: 2026-10-06T19:55:03.162Z
+                title: 文件反馈普通网页
+                url: http://127.0.0.1:59521/
+                viewport:
+                  devicePixelRatio: 1
+                  height: 1271
+                  scrollX: 0
+                  scrollY: 0
+                  width: 814
+              revisionKey: feedback-screenshot
+          evidence:
+            - capturedAt: 2026-10-06T19:55:05.462Z
+              completeness: bounded
+              content:
+                kind: inline-text
+                text: 普通网页原始文本没有 Runtime 也可以评论。保存设置
+              evidenceKey: selected-text
+              mediaType: text/plain;charset=utf-8
+              redactions: []
+              revisionKey: page
+              role: primary
+              state: inline
+            - bytes:
+                byteLength: 44212
+                digest:
+                  algorithm: sha256
+                  value: f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9
+                normalization:
+                  kind: none
+                redactions: []
+                representation:
+                  kind: binary
+              capturedAt: 2026-10-06T19:55:05.805Z
+              completeness: bounded
+              evidenceKey: feedback-screenshot
+              mediaType: image/png
+              redactions: []
+              revisionKey: feedback-screenshot
+              role: context
+              state: acquired
+          gaps:
+            - canContinue: true
+              code: full-revision-unavailable
+              description: Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.
+              severity: warning
+            - canContinue: true
+              code: selector-missing
+              description: Optional Web SDK identity unavailable (missing-sdk); ordinary Browser facts are preserved.
+              severity: info
+            - canContinue: true
+              code: full-revision-unavailable
+              description: One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.
+              severity: warning
+          sourceMapping: unavailable
+      gaps: []
+      referenceBase: target-resource
+    created_at: 2026-10-06T19:55:05.953Z
+    content: ""
+  c102:
+    target:
+      kind: resource
+      ref: ./page-8ae59f7d-1651-4a58-abc9-870d0f3c1848.yaml
+    status: open
+    resources:
+      - ./page-8ae59f7d-1651-4a58-abc9-870d0f3c1848.yaml
+      - ./resources/2fc98946653b.yaml
+      - ./resources/7994a1c391b9.yaml
+      - ./resources/f78490ae568a.yaml
+      - ./resources/b19c2ace48ff.yaml
+    pageFeedback:
+      document:
+        documentId: 28BE10891152F167A3970075531134F1
+        url: http://127.0.0.1:59552/
+      observation:
+        capturedAt: 2026-10-06T19:55:13.149Z
+        selection:
+          selectionId: 9dcb1adf-471b-40af-bbd8-554df31e4863
+          selectedAt: 1791316513137
+          target:
+            type: component
+            componentId: component_71451b4820944c7ca3587c1320008e02
+        facts:
+          facts:
+            state:
+              status: captured
+              capturedAt: 1791316513151
+              value:
+                componentId: component_71451b4820944c7ca3587c1320008e02
+                hooks:
+                  - index: 0
+                    name: reviewCount
+                    kind: useState
+                    value: 7
+                    source:
+                      file: src/App.tsx
+                      line: 6
+                      column: 40
+                capturedAt: 1791316513151
+            visual:
+              status: captured
+              capturedAt: 1791316513152
+              value:
+                kind: context
+                componentId: component_71451b4820944c7ca3587c1320008e02
+                viewport:
+                  width: 814
+                  height: 1271
+                  deviceScaleFactor: 1
+                componentBox:
+                  id: component_71451b4820944c7ca3587c1320008e02
+                  visible: true
+                  x: 8
+                  y: 129.78125
+                  width: 798
+                  height: 113.90625
+                capturedAt: 1791316513152
+                childBoxes:
+                  - id: root:child:child:0:0
+                    label: Inspection child
+                    visible: true
+                    x: 8
+                    y: 129.78125
+                    width: 798
+                    height: 33
+                  - id: root:child:child:0:1
+                    label: "Review count: 7"
+                    visible: true
+                    x: 8
+                    y: 182.6875
+                    width: 798
+                    height: 22
+                  - id: root:child:child:0:2
+                    label: Increment review count
+                    visible: true
+                    x: 8
+                    y: 222.6875
+                    width: 153.8125
+                    height: 21
+                domBoxes:
+                  - id: root:dom:dom:0
+                    label: "Inspection childReview count: 7Increment review count"
+                    visible: true
+                    x: 8
+                    y: 129.78125
+                    width: 798
+                    height: 113.90625
+                  - id: root:dom:dom:0.0
+                    label: Inspection child
+                    visible: true
+                    x: 8
+                    y: 129.78125
+                    width: 798
+                    height: 33
+                  - id: root:dom:dom:0.1
+                    label: "Review count: 7"
+                    visible: true
+                    x: 8
+                    y: 182.6875
+                    width: 798
+                    height: 22
+                  - id: root:dom:dom:0.2
+                    label: Increment review count
+                    visible: true
+                    x: 8
+                    y: 222.6875
+                    width: 153.8125
+                    height: 21
+                computedStyle:
+                  align-items: normal
+                  box-sizing: content-box
+                  clip-path: none
+                  display: block
+                  flex-direction: row
+                  flex-wrap: nowrap
+                  gap: normal
+                  grid-template-columns: none
+                  grid-template-rows: none
+                  height: 113.906px
+                  justify-content: normal
+                  margin-bottom: 0px
+                  margin-left: 0px
+                  margin-right: 0px
+                  margin-top: 0px
+                  max-height: none
+                  max-width: none
+                  min-height: 0px
+                  min-width: 0px
+                  opacity: "1"
+                  overflow: visible
+                  overflow-x: visible
+                  overflow-y: visible
+                  padding-bottom: 0px
+                  padding-left: 0px
+                  padding-right: 0px
+                  padding-top: 0px
+                  pointer-events: auto
+                  position: static
+                  visibility: visible
+                  width: 798px
+                  z-index: auto
+            timeline:
+              status: captured
+              capturedAt: 1791316513149
+              value: []
+          component:
+            id: component_71451b4820944c7ca3587c1320008e02
+            locator:
+              version: 1
+              path:
+                - site:dus_27c1fffa49efcf4e5d845a46b4b08b2a
+                - site:dus_0565d7c7d64bc215eae655b780fbbcdb
+            useSiteId: dus_0565d7c7d64bc215eae655b780fbbcdb
+            displayName: InspectionChild
+            childCount: 0
+            flags: {}
+            lastSeenAt: 1791316512913
+            parentId: component_761158a581534f228e25b877254ed878
+            source:
+              file: src/App.tsx
+              line: 24
+              column: 6
+        runtime:
+          scope:
+            projectId: browser-file-runtime
+            sessionId: session_17e8abc360814aec9eafe5b4f5140dff
+            route: /
+            url: http://127.0.0.1:59552/
+          previewId: preview_5ea519f389274cf8b039d53437e13eac
+          capturedAt: 1791316513149
+      gaps: []
+      referenceBase: target-resource
+    created_at: 2026-10-06T19:55:14.479Z
+    content: Runtime 文件意见：保留组件源码、状态与现场。
+  c103:
+    target:
+      kind: resource
+      ref: ./page-a07f6c88-a81a-42b8-b75d-7540c39919f7.yaml
+    status: open
+    resources:
+      - ./page-a07f6c88-a81a-42b8-b75d-7540c39919f7.yaml
+      - ./resources/bca978c7ecae.yaml
+      - ./resources/1fc9242fed7d.yaml
+      - ./resources/39415974dfca.yaml
+    pageFeedback:
+      document:
+        documentId: 9D0B16E6EBAE2C2A755BA9B265C569D5
+        url: http://127.0.0.1:59521/
+      observation:
+        capturedAt: 2026-10-06T19:55:17.095Z
+        selection:
+          kind: text
+          revisionKey: page
+          selectors:
+            - css: html:nth-of-type(1) > body:nth-of-type(1) > h1:nth-of-type(1)
+              type: dom
+            - exact: 普通网页原始文本
+              type: text-quote
+            - coordinate: viewport-css-px
+              height: 56
+              type: rect
+              width: 320
+              x: 68
+              y: 94.796875
+          sourceCapabilities:
+            - text
+            - element
+            - dom
+            - text-quote
+            - rect
+            - inline-text
+        facts:
+          resource:
+            addresses:
+              - kind: url
+                redactions: []
+                value: http://127.0.0.1:59521/
+            kind: web-page
+            label: 文件反馈普通网页
+          revisions:
+            - availability: partial
+              capturedAt: 2026-10-06T19:55:17.095Z
+              gaps:
+                - canContinue: true
+                  code: full-revision-unavailable
+                  description: Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.
+                  severity: warning
+              identity:
+                kind: web
+                loadedAt: 2026-10-06T19:55:17.035Z
+                title: 文件反馈普通网页
+                url: http://127.0.0.1:59521/
+                viewport:
+                  devicePixelRatio: 1
+                  height: 1271
+                  scrollX: 0
+                  scrollY: 0
+                  width: 814
+              revisionKey: page
+            - availability: partial
+              capturedAt: 2026-10-06T19:55:17.097Z
+              gaps:
+                - canContinue: true
+                  code: full-revision-unavailable
+                  description: One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.
+                  severity: warning
+              identity:
+                kind: web
+                loadedAt: 2026-10-06T19:55:17.035Z
+                title: 文件反馈普通网页
+                url: http://127.0.0.1:59521/
+                viewport:
+                  devicePixelRatio: 1
+                  height: 1271
+                  scrollX: 0
+                  scrollY: 0
+                  width: 814
+              revisionKey: feedback-screenshot
+          evidence:
+            - capturedAt: 2026-10-06T19:55:17.095Z
+              completeness: bounded
+              content:
+                kind: inline-text
+                text: 普通网页原始文本
+              evidenceKey: selected-text
+              mediaType: text/plain;charset=utf-8
+              redactions: []
+              revisionKey: page
+              role: primary
+              state: inline
+            - bytes:
+                byteLength: 44212
+                digest:
+                  algorithm: sha256
+                  value: f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9
+                normalization:
+                  kind: none
+                redactions: []
+                representation:
+                  kind: binary
+              capturedAt: 2026-10-06T19:55:17.097Z
+              completeness: bounded
+              evidenceKey: feedback-screenshot
+              mediaType: image/png
+              redactions: []
+              revisionKey: feedback-screenshot
+              role: context
+              state: acquired
+          gaps:
+            - canContinue: true
+              code: full-revision-unavailable
+              description: Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.
+              severity: warning
+            - canContinue: true
+              code: selector-missing
+              description: Optional Web SDK identity unavailable (missing-sdk); ordinary Browser facts are preserved.
+              severity: info
+            - canContinue: true
+              code: full-revision-unavailable
+              description: One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.
+              severity: warning
+          sourceMapping: unavailable
+      gaps: []
+      referenceBase: target-resource
+    created_at: 2026-10-06T19:55:17.223Z
+    content: ""
+next_comment: 104

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>WS-C01 identity lifecycle witness</title>
+<h1>Page identity lifecycle</h1>
+<p>Real DOM checks for document registration, duplicate mounted instances and disposal.</p>
+<div id="fixture"><button id="pro" type="button">Purchase Pro</button></div>
+<pre id="result" data-status="running">Running…</pre>
+<script type="module">
+import { register } from '/identity.js';
+
+const output = document.querySelector('#result');
+const fixture = document.querySelector('#fixture');
+const pro = document.querySelector('#pro');
+const input = { buildId: 'build-a', projectKey: 'catalog' };
+const identity = { stableId: 'pricing:pro:purchase', component: 'PurchaseButton' };
+const registrations = new Set();
+const cases = [];
+const errors = [];
+const assert = (condition, message) => { if (!condition) throw new Error(message); };
+const ok = result => { assert(result.ok, result.error?.message); return result.value; };
+const fail = (result, code = 'invalid-input') => assert(!result.ok && result.error.code === code, `Expected ${code}`);
+const start = (doc = document, options = input) => { const handle = ok(register(doc, options)); registrations.add(handle); return handle; };
+const button = (doc = document) => { const node = doc.createElement('button'); node.textContent = 'Purchase Pro'; (doc === document ? fixture : doc.body).append(node); return node; };
+async function check(name, action) {
+  try { await action(); cases.push(name); }
+  catch (error) { errors.push({ name, message: String(error.stack ?? error) }); }
+  finally { for (const registration of registrations) registration.dispose(); registrations.clear(); }
+}
+
+await check('normal registration and same-node idempotency have no DOM publication side effects', () => {
+  const rootBefore = document.documentElement.getAttributeNames().join();
+  const nodeBefore = pro.getAttributeNames().join();
+  const registration = start(), child = ok(registration.identifyElement(pro, identity));
+  assert(ok(register(document, { ...input })) === registration, 'Registration is shared');
+  assert(ok(registration.identifyElement(pro, { ...identity })) === child, 'Element handle is shared');
+  assert(registration.isCurrent() && child.isCurrent(), 'Both handles are current');
+  assert(document.documentElement.getAttributeNames().join() === rootBefore && pro.getAttributeNames().join() === nodeBefore, 'Registry writes no attributes');
+  let releases = 0;
+  child.onDispose(() => { releases++; });
+  registration.dispose(); registration.dispose(); child.dispose();
+  assert(releases === 1, 'Idempotent calls do not multiply disposal');
+});
+
+await check('duplicate IDs, removal and remount preserve independent instance identity', () => {
+  const registration = start(), duplicate = button();
+  const a = ok(registration.identifyElement(pro, identity));
+  const b = ok(registration.identifyElement(duplicate, identity));
+  assert(a.identity.instanceKey !== b.identity.instanceKey, 'Duplicate stableId has distinct instances');
+  pro.remove(); assert(!a.isCurrent() && b.isCurrent(), 'Removing A does not invalidate B');
+  fixture.append(pro); assert(!a.isCurrent(), 'Reconnection does not revive observed stale identity');
+  fail(registration.identifyElement(pro, identity), 'context-changed');
+  a.dispose();
+  const remount = ok(registration.identifyElement(pro, identity));
+  assert(remount.identity.instanceKey !== a.identity.instanceKey && remount.identity.stableId === a.identity.stableId, 'Remount has a new instance with the same logical ID');
+  a.dispose(); assert(remount.isCurrent() && b.isCurrent(), 'Late disposal preserves both current bindings');
+  duplicate.remove();
+});
+
+await check('changed inputs need disposal and immutable old descriptors cannot see new identity', () => {
+  const registration = start(), child = ok(registration.identifyElement(pro, identity));
+  fail(register(document, { buildId: 'build-b' }));
+  fail(registration.identifyElement(pro, { ...identity, stableId: 'pricing:enterprise:purchase' }));
+  child.dispose();
+  const replacement = ok(registration.identifyElement(pro, { ...identity, stableId: 'pricing:enterprise:purchase' }));
+  assert(child.identity.stableId === identity.stableId && replacement.identity.stableId !== identity.stableId, 'Old descriptor stays immutable');
+  assert(!child.isCurrent() && replacement.isCurrent(), 'Only the replacement is current');
+});
+
+await check('same-build HMR and delayed callbacks cannot resurrect or remove a new generation', async () => {
+  const first = start(), child = ok(first.identifyElement(pro, identity));
+  const delayed = () => { child.dispose(); first.dispose(); fail(first.identifyElement(pro, identity), 'context-changed'); };
+  first.dispose();
+  const second = start(), replacement = ok(second.identifyElement(pro, identity));
+  assert(second.generation === first.generation + 1 && second.registrationKey !== first.registrationKey, 'Generation advances');
+  await Promise.resolve().then(delayed);
+  assert(second.isCurrent() && replacement.isCurrent() && !child.isCurrent(), 'Late callback leaves new generation intact');
+});
+
+await check('real disconnected and adopted nodes cannot inherit a foreign document identity', () => {
+  const registration = start(), detached = document.createElement('button');
+  fail(registration.identifyElement(detached, identity));
+  const otherDocument = document.implementation.createHTMLDocument('Other document');
+  const foreign = button(otherDocument), other = start(otherDocument);
+  fail(registration.identifyElement(foreign, identity));
+  const old = ok(other.identifyElement(foreign, identity));
+  document.adoptNode(foreign); fixture.append(foreign);
+  assert(!old.isCurrent(), 'Adoption invalidates foreign handle');
+  const adopted = ok(registration.identifyElement(foreign, identity));
+  old.dispose(); other.dispose();
+  assert(adopted.isCurrent() && old.identity.instanceKey !== adopted.identity.instanceKey, 'Old cleanup cannot affect adopted identity');
+  foreign.remove();
+});
+
+await check('reordering and explicit shadow-root nodes keep valid document ownership', () => {
+  const registration = start(), host = document.createElement('div'); fixture.append(host);
+  const shadow = host.attachShadow({ mode: 'open' });
+  const node = document.createElement('button'); shadow.append(node);
+  const handle = ok(registration.identifyElement(node, identity));
+  fixture.prepend(host);
+  assert(handle.isCurrent(), 'Current connected shadow node survives reorder');
+  assert(ok(registration.identifyElement(node, identity)) === handle, 'Same shadow node stays idempotent');
+  host.remove(); assert(!handle.isCurrent(), 'Removing host invalidates shadow node');
+});
+
+await check('actual iframe navigation expires the previous document and its children', async () => {
+  const frame = document.createElement('iframe');
+  const load = markup => new Promise(resolve => { frame.addEventListener('load', resolve, { once: true }); frame.srcdoc = markup; });
+  try {
+    const firstLoad = load('<!doctype html><button>Old page</button>'); fixture.append(frame); await firstLoad;
+    const oldDocument = frame.contentDocument, old = start(oldDocument);
+    const child = ok(old.identifyElement(oldDocument.querySelector('button'), identity));
+    await load('<!doctype html><button>New page</button>');
+    assert(frame.contentDocument !== oldDocument, 'Navigation replaced the document');
+    assert(!old.isCurrent() && !child.isCurrent(), 'Old window/document lifetime is stale');
+    const current = start(frame.contentDocument), replacement = ok(current.identifyElement(frame.contentDocument.querySelector('button'), identity));
+    old.dispose(); child.dispose(); assert(current.isCurrent() && replacement.isCurrent(), 'Late old frame cleanup preserves current page');
+  } finally { frame.remove(); }
+});
+
+await check('document root replacement remains stale even when the old root returns', () => {
+  const doc = document.implementation.createHTMLDocument('Replace root'), registration = start(doc);
+  const oldRoot = doc.documentElement, newRoot = doc.createElement('html');
+  doc.replaceChild(newRoot, oldRoot); assert(!registration.isCurrent(), 'New document root expires registration');
+  doc.replaceChild(oldRoot, newRoot); assert(!registration.isCurrent(), 'Restoring old root cannot revive it');
+  registration.dispose();
+  assert(start(doc).generation === registration.generation + 1, 'Explicit registration advances generation');
+});
+
+await check('unsubscribe, immediate late hooks, repeated disposal and callback errors release all ownership', () => {
+  const registration = start(), child = ok(registration.identifyElement(pro, identity));
+  let count = 0;
+  const unsubscribe = child.onDispose(() => { count += 100; }); unsubscribe(); unsubscribe();
+  child.onDispose(() => { count++; throw new Error('Expected callback error'); });
+  child.onDispose(() => { count++; }); registration.onDispose(() => { count++; });
+  try { registration.dispose(); } catch (error) { assert(error instanceof AggregateError, 'Callback failure is aggregated'); }
+  assert(count === 3 && !registration.isCurrent() && !child.isCurrent(), 'All active cleanup ran once');
+  child.onDispose(() => { count++; }); registration.dispose(); child.dispose();
+  assert(count === 4, 'Late hook runs immediately and disposal stays repeatable');
+  const fresh = start(); assert(fresh.isCurrent(), 'No registry binding remains after cleanup failure');
+});
+
+const cleanup = { retainedRegistrations: registrations.size, frames: fixture.querySelectorAll('iframe').length };
+const result = { status: errors.length ? 'failed' : 'passed', cases, errors, cleanup, userAgent: navigator.userAgent };
+output.textContent = JSON.stringify(result);
+output.dataset.status = result.status;
+await fetch('/result', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(result) });
+</script>
+</html>

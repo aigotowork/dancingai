@@ -1,0 +1,12 @@
+{
+  "directory": "/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/toto-browser-inspection-e_yqf90z",
+  "source": "/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/mako-inspection-development-ptnmiwd6",
+  "purpose": "Owned isolated build/public dependency snapshot",
+  "closed": true,
+  "linkAudit": {
+    "external": [],
+    "broken": []
+  },
+  "removed": true,
+  "cleanup": "Exact owned stage removed after archive/hash verification; all per-run Chrome/Vite/listener/storage roots closed in driver finally."
+}

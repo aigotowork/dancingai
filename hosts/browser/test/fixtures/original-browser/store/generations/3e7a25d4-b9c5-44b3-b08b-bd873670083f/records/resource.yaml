@@ -1,0 +1,14 @@
+"schemaVersion": 1
+"items":
+  - "projectId": "original-project"
+    "kind": "resource"
+    "id": "bb74c94e-cd06-4728-8067-759ebedd196c"
+    "version": 1
+    "value":
+      "projectId": "original-project"
+      "resourceId": "bb74c94e-cd06-4728-8067-759ebedd196c"
+      "kind": "web-page"
+      "canonicalKey": "ac6ff5af-673e-4d04-a786-de4d081b0776"
+      "label": "Original recovery fixture"
+      "aliases": []
+      "createdAt": "2026-10-10T17:44:55.474Z"

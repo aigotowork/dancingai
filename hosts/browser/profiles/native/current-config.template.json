@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "harness.native-files/1",
+  "runtimeExecutable": "/absolute/standalone/node",
+  "extensionId": "knldjmfmopnpolahpmmgbagdohdnhkik",
+  "limits": {
+    "maxMetadataBytes": 262144,
+    "maxBinaryBytes": 8388608,
+    "maxInFlight": 8,
+    "requestTimeoutMs": 20000,
+    "closeTimeoutMs": 3000
+  },
+  "transport": {
+    "maxPacketBytes": 524288,
+    "fragmentBytes": 196608,
+    "maxEncodedFrameBytes": 16777216,
+    "maxQueuedBytes": 33554432,
+    "maxQueuedFrames": 24,
+    "partialTimeoutMs": 5000
+  },
+  "profiles": [
+    {
+      "id": "original-files",
+      "label": "本机文件",
+      "target": {
+        "workspaceRoot": "/absolute/existing/physical/root"
+      }
+    }
+  ]
+}

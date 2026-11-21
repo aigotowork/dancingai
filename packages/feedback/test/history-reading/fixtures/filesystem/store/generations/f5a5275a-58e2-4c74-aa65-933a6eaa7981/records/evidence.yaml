@@ -1,0 +1,34 @@
+"schemaVersion": 1
+"items":
+  - "projectId": "fixture-project"
+    "kind": "evidence"
+    "id": "evidence-unsaved-buffer"
+    "version": 1
+    "value":
+      "evidenceId": "evidence-unsaved-buffer"
+      "revisionId": "revision-buffer-v2"
+      "role": "primary"
+      "mediaType": "text/typescript"
+      "content":
+        "kind": "blob"
+        "blobRef": "4f9117e1-5447-48c9-94f4-78482e565776"
+        "byteLength": 17
+      "completeness": "complete"
+      "capturedAt": "2026-09-22T01:00:00.000Z"
+      "digest": "sha256:93a99c123430b623976324a80eaf8f0fc4d1c5f3ce9688486eb372fe9e8b1010"
+  - "projectId": "fixture-project"
+    "kind": "evidence"
+    "id": "history-capture-gap"
+    "version": 1
+    "value":
+      "evidenceId": "history-capture-gap"
+      "revisionId": "revision-buffer-v2"
+      "role": "context"
+      "mediaType": "text/plain"
+      "completeness": "missing"
+      "capturedAt": "2026-09-22T01:00:00.000Z"
+      "gap":
+        "code": "full-revision-unavailable"
+        "severity": "warning"
+        "description": "Original unavailable context"
+        "canContinue": true

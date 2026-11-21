@@ -1,0 +1,56 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "../../../..",
+    "baseUrl": "../../../..",
+    "paths": {
+      "@dancingai/api/context": [
+        "packages/api/src/context/client.ts"
+      ],
+      "@dancingai/api/feedback": [
+        "packages/api/src/feedback-service/client.ts"
+      ],
+      "@dancingai/api/service": [
+        "packages/api/src/service/index.ts"
+      ],
+      "@dancingai/api/local-feedback": [
+        "packages/api/src/local-feedback/client.ts"
+      ],
+      "@dancingai/feedback": [
+        "packages/feedback/src/index.ts"
+      ],
+      "@dancingai/feedback/node": [
+        "packages/feedback/src/node.ts"
+      ],
+      "@dancingai/feedback/model": [
+        "packages/feedback/src/model/model/index.ts"
+      ],
+      "@dancingai/feedback/contract": [
+        "packages/feedback/src/contract/index.ts"
+      ],
+      "@dancingai/feedback/contract/schemas": [
+        "packages/feedback/src/contract/schemas/index.ts"
+      ],
+      "@dancingai/inspection-contracts/values": [
+        "packages/inspection-contracts/src/values/index.ts"
+      ],
+      "@dancingai/inspection-contracts/protocol": [
+        "packages/inspection-contracts/src/protocol/index.ts"
+      ],
+      "@dancingai/inspection-contracts/context": [
+        "packages/inspection-contracts/src/context/index.ts"
+      ],
+      "@dancingai/inspection-contracts/design-context": [
+        "packages/inspection-contracts/src/design-context/index.ts"
+      ]
+    }
+  },
+  "files": [
+    "../../src/service-feedback/controller.ts",
+    "../../src/service-feedback/composer.tsx",
+    "../../src/service-feedback/local/index.ts",
+    "../../src/react/dancingai-mount.ts",
+    "../../src/feedback-ui/context-composer/service/index.ts"
+  ]
+}

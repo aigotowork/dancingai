@@ -1,0 +1,713 @@
+{
+  "fixtureFormat": "browser-scenario-design-v1",
+  "purpose": "Host test-double observations, mapping expectations and trace assertions; not a public Source SDK schema or a serialized Core aggregate.",
+  "createdOn": "2026-09-21",
+  "design": "../browser-review-scenario.md",
+  "limitations": [
+    "No browser extension was loaded.",
+    "Screenshot outcomes are stubs with no image bytes, blobRef, byteLength or fabricated digest.",
+    "IDs and payload references are symbolic fixture identities.",
+    "Method-level examples use the Sources controller-approved provisional baseline; public signature and Core aggregate binding remain release dependencies.",
+    "Fixture capturedAt/loadedAt values are synthetic scenario times, not timestamps of an actual browser run."
+  ],
+  "sharedInvariants": [
+    "URLs, selectors, tabId and documentId are not domain IDs.",
+    "The capture revision is partial even if every requested bounded evidence item succeeds.",
+    "A retry reuses the frozen semantic payload and clientMutationId.",
+    "Current resolution never overwrites the original Target, Revision or Evidence.",
+    "Capture, persistence, evidence completeness, location and workflow remain separate dimensions.",
+    "A late result from another document or capture epoch cannot be attached to the earlier capture.",
+    "Source capture inputs carry host selection/context only, not annotation/thread/body/mutation IDs; Client/application binds domain identity later (D-006).",
+    "Partial/unavailable Revision mappings require explicit nonempty Revision.gaps (D-001).",
+    "Missing-at-capture Evidence contains no content/digest; later read/upload failures do not rewrite captured evidence (D-001)."
+  ],
+  "fixtures": [
+    {
+      "id": "N1",
+      "name": "Top-level element capture and exact same-observation resolution",
+      "userIntent": {
+        "body": "保存按钮被底部工具栏挡住",
+        "mode": "element",
+        "projectRef": "project:review-demo",
+        "resourceRef": "resource:settings",
+        "reviewRef": "review:mobile-acceptance"
+      },
+      "hostObservation": {
+        "sourceType": "browser",
+        "host": "Chromium MV3 ordinary HTTPS page",
+        "hostOnly": {
+          "windowId": 7,
+          "tabId": 41,
+          "documentId": "doc:n1",
+          "captureEpoch": 3
+        },
+        "url": "https://preview.example.test/settings?panel=profile",
+        "canonicalUrl": "https://preview.example.test/settings",
+        "title": "个人资料设置",
+        "loadedAt": "2026-09-22T01:00:00Z",
+        "capturedAt": "2026-09-22T01:00:05Z",
+        "routeState": {
+          "panel": "profile"
+        },
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "devicePixelRatio": 2,
+          "scrollX": 0,
+          "scrollY": 600
+        },
+        "observedSubject": {
+          "testId": "profile-save",
+          "role": "button",
+          "text": "保存",
+          "prefix": "个人资料",
+          "suffix": "取消",
+          "css": "[data-testid=\"profile-save\"]",
+          "rect": {
+            "type": "rect",
+            "x": 24,
+            "y": 760,
+            "width": 342,
+            "height": 48,
+            "coordinate": "viewport-css-px"
+          }
+        },
+        "selectionScope": "top-document",
+        "webSdkInstalled": false,
+        "permission": {
+          "pageDom": "granted-by-user-action",
+          "viewportScreenshot": "granted-by-user-action"
+        },
+        "privacy": {
+          "accepted": true,
+          "allowedQueryKeys": [
+            "panel"
+          ],
+          "readFormValues": false,
+          "captureOverlayIncluded": false
+        },
+        "epochCheck": {
+          "before": 3,
+          "after": 3,
+          "activeTabBefore": 41,
+          "activeTabAfter": 41,
+          "routeChanged": false,
+          "layoutChangedDetected": false,
+          "atomicityClaimed": false
+        },
+        "screenshotStub": {
+          "outcome": "success",
+          "mediaType": "image/png",
+          "widthPx": 780,
+          "heightPx": 1688,
+          "bytesProvided": false,
+          "scope": "visible-viewport",
+          "privacyTransform": "none-required-in-synthetic-scene"
+        },
+        "operationText": "打开个人资料编辑面板；预期保存按钮在底部工具栏上方完整可见。"
+      },
+      "expectedMapping": {
+        "resource": {
+          "kind": "web-page",
+          "resourceId": "resource:settings",
+          "identityOwner": "project resource mapping"
+        },
+        "revision": {
+          "revisionId": "revision:n1",
+          "kind": "web",
+          "availability": "partial",
+          "buildIdPresent": false,
+          "gaps": [
+            {
+              "code": "full-revision-unavailable",
+              "severity": "info",
+              "canContinue": true,
+              "description": "Only selected text, local context and visible viewport are preserved; no runnable full-page revision."
+            }
+          ]
+        },
+        "target": {
+          "targetId": "target:n1",
+          "resourceId": "resource:settings",
+          "revisionId": "revision:n1",
+          "kind": "element",
+          "capturedLabel": "个人资料 / 保存按钮",
+          "selectors": [
+            {
+              "type": "dom",
+              "testId": "profile-save",
+              "role": "button",
+              "textQuote": "保存",
+              "css": "[data-testid=\"profile-save\"]"
+            },
+            {
+              "type": "text-quote",
+              "exact": "保存",
+              "prefix": "个人资料",
+              "suffix": "取消"
+            },
+            {
+              "type": "rect",
+              "x": 24,
+              "y": 760,
+              "width": 342,
+              "height": 48,
+              "coordinate": "viewport-css-px"
+            }
+          ]
+        },
+        "evidenceExpectations": [
+          {
+            "role": "primary",
+            "contentKind": "inline-text",
+            "text": "保存",
+            "completeness": "bounded"
+          },
+          {
+            "role": "context",
+            "contentKind": "inline-text",
+            "text": "个人资料 / 保存 / 取消",
+            "completeness": "bounded"
+          },
+          {
+            "role": "visual",
+            "contentKind": "blob",
+            "hostStub": "screenshotStub",
+            "completeness": "bounded",
+            "needsRealEvidenceStoreReceipt": true
+          },
+          {
+            "role": "environment",
+            "contentKind": "structured",
+            "completeness": "bounded",
+            "fields": [
+              "filtered URL",
+              "viewport",
+              "routeState",
+              "capture timing",
+              "actual capture capabilities"
+            ]
+          },
+          {
+            "role": "operation",
+            "contentKind": "inline-text",
+            "completeness": "complete",
+            "scope": "user-entered steps"
+          }
+        ],
+        "gaps": [
+          {
+            "code": "full-revision-unavailable",
+            "severity": "info",
+            "canContinue": true,
+            "description": "Only selected text, local context and visible viewport are preserved; no runnable full-page revision."
+          }
+        ],
+        "captureLocationStatus": "partial",
+        "workflow": "draft",
+        "calibratedImageRect": {
+          "x": 48,
+          "y": 1520,
+          "width": 684,
+          "height": 96,
+          "coordinate": "image-px",
+          "scaleX": 2,
+          "scaleY": 2,
+          "scope": "this unzoomed fixture only"
+        },
+        "mappingStage": "Post-Client identity binding expectations; not raw Source capture output."
+      },
+      "trace": [
+        {
+          "step": 1,
+          "event": "profile-then-host-capture",
+          "userState": "采集中"
+        },
+        {
+          "step": 2,
+          "event": "accepted-payload-durably-saved-locally",
+          "payloadRef": "payload:n1",
+          "clientMutationId": "mutation:n1",
+          "userState": "仅本机保存，待同步"
+        },
+        {
+          "step": 3,
+          "event": "client-save",
+          "payloadRef": "payload:n1",
+          "clientMutationId": "mutation:n1",
+          "serverEffect": "created annotation:n1"
+        },
+        {
+          "step": 4,
+          "event": "client-save-retry",
+          "payloadRef": "payload:n1",
+          "clientMutationId": "mutation:n1",
+          "serverEffect": "returns existing annotation:n1"
+        },
+        {
+          "step": 5,
+          "event": "server-receipt",
+          "annotationRef": "annotation:n1",
+          "userState": "已同步草稿；仅保存有界页面证据"
+        },
+        {
+          "step": 6,
+          "event": "resolve-same-observation",
+          "requestedRevisionRef": "revision:n1",
+          "status": "exact",
+          "candidateCount": 1,
+          "workflowAfter": "draft",
+          "locationStatusAfter": "captured",
+          "originalTargetUnchanged": true
+        }
+      ],
+      "assertions": {
+        "logicalAnnotationCount": 1,
+        "sameMutationSamePayload": true,
+        "targetUnchangedAfterResolve": true,
+        "workflowUnchangedAfterResolve": true,
+        "fullRevisionClaimed": false,
+        "visualReplacedByCurrentCapture": false
+      },
+      "contractGaps": [
+        "BR-001",
+        "BR-002",
+        "BR-005",
+        "BR-006"
+      ]
+    },
+    {
+      "id": "F1",
+      "name": "Screenshot failure, lost acknowledgement, worker restart and ambiguous relocation",
+      "userIntent": {
+        "body": "保存按钮被底部工具栏挡住",
+        "mode": "element",
+        "projectRef": "project:review-demo",
+        "resourceRef": "resource:settings",
+        "acceptMissingScreenshot": true
+      },
+      "hostObservation": {
+        "hostOnly": {
+          "windowId": 7,
+          "tabId": 41,
+          "documentId": "doc:f1",
+          "captureEpoch": 11
+        },
+        "url": "https://preview.example.test/settings?panel=profile",
+        "loadedAt": "2026-09-22T01:10:00Z",
+        "capturedAt": "2026-09-22T01:10:05Z",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "devicePixelRatio": 2,
+          "scrollX": 0,
+          "scrollY": 600
+        },
+        "observedSubject": {
+          "role": "button",
+          "text": "保存",
+          "prefix": "个人资料",
+          "suffix": "取消",
+          "css": "main section:nth-child(1) button",
+          "rect": {
+            "type": "rect",
+            "x": 24,
+            "y": 760,
+            "width": 342,
+            "height": 48,
+            "coordinate": "viewport-css-px"
+          }
+        },
+        "screenshotStub": {
+          "outcome": "error",
+          "hostReason": "capture-rejected",
+          "bytesProvided": false
+        },
+        "transportStub": {
+          "firstWriteCommitted": true,
+          "firstResponseDelivered": false,
+          "serviceWorkerRestartsBeforeRetry": true
+        },
+        "currentPageAfterRecovery": {
+          "revisionRef": "revision:f1-current",
+          "documentId": "doc:f1-current",
+          "route": "/settings?panel=profile",
+          "stableIdAvailable": false,
+          "candidates": [
+            {
+              "localCandidateRef": "c1",
+              "role": "button",
+              "text": "保存",
+              "context": "个人资料 / 保存 / 取消",
+              "css": "main section:nth-child(2) button",
+              "displayLabel": "主面板 / 保存按钮",
+              "supportingSelectorTypes": [
+                "dom",
+                "text-quote"
+              ],
+              "historicalSelectorConflict": "nth-child no longer establishes identity"
+            },
+            {
+              "localCandidateRef": "c2",
+              "role": "button",
+              "text": "保存",
+              "context": "个人资料 / 保存 / 取消",
+              "css": "aside section button",
+              "displayLabel": "侧栏 / 保存按钮",
+              "supportingSelectorTypes": [
+                "dom",
+                "text-quote"
+              ],
+              "historicalSelectorConflict": "nth-child no longer establishes identity"
+            }
+          ],
+          "candidateRefNote": "Local fixture labels only; public candidate identity remains BR-004.",
+          "attemptRef": "attempt:f1-current"
+        }
+      },
+      "expectedMapping": {
+        "revision": {
+          "revisionId": "revision:f1-captured",
+          "kind": "web",
+          "availability": "partial",
+          "gaps": [
+            {
+              "code": "full-revision-unavailable",
+              "severity": "info",
+              "canContinue": true,
+              "description": "Only bounded text and environment were preserved."
+            }
+          ]
+        },
+        "target": {
+          "targetId": "target:f1",
+          "resourceId": "resource:settings",
+          "revisionId": "revision:f1-captured",
+          "kind": "element",
+          "capturedLabel": "个人资料 / 保存按钮",
+          "selectors": [
+            {
+              "type": "dom",
+              "css": "main section:nth-child(1) button",
+              "role": "button",
+              "textQuote": "保存"
+            },
+            {
+              "type": "text-quote",
+              "exact": "保存",
+              "prefix": "个人资料",
+              "suffix": "取消"
+            },
+            {
+              "type": "rect",
+              "x": 24,
+              "y": 760,
+              "width": 342,
+              "height": 48,
+              "coordinate": "viewport-css-px"
+            }
+          ]
+        },
+        "evidenceExpectations": [
+          {
+            "role": "primary",
+            "contentKind": "inline-text",
+            "text": "保存",
+            "completeness": "bounded"
+          },
+          {
+            "role": "context",
+            "contentKind": "inline-text",
+            "text": "个人资料 / 保存 / 取消",
+            "completeness": "bounded"
+          },
+          {
+            "role": "environment",
+            "contentKind": "structured",
+            "completeness": "bounded"
+          },
+          {
+            "role": "visual",
+            "completeness": "missing",
+            "contentPresent": false,
+            "digestPresent": false,
+            "reason": "screenshot failed at capture; D-001 missing branch; exact public declaration pending release"
+          }
+        ],
+        "visualCompletenessRequirement": "D-001 missing-at-capture evidence, no content/digest; not an upload/read availability failure.",
+        "gaps": [
+          {
+            "code": "screenshot-failed",
+            "severity": "warning",
+            "canContinue": true,
+            "description": "The browser did not return screenshot bytes; the user accepted saving the remaining evidence."
+          },
+          {
+            "code": "full-revision-unavailable",
+            "severity": "info",
+            "canContinue": true,
+            "description": "Only bounded text and environment were preserved."
+          }
+        ],
+        "captureLocationStatus": "partial",
+        "workflow": "draft",
+        "resolution": {
+          "targetId": "target:f1",
+          "requestedRevisionId": "revision:f1-current",
+          "resolvedRevisionId": "revision:f1-current",
+          "status": "ambiguous",
+          "candidateCount": 2,
+          "reason": "Both visible buttons satisfy text/context clues; historical structural index no longer establishes identity.",
+          "attemptRef": "attempt:f1-current",
+          "candidateGroupingRequirement": "Both dom and text-quote matches for c1 group as one candidate, likewise c2; 4 selector supports are 2 candidates."
+        },
+        "mappingStage": "Post-Client identity binding expectations; not raw Source capture output."
+      },
+      "trace": [
+        {
+          "step": 1,
+          "event": "screenshot-error",
+          "userState": "截图失败；正文仍保留，可无截图保存"
+        },
+        {
+          "step": 2,
+          "event": "user-accepts-partial-and-local-write-ack",
+          "payloadRef": "payload:f1",
+          "clientMutationId": "mutation:f1",
+          "userState": "仅本机保存，待同步"
+        },
+        {
+          "step": 3,
+          "event": "client-save",
+          "payloadRef": "payload:f1",
+          "clientMutationId": "mutation:f1",
+          "serverEffect": "created annotation:f1",
+          "response": "lost",
+          "userState": "同步结果待确认"
+        },
+        {
+          "step": 4,
+          "event": "worker-restart",
+          "recoveredPayloadRef": "payload:f1",
+          "recoveredClientMutationId": "mutation:f1"
+        },
+        {
+          "step": 5,
+          "event": "client-save-retry",
+          "payloadRef": "payload:f1",
+          "clientMutationId": "mutation:f1",
+          "hostCaptureCalled": false,
+          "serverEffect": "returns existing annotation:f1"
+        },
+        {
+          "step": 6,
+          "event": "server-receipt",
+          "annotationRef": "annotation:f1",
+          "userState": "已同步草稿；截图缺失"
+        },
+        {
+          "step": 7,
+          "event": "open-current-and-resolve",
+          "status": "ambiguous",
+          "candidateCount": 2,
+          "userState": "找到两个可能位置；请选择或保留未定位",
+          "workflowAfter": "draft",
+          "locationStatusAfter": "ambiguous",
+          "originalTargetUnchanged": true
+        },
+        {
+          "step": 8,
+          "event": "user-accepts-current-candidate",
+          "requirement": "Validate revision and attempt, write a new resolution/audit fact under a new mutation; do not mutate originalTarget.",
+          "publicCallBinding": "BR-004"
+        },
+        {
+          "step": 9,
+          "event": "revision-changes-before-candidate-open",
+          "newRevisionRef": "revision:f1-next",
+          "oldAttemptRef": "attempt:f1-current",
+          "oldCandidateRef": "c2",
+          "expected": "Reject stale selection and request fresh resolution; do not choose another current DOM node with the same selector."
+        }
+      ],
+      "assertions": {
+        "logicalAnnotationCount": 1,
+        "sameMutationSamePayload": true,
+        "targetUnchangedAfterResolve": true,
+        "workflowUnchangedAfterResolve": true,
+        "visualReplacedByCurrentCapture": false,
+        "fakeBlobOrDigestCreated": false,
+        "bodyLostAfterScreenshotFailure": false,
+        "candidateChosenAutomatically": false,
+        "staleCandidateOpened": false,
+        "selectorSupportCount": 4,
+        "groupedCandidateCount": 2
+      },
+      "contractGaps": [
+        "BR-001",
+        "BR-002",
+        "BR-004",
+        "BR-005"
+      ]
+    },
+    {
+      "id": "F2",
+      "name": "Unavailable iframe element and explicit region downgrade",
+      "userIntent": {
+        "body": "嵌入面板的控件被遮挡",
+        "initialMode": "element",
+        "acceptedMode": "region",
+        "projectRef": "project:review-demo",
+        "resourceRef": "resource:embedded-page"
+      },
+      "hostObservation": {
+        "url": "https://preview.example.test/embed",
+        "loadedAt": "2026-09-22T01:20:00Z",
+        "capturedAt": "2026-09-22T01:20:05Z",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "devicePixelRatio": 2,
+          "scrollX": 0,
+          "scrollY": 600
+        },
+        "frame": {
+          "origin": "https://widget.example.test",
+          "domPermission": "not-granted",
+          "innerDomAccessible": false
+        },
+        "topDocumentRegion": {
+          "type": "rect",
+          "x": 20,
+          "y": 300,
+          "width": 350,
+          "height": 200,
+          "coordinate": "viewport-css-px"
+        },
+        "screenshotStub": {
+          "outcome": "success",
+          "mediaType": "image/png",
+          "widthPx": 780,
+          "heightPx": 1688,
+          "bytesProvided": false,
+          "scope": "visible-viewport"
+        },
+        "equivalentHostLimitVariant": "closed-shadow-internal-node via ordinary DOM APIs; not a claim that every browser extension API is incapable of access"
+      },
+      "expectedMapping": {
+        "revision": {
+          "revisionId": "revision:f2",
+          "kind": "web",
+          "availability": "partial",
+          "gaps": [
+            {
+              "code": "full-revision-unavailable",
+              "severity": "info",
+              "canContinue": true,
+              "description": "The visible screenshot does not preserve embedded application state."
+            }
+          ]
+        },
+        "target": {
+          "targetId": "target:f2-region",
+          "resourceId": "resource:embedded-page",
+          "revisionId": "revision:f2",
+          "kind": "region",
+          "capturedLabel": "嵌入面板可见区域",
+          "selectors": [
+            {
+              "type": "rect",
+              "x": 20,
+              "y": 300,
+              "width": 350,
+              "height": 200,
+              "coordinate": "viewport-css-px"
+            }
+          ]
+        },
+        "evidenceExpectations": [
+          {
+            "role": "visual",
+            "contentKind": "blob",
+            "completeness": "bounded",
+            "hostStub": "screenshotStub",
+            "needsRealEvidenceStoreReceipt": true
+          },
+          {
+            "role": "environment",
+            "contentKind": "structured",
+            "completeness": "bounded",
+            "fields": [
+              "top-level viewport",
+              "selected region",
+              "frame access limitation"
+            ]
+          }
+        ],
+        "captureLocationStatus": "partial",
+        "workflow": "draft",
+        "gaps": [
+          {
+            "code": "selector-missing",
+            "severity": "warning",
+            "canContinue": true,
+            "description": "The inner element cannot be read; the user explicitly accepted a visual region target."
+          },
+          {
+            "code": "full-revision-unavailable",
+            "severity": "info",
+            "canContinue": true,
+            "description": "The visible screenshot does not preserve embedded application state."
+          }
+        ],
+        "mappingStage": "Post-Client identity binding expectations; not raw Source capture output.",
+        "currentResolution": {
+          "status": "unsupported",
+          "candidateCount": 0,
+          "reason": "The visual region has no live element locator; the original inner document remains outside granted DOM access.",
+          "targetId": "target:f2-region"
+        }
+      },
+      "trace": [
+        {
+          "step": 1,
+          "event": "element-access-rejected",
+          "userState": "无法读取嵌入页面的元素；可改选可见区域"
+        },
+        {
+          "step": 2,
+          "event": "user-selects-region",
+          "userState": "仅保存视觉区域，不保证当前元素定位"
+        },
+        {
+          "step": 3,
+          "event": "capture-and-local-write-ack",
+          "payloadRef": "payload:f2-region",
+          "clientMutationId": "mutation:f2-region"
+        },
+        {
+          "step": 4,
+          "event": "resolve-current-region",
+          "status": "unsupported",
+          "userState": "该历史区域没有可用的当前元素定位；可查看历史截图",
+          "workflowAfter": "draft",
+          "originalTargetUnchanged": true
+        }
+      ],
+      "assertions": {
+        "emptyDomSelectorCreated": false,
+        "permissionBypassed": false,
+        "downgradeExplicitlyAccepted": true,
+        "screenshotImpliesDomSupport": false,
+        "workflowUnchangedAfterResolve": true,
+        "blindRetryWhilePermissionUnchanged": false
+      },
+      "contractGaps": [
+        "BR-003",
+        "BR-004",
+        "BR-006"
+      ]
+    }
+  ],
+  "authoritativeDecisions": "../../../../../.docs/designs/phase-0-interface-issues.md#d-006捕获事实与提交意见"
+}

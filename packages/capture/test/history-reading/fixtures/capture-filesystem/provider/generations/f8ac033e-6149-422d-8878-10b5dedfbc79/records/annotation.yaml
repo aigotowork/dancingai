@@ -1,0 +1,41 @@
+"schemaVersion": 1
+"items":
+  - "projectId": "capture-project"
+    "kind": "annotation"
+    "id": "d88837e3-fff4-4ac8-a93d-9d3bbd9981a6"
+    "version": 1
+    "value":
+      "annotationId": "d88837e3-fff4-4ac8-a93d-9d3bbd9981a6"
+      "projectId": "capture-project"
+      "target":
+        "kind": "text"
+        "selectors":
+          - "exact": "你好😀\r\n"
+            "type": "text-quote"
+          - "end": 6
+            "start": 0
+            "type": "text-position"
+            "unit": "utf16"
+        "sourceCapabilities":
+          - "capture.text"
+        "targetId": "8c818c5d-c9c9-445d-8702-374df3dc0081"
+        "resourceId": "aaeb116e-6a4f-4f9a-ba45-b555fc35dfc7"
+        "revisionId": "0fecd72b-da0b-4bdd-8730-e79e585602eb"
+      "body":
+        "text": "Original comment"
+        "bodyVersionId": "071534a9-5283-4295-845d-dcd691be76bf"
+        "createdAt": "2026-10-10T17:31:26.428Z"
+        "createdBy":
+          "actorId": "capture-user"
+          "kind": "user"
+      "evidenceIds":
+        - "1a5e3fe4-e33e-4058-8230-898bc6566a5f"
+      "threadId": "1790924e-e61a-4304-bf1c-10dadde8d86f"
+      "labels": []
+      "workflow": "draft"
+      "locationStatus": "captured"
+      "createdBy":
+        "actorId": "capture-user"
+        "kind": "user"
+      "createdAt": "2026-10-10T17:31:26.428Z"
+      "version": 1

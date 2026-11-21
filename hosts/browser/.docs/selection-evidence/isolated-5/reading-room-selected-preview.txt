@@ -1,0 +1,78 @@
+选择项目
+Reading Room
+Shadcn Admin 本地开发
+已连接
+127.0.0.1:55461/
+Runtime 在线
+反馈
+意见
+检查
+组件
+检查
+比较
+操作
+有状态
+有操作
+在页面上点选
+刷新组件树
+ReadingRoom
+1 个子组件
+
+已读 1 个根组件。筛选仅覆盖已加载节点与声明标记；保留匹配项的祖先。未声明能力不等于读取失败。
+
+ArticleReader
+src/reading-room.tsx:45
+概览
+状态
+源码
+样式
+现场预览
+13:08:05
+重新采集
+现场截图
+查看大图
+组件截图 · 613×471
+WEBP · 613 × 471 px
+查看大图
+父组件截图 · 1039×905
+WEBP · 1039 × 905 px
+查看大图
+页面截图 · 1054×905
+WEBP · 1054 × 905 px
+选中时的组件状态
+{
+  "componentId": "component_f265b3e4b822469fb38503101008a2b4",
+  "hooks": [
+    {
+      "index": 0,
+      "name": "draft",
+      "kind": "useState",
+      "value": "",
+      "source": {
+        "file": "src/reading-room.tsx",
+        "line": 57,
+        "column": 28
+      }
+    },
+    {
+      "index": 1,
+      "name": "saved",
+      "kind": "useState",
+      "value": false,
+      "source": {
+        "file": "src/reading-room.tsx",
+        "line": 58,
+        "column": 28
+      }
+    }
+  ],
+  "capturedAt": 1791263285499
+}
+更多现场资料
+组件信息
+对此组件评论
+读取当前页面
+意见与讨论
+当前页面的已存检查意见与标记
+草稿 / 待核对
+暂无

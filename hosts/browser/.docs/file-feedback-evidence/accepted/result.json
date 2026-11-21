@@ -1,0 +1,32 @@
+{
+  "status": "pass",
+  "checks": [
+    "F5 ordinary page: actual text and PNG save one native c100; root switch retains draft and disables save; double click yields one record.",
+    "F6 closed page: official CLI reads original text and replies/changes status in native file; actual Browser refresh reads same discussion and retained PNG.",
+    "F8 manual edit visible; renamed carrier is missing at original address, with no identity guessing.",
+    "F6 restarted host: explicit fresh root selection reads original comment/discussion without live page.",
+    "F5 Runtime page: actual component selection, source/state facts and preview WEBP save native c101 through C3; independent storage check finds zero Runtime Issues.",
+    "F5/F8 explicit DOM pick and Escape release overlay; navigation withdraws original Document; actual region capture retained. Lost Chrome save reply freezes original draft, one c102 exists and no replay occurs."
+  ],
+  "errors": [],
+  "address": ".icomments/comments.yaml#comments/c100",
+  "runtimeAddress": ".icomments/comments.yaml#comments/c101",
+  "candidate": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/apps/browser/dist-v2",
+  "candidateHashes": {
+    "service-worker.js": "471815b559e8e7ac7a198446ee535ca5fa959ae6328402b5e0d3999080572dd1",
+    "sidepanel.js": "a6ff1633a55fd2905c3a3b9a97b2d1ec1f55ae2ac56a5380fe70b97d16808118",
+    "feedback-capture.js": "7aec4676d759914439097769c6cc5eefe9a9c15357c69f76360974591b499346",
+    "content.js": "9d0a6328581835d1bdc31f6c4d5f29d1f12dd7bac4d5fc89c3a9a7fc18476090",
+    "manifest.json": "f7a867915572654e9aceb5d0708711c2552132e148f397278dbd6e1741e668e7"
+  },
+  "cleanup": {
+    "profileAndStageRemoved": true,
+    "chromeClosed": true,
+    "host": {
+      "drained": true,
+      "transportClosed": true,
+      "providersClosed": true,
+      "errors": []
+    }
+  }
+}

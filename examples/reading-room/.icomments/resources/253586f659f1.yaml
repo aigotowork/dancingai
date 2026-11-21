@@ -1,0 +1,12 @@
+schema: feedback-resource
+name: screenshot-page
+mediaType: image/webp
+byteLength: 79602
+digest: sha256:590f71a55ae19fafcf1fd7dae89482f03380acf79379abd143346f228c81ed4b
+location:
+  file: ../attachments/253586f659f1-screenshot-page
+created_at: 2026-10-06T20:17:50.682Z
+source:
+  kind: page-material
+  purpose: evidence
+content: ""

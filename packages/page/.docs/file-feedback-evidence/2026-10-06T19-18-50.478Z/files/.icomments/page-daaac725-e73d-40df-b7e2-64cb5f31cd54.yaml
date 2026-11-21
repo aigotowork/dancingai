@@ -1,0 +1,166 @@
+schema: feedback-resource
+location:
+  uri: http://127.0.0.1:58736/?dai-p=review
+description: Original page selection
+pageDocument:
+  documentId: e35c86f1-5072-4672-b3d8-aadf8bb04886
+  url: http://127.0.0.1:58736/?dai-p=review
+observation:
+  capturedAt: 2026-10-06T19:19:05.980Z
+  selection:
+    selectionId: selection_43010f4f11c244e4b90541197ac4ab31
+    target:
+      type: region
+      rect:
+        x: 50
+        y: 140
+        width: 310
+        height: 190
+      componentId: component_71409fa4dc80494cbbbb33b60863a856
+    selectedAt: 1791314345895
+  runtime:
+    projectId: native-page-runtime
+    sessionId: session_4c043556a459402ca48c4b7ca458823c
+    route: /
+    url: http://127.0.0.1:58736/?dai-p=review
+    previewId: preview_a48d6bcde5e7496eb02a32470ef58dfb
+  facts:
+    severity: bug
+    referenceImages: []
+    state:
+      status: captured
+      capturedAt: 1791314345980
+      value:
+        componentId: component_71409fa4dc80494cbbbb33b60863a856
+        hooks:
+          - index: 0
+            name: count
+            kind: useState
+            value: 0
+            source:
+              file: src/App.tsx
+              line: 1
+              column: 76
+        capturedAt: 1791314345980
+    visual:
+      status: captured
+      capturedAt: 1791314345981
+      value:
+        kind: context
+        componentId: component_71409fa4dc80494cbbbb33b60863a856
+        viewport:
+          width: 1440
+          height: 1000
+          deviceScaleFactor: 1
+        componentBox:
+          id: component_71409fa4dc80494cbbbb33b60863a856
+          visible: true
+          x: 44
+          y: 169.875
+          width: 330
+          height: 185.8125
+        capturedAt: 1791314345981
+        childBoxes:
+          - id: root:child:child:0:0
+            label: 今日订单
+            visible: true
+            x: 69
+            y: 214.78125
+            width: 280
+            height: 33
+          - id: root:child:child:0:1
+            label: 金额与订单编号需要对齐
+            visible: true
+            x: 69
+            y: 267.6875
+            width: 280
+            height: 22
+          - id: root:child:child:0:2
+            label: 处理订单 0
+            visible: true
+            x: 69
+            y: 305.6875
+            width: 80.453125
+            height: 25
+        domBoxes:
+          - id: root:dom:dom:0
+            label: 今日订单金额与订单编号需要对齐处理订单 0
+            visible: true
+            x: 44
+            y: 169.875
+            width: 330
+            height: 185.8125
+          - id: root:dom:dom:0.0
+            label: 今日订单
+            visible: true
+            x: 69
+            y: 214.78125
+            width: 280
+            height: 33
+          - id: root:dom:dom:0.1
+            label: 金额与订单编号需要对齐
+            visible: true
+            x: 69
+            y: 267.6875
+            width: 280
+            height: 22
+          - id: root:dom:dom:0.2
+            label: 处理订单 0
+            visible: true
+            x: 69
+            y: 305.6875
+            width: 80.453125
+            height: 25
+        computedStyle:
+          align-items: normal
+          box-sizing: content-box
+          clip-path: none
+          display: block
+          flex-direction: row
+          flex-wrap: nowrap
+          gap: normal
+          grid-template-columns: none
+          grid-template-rows: none
+          height: 135.812px
+          justify-content: normal
+          margin-bottom: 0px
+          margin-left: 0px
+          margin-right: 0px
+          margin-top: 0px
+          max-height: none
+          max-width: none
+          min-height: 0px
+          min-width: 0px
+          opacity: "1"
+          overflow: visible
+          overflow-x: visible
+          overflow-y: visible
+          padding-bottom: 24px
+          padding-left: 24px
+          padding-right: 24px
+          padding-top: 24px
+          pointer-events: auto
+          position: static
+          visibility: visible
+          width: 280px
+          z-index: auto
+    timeline:
+      status: captured
+      capturedAt: 1791314345980
+      value: []
+    screenshots:
+      - role: component
+        status: captured
+        mimeType: image/png
+        width: 310
+        height: 190
+        capturedAt: 1791314345981
+        sourceComponentId: component_71409fa4dc80494cbbbb33b60863a856
+      - role: page
+        status: captured
+        mimeType: image/png
+        width: 1440
+        height: 1000
+        capturedAt: 1791314346392
+created_at: 2026-10-06T19:19:06.861Z
+content: Page target and original observation; current discussion belongs to the Annotation.

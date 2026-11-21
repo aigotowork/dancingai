@@ -1,0 +1,38 @@
+{
+  "name": "@dancingai/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "files": [
+    "src",
+    "docs"
+  ],
+  "exports": {
+    ".": {
+      "types": "./src/command.d.mts",
+      "import": "./src/command.mjs"
+    },
+    "./current-files": {
+      "types": "./src/current-files.d.mts",
+      "import": "./src/current-files.mjs"
+    },
+    "./connection": {
+      "types": "./src/connection.d.mts",
+      "import": "./src/connection.mjs"
+    },
+    "./watch": {
+      "types": "./src/watch.d.mts",
+      "import": "./src/watch.mjs"
+    }
+  },
+  "dependencies": {
+    "@dancingai/service-contract": "workspace:*"
+  },
+  "peerDependencies": {},
+  "scripts": {
+    "build": "node ../../scripts/build.mjs cli"
+  },
+  "engines": {
+    "node": ">=24.21.0 <25"
+  }
+}

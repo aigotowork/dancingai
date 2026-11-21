@@ -1,0 +1,556 @@
+{
+  "material": {
+    "document": {
+      "documentId": "F5286CAED793BF07ED6CD08635E9150E",
+      "url": "http://127.0.0.1:58374/"
+    },
+    "observation": {
+      "capturedAt": "2026-10-06T19:54:30.842Z",
+      "facts": {
+        "component": {
+          "childCount": 0,
+          "displayName": "InspectionChild",
+          "flags": {},
+          "id": "component_b23f78100a11408c828cf888facd7d97",
+          "lastSeenAt": 1791316470618,
+          "locator": {
+            "path": [
+              "site:dus_27c1fffa49efcf4e5d845a46b4b08b2a",
+              "site:dus_0565d7c7d64bc215eae655b780fbbcdb"
+            ],
+            "version": 1
+          },
+          "parentId": "component_a7ad0030324548559934e05c6fe9afb4",
+          "source": {
+            "column": 6,
+            "file": "src/App.tsx",
+            "line": 24
+          },
+          "useSiteId": "dus_0565d7c7d64bc215eae655b780fbbcdb"
+        },
+        "facts": {
+          "state": {
+            "capturedAt": 1791316470844,
+            "status": "captured",
+            "value": {
+              "capturedAt": 1791316470844,
+              "componentId": "component_b23f78100a11408c828cf888facd7d97",
+              "hooks": [
+                {
+                  "index": 0,
+                  "kind": "useState",
+                  "name": "reviewCount",
+                  "source": {
+                    "column": 40,
+                    "file": "src/App.tsx",
+                    "line": 6
+                  },
+                  "value": 7
+                }
+              ]
+            }
+          },
+          "timeline": {
+            "capturedAt": 1791316470842,
+            "status": "captured",
+            "value": []
+          },
+          "visual": {
+            "capturedAt": 1791316470845,
+            "status": "captured",
+            "value": {
+              "capturedAt": 1791316470845,
+              "childBoxes": [
+                {
+                  "height": 33,
+                  "id": "root:child:child:0:0",
+                  "label": "Inspection child",
+                  "visible": true,
+                  "width": 798,
+                  "x": 8,
+                  "y": 129.78125
+                },
+                {
+                  "height": 22,
+                  "id": "root:child:child:0:1",
+                  "label": "Review count: 7",
+                  "visible": true,
+                  "width": 798,
+                  "x": 8,
+                  "y": 182.6875
+                },
+                {
+                  "height": 21,
+                  "id": "root:child:child:0:2",
+                  "label": "Increment review count",
+                  "visible": true,
+                  "width": 153.8125,
+                  "x": 8,
+                  "y": 222.6875
+                }
+              ],
+              "componentBox": {
+                "height": 113.90625,
+                "id": "component_b23f78100a11408c828cf888facd7d97",
+                "visible": true,
+                "width": 798,
+                "x": 8,
+                "y": 129.78125
+              },
+              "componentId": "component_b23f78100a11408c828cf888facd7d97",
+              "computedStyle": {
+                "align-items": "normal",
+                "box-sizing": "content-box",
+                "clip-path": "none",
+                "display": "block",
+                "flex-direction": "row",
+                "flex-wrap": "nowrap",
+                "gap": "normal",
+                "grid-template-columns": "none",
+                "grid-template-rows": "none",
+                "height": "113.906px",
+                "justify-content": "normal",
+                "margin-bottom": "0px",
+                "margin-left": "0px",
+                "margin-right": "0px",
+                "margin-top": "0px",
+                "max-height": "none",
+                "max-width": "none",
+                "min-height": "0px",
+                "min-width": "0px",
+                "opacity": "1",
+                "overflow": "visible",
+                "overflow-x": "visible",
+                "overflow-y": "visible",
+                "padding-bottom": "0px",
+                "padding-left": "0px",
+                "padding-right": "0px",
+                "padding-top": "0px",
+                "pointer-events": "auto",
+                "position": "static",
+                "visibility": "visible",
+                "width": "798px",
+                "z-index": "auto"
+              },
+              "domBoxes": [
+                {
+                  "height": 113.90625,
+                  "id": "root:dom:dom:0",
+                  "label": "Inspection childReview count: 7Increment review count",
+                  "visible": true,
+                  "width": 798,
+                  "x": 8,
+                  "y": 129.78125
+                },
+                {
+                  "height": 33,
+                  "id": "root:dom:dom:0.0",
+                  "label": "Inspection child",
+                  "visible": true,
+                  "width": 798,
+                  "x": 8,
+                  "y": 129.78125
+                },
+                {
+                  "height": 22,
+                  "id": "root:dom:dom:0.1",
+                  "label": "Review count: 7",
+                  "visible": true,
+                  "width": 798,
+                  "x": 8,
+                  "y": 182.6875
+                },
+                {
+                  "height": 21,
+                  "id": "root:dom:dom:0.2",
+                  "label": "Increment review count",
+                  "visible": true,
+                  "width": 153.8125,
+                  "x": 8,
+                  "y": 222.6875
+                }
+              ],
+              "kind": "context",
+              "viewport": {
+                "deviceScaleFactor": 1,
+                "height": 1271,
+                "width": 814
+              }
+            }
+          }
+        }
+      },
+      "runtime": {
+        "capturedAt": 1791316470842,
+        "previewId": "preview_348d9f1e602840dda7d9a006c1399985",
+        "scope": {
+          "projectId": "browser-file-runtime",
+          "route": "/",
+          "sessionId": "session_c4a0609ffa0c46a7951583806eea4d07",
+          "url": "http://127.0.0.1:58374/"
+        }
+      },
+      "selection": {
+        "selectedAt": 1791316470833,
+        "selectionId": "06c73465-8763-4b82-9862-6ccdb5acf67a",
+        "target": {
+          "componentId": "component_b23f78100a11408c828cf888facd7d97",
+          "type": "component"
+        }
+      }
+    },
+    "gaps": []
+  },
+  "runtimeLinks": {
+    "ok": true,
+    "value": {
+      "owner": ".icomments/comments.yaml#comments/c102",
+      "field": "resources",
+      "items": [
+        {
+          "ref": "./page-114c00bc-e94e-41ad-a361-ef0f0cd0b357.yaml",
+          "address": ".icomments/page-114c00bc-e94e-41ad-a361-ef0f0cd0b357.yaml",
+          "resource": {
+            "address": ".icomments/page-114c00bc-e94e-41ad-a361-ef0f0cd0b357.yaml",
+            "record": {
+              "address": ".icomments/page-114c00bc-e94e-41ad-a361-ef0f0cd0b357.yaml",
+              "metadata": {
+                "schema": "feedback-resource",
+                "location": {
+                  "uri": "http://127.0.0.1:58374/"
+                },
+                "description": "Original page selection",
+                "pageDocument": {
+                  "documentId": "F5286CAED793BF07ED6CD08635E9150E",
+                  "url": "http://127.0.0.1:58374/"
+                },
+                "observation": {
+                  "capturedAt": "2026-10-06T19:54:30.842Z",
+                  "selection": {
+                    "selectionId": "06c73465-8763-4b82-9862-6ccdb5acf67a",
+                    "selectedAt": 1791316470833,
+                    "target": {
+                      "type": "component",
+                      "componentId": "component_b23f78100a11408c828cf888facd7d97"
+                    }
+                  },
+                  "facts": {
+                    "facts": {
+                      "state": {
+                        "status": "captured",
+                        "capturedAt": 1791316470844,
+                        "value": {
+                          "componentId": "component_b23f78100a11408c828cf888facd7d97",
+                          "hooks": [
+                            {
+                              "index": 0,
+                              "name": "reviewCount",
+                              "kind": "useState",
+                              "value": 7,
+                              "source": {
+                                "file": "src/App.tsx",
+                                "line": 6,
+                                "column": 40
+                              }
+                            }
+                          ],
+                          "capturedAt": 1791316470844
+                        }
+                      },
+                      "visual": {
+                        "status": "captured",
+                        "capturedAt": 1791316470845,
+                        "value": {
+                          "kind": "context",
+                          "componentId": "component_b23f78100a11408c828cf888facd7d97",
+                          "viewport": {
+                            "width": 814,
+                            "height": 1271,
+                            "deviceScaleFactor": 1
+                          },
+                          "componentBox": {
+                            "id": "component_b23f78100a11408c828cf888facd7d97",
+                            "visible": true,
+                            "x": 8,
+                            "y": 129.78125,
+                            "width": 798,
+                            "height": 113.90625
+                          },
+                          "capturedAt": 1791316470845,
+                          "childBoxes": [
+                            {
+                              "id": "root:child:child:0:0",
+                              "label": "Inspection child",
+                              "visible": true,
+                              "x": 8,
+                              "y": 129.78125,
+                              "width": 798,
+                              "height": 33
+                            },
+                            {
+                              "id": "root:child:child:0:1",
+                              "label": "Review count: 7",
+                              "visible": true,
+                              "x": 8,
+                              "y": 182.6875,
+                              "width": 798,
+                              "height": 22
+                            },
+                            {
+                              "id": "root:child:child:0:2",
+                              "label": "Increment review count",
+                              "visible": true,
+                              "x": 8,
+                              "y": 222.6875,
+                              "width": 153.8125,
+                              "height": 21
+                            }
+                          ],
+                          "domBoxes": [
+                            {
+                              "id": "root:dom:dom:0",
+                              "label": "Inspection childReview count: 7Increment review count",
+                              "visible": true,
+                              "x": 8,
+                              "y": 129.78125,
+                              "width": 798,
+                              "height": 113.90625
+                            },
+                            {
+                              "id": "root:dom:dom:0.0",
+                              "label": "Inspection child",
+                              "visible": true,
+                              "x": 8,
+                              "y": 129.78125,
+                              "width": 798,
+                              "height": 33
+                            },
+                            {
+                              "id": "root:dom:dom:0.1",
+                              "label": "Review count: 7",
+                              "visible": true,
+                              "x": 8,
+                              "y": 182.6875,
+                              "width": 798,
+                              "height": 22
+                            },
+                            {
+                              "id": "root:dom:dom:0.2",
+                              "label": "Increment review count",
+                              "visible": true,
+                              "x": 8,
+                              "y": 222.6875,
+                              "width": 153.8125,
+                              "height": 21
+                            }
+                          ],
+                          "computedStyle": {
+                            "align-items": "normal",
+                            "box-sizing": "content-box",
+                            "clip-path": "none",
+                            "display": "block",
+                            "flex-direction": "row",
+                            "flex-wrap": "nowrap",
+                            "gap": "normal",
+                            "grid-template-columns": "none",
+                            "grid-template-rows": "none",
+                            "height": "113.906px",
+                            "justify-content": "normal",
+                            "margin-bottom": "0px",
+                            "margin-left": "0px",
+                            "margin-right": "0px",
+                            "margin-top": "0px",
+                            "max-height": "none",
+                            "max-width": "none",
+                            "min-height": "0px",
+                            "min-width": "0px",
+                            "opacity": "1",
+                            "overflow": "visible",
+                            "overflow-x": "visible",
+                            "overflow-y": "visible",
+                            "padding-bottom": "0px",
+                            "padding-left": "0px",
+                            "padding-right": "0px",
+                            "padding-top": "0px",
+                            "pointer-events": "auto",
+                            "position": "static",
+                            "visibility": "visible",
+                            "width": "798px",
+                            "z-index": "auto"
+                          }
+                        }
+                      },
+                      "timeline": {
+                        "status": "captured",
+                        "capturedAt": 1791316470842,
+                        "value": []
+                      }
+                    },
+                    "component": {
+                      "id": "component_b23f78100a11408c828cf888facd7d97",
+                      "locator": {
+                        "version": 1,
+                        "path": [
+                          "site:dus_27c1fffa49efcf4e5d845a46b4b08b2a",
+                          "site:dus_0565d7c7d64bc215eae655b780fbbcdb"
+                        ]
+                      },
+                      "useSiteId": "dus_0565d7c7d64bc215eae655b780fbbcdb",
+                      "displayName": "InspectionChild",
+                      "childCount": 0,
+                      "flags": {},
+                      "lastSeenAt": 1791316470618,
+                      "parentId": "component_a7ad0030324548559934e05c6fe9afb4",
+                      "source": {
+                        "file": "src/App.tsx",
+                        "line": 24,
+                        "column": 6
+                      }
+                    }
+                  },
+                  "runtime": {
+                    "scope": {
+                      "projectId": "browser-file-runtime",
+                      "sessionId": "session_c4a0609ffa0c46a7951583806eea4d07",
+                      "route": "/",
+                      "url": "http://127.0.0.1:58374/"
+                    },
+                    "previewId": "preview_348d9f1e602840dda7d9a006c1399985",
+                    "capturedAt": 1791316470842
+                  }
+                },
+                "created_at": "2026-10-06T19:54:32.099Z"
+              },
+              "content": "Page target and original observation; current discussion belongs to the Annotation."
+            },
+            "location": {
+              "kind": "uri",
+              "uri": "http://127.0.0.1:58374/"
+            }
+          }
+        },
+        {
+          "ref": "./resources/8a800075c02d.yaml",
+          "address": ".icomments/resources/8a800075c02d.yaml",
+          "resource": {
+            "address": ".icomments/resources/8a800075c02d.yaml",
+            "record": {
+              "address": ".icomments/resources/8a800075c02d.yaml",
+              "metadata": {
+                "schema": "feedback-resource",
+                "name": "observation",
+                "mediaType": "application/json",
+                "byteLength": 5690,
+                "digest": "sha256:4c6f85bb085e84e857d757ea3b5578d2a8c6c9cfe996660be89666d978d31295",
+                "location": {
+                  "file": "../attachments/8a800075c02d-observation"
+                },
+                "created_at": "2026-10-06T19:54:32.090Z",
+                "source": {
+                  "kind": "page-material",
+                  "purpose": "evidence"
+                }
+              },
+              "content": ""
+            },
+            "location": {
+              "kind": "file",
+              "file": ".icomments/attachments/8a800075c02d-observation"
+            }
+          }
+        },
+        {
+          "ref": "./resources/4d775a8adedb.yaml",
+          "address": ".icomments/resources/4d775a8adedb.yaml",
+          "resource": {
+            "address": ".icomments/resources/4d775a8adedb.yaml",
+            "record": {
+              "address": ".icomments/resources/4d775a8adedb.yaml",
+              "metadata": {
+                "schema": "feedback-resource",
+                "name": "component",
+                "mediaType": "image/webp",
+                "byteLength": 4020,
+                "digest": "sha256:3728b806ad8496f40a5c322af810b0a6fe089969646fb3f83db3dd1a0adc4308",
+                "location": {
+                  "file": "../attachments/4d775a8adedb-component"
+                },
+                "created_at": "2026-10-06T19:54:32.093Z",
+                "source": {
+                  "kind": "page-material",
+                  "purpose": "evidence"
+                }
+              },
+              "content": ""
+            },
+            "location": {
+              "kind": "file",
+              "file": ".icomments/attachments/4d775a8adedb-component"
+            }
+          }
+        },
+        {
+          "ref": "./resources/d14e6685a35a.yaml",
+          "address": ".icomments/resources/d14e6685a35a.yaml",
+          "resource": {
+            "address": ".icomments/resources/d14e6685a35a.yaml",
+            "record": {
+              "address": ".icomments/resources/d14e6685a35a.yaml",
+              "metadata": {
+                "schema": "feedback-resource",
+                "name": "parent",
+                "mediaType": "image/webp",
+                "byteLength": 9210,
+                "digest": "sha256:b756eb9a885fc51751953b63c81219fd16e33a0a018dfbdd4c24e24b2dd3c02a",
+                "location": {
+                  "file": "../attachments/d14e6685a35a-parent"
+                },
+                "created_at": "2026-10-06T19:54:32.095Z",
+                "source": {
+                  "kind": "page-material",
+                  "purpose": "evidence"
+                }
+              },
+              "content": ""
+            },
+            "location": {
+              "kind": "file",
+              "file": ".icomments/attachments/d14e6685a35a-parent"
+            }
+          }
+        },
+        {
+          "ref": "./resources/bdf8703758ca.yaml",
+          "address": ".icomments/resources/bdf8703758ca.yaml",
+          "resource": {
+            "address": ".icomments/resources/bdf8703758ca.yaml",
+            "record": {
+              "address": ".icomments/resources/bdf8703758ca.yaml",
+              "metadata": {
+                "schema": "feedback-resource",
+                "name": "page",
+                "mediaType": "image/webp",
+                "byteLength": 10880,
+                "digest": "sha256:3283c46cb50e87efe883fce642a766e923f0eb5633bde4623526c9dbf3b6d7ce",
+                "location": {
+                  "file": "../attachments/bdf8703758ca-page"
+                },
+                "created_at": "2026-10-06T19:54:32.097Z",
+                "source": {
+                  "kind": "page-material",
+                  "purpose": "evidence"
+                }
+              },
+              "content": ""
+            },
+            "location": {
+              "kind": "file",
+              "file": ".icomments/attachments/bdf8703758ca-page"
+            }
+          }
+        }
+      ],
+      "complete": true
+    }
+  }
+}

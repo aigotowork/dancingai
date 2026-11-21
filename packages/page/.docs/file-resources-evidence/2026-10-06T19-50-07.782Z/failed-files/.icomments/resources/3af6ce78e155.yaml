@@ -1,0 +1,9 @@
+schema: feedback-resource
+name: agent-report.bin
+mediaType: application/octet-stream
+byteLength: 7
+digest: sha256:bfd375cdd2fd4f73124bcbfbb055eb40cdbe6061080a87aae5e5a04034c2294a
+location:
+  file: ../attachments/3af6ce78e155-agent-report.bin
+created_at: 2026-10-06T19:50:17.602Z
+content: ""

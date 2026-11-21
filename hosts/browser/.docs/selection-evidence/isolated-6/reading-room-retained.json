@@ -1,0 +1,505 @@
+{
+  "id": "issue_93617498124c40b4b6ebbc3f95a7cc06",
+  "previewId": "preview_230f88857638416ea4a1c5ce44b7c84d",
+  "previewFacts": {
+    "state": {
+      "status": "captured",
+      "capturedAt": 1791263364540,
+      "value": {
+        "componentId": "component_3eb239a3880f45a1baa3d762a373687b",
+        "hooks": [
+          {
+            "index": 0,
+            "name": "draft",
+            "kind": "useState",
+            "value": "",
+            "source": {
+              "file": "src/reading-room.tsx",
+              "line": 57,
+              "column": 28
+            }
+          },
+          {
+            "index": 1,
+            "name": "saved",
+            "kind": "useState",
+            "value": false,
+            "source": {
+              "file": "src/reading-room.tsx",
+              "line": 58,
+              "column": 28
+            }
+          }
+        ],
+        "capturedAt": 1791263364540
+      }
+    },
+    "visual": {
+      "status": "captured",
+      "capturedAt": 1791263364541,
+      "value": {
+        "kind": "context",
+        "componentId": "component_3eb239a3880f45a1baa3d762a373687b",
+        "viewport": {
+          "width": 1054,
+          "height": 905,
+          "deviceScaleFactor": 1
+        },
+        "componentBox": {
+          "id": "component_3eb239a3880f45a1baa3d762a373687b",
+          "visible": true,
+          "x": 366.328125,
+          "y": 433.90625,
+          "width": 612.671875,
+          "height": 902.984375
+        },
+        "capturedAt": 1791263364541,
+        "childBoxes": [
+          {
+            "id": "root:child:child:0:0",
+            "label": "Practice6 minute read",
+            "visible": true,
+            "x": 417.328125,
+            "y": 473.90625,
+            "width": 511.671875,
+            "height": 11
+          },
+          {
+            "id": "root:child:article-title",
+            "label": "Notice the small things",
+            "visible": true,
+            "x": 417.328125,
+            "y": 506.90625,
+            "width": 511.671875,
+            "height": 44.84375
+          },
+          {
+            "id": "root:child:child:0:2",
+            "label": "A short field guide to observing the everyday details that shape a useful product.",
+            "visible": true,
+            "x": 417.328125,
+            "y": 566.75,
+            "width": 511.671875,
+            "height": 47.390625
+          },
+          {
+            "id": "root:child:child:0:3",
+            "label": "Good product work often begins with a small observation: a label that makes someone pause, a for",
+            "visible": true,
+            "x": 417.328125,
+            "y": 637.140625,
+            "width": 511.671875,
+            "height": 331
+          },
+          {
+            "id": "root:child:child:0:4",
+            "label": "Mark as read →",
+            "visible": true,
+            "x": 417.328125,
+            "y": 990.140625,
+            "width": 124.265625,
+            "height": 34
+          },
+          {
+            "id": "root:child:notes",
+            "label": "A thought to keep0/600What would you like to take from this essay?Saved for this visit. Switchin",
+            "visible": true,
+            "x": 417.328125,
+            "y": 1054.140625,
+            "width": 511.671875,
+            "height": 255.75
+          }
+        ],
+        "domBoxes": [
+          {
+            "id": "root:dom:article",
+            "label": "Practice6 minute readNotice the small thingsA short field guide to observing the everyday detail",
+            "visible": true,
+            "x": 366.328125,
+            "y": 433.90625,
+            "width": 612.671875,
+            "height": 902.984375
+          },
+          {
+            "id": "root:dom:dom:0.0",
+            "label": "Practice6 minute read",
+            "visible": true,
+            "x": 417.328125,
+            "y": 473.90625,
+            "width": 511.671875,
+            "height": 11
+          },
+          {
+            "id": "root:dom:article-title",
+            "label": "Notice the small things",
+            "visible": true,
+            "x": 417.328125,
+            "y": 506.90625,
+            "width": 511.671875,
+            "height": 44.84375
+          },
+          {
+            "id": "root:dom:dom:0.2",
+            "label": "A short field guide to observing the everyday details that shape a useful product.",
+            "visible": true,
+            "x": 417.328125,
+            "y": 566.75,
+            "width": 511.671875,
+            "height": 47.390625
+          },
+          {
+            "id": "root:dom:dom:0.3",
+            "label": "Good product work often begins with a small observation: a label that makes someone pause, a for",
+            "visible": true,
+            "x": 417.328125,
+            "y": 637.140625,
+            "width": 511.671875,
+            "height": 331
+          },
+          {
+            "id": "root:dom:dom:0.4",
+            "label": "Mark as read →",
+            "visible": true,
+            "x": 417.328125,
+            "y": 990.140625,
+            "width": 124.265625,
+            "height": 34
+          },
+          {
+            "id": "root:dom:notes",
+            "label": "A thought to keep0/600What would you like to take from this essay?Saved for this visit. Switchin",
+            "visible": true,
+            "x": 417.328125,
+            "y": 1054.140625,
+            "width": 511.671875,
+            "height": 255.75
+          },
+          {
+            "id": "root:dom:reading-note",
+            "visible": true,
+            "x": 417.328125,
+            "y": 1128.140625,
+            "width": 511.671875,
+            "height": 102.75
+          },
+          {
+            "id": "root:dom:dom:0.5.4",
+            "label": "status",
+            "visible": true,
+            "x": 417.328125,
+            "y": 1293.890625,
+            "width": 511.671875,
+            "height": 16
+          }
+        ],
+        "computedStyle": {
+          "align-items": "normal",
+          "box-sizing": "border-box",
+          "clip-path": "none",
+          "display": "block",
+          "flex-direction": "row",
+          "flex-wrap": "nowrap",
+          "gap": "normal",
+          "grid-template-columns": "none",
+          "grid-template-rows": "none",
+          "height": "902.984px",
+          "justify-content": "normal",
+          "margin-bottom": "0px",
+          "margin-left": "0px",
+          "margin-right": "0px",
+          "margin-top": "0px",
+          "max-height": "none",
+          "max-width": "none",
+          "min-height": "auto",
+          "min-width": "auto",
+          "opacity": "1",
+          "overflow": "visible",
+          "overflow-x": "visible",
+          "overflow-y": "visible",
+          "padding-bottom": "27px",
+          "padding-left": "50px",
+          "padding-right": "50px",
+          "padding-top": "40px",
+          "pointer-events": "auto",
+          "position": "static",
+          "visibility": "visible",
+          "width": "612.672px",
+          "z-index": "auto"
+        }
+      }
+    },
+    "timeline": {
+      "status": "captured",
+      "capturedAt": 1791263364536,
+      "value": [
+        {
+          "id": "interaction_2",
+          "type": "interaction",
+          "componentId": "component_3eb239a3880f45a1baa3d762a373687b",
+          "timestamp": 1791263364444,
+          "payload": {
+            "componentId": "component_3eb239a3880f45a1baa3d762a373687b",
+            "id": "interaction_2",
+            "pointerButton": 0,
+            "target": {
+              "elementId": "article-title",
+              "tagName": "h2"
+            },
+            "timestamp": 1791263364444,
+            "type": "pointer-down"
+          }
+        },
+        {
+          "id": "interaction_3",
+          "type": "interaction",
+          "componentId": "component_3eb239a3880f45a1baa3d762a373687b",
+          "timestamp": 1791263364444,
+          "payload": {
+            "componentId": "component_3eb239a3880f45a1baa3d762a373687b",
+            "id": "interaction_3",
+            "pointerButton": 0,
+            "target": {
+              "elementId": "article-title",
+              "tagName": "h2"
+            },
+            "timestamp": 1791263364444,
+            "type": "click"
+          }
+        }
+      ]
+    }
+  },
+  "referenceImages": [
+    {
+      "id": "ref-a183d09c-bf12-42ee-aab1-38887e7ccde6",
+      "role": "user-reference",
+      "name": "tall-reference.png",
+      "mediaType": "image/png",
+      "byteLength": 10063,
+      "width": 120,
+      "height": 1800
+    },
+    {
+      "id": "ref-a2b1a9aa-ec66-48e9-9838-b479f5a056da",
+      "role": "user-reference",
+      "name": "second-reference.png",
+      "mediaType": "image/png",
+      "byteLength": 10063,
+      "width": 120,
+      "height": 1800
+    }
+  ],
+  "revision": 1,
+  "scope": {
+    "projectId": "8eb3d8f0-f160-4e03-9683-ca5fa182df3a",
+    "sessionId": "session_87d0fd9d651b4411bf182328f72b3819",
+    "route": "/",
+    "url": "http://127.0.0.1:55872/"
+  },
+  "type": "manual_review",
+  "target": {
+    "type": "component",
+    "componentId": "component_3eb239a3880f45a1baa3d762a373687b"
+  },
+  "component": {
+    "id": "component_3eb239a3880f45a1baa3d762a373687b",
+    "locator": {
+      "version": 1,
+      "path": [
+        "site:dus_5066e6e7b4510c5ec360d879bbd7df76",
+        "key:notice-the-small-things",
+        "site:dus_a811c4b1a55bb6c941f00b2a722b0995"
+      ]
+    },
+    "useSiteId": "dus_a811c4b1a55bb6c941f00b2a722b0995",
+    "displayName": "ArticleReader",
+    "source": {
+      "file": "src/reading-room.tsx",
+      "line": 45,
+      "column": 8
+    }
+  },
+  "annotation": {
+    "content": "reading-room selection-time evidence kept after live change",
+    "severity": "bug"
+  },
+  "evidence": {
+    "state": {
+      "status": "captured",
+      "capturedAt": 1791263364540,
+      "references": [
+        {
+          "kind": "state-snapshot",
+          "id": "issue_93617498124c40b4b6ebbc3f95a7cc06:state",
+          "projectId": "8eb3d8f0-f160-4e03-9683-ca5fa182df3a",
+          "sessionId": "session_87d0fd9d651b4411bf182328f72b3819",
+          "capturedAt": 1791263364540,
+          "componentId": "component_3eb239a3880f45a1baa3d762a373687b"
+        }
+      ],
+      "partial": false,
+      "truncated": false,
+      "limitations": []
+    },
+    "visual": {
+      "status": "captured",
+      "capturedAt": 1791263364541,
+      "references": [
+        {
+          "kind": "visual-snapshot",
+          "id": "issue_93617498124c40b4b6ebbc3f95a7cc06:visual",
+          "projectId": "8eb3d8f0-f160-4e03-9683-ca5fa182df3a",
+          "sessionId": "session_87d0fd9d651b4411bf182328f72b3819",
+          "capturedAt": 1791263364541,
+          "componentId": "component_3eb239a3880f45a1baa3d762a373687b"
+        }
+      ],
+      "partial": false,
+      "truncated": false,
+      "limitations": []
+    },
+    "screenshot": {
+      "status": "captured",
+      "capturedAt": 1791263364536,
+      "references": [
+        {
+          "kind": "screenshot",
+          "id": "screenshot_683e2797ce0c4242ae1bc2ba3b97b0bb",
+          "projectId": "8eb3d8f0-f160-4e03-9683-ca5fa182df3a",
+          "sessionId": "session_87d0fd9d651b4411bf182328f72b3819",
+          "capturedAt": 1791263364541,
+          "role": "component",
+          "sourceComponentId": "component_3eb239a3880f45a1baa3d762a373687b",
+          "sampling": {
+            "kind": "component-viewport-intersection",
+            "componentRect": {
+              "x": 366.328125,
+              "y": 433.90625,
+              "width": 612.671875,
+              "height": 902.984375
+            },
+            "rect": {
+              "x": 366.328125,
+              "y": 433.90625,
+              "width": 612.671875,
+              "height": 471.09375
+            },
+            "viewport": {
+              "width": 1054,
+              "height": 905,
+              "deviceScaleFactor": 1
+            }
+          },
+          "componentId": "component_3eb239a3880f45a1baa3d762a373687b"
+        },
+        {
+          "kind": "screenshot",
+          "id": "screenshot_9de8946861a04a68a4038116996c8d15",
+          "projectId": "8eb3d8f0-f160-4e03-9683-ca5fa182df3a",
+          "sessionId": "session_87d0fd9d651b4411bf182328f72b3819",
+          "capturedAt": 1791263364598,
+          "role": "parent",
+          "sourceComponentId": "component_ea5811a0ea6d4a0185ec2272a7903066",
+          "sampling": {
+            "kind": "component-viewport-intersection",
+            "componentRect": {
+              "x": 0,
+              "y": 0,
+              "width": 1039,
+              "height": 1411.890625
+            },
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 1039,
+              "height": 905
+            },
+            "viewport": {
+              "width": 1054,
+              "height": 905,
+              "deviceScaleFactor": 1
+            }
+          },
+          "componentId": "component_3eb239a3880f45a1baa3d762a373687b"
+        },
+        {
+          "kind": "screenshot",
+          "id": "screenshot_d6ad98be26464fbab46392f08862294c",
+          "projectId": "8eb3d8f0-f160-4e03-9683-ca5fa182df3a",
+          "sessionId": "session_87d0fd9d651b4411bf182328f72b3819",
+          "capturedAt": 1791263365165,
+          "role": "page",
+          "componentId": "component_3eb239a3880f45a1baa3d762a373687b"
+        }
+      ],
+      "partial": false,
+      "truncated": false,
+      "limitations": []
+    },
+    "operation": {
+      "status": "captured",
+      "capturedAt": 1791263364540,
+      "references": [],
+      "partial": false,
+      "truncated": false,
+      "limitations": []
+    },
+    "browser": {
+      "status": "captured",
+      "capturedAt": 1791263364536,
+      "references": [
+        {
+          "kind": "interaction-record",
+          "id": "interaction_2",
+          "projectId": "8eb3d8f0-f160-4e03-9683-ca5fa182df3a",
+          "sessionId": "session_87d0fd9d651b4411bf182328f72b3819",
+          "capturedAt": 1791263364444,
+          "componentId": "component_3eb239a3880f45a1baa3d762a373687b"
+        },
+        {
+          "kind": "interaction-record",
+          "id": "interaction_3",
+          "projectId": "8eb3d8f0-f160-4e03-9683-ca5fa182df3a",
+          "sessionId": "session_87d0fd9d651b4411bf182328f72b3819",
+          "capturedAt": 1791263364444,
+          "componentId": "component_3eb239a3880f45a1baa3d762a373687b"
+        }
+      ],
+      "partial": false,
+      "truncated": false,
+      "limitations": []
+    },
+    "anomaly": {
+      "status": "unavailable",
+      "reason": "not-available"
+    },
+    "diff": {
+      "status": "unavailable",
+      "reason": "not-available"
+    },
+    "timeline": {
+      "status": "captured",
+      "capturedAt": 1791263364536,
+      "references": [
+        {
+          "id": "interaction_2",
+          "type": "interaction",
+          "occurredAt": 1791263364444
+        },
+        {
+          "id": "interaction_3",
+          "type": "interaction",
+          "occurredAt": 1791263364444
+        }
+      ],
+      "partial": false,
+      "truncated": false,
+      "limitations": []
+    },
+    "limitations": []
+  },
+  "resolution": {
+    "status": "open"
+  },
+  "createdAt": 1791263365900
+}

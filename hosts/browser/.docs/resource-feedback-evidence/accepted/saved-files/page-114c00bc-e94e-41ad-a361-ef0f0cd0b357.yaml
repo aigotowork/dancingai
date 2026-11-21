@@ -1,0 +1,165 @@
+schema: feedback-resource
+location:
+  uri: http://127.0.0.1:58374/
+description: Original page selection
+pageDocument:
+  documentId: F5286CAED793BF07ED6CD08635E9150E
+  url: http://127.0.0.1:58374/
+observation:
+  capturedAt: 2026-10-06T19:54:30.842Z
+  selection:
+    selectionId: 06c73465-8763-4b82-9862-6ccdb5acf67a
+    selectedAt: 1791316470833
+    target:
+      type: component
+      componentId: component_b23f78100a11408c828cf888facd7d97
+  facts:
+    facts:
+      state:
+        status: captured
+        capturedAt: 1791316470844
+        value:
+          componentId: component_b23f78100a11408c828cf888facd7d97
+          hooks:
+            - index: 0
+              name: reviewCount
+              kind: useState
+              value: 7
+              source:
+                file: src/App.tsx
+                line: 6
+                column: 40
+          capturedAt: 1791316470844
+      visual:
+        status: captured
+        capturedAt: 1791316470845
+        value:
+          kind: context
+          componentId: component_b23f78100a11408c828cf888facd7d97
+          viewport:
+            width: 814
+            height: 1271
+            deviceScaleFactor: 1
+          componentBox:
+            id: component_b23f78100a11408c828cf888facd7d97
+            visible: true
+            x: 8
+            y: 129.78125
+            width: 798
+            height: 113.90625
+          capturedAt: 1791316470845
+          childBoxes:
+            - id: root:child:child:0:0
+              label: Inspection child
+              visible: true
+              x: 8
+              y: 129.78125
+              width: 798
+              height: 33
+            - id: root:child:child:0:1
+              label: "Review count: 7"
+              visible: true
+              x: 8
+              y: 182.6875
+              width: 798
+              height: 22
+            - id: root:child:child:0:2
+              label: Increment review count
+              visible: true
+              x: 8
+              y: 222.6875
+              width: 153.8125
+              height: 21
+          domBoxes:
+            - id: root:dom:dom:0
+              label: "Inspection childReview count: 7Increment review count"
+              visible: true
+              x: 8
+              y: 129.78125
+              width: 798
+              height: 113.90625
+            - id: root:dom:dom:0.0
+              label: Inspection child
+              visible: true
+              x: 8
+              y: 129.78125
+              width: 798
+              height: 33
+            - id: root:dom:dom:0.1
+              label: "Review count: 7"
+              visible: true
+              x: 8
+              y: 182.6875
+              width: 798
+              height: 22
+            - id: root:dom:dom:0.2
+              label: Increment review count
+              visible: true
+              x: 8
+              y: 222.6875
+              width: 153.8125
+              height: 21
+          computedStyle:
+            align-items: normal
+            box-sizing: content-box
+            clip-path: none
+            display: block
+            flex-direction: row
+            flex-wrap: nowrap
+            gap: normal
+            grid-template-columns: none
+            grid-template-rows: none
+            height: 113.906px
+            justify-content: normal
+            margin-bottom: 0px
+            margin-left: 0px
+            margin-right: 0px
+            margin-top: 0px
+            max-height: none
+            max-width: none
+            min-height: 0px
+            min-width: 0px
+            opacity: "1"
+            overflow: visible
+            overflow-x: visible
+            overflow-y: visible
+            padding-bottom: 0px
+            padding-left: 0px
+            padding-right: 0px
+            padding-top: 0px
+            pointer-events: auto
+            position: static
+            visibility: visible
+            width: 798px
+            z-index: auto
+      timeline:
+        status: captured
+        capturedAt: 1791316470842
+        value: []
+    component:
+      id: component_b23f78100a11408c828cf888facd7d97
+      locator:
+        version: 1
+        path:
+          - site:dus_27c1fffa49efcf4e5d845a46b4b08b2a
+          - site:dus_0565d7c7d64bc215eae655b780fbbcdb
+      useSiteId: dus_0565d7c7d64bc215eae655b780fbbcdb
+      displayName: InspectionChild
+      childCount: 0
+      flags: {}
+      lastSeenAt: 1791316470618
+      parentId: component_a7ad0030324548559934e05c6fe9afb4
+      source:
+        file: src/App.tsx
+        line: 24
+        column: 6
+  runtime:
+    scope:
+      projectId: browser-file-runtime
+      sessionId: session_c4a0609ffa0c46a7951583806eea4d07
+      route: /
+      url: http://127.0.0.1:58374/
+    previewId: preview_348d9f1e602840dda7d9a006c1399985
+    capturedAt: 1791316470842
+created_at: 2026-10-06T19:54:32.099Z
+content: Page target and original observation; current discussion belongs to the Annotation.

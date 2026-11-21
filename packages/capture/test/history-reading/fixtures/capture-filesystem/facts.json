@@ -1,0 +1,34 @@
+{
+  "target": {
+    "backend": "filesystem",
+    "dataDir": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/capture-history-ilZDIt/provider",
+    "projectId": "capture-project",
+    "actor": {
+      "actorId": "capture-user",
+      "kind": "user"
+    }
+  },
+  "reference": "capture-command",
+  "bytes": [
+    239,
+    187,
+    191,
+    229,
+    142,
+    159,
+    229,
+    173,
+    151,
+    232,
+    138,
+    130,
+    240,
+    159,
+    152,
+    128,
+    13,
+    10
+  ],
+  "producer": "node --test capabilities/capture/test/history-reading/capture.test.mjs",
+  "node": "v24.21.0"
+}

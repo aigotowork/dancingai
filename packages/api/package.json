@@ -1,0 +1,178 @@
+{
+  "name": "@dancingai/api",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "files": [
+    "dist",
+    "src",
+    "protocol",
+    "assets",
+    "docs"
+  ],
+  "exports": {
+    "./events": {
+      "types": "./dist/events/index.d.ts",
+      "import": "./dist/events/index.js"
+    },
+    "./inspection/node": {
+      "types": "./dist/inspection/server/index.d.ts",
+      "import": "./dist/inspection/server/index.js"
+    },
+    "./inspection/transport": {
+      "types": "./dist/inspection/transport/index.d.ts",
+      "import": "./dist/inspection/transport/index.js"
+    },
+    "./service": {
+      "types": "./dist/service/index.d.ts",
+      "import": "./dist/service/index.js"
+    },
+    "./feedback-history": {
+      "types": "./dist/feedback-history/client.d.ts",
+      "import": "./dist/feedback-history/client.js"
+    },
+    "./feedback-history/node": {
+      "types": "./dist/feedback-history/node.d.ts",
+      "import": "./dist/feedback-history/node.js"
+    },
+    "./page-review/current": {
+      "types": "./dist/page-review/current/client.d.ts",
+      "import": "./dist/page-review/current/client.js"
+    },
+    "./page-review/current/node": {
+      "types": "./dist/page-review/current/node.d.ts",
+      "import": "./dist/page-review/current/node.js"
+    },
+    "./page-review/legacy-recovery": {
+      "types": "./dist/page-review/legacy-recovery/client.d.ts",
+      "import": "./dist/page-review/legacy-recovery/client.js"
+    },
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./current-feedback/client": {
+      "types": "./dist/current-feedback/client.d.ts",
+      "import": "./dist/current-feedback/client.js"
+    },
+    "./feedback": {
+      "types": "./dist/feedback-service/client.d.ts",
+      "import": "./dist/feedback-service/client.js"
+    },
+    "./feedback/node": {
+      "types": "./dist/feedback-service/node.d.ts",
+      "import": "./dist/feedback-service/node.js"
+    },
+    "./current-feedback": {
+      "types": "./dist/current-feedback/node.d.ts",
+      "import": "./dist/current-feedback/node.js"
+    },
+    "./local-feedback": {
+      "types": "./dist/local-feedback/client.d.ts",
+      "import": "./dist/local-feedback/client.js"
+    },
+    "./local-feedback/node": {
+      "types": "./dist/local-feedback/node.d.ts",
+      "import": "./dist/local-feedback/node.js"
+    },
+    "./local-source": {
+      "types": "./dist/local-source/client.d.ts",
+      "import": "./dist/local-source/client.js"
+    },
+    "./local-source/node": {
+      "types": "./dist/local-source/node.d.ts",
+      "import": "./dist/local-source/node.js"
+    },
+    "./context": {
+      "types": "./dist/context/client.d.ts",
+      "import": "./dist/context/client.js"
+    },
+    "./context/node": {
+      "types": "./dist/context/node.d.ts",
+      "import": "./dist/context/node.js"
+    },
+    "./feedback/bindings-build-source": "./src/service/build-source.ts",
+    "./feedback/bindings-build-inputs": "./protocol/feedback-bindings-build-inputs.json",
+    "./contract": {
+      "types": "./dist/sdk/contract.d.ts",
+      "import": "./dist/sdk/contract.js"
+    },
+    "./sdk": {
+      "types": "./dist/sdk/client.d.ts",
+      "import": "./dist/sdk/client.js"
+    },
+    "./sdk/node": {
+      "types": "./dist/sdk/node.d.ts",
+      "import": "./dist/sdk/node.js"
+    },
+    "./sdk/watch": {
+      "types": "./dist/sdk/watch.d.ts",
+      "import": "./dist/sdk/watch.js"
+    },
+    "./context/links": {
+      "types": "./dist/context/links.d.ts",
+      "import": "./dist/context/links.js"
+    },
+    "./page-review-workflow/current": {
+      "types": "./dist/page-review-workflow/current/index.d.ts",
+      "import": "./dist/page-review-workflow/current/index.js"
+    },
+    "./page-review-workflow/current/node": {
+      "types": "./dist/page-review-workflow/current/prepare.d.ts",
+      "import": "./dist/page-review-workflow/current/prepare.js"
+    },
+    "./hosted": {
+      "types": "./dist/hosted/host.d.ts",
+      "import": "./dist/hosted/host.mjs"
+    },
+    "./hosted/client": {
+      "types": "./dist/hosted/client.d.ts",
+      "import": "./dist/hosted/client.mjs"
+    },
+    "./hosted/contract": {
+      "types": "./dist/hosted/contract.d.ts",
+      "import": "./dist/hosted/contract.js"
+    },
+    "./hosted/configuration": "./dist/service/build-source.js",
+    "./hosted/logging": {
+      "types": "./dist/hosted/logging/logger.d.ts",
+      "import": "./dist/hosted/logging/logger.mjs"
+    },
+    "./hosted/protocol": "./protocol/hosted/openapi.json",
+    "./binding": {
+      "types": "./dist/hosted/binding/index.d.ts",
+      "import": "./dist/hosted/binding/index.mjs"
+    },
+    "./service/fetch": {
+      "types": "./dist/service/fetch.d.ts",
+      "import": "./dist/service/fetch.js"
+    },
+    "./workbench/assets": {
+      "types": "./assets/workbench/index.d.mts",
+      "import": "./assets/workbench/index.mjs"
+    }
+  },
+  "dependencies": {
+    "@jridgewell/trace-mapping": "0.3.31",
+    "@dancingai/inspection-contracts": "workspace:*",
+    "better-sqlite3": "12.4.1",
+    "ws": "8.22.0",
+    "@orpc/contract": "1.16.1",
+    "zod": "4.6.7",
+    "@dancingai/service-contract": "workspace:*",
+    "@orpc/client": "1.16.1",
+    "@orpc/server": "1.16.1",
+    "@dancingai/feedback": "workspace:*",
+    "@icomment/sources": "workspace:*",
+    "@dancingai/cli": "workspace:*",
+    "@opentelemetry/api": "1.9.0",
+    "@types/ws": "8.18.1"
+  },
+  "peerDependencies": {},
+  "scripts": {
+    "build": "node ../../scripts/build.mjs api"
+  },
+  "engines": {
+    "node": ">=24.21.0 <25"
+  }
+}

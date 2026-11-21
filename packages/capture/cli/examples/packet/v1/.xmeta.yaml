@@ -1,0 +1,14 @@
+schema: package
+description: Immutable bundle-v1 examples with complete, partial and deliberately corrupt offline read views.
+links: [../README.md, ../../../.docs/packet-bundle-v1.md, ../../../src/packet-bundle.ts]
+artifacts:
+  - {kind: fixture, path: ./normal, description: Complete fixed Packet bundle with intact attachment bytes; offline inspection exits 0.}
+  - {kind: fixture, path: ./gap, description: Valid partial bundle preserving an unavailable middle slot and capture-time missing evidence; inspection exits 2.}
+  - {kind: fixture, path: ./corrupt, description: Deliberately modified attachment with its original digest retained; integrity inspection exits 1.}
+content: >-
+  The normal, gap and corrupt directories and their bytes subdirectories are closed input inventories.
+  Do not add directory carriers inside them: packet-bundle.ts rejects every unlisted file, including hidden metadata.
+  This nearest maintained map carries their coverage exception. Within each bundle, manifest.json fixes producer/Packet
+  scope and file digests; publication.json binds the manifest digest and completeness; slots.json preserves ordered
+  Packet positions and gaps; evidence.json records per-item evidence and availability; REVIEW.md is the checked readable
+  rendering; bytes/000000-000000.bin holds the exact attachment, deliberately damaged only in corrupt.

@@ -1,0 +1,79 @@
+{
+  "sampledAt": "2026-10-06T04:51:20.745Z",
+  "origin": "http://127.0.0.1:6430",
+  "authority": "online-public-workbench",
+  "projects": [
+    {
+      "projectId": "c356e76b-ae57-4927-8d15-30cd44151349",
+      "projectSha256WithoutSources": "15052789edc39beb1758bde990ed100b4201e7d249f911474ba2a3ae799932dc",
+      "sources": [
+        {
+          "sourceId": "139b6906-ec67-43a7-a3f2-d085f4efe5df",
+          "sha256": "572231e8b39c512910781137716d5de17352a9869dbbb63507a632b03f4e59ff"
+        },
+        {
+          "sourceId": "d32e42bc-3eef-422c-b925-ed4f8f75101d",
+          "sha256": "29e7d917f259d162cefafd03af83a8c373c4044942cd977bc515c502aac4a1bd"
+        },
+        {
+          "sourceId": "86ede073-346e-4a46-a09f-b9099edb3c48",
+          "sha256": "be313a06eaf6d53c1c4b8973e59fbf19c74abc21ab4a38862bbb8b81cf1086cb"
+        }
+      ],
+      "annotations": [
+        {
+          "basis": {
+            "annotationId": "e4789fac-2223-4e00-8921-701ea631fdf8",
+            "version": 1,
+            "targetRevisionId": "bb8c4399-cd89-4d54-9a3a-9fab4720c09a"
+          },
+          "sha256": "7278629add591fd20deb4609742be3abc6a3ab4e9e96fbb9c54940d225463275"
+        }
+      ]
+    },
+    {
+      "projectId": "95bfdecc-c26b-47c2-b392-05b55dfc820d",
+      "projectSha256WithoutSources": "93cfd6e4f715e8cb0022bfee69404cc13df421d1845ca29c854d780998c9b392",
+      "sources": [
+        {
+          "sourceId": "938a0731-dd6a-4738-bb61-0d97a6280877",
+          "sha256": "18d0208d16d174989ff6a68c06f03a8f47d41f5b28e08ced9fe6c642dc0f5224"
+        },
+        {
+          "sourceId": "fe306d05-7ec8-41ed-bcf0-46e9ae86038d",
+          "sha256": "09a7aed3c39aab39269875e860e94ad95eb337999833f5bf4d5543a79b87c96b"
+        },
+        {
+          "sourceId": "a9b0b760-6479-4857-9044-25adaf4ac203",
+          "sha256": "fe546dcd819e75b50cd1fb27446b6c74b6971a497b7000a445349a1ad95d67b2"
+        }
+      ],
+      "annotations": [
+        {
+          "basis": {
+            "annotationId": "b898d52e-69de-49fb-a14c-e5f663f86c5b",
+            "version": 1,
+            "targetRevisionId": "820663b3-ae5b-4a88-966f-55cbbb84744e"
+          },
+          "sha256": "88f3d60edabdfe7858ac8f484cdbb1295214d5cdc800135e1efdc2975a5260f8"
+        },
+        {
+          "basis": {
+            "annotationId": "bc45fcb4-da8e-4682-8373-2db25a952a3b",
+            "version": 1,
+            "targetRevisionId": "a657f2e4-d8d3-440c-90ff-f779029a78f0"
+          },
+          "sha256": "b3969e1e4457949933e86a449a5f046a184d9717b1dc9daaf1a2a1fc837798b6"
+        },
+        {
+          "basis": {
+            "annotationId": "1dd21af2-8233-4137-ba5a-4bf2ab72bb89",
+            "version": 1,
+            "targetRevisionId": "13484404-f2df-4710-b7ca-3a47d577fd0b"
+          },
+          "sha256": "033642650fba8f904870bf69560a8e04574728f1e2d71256918d572e5614256d"
+        }
+      ]
+    }
+  ]
+}

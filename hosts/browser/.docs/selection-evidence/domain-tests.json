@@ -1,0 +1,419 @@
+{
+  "success": true,
+  "startTime": 1791263109463,
+  "total": 654,
+  "passed": 654,
+  "failed": 0,
+  "files": [
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/generated-entry-component-selection-reproduction.test.ts",
+      "status": "passed",
+      "tests": 1
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/install-debug-tools.test.ts",
+      "status": "passed",
+      "tests": 19
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/runtime-core/test/component-debug-bus.test.ts",
+      "status": "passed",
+      "tests": 6
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/server/test/binding.test.ts",
+      "status": "passed",
+      "tests": 4
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/server/test/capture-preview-retention.test.ts",
+      "status": "passed",
+      "tests": 2
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/server/test/event-delivery-fencing.test.ts",
+      "status": "passed",
+      "tests": 1
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/server/test/issue-diagnostics.test.ts",
+      "status": "passed",
+      "tests": 17
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/server/test/issue-request-authority.test.ts",
+      "status": "passed",
+      "tests": 1
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/server/test/reference-image-retention.test.ts",
+      "status": "passed",
+      "tests": 1
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/server/test/retained-catalog.test.ts",
+      "status": "passed",
+      "tests": 2
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/server/test/retained-export.test.ts",
+      "status": "passed",
+      "tests": 3
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/server/test/runtime-connection-witness.test.ts",
+      "status": "passed",
+      "tests": 1
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/server/test/runtime-presence.test.ts",
+      "status": "passed",
+      "tests": 1
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/server/test/screenshot-retention.test.ts",
+      "status": "passed",
+      "tests": 4
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/server/test/session-manager.test.ts",
+      "status": "passed",
+      "tests": 4
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/identity/identity-lifecycle.test.ts",
+      "status": "passed",
+      "tests": 10
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/evidence/browser-evidence-lifecycle.test.ts",
+      "status": "passed",
+      "tests": 3
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/evidence/evidence-rpc-lifecycle.test.ts",
+      "status": "passed",
+      "tests": 5
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/evidence/screenshot-sandbox-freshness.test.ts",
+      "status": "passed",
+      "tests": 2
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/evidence/style-hint-lifecycle.test.ts",
+      "status": "passed",
+      "tests": 3
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/evidence/visible-screenshot-freshness.test.ts",
+      "status": "passed",
+      "tests": 2
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/evidence/visual-evidence-lifecycle.test.ts",
+      "status": "passed",
+      "tests": 13
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/evidence/visual-freshness-lifecycle.test.ts",
+      "status": "passed",
+      "tests": 3
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/connection/authenticated-bootstrap.test.ts",
+      "status": "passed",
+      "tests": 19
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/connection/authenticated-wire-composition.test.ts",
+      "status": "passed",
+      "tests": 1
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/connection/bfcache-wire-composition.test.ts",
+      "status": "passed",
+      "tests": 10
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/connection/document-association-lifecycle.test.ts",
+      "status": "passed",
+      "tests": 10
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/connection/local-project.test.ts",
+      "status": "passed",
+      "tests": 9
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/page/component-exploration.test.ts",
+      "status": "passed",
+      "tests": 4
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/page/component-selection-browser.test.ts",
+      "status": "passed",
+      "tests": 2
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/page/interaction-control-lifecycle.test.ts",
+      "status": "passed",
+      "tests": 2
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/page/overlay-lifecycle.test.ts",
+      "status": "passed",
+      "tests": 11
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/page/page-host-lifecycle.test.ts",
+      "status": "passed",
+      "tests": 5
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/page/page-host-overlay.test.ts",
+      "status": "passed",
+      "tests": 3
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/issues/issue-rpc-lifecycle.test.ts",
+      "status": "passed",
+      "tests": 19
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/issues/live-review.integration.test.ts",
+      "status": "passed",
+      "tests": 2
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/providers/adapter-context-lifecycle.test.ts",
+      "status": "passed",
+      "tests": 4
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/providers/runtime-provider-lifecycle.test.ts",
+      "status": "passed",
+      "tests": 14
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/providers/runtime-provider-outcomes.test.ts",
+      "status": "passed",
+      "tests": 1
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/providers/runtime-rpc-lifecycle.test.ts",
+      "status": "passed",
+      "tests": 12
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/review/audit-retention.test.ts",
+      "status": "passed",
+      "tests": 14
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/review/page-audit-lifecycle.test.ts",
+      "status": "passed",
+      "tests": 2
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/review/retained-source-lifecycle.test.ts",
+      "status": "passed",
+      "tests": 14
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/review/review-rpc-lifecycle.test.ts",
+      "status": "passed",
+      "tests": 7
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/review/runtime-review-rpc-lifecycle.test.ts",
+      "status": "passed",
+      "tests": 3
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/review/style-attribution-lifecycle.test.ts",
+      "status": "passed",
+      "tests": 3
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/screenshot/screenshot-provider-lifecycle.test.ts",
+      "status": "passed",
+      "tests": 13
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/client/test/screenshot/screenshot-sampling.test.ts",
+      "status": "passed",
+      "tests": 2
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/protocol/test/issue/issue-contract.test.ts",
+      "status": "passed",
+      "tests": 25
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/protocol/test/issue/issue-recovery-contract.test.ts",
+      "status": "passed",
+      "tests": 9
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/protocol/test/issue/reference-images.test.ts",
+      "status": "passed",
+      "tests": 1
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/protocol/test/operation/operation-contract.test.ts",
+      "status": "passed",
+      "tests": 11
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/protocol/test/component/component-query.test.ts",
+      "status": "passed",
+      "tests": 14
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/protocol/test/component/interaction-expiry.test.ts",
+      "status": "passed",
+      "tests": 1
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/protocol/test/component/point.test.ts",
+      "status": "passed",
+      "tests": 2
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/protocol/test/component/state-contract.test.ts",
+      "status": "passed",
+      "tests": 9
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/protocol/test/service/asset-event-contract.test.ts",
+      "status": "passed",
+      "tests": 10
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/protocol/test/service/saas-contract.test.ts",
+      "status": "passed",
+      "tests": 33
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/protocol/test/service/saas-origin.test.ts",
+      "status": "passed",
+      "tests": 3
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/protocol/test/transport/document-association.test.ts",
+      "status": "passed",
+      "tests": 10
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/protocol/test/transport/protocol.test.ts",
+      "status": "passed",
+      "tests": 22
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/protocol/test/transport/request-budget.test.ts",
+      "status": "passed",
+      "tests": 12
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/protocol/test/visual/phase8-contract.test.ts",
+      "status": "passed",
+      "tests": 5
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/protocol/test/visual/visual-contract.test.ts",
+      "status": "passed",
+      "tests": 6
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/runtime-core/test/component/component-pagination.test.ts",
+      "status": "passed",
+      "tests": 1
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/runtime-core/test/component/component-registry.test.ts",
+      "status": "passed",
+      "tests": 32
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/runtime-core/test/component/locator-snapshot.test.ts",
+      "status": "passed",
+      "tests": 2
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/runtime-core/test/issue/capture-preview.test.ts",
+      "status": "passed",
+      "tests": 10
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/runtime-core/test/issue/issue-capture.test.ts",
+      "status": "passed",
+      "tests": 1
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/runtime-core/test/issue/issue-scope-capture.test.ts",
+      "status": "passed",
+      "tests": 4
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/runtime-core/test/issue/issue-service.test.ts",
+      "status": "passed",
+      "tests": 2
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/runtime-core/test/issue/issue-timeline.test.ts",
+      "status": "passed",
+      "tests": 20
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/runtime-core/test/issue/reference-images.test.ts",
+      "status": "passed",
+      "tests": 1
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/runtime-core/test/issue/retained-sources.test.ts",
+      "status": "passed",
+      "tests": 14
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/runtime-core/test/issue/review-context.test.ts",
+      "status": "passed",
+      "tests": 4
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/runtime-core/test/operation/component-operation-service.test.ts",
+      "status": "passed",
+      "tests": 14
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/runtime-core/test/state/component-state-service.test.ts",
+      "status": "passed",
+      "tests": 19
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/runtime-core/test/visual/component-visual-service.test.ts",
+      "status": "passed",
+      "tests": 27
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/protocol/test/review/capture-preview.test.ts",
+      "status": "passed",
+      "tests": 3
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/protocol/test/review/review-contract.test.ts",
+      "status": "passed",
+      "tests": 6
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/protocol/test/review/review-methods.test.ts",
+      "status": "passed",
+      "tests": 16
+    },
+    {
+      "name": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/capabilities/inspection/protocol/test/review/runtime-review-contract.test.ts",
+      "status": "passed",
+      "tests": 11
+    }
+  ]
+}

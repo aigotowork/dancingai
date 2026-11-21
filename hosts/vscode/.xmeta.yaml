@@ -1,0 +1,10 @@
+schema: package
+description: 公共 Capture/Feedback 的本地编辑器组合与真实终端入口。
+artifacts:
+  - {kind: document, path: ./README.md, description: 构建、使用和实际验证入口。}
+  - {kind: document, path: ./AGENTS.md, description: 编辑器责任和资源权限。}
+  - {kind: document, path: ./docs/original-work.md, description: 原队列和计划的独立只读恢复。}
+  - {kind: directory, path: ./src/desktop, description: 当前入口、runtime政策与独立恢复。}
+  - {kind: directory, path: ./src/file-feedback, description: 当前文件反馈与实际Editor集成。}
+  - {kind: directory, path: ./extension, description: 实际 VSCode manifest、policy 和 activation。}
+  - {kind: directory, path: ./test, description: 真实 provider 与隔离原生验收。}

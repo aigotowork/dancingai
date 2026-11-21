@@ -1,0 +1,28 @@
+"schemaVersion": 1
+"items":
+  - "projectId": "original-project"
+    "kind": "revision"
+    "id": "def8ef96-a5f1-418f-93d9-53d574ffcb46"
+    "version": 1
+    "value":
+      "capturedAt": "2026-10-10T17:44:54.947Z"
+      "availability": "partial"
+      "gaps":
+        - "code": "full-revision-unavailable"
+          "severity": "warning"
+          "canContinue": true
+          "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired."
+      "revisionId": "def8ef96-a5f1-418f-93d9-53d574ffcb46"
+      "resourceId": "bb74c94e-cd06-4728-8067-759ebedd196c"
+      "sourceId": "original-browser"
+      "identity":
+        "kind": "web"
+        "url": "http://127.0.0.1:54479/original"
+        "title": "Original recovery fixture"
+        "loadedAt": "2026-10-10T17:44:54.896Z"
+        "viewport":
+          "width": 1280
+          "height": 720
+          "devicePixelRatio": 1
+          "scrollX": 0
+          "scrollY": 0

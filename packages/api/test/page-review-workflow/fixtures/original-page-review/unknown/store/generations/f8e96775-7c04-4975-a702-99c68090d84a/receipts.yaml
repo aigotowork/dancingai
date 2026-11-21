@@ -1,0 +1,57 @@
+"schemaVersion": 1
+"items":
+  - "key": "[\"page-project\",\"reviewer\",\"initializeProject\",\"66d6c591-6e2b-42d4-b237-06206dbc15c4\"]"
+    "value":
+      "signature": "{\"project\":{\"createdAt\":\"2026-10-10T17:41:11.238Z\",\"createdBy\":{\"actorId\":\"reviewer\",\"displayName\":\"Review user\",\"kind\":\"user\"},\"members\":[{\"actor\":{\"actorId\":\"reviewer\",\"displayName\":\"Review user\",\"kind\":\"user\"},\"role\":\"owner\"}],\"name\":\"Page review\",\"projectId\":\"page-project\",\"resourceIds\":[],\"sourceIds\":[\"inspection-archive\"]},\"review\":{\"annotationIds\":[],\"createdAt\":\"2026-10-10T17:41:11.238Z\",\"createdBy\":{\"actorId\":\"reviewer\",\"displayName\":\"Review user\",\"kind\":\"user\"},\"projectId\":\"page-project\",\"reviewId\":\"review\",\"status\":\"draft\",\"title\":\"Page review\",\"version\":1},\"source\":{\"createdAt\":\"2026-10-10T17:41:11.238Z\",\"externalIdentity\":\"local-inspection\",\"label\":\"Retained inspection observations\",\"profile\":{\"canCaptureFullRevision\":true,\"canResolve\":false,\"evidenceKinds\":[\"inline-text\"],\"limits\":{\"maxInlineBytes\":1048576},\"selectorTypes\":[],\"sourceType\":\"inspection.retained-observation\",\"targetKinds\":[\"whole-resource\"],\"version\":\"inspection-retained-observation/1\"},\"projectId\":\"page-project\",\"sourceId\":\"inspection-archive\",\"sourceType\":\"inspection.retained-observation\",\"sourceVersion\":\"0.1.0\",\"status\":\"active\"}}"
+      "value":
+        "project":
+          "projectId": "page-project"
+          "name": "Page review"
+          "members":
+            - "actor":
+                "actorId": "reviewer"
+                "kind": "user"
+                "displayName": "Review user"
+              "role": "owner"
+          "sourceIds":
+            - "inspection-archive"
+          "resourceIds": []
+          "createdBy":
+            "actorId": "reviewer"
+            "kind": "user"
+            "displayName": "Review user"
+          "createdAt": "2026-10-10T17:41:11.238Z"
+        "source":
+          "sourceId": "inspection-archive"
+          "projectId": "page-project"
+          "sourceType": "inspection.retained-observation"
+          "sourceVersion": "0.1.0"
+          "label": "Retained inspection observations"
+          "externalIdentity": "local-inspection"
+          "profile":
+            "sourceType": "inspection.retained-observation"
+            "version": "inspection-retained-observation/1"
+            "targetKinds":
+              - "whole-resource"
+            "selectorTypes": []
+            "evidenceKinds":
+              - "inline-text"
+            "canResolve": false
+            "canCaptureFullRevision": true
+            "limits":
+              "maxInlineBytes": 1048576
+          "status": "active"
+          "createdAt": "2026-10-10T17:41:11.238Z"
+        "review":
+          "reviewId": "review"
+          "projectId": "page-project"
+          "title": "Page review"
+          "status": "draft"
+          "annotationIds": []
+          "createdAt": "2026-10-10T17:41:11.238Z"
+          "createdBy":
+            "actorId": "reviewer"
+            "kind": "user"
+            "displayName": "Review user"
+          "version": 1
+      "retainUntil": "2026-10-10T17:43:11.243Z"

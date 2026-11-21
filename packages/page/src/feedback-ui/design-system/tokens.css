@@ -1,0 +1,109 @@
+/* Canonical light theme. App and Storybook import this same resource. */
+@import "tailwindcss";
+@import "@dancingai/ui/styles.css";
+@source "..";
+
+.hui-root {
+  --background: var(--hui-canvas);
+  --foreground: var(--hui-text);
+  --card: var(--hui-surface);
+  --card-foreground: var(--hui-text);
+  --popover: var(--hui-raised);
+  --popover-foreground: var(--hui-text);
+  --primary: var(--hui-accent);
+  --primary-foreground: var(--hui-on-accent);
+  --secondary: var(--hui-hover);
+  --secondary-foreground: var(--hui-text);
+  --muted: var(--hui-canvas);
+  --muted-foreground: var(--hui-muted);
+  --accent: var(--hui-selected);
+  --accent-foreground: var(--hui-accent);
+  --destructive: var(--hui-danger);
+  --destructive-foreground: var(--hui-on-accent);
+  --border: var(--hui-border);
+  --input: var(--hui-input-border);
+  --ring: var(--hui-focus);
+  --warning: var(--hui-warning);
+  --warning-surface: var(--hui-warning-surface);
+  --success: var(--hui-success);
+  --success-surface: var(--hui-success-surface);
+  --danger-surface: var(--hui-danger-surface);
+  --radius: var(--hui-radius);
+  --font-sans: var(--hui-font);
+  --font-mono: var(--hui-mono);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-warning: var(--warning);
+  --color-warning-surface: var(--warning-surface);
+  --color-success: var(--success);
+  --color-success-surface: var(--success-surface);
+  --color-danger-surface: var(--danger-surface);
+  --radius-sm: calc(var(--radius) - var(--hui-space-micro));
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + var(--hui-space-micro));
+}
+
+
+.wb-frame {
+  /* Review-only composition metrics; shared controls and appearance stay canonical. */
+  --wb-review-min-height: 24rem;
+  --wb-review-navigation-width: 10rem;
+  --wb-review-queue-min-width: 18rem;
+  --wb-review-queue-width: 24rem;
+  --wb-review-navigation-compact-width: 8.5rem;
+  --wb-review-queue-compact-min-width: 17rem;
+  --wb-review-queue-compact-width: 20rem;
+  --wb-review-reading-measure: 72ch;
+  --wb-review-reading-line: 1.75;
+  --wb-review-code-line: 1.6;
+  --wb-review-code-tab-size: 2;
+  display: flex; flex-direction: column; block-size: 100dvh; min-block-size: var(--wb-review-min-height); background: var(--card);
+}
+.wb-frame-header { flex: none; padding: var(--hui-space-medium) var(--hui-space-content); border-block-end: var(--hui-hairline) solid var(--border); }
+.wb-frame-notice { flex: none; padding: var(--hui-space-small) var(--hui-space-content); border-block-end: var(--hui-hairline) solid var(--border); }
+.wb-frame-body { display: grid; grid-template-columns: var(--wb-review-navigation-width) minmax(var(--wb-review-queue-min-width), var(--wb-review-queue-width)) minmax(0, 1fr); flex: 1; min-block-size: 0; }
+.wb-frame-navigation { overflow-y: auto; padding: var(--hui-space-large) var(--hui-space-control); background: var(--background); border-inline-end: var(--hui-hairline) solid var(--border); }
+.wb-frame-queue, .wb-frame-detail { min-inline-size: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.wb-frame-queue { border-inline-end: var(--hui-hairline) solid var(--border); }
+.wb-frame-detail { padding: var(--hui-space-section); }
+.wb-frame-back { display: none; }
+.wb-reading { max-inline-size: var(--wb-review-reading-measure); line-height: var(--wb-review-reading-line); overflow-wrap: anywhere; }
+.wb-code { overflow-x: auto; max-inline-size: 100%; padding: var(--hui-space-flow); background: var(--background); border: var(--hui-hairline) solid var(--border); border-radius: var(--radius); font-size: var(--hui-font-control); line-height: var(--wb-review-code-line); tab-size: var(--wb-review-code-tab-size); }
+.wb-path { font-family: var(--font-mono); font-size: var(--hui-font-meta); overflow-wrap: anywhere; }
+.wb-page-title { font-size: var(--hui-font-dialog-title); font-weight: var(--hui-weight-emphasis); line-height: var(--hui-line-control); }
+.wb-section-title { font-size: var(--hui-font-body); font-weight: var(--hui-weight-emphasis); line-height: var(--hui-line-input); }
+.wb-meta { color: var(--muted-foreground); font-size: var(--hui-font-meta); }
+
+@media (max-width: 74rem) and (min-width: 60rem) {
+  .wb-frame { --wb-review-navigation-width: var(--wb-review-navigation-compact-width); --wb-review-queue-min-width: var(--wb-review-queue-compact-min-width); --wb-review-queue-width: var(--wb-review-queue-compact-width); }
+  .wb-frame-detail { padding: var(--hui-space-large); }
+}
+@media (max-width: 59.999rem) {
+  .wb-frame-header { padding: var(--hui-space-medium) var(--hui-space-large); }
+  .wb-frame-body { display: flex; flex-direction: column; }
+  .wb-frame-navigation { flex: none; overflow-x: auto; border-inline-end: 0; border-block-end: var(--hui-hairline) solid var(--border); padding: var(--hui-space-small); }
+  .wb-frame-queue, .wb-frame-detail { flex: 1; min-block-size: 0; border-inline-end: 0; }
+  .wb-frame[data-active-pane=queue] .wb-frame-detail, .wb-frame[data-active-pane=detail] .wb-frame-queue { display: none; }
+  .wb-frame-detail { padding: var(--hui-space-large); }
+  .wb-frame-back { display: inline-flex; min-block-size: var(--hui-space-block); margin-block-end: var(--hui-space-large); }
+}

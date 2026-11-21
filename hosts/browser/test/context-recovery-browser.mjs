@@ -1,0 +1,103 @@
+/** Cold connection recovery through the actual sidebar form, retained reads and native Runtime entry. */
+import assert from 'node:assert/strict';
+import {mkdir,mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {chromium,expect} from '@playwright/test';
+import {startExperience} from '../../../.tools/inspection-development/examples/self-feedback/host.mjs';
+import {attachTarget} from './cdp-target.mjs';
+const candidate=resolve(process.env.BROWSER_CONTEXT_ARTIFACT ?? '.artifacts/interaction-candidate'), evidence=resolve('.artifacts/interaction-'+Date.now()), temporary=await mkdtemp(join(tmpdir(),'browser-interaction-'));
+await mkdir(evidence,{recursive:true});
+let context,host,page,settings; const checks=[];
+try {
+ context=await chromium.launchPersistentContext(join(temporary,'profile'),{executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:false,viewport:{width:1440,height:900},args:['--enable-unsafe-extension-debugging'],ignoreDefaultArgs:['--disable-extensions']});
+ const cdp=await context.browser().newBrowserCDPSession(),extension=await cdp.send('Extensions.loadUnpacked',{path:candidate});
+ const extensionOrigin=`chrome-extension://${extension.id}`;
+ host=process.env.BROWSER_CONTEXT_URL ? {url:process.env.BROWSER_CONTEXT_URL,apiOrigin:process.env.BROWSER_CONTEXT_API_ORIGIN,close:async()=>{}} : await startExperience({port:0,live:false,workspace:join(temporary,'workspace'),extensionOrigins:[extensionOrigin]});
+ assert(host.apiOrigin,'Provide BROWSER_CONTEXT_API_ORIGIN with an existing host URL');
+ page=await context.newPage(); await page.goto(process.env.BROWSER_CONTEXT_URL ? host.url : `${host.url}&surface=sidebar`); await expect(page.locator('#sample button')).toBeVisible({timeout:60000});
+ await page.bringToFront(); const targets=await cdp.send('Target.getTargets',{filter:[{type:'tab',exclude:false},{exclude:true}]});
+ await cdp.send('Extensions.triggerAction',{id:extension.id,targetId:targets.targetInfos.find(t=>t.url===page.url()).targetId});
+ const launcher=page.locator('[data-harness-tool-launcher]');
+
+ await page.setViewportSize({width:800,height:900});
+ await launcher.getByRole('button',{name:'Feedback',exact:true}).click();
+ const composer=page.locator('html > [data-harness-page-context]');
+ await composer.getByRole('textbox',{name:'反馈正文',exact:true}).fill('未连接也保留正文');
+ await composer.getByRole('button',{name:'添加上下文',exact:true}).click();
+ const html=page.locator('[data-harness-inspection-panel="html"]');
+ await expect(html).toBeVisible();
+ assert.equal(await html.evaluate(el=>el.style.zIndex),'2147483647');
+ await html.getByRole('button',{name:'选择元素',exact:true}).click();
+ const subject=page.locator('#sample button'); await subject.scrollIntoViewIfNeeded(); const rect=await subject.boundingBox(); assert(rect);
+ await page.mouse.click(rect.x+rect.width/2,rect.y+rect.height/2);
+ await expect(html.locator('[aria-label="节点详情"]')).toContainText('<button>');
+ await html.getByRole('button',{name:'保存上下文',exact:true}).click();
+ await expect(html.locator('[aria-label="上下文留存"]')).toContainText('未保存：未连接上下文服务');
+ await expect(html.getByRole('button',{name:'连接服务',exact:true})).toBeVisible();
+ await expect(composer.getByRole('textbox',{name:'反馈正文',exact:true})).toHaveValue('未连接也保留正文');
+ await page.screenshot({path:join(evidence,'disconnected.png')});
+ checks.push('cold Feedback add-context opens foreground HTML picker; disconnected save has truthful status and connection action');
+ await html.getByRole('button',{name:'连接服务',exact:true}).click();
+ let target; await expect.poll(async()=>!!(target=(await cdp.send('Target.getTargets')).targetInfos.find(t=>t.url===extensionOrigin+'/sidepanel/index.html'))).toBe(true);
+ settings=await attachTarget(cdp,target.targetId);
+ await settings.wait(`document.querySelector('[aria-label="服务地址"]')`, 'connection form');
+ await settings.evaluate(`document.querySelector('[aria-label="服务地址"]').select()`);
+ await settings.send('Input.insertText',{text:host.apiOrigin});
+ await settings.clickText('连接服务');
+ await expect.poll(async () => !!(await settings.evaluate(`chrome.runtime.sendMessage({channel:'harness:file-feedback/1',operation:'state'})`)).state.session).toBe(true);
+ const state=await settings.evaluate(`chrome.runtime.sendMessage({channel:'harness:file-feedback/1',operation:'state'})`);
+ assert(state.state.session, JSON.stringify(state));
+ await settings.screenshot(join(evidence,'connected-sidebar.png'));
+ await page.bringToFront(); await html.getByRole('button',{name:'保存上下文',exact:true}).click();
+ await expect(html.getByRole('button',{name:'复制引用',exact:true})).toBeEnabled();
+ await html.locator('summary').filter({hasText:'保存详情'}).click();
+ const receipt=JSON.parse(await html.locator('[aria-label="上下文留存"] pre').innerText());
+ const response=await fetch(receipt.reference.readUrl); assert.equal(response.status,200);
+ const persisted=await response.json(); await writeFile(join(evidence,'retained-context.json'),JSON.stringify({receipt,persisted},null,2));
+ await html.getByRole('button',{name:'添加到反馈',exact:true}).click();
+ await expect(composer.getByRole('textbox',{name:'反馈正文',exact:true})).toHaveValue(/未连接也保留正文.*\[#1\]/);
+ assert.equal(await composer.evaluate(el=>el.style.zIndex),'2147483647');
+ await page.screenshot({path:join(evidence,'saved-and-added.png')});
+ checks.push('actual connection form -> explicit save -> independent readUrl read -> add original reference preserving prose');
+ if (process.env.BROWSER_CONTEXT_RUNTIME === 'true') {
+   await page.setViewportSize({width:1440,height:900});
+   await launcher.getByRole('button',{name:'Runtime Inspection',exact:true}).click();
+   const runtime=page.locator('[data-harness-inspection-panel="runtime"]');
+   await expect(runtime.getByRole('button',{name:'选择组件',exact:true})).toBeEnabled({timeout:20000});
+   await subject.scrollIntoViewIfNeeded();
+   await runtime.getByRole('button',{name:'选择组件',exact:true}).click();
+   await expect(runtime.getByRole('button',{name:'取消选择',exact:true})).toBeVisible();
+   const target=await subject.boundingBox(); assert(target);
+   await page.mouse.click(target.x+target.width/2,target.y+target.height/2);
+   await expect(runtime.locator('[aria-label="节点详情"]')).toContainText('ExampleOrder');
+   await runtime.getByRole('button',{name:'保存上下文',exact:true}).click();
+   await expect(runtime.getByRole('button',{name:'复制引用',exact:true})).toBeEnabled();
+   await runtime.locator('summary').filter({hasText:'保存详情'}).click();
+   const receipt=JSON.parse(await runtime.locator('[aria-label="上下文留存"] pre').innerText());
+   const response=await fetch(receipt.reference.readUrl); assert.equal(response.status,200);
+   await writeFile(join(evidence,'runtime-context.json'),JSON.stringify({receipt,persisted:await response.json()},null,2));
+   await runtime.getByRole('button',{name:'添加到反馈',exact:true}).click();
+   await expect(composer.getByRole('textbox',{name:'反馈正文',exact:true})).toHaveValue(/\[#2\]/);
+   await page.screenshot({path:join(evidence,'runtime-added.png')});
+   checks.push('Runtime launcher fresh proof without injected inspect command -> actual pointer selection -> save/read -> second shared reference');
+ }
+ if (process.env.BROWSER_CONTEXT_SUBMIT === 'true') {
+   const before=await settings.evaluate(`chrome.runtime.sendMessage({channel:'harness:file-feedback/1',operation:'state'})`);
+   const root=before.state.session.roots[0]; assert(root);
+   await settings.click('[aria-label="配置保存位置"]');
+   await settings.evaluate(`(()=>{const el=document.querySelector('[aria-label="保存根目录"]');el.value=${JSON.stringify(root.rootId)};el.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+   await expect.poll(async()=>!!(await settings.evaluate(`chrome.runtime.sendMessage({channel:'harness:file-feedback/1',operation:'state'})`)).state.binding).toBe(true);
+   await page.bringToFront();
+   await composer.getByRole('button',{name:'提交反馈',exact:true}).click();
+   await expect.poll(async()=>await settings.evaluate(`chrome.storage.local.get('harness.page-context-submission.v1')`).then(value=>value['harness.page-context-submission.v1']?.result?.state)).toBe('saved');
+   const submission=await settings.evaluate(`chrome.storage.local.get('harness.page-context-submission.v1')`);
+   const address=submission['harness.page-context-submission.v1'].result.address;
+   const path=join(root.workspace,address);
+   const saved=await readFile(path,'utf8'); assert.match(saved,/ExampleOrder/); assert.match(saved,/处理示例订单/);
+   await writeFile(join(evidence,'saved-feedback.json'),JSON.stringify({address,content:saved},null,2));
+   checks.push('sidebar location picker -> one feedback submit -> exact persisted file read contains HTML and Runtime references');
+ }
+ await writeFile(join(evidence,'result.json'),JSON.stringify({candidate,url:host.url,apiOrigin:host.apiOrigin,extensionOrigin,checks},null,2)); console.log(JSON.stringify({evidence,checks}));
+} catch(error) {await page?.screenshot({path:join(evidence,'failure.png')}).catch(()=>{});await writeFile(join(evidence,'final-picker.json'),JSON.stringify(await settings?.evaluate(`chrome.runtime.sendMessage({channel:'harness:page-picker/1',action:'state'})`) ?? null,null,2));await writeFile(join(evidence,'failure.json'),JSON.stringify({error:String(error),checks,launcher:await page?.locator('[data-harness-tool-launcher]').innerText().catch(()=>null),runtime:await page?.locator('[data-harness-inspection-panel="runtime"]').innerText().catch(()=>null)},null,2));throw error;}
+finally {await context?.close();await host?.close();await rm(temporary,{recursive:true,force:true});}

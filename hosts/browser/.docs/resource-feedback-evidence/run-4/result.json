@@ -1,0 +1,23 @@
+{
+  "status": "fail",
+  "checks": [
+    "F10/F11 actual image picker creates empty-body c100; automatic screenshot alone remains disabled; user PNG persists through canonical resources with exact original bytes. 320px draft has no horizontal overflow.",
+    "F10/F11 file-only c101 persists non-image bytes without invented text; root switch retains selection but prohibits stale save; explicit recapture admits original root. 390px draft fits.",
+    "F10/F11 source page closed; official CLI imports/appends PNG and creates resource-only reply with binary outputs. Browser reads canonical relationships, loads image only on demand, downloads byte-identical file and reads saved image after panel reload.",
+    "F12 refresh releases old preview; changed bytes and missing bytes show failed reads, never cached success. CLI detach removes that canonical resource immediately.",
+    "F5 Runtime page: actual component selection, source/state facts and preview WEBP save native c102 through public resource API; independent storage check finds zero Runtime Issues."
+  ],
+  "errors": [],
+  "error": "Error: Sidepanel wait failed: file picker ready; 文件反馈\n已连接\n127.0.0.1:56660/\n网页资料\n保存到本地目录\n选择保存根目录\nWorkspace · /private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-resources-2uG7qf/workspace\nOther · /private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-resources-2uG7qf/other\n应用目录\n/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-resources-2uG7qf/workspace/.\n反馈\n意见\n检查\n反馈对象\n组件\n元素\n区域\n整页\n文字\n连接当前页 Runtime\n意见已保存到文件\n.icomments/comments.yaml#comments/c101\n路径基准：/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-resources-2uG7qf/workspace\n\n查看意见与讨论复制给 Agent再提一条\n\n原页面或保存目录已变化。草稿保留；请确认目录后重新采集，不会写到新位置。\n\n请先在原页面选中文字，再点击更新选文。\n\n草稿 / 待核对\n0 项",
+  "panel": "文件反馈\n已连接\n127.0.0.1:56660/\n网页资料\n保存到本地目录\n选择保存根目录\nWorkspace · /private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-resources-2uG7qf/workspace\nOther · /private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-resources-2uG7qf/other\n应用目录\n/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-resources-2uG7qf/workspace/.\n反馈\n意见\n检查\n反馈对象\n组件\n元素\n区域\n整页\n文字\n连接当前页 Runtime\n意见已保存到文件\n.icomments/comments.yaml#comments/c101\n路径基准：/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-resources-2uG7qf/workspace\n\n查看意见与讨论复制给 Agent再提一条\n\n原页面或保存目录已变化。草稿保留；请确认目录后重新采集，不会写到新位置。\n\n请先在原页面选中文字，再点击更新选文。\n\n草稿 / 待核对\n0 项",
+  "cleanup": {
+    "profileAndStageRemoved": true,
+    "chromeClosed": true,
+    "host": {
+      "drained": true,
+      "transportClosed": true,
+      "providersClosed": true,
+      "errors": []
+    }
+  }
+}

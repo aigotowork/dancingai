@@ -1,0 +1,14 @@
+/** Native operation presentation slots. Application owns original inputs, receipts, capabilities and asynchronous transitions. */
+import type { ReactNode, MouseEventHandler } from 'react';
+import { MessageSquare, Layers, ArrowUpRight, CheckCheck } from 'lucide-react';
+import { FeedbackDisclosure } from './feedback';
+import { Button } from './ui';
+export function ConversationContext({title,progress,members,actions}:{title?:string;progress?:ReactNode;members:ReactNode;actions?:ReactNode}){return <div className="conversation-context" data-ui-block="feedback-conversation">{title&&<strong title={title}>{title}</strong>}{progress}{actions}{members}</div>}
+export function InlineMaterial({title,meta,onClick}:{title:string;meta?:string;onClick:MouseEventHandler<HTMLButtonElement>}){return <button className="inline-evidence" onClick={onClick}><span className="file-icon"><Layers/></span><span><strong>{title}</strong><small>{meta}</small></span><ArrowUpRight/></button>}
+export function HandlingFact({title,children}:{title:string;children:ReactNode}){return <section className="handling-result"><CheckCheck/><div><strong>{title}</strong>{children}</div></section>}
+export function HandlingDialog({open,onOpenChange,id,basis,report,decision,results,footer}:{open:boolean;onOpenChange:(open:boolean)=>void;id:string;basis:ReactNode;report:ReactNode;decision?:ReactNode;results?:ReactNode;footer:ReactNode}){return <FeedbackDisclosure open={open} onOpenChange={onOpenChange} title={`${id} · 处理与人工复核`} description="处理声明、普通状态与人工确认分别保留。" footer={footer}><div data-ui-block="feedback-handling-dialog"><div data-ui-component="feedback-basis-comparison">{basis}</div>{report}{decision}{results}</div></FeedbackDisclosure>}
+export function CreateFeedbackDialog({open,onOpenChange,mode,conversations,members,editor,materials,results,footer}:{open:boolean;onOpenChange:(open:boolean)=>void;mode:ReactNode;conversations?:ReactNode;members?:ReactNode;editor:ReactNode;materials?:ReactNode;results?:ReactNode;footer:ReactNode}){return <FeedbackDisclosure open={open} onOpenChange={onOpenChange} title="新建与追加反馈" footer={footer}><div data-ui-block="feedback-create-dialog">{mode}{conversations}{members}{editor}{materials}{results}</div></FeedbackDisclosure>}
+export function ReplyResult({children}:{children:ReactNode}){return <div data-ui-component="feedback-operation-results">{children}</div>}
+export function DraftField({label,value,onChange,disabled,placeholder}:{label:string;value:string;onChange:(value:string)=>void;disabled?:boolean;placeholder?:string}){return <label className="form-field">{label}<textarea value={value} onChange={e=>onChange(e.target.value)} disabled={disabled} placeholder={placeholder}/></label>}
+export function ActionFooter({notice,primary,secondary}:{notice?:ReactNode;primary:ReactNode;secondary?:ReactNode}){return <div className="composer-toolbar"><span>{notice}</span>{secondary}{primary}</div>}
+export {Button,MessageSquare};

@@ -1,0 +1,34 @@
+/** Real Page preparation → embedded feedback with positions only → original receipt recovery. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {JSDOM} from 'jsdom';
+import {createDancingAI} from '@dancingai/api/binding';
+import {openFeedbackClient} from '@dancingai/api/feedback';
+import {createServiceSubmission} from '../dist/service-feedback/controller.js';
+import {originalComponentEvidence} from '../dist/service-feedback/source-positions.js';
+test('local component position survives a lost response and disk edit without fetching source text or a map',async t=>{
+ const root=await mkdtemp(join(tmpdir(),'dancingai-page-source-'));const source=join(root,'source');await mkdir(source);await writeFile(join(source,'Example.tsx'),'export const original = "原文";');
+ let binding,reads=0,controller;const server=createServer((req,res)=>{if(req.url.endsWith('/source-files/read'))reads++;void binding.handleRequest(req,res).then(handled=>{if(!handled)res.writeHead(404).end();});});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin=`http://127.0.0.1:${server.address().port}`;const dom=new JSDOM('',{url:origin+'/app'});
+ t.after(async()=>{controller?.dispose();dom.window.close();await binding?.close();await new Promise(r=>server.close(r));await rm(root,{recursive:true,force:true});});
+ binding=await createDancingAI({publicOrigin:origin,sourceDirectory:source,dataDirectory:join(root,'data'),projectId:'page-source'});
+ const client=await openFeedbackClient({endpoint:binding.endpoint});const submit=client.submitFeedback;
+ client.submitFeedback=async(...args)=>{await submit(...args);throw Error('Lost response after original commit');};
+ controller=createServiceSubmission({client,isCurrent:()=>true,subscribe:()=>()=>{}},dom.window.document,'page-source',false);
+ const location={file:'Example.tsx',line:1,column:0};
+ const material={kind:'react-local-panel',component:{source:{...location,kind:'definition',name:'Example'}}};
+ const sourceEvidence=originalComponentEvidence(material.component.source);
+ const content={body:'Read original component',references:[],resources:[{id:1,source:'file',name:'inspection-runtime-overview.json',mediaType:'application/json',base64:Buffer.from(JSON.stringify(material)).toString('base64'),sourceEvidence}],nextId:2};
+ assert.equal((await controller.submit(content)).state,'unknown');assert.equal(reads,0);
+ const original=structuredClone(controller.state().attempt.original);
+ assert.equal(original.conversations[0].comments[0].attachmentRefs.length,1);
+ await writeFile(join(source,'Example.tsx'),'changed after submission');
+ assert.equal((await controller.recover(content)).state,'saved');assert.equal(reads,0);assert.deepEqual(controller.state().attempt.original,original);
+ const receipt=controller.state().attempt.result.receipt.result.value, annotation=receipt.steps.find(s=>s.kind==='annotation');
+ const stored=await client.readFeedbackSourcePositions({spaceId:'page-source',feedbackId:annotation.address});
+ assert.deepEqual(stored.positions,[{markerId:1,outcome:{state:'located',basis:'component',location}}]);
+});

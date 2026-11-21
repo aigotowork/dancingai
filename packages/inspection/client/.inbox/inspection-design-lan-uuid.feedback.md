@@ -1,0 +1,11 @@
+# LAN development Runtime startup
+
+Owner disposition: corrected within the explicit engineering/Runtime adaptation scope in [integration task](../../../../.controller/inspection-design-context/tasks/integration.md#approved-adoption-added-scope-and-acceptance). The controller additionally confirmed this exact Client source claim after the real LAN failure.
+
+Designer observed actual HTTP IP shell and target Documents with `isSecureContext: false`; both lack `crypto.randomUUID`. Client startup threw in `createClientPageAuditLifecycle`, before the original Runtime facade could install. Original failure: [LAN environment/stack](../../../../.sketches/discussions/inspection-runtime-design/ui/evidence/adopted/enhanced-01/lan-context.json). Loopback tests alone did not cover that environment.
+
+This audit `documentId` is an installation-local opaque comparison identity carried in the existing page-audit basis. The native guard requires a bounded identifier, not UUID syntax; it does not authorize a document/transport/authentication grant. It is stable for one installation, separate across installations. Use the existing public Shared `createId("page-document")` utility, already consumed by Client evidence/interaction IDs, instead of imposing a secure-context-only UUID constructor. No Shared contract, global crypto patch, producer, auth path or fallback provider was introduced.
+
+Focused regression covers startup with missing UUID plus per-installation basis stability/distinction and native result validation. Integration owns execution and actual HTTP IP native component/Hook proof; results and service limits live in [adoption evidence](../../../../.controller/inspection-design-context/evidence/adoption.md). Other Page/remote authenticated feature paths were not changed or accepted by this bounded fix.
+
+Execution is complete: public Client build passed; existing two audit lifecycle cases and the new missing-UUID/per-installation basis case passed (3 distinct). Actual LAN HTTP shell/target with UUID API absent both initialize original Runtime; genuine native component/Hook proof and final adopted LAN observation pass without page errors. Scoped feedback is resolved; no broader HTTP/authenticated-feature claim is added.

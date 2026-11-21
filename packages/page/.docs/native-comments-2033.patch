@@ -1,0 +1,69 @@
+--- a/browser-native-bound.mjs
++++ b/browser-native-bound.mjs
+@@ -11,7 +11,9 @@
+ const app = join(root, 'apps/inspection-page');
+ const require = createRequire(join(app, 'package.json'));
+ const requireHostTools=createRequire('/home/long/works/longwork/design-workbench/package.json');
+-const {chromium, expect, selectors} = requireHostTools('@playwright/test');
++const {chromium, expect: baseExpect, selectors} = requireHostTools('@playwright/test');
++const expect = baseExpect.configure({timeout:20_000});
++import {registerNativeCommentSelector,observeNativeCommentWire,readNativeCommentEntry,enterNativeCommentPage,startNativeCommentPick} from './native-entry.mjs';
+ const {createServer} = await import(pathToFileURL(requireHostTools.resolve('vite')));
+ const react = requireHostTools('@vitejs/plugin-react');
+ const {createLocalInspectionBinding} = await import('/home/long/works/longwork/my-harness/apps/inspection-page/.artifacts/runs/agentation-lightweight/server.mjs');
+@@ -29,7 +31,7 @@
+ const identity=async pid=>{try{const a=(await readFile(`/proc/${pid}/stat`,'utf8')).split(') ')[1].split(' ');return {pid,pgrp:Number(a[2]),state:a[0],startTicks:a[19]};}catch{return null;}};
+ const checks = [], errors = [], requests = [], diagnostics = [];
+ let browser, browserServer, page, vite, xvfb, step = 'prepare', url;
+-await selectors.register('light', () => ({query(_root, selector) {return this.queryAll(_root, selector)[0] ?? null;}, queryAll(_root, selector) {const root = globalThis.__lightRoots.find(root => root.host.isConnected && root.host.matches('[data-dancingai-page-tools]'));return root ? [...root.querySelectorAll(selector)] : [];}}));
++await registerNativeCommentSelector(selectors);
+ try {
+   await writeFile(join(fixture, 'index.html'), '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inspection · 精简模式验证</title><div id="root"></div><script type="module" src="/src/main.tsx"></script></html>');
+   await mkdir(join(fixture, 'src'));
+@@ -54,7 +56,7 @@
+   await writeFile(join(evidence,'owners.json'),JSON.stringify({runner:await identity(process.pid),browser:await identity(browserServer.process().pid),xvfb:await identity(xvfb.pid),ports:{http:http.address().port,vite:vite.httpServer.address().port}},null,2));
+   const context = await browser.newContext({viewport: {width: 1440, height: 1000}, permissions: ['clipboard-read', 'clipboard-write'],hasTouch:true});
+   await context.addInitScript(() => {globalThis.__lightRoots = [];const attach = Element.prototype.attachShadow;Element.prototype.attachShadow = function(options) {const root = attach.call(this, options);globalThis.__lightRoots.push(root);return root;};});
+-  page = await context.newPage(); page.setDefaultTimeout(12000);
++  page = await context.newPage(); page.setDefaultTimeout(20_000);
+   await page.addInitScript(() => {
+     globalThis.__lightLayoutFrames = [];
+     function sample() {
+@@ -70,8 +72,7 @@
+     requestAnimationFrame(sample);
+   });
+   page.on('pageerror', error => errors.push(error.message)); page.on('console', message => {if (message.type() === 'error') diagnostics.push(message.text());});
+-  page.on('websocket', socket => socket.on('framesent', frame => {try {const value = JSON.parse(String(frame.payload));if(value.method)requests.push({method:value.method,params:value.params});}catch{}}));
+-  page.on('websocket',socket=>{for(const [event,direction]of [['framesent','sent'],['framereceived','received']])socket.on(event,frame=>{try{const v=JSON.parse(String(frame.payload));if(v.method||v.result?.component||v.event==='component_selected')wire.push({direction,...v});}catch{}});});
++  const nativeProbe = observeNativeCommentWire(page, wire, requests);
+   page.on('response',res=>{if(!/\.(js|tsx?|map)(?:\?|$)|virtual:dancingai/.test(res.url()))return;const job=(async()=>{try{const n=modules.length+1;modules.push({url:res.url(),status:res.status(),saved:join(evidence,'module-'+n+'.txt')});await writeFile(join(evidence,'module-'+n+'.txt'),await res.body());}catch(e){diagnostics.push(String(e));}})();pending.add(job);job.finally(()=>pending.delete(job));});
+   const light = css => page.locator('light=' + css);
+   const tools = light('.dv-tools'), launcher = light('.dv-tool-launcher'), feedback = light('[data-surface="feedback"]');
+@@ -82,10 +83,17 @@
+     if(name==='04-comment'||name==='05-mobile-default')await feedback.screenshot({path:join(scene,'comment.png')});
+     await writeFile(join(scene, 'state.json'), JSON.stringify({step, state, aria: await feedback.ariaSnapshot().catch(() => ''), tools: await tools.evaluate(el => ({mode: el.dataset.mode, expanded: el.dataset.lightExpanded, picking: el.dataset.picking, text: el.innerText, bounds: el.getBoundingClientRect().toJSON()})), requests}, null, 2));
+   }
+-  step='native-bootstrap';await page.goto(url);await expect(launcher.getByRole('button',{name:'展开 Inspection',exact:true})).toBeVisible();
+-  await launcher.getByRole('button',{name:'展开 Inspection',exact:true}).click();await expect(tools).toHaveAttribute('data-picking','true');
++  step='native-local-full-entry';await page.goto(url);
++  const native = await enterNativeCommentPage({page,expect,probe:nativeProbe,async checkpoint(name,state){
++    checks.push({name,...state});await writeFile(join(evidence,'native-'+name+'.json'),JSON.stringify(state,null,2));
++  }});
++  step='native-runtime-pick';await startNativeCommentPick({tools,launcher,expect,probe:nativeProbe});
+   const target=await page.locator('#business').boundingBox();assert(target);await page.mouse.click(target.x+20,target.y+16);
+-  await expect(body()).toHaveValue(/\[#1\]/);await expect(body()).toBeEnabled();await body().fill('让评论移开，保留原对象与材料 [#1]');await body().evaluate(el=>{window.__originalCommentEditor=el;});
++  step='original-editor-in-full-comment';
++  await expect.poll(()=>native.editor.isVisible()).toBe(true);
++  await expect(feedback).toBeVisible();await expect(body()).toHaveValue(/\[#1\]/);await expect(body()).toBeEnabled();
++  assert(await body().evaluate((node,original)=>node===original,native.editor),'The local owner editor must be visibly presented in the full movable comment, not replaced');
++  await body().fill('让评论移开，保留原对象与材料 [#1]');await body().evaluate(el=>{window.__originalCommentEditor=el;});
+   async function originalEditor(){assert(await body().evaluate(el=>el===window.__originalCommentEditor),'Original editor replaced');await expect(body()).toHaveValue(/\[#1\]/);}
+   let bundleNumber=0;
+   async function readInvariant(){
+@@ -107,5 +115,5 @@
+   step='viewport-content-reachable';await page.setViewportSize({width:390,height:500});const reachable=await grip.boundingBox();assert(reachable&&reachable.x>=0&&reachable.y>=0&&reachable.x+reachable.width<=390&&reachable.y+reachable.height<=500);await originalEditor();assert.deepEqual(await readInvariant(),initial);await checkpoint('03-narrow-touch');checks.push({name:step,moveReachable:true,sameBundleSession:true});
+   step='new-target-manual-placement';await page.setViewportSize({width:1440,height:1000});await launcher.getByRole('button',{name:'选择组件',exact:true}).click();await expect(tools).toHaveAttribute('data-picking','true');const second=await page.locator('h1').boundingBox();assert(second);await page.mouse.click(second.x+10,second.y+10);await expect(body()).toHaveValue(/\[#2\]/);await originalEditor();const updated=await readInvariant();assert.deepEqual(updated.sessions,initial.sessions);assert(updated.bundle.references?.length>=2||JSON.stringify(updated.bundle).includes('[#2]'));checks.push({name:step,sameEditorSession:true,realNewReference:true});
+   assert.deepEqual(errors,[]);await Promise.allSettled([...pending]);await writeFile(join(evidence,'result.json'),JSON.stringify({status:'passed',url,step,checks,errors,diagnostics,wire,modules,limitations:['Touch via Chrome input emulation, not real device or software keyboard','No Feedback/Context/Issue service save; local native comment remains unsubmitted','No performance capture or List diagnosis']},null,2));console.log(JSON.stringify({status:'passed',evidence,checks:checks.map(c=>c.name)}));
+-} catch(error){await writeFile(join(evidence,'failure.json'),JSON.stringify({step,error:String(error),stack:error.stack,checks,errors,diagnostics,requests,wire,modules},null,2));if(page){await page.screenshot({path:join(evidence,'failure.png')}).catch(()=>{});await writeFile(join(evidence,'failure-dom.txt'),await page.locator('light=.dv-tools').evaluate(el=>el.innerText).catch(()=>''));}throw error;
++} catch(error){const nativeEntry=page?await readNativeCommentEntry(page).catch(()=>null):null;await writeFile(join(evidence,'failure.json'),JSON.stringify({step,error:String(error),stack:error.stack,checks,errors,diagnostics,requests,wire,modules,nativeEntry},null,2));if(page){await page.screenshot({path:join(evidence,'failure.png')}).catch(()=>{});await writeFile(join(evidence,'failure-dom.txt'),await page.locator('light=.dv-tools').evaluate(el=>el.innerText).catch(()=>''));}throw error;
+ } finally {await browser?.close();await browserServer?.close();await vite?.close();await new Promise(resolve=>http.listening?http.close(resolve):resolve());await binding.close?.();xvfb?.kill();await Promise.allSettled([...pending]);await writeFile(join(evidence,'cleanup.json'),JSON.stringify({at:new Date().toISOString(),runner:await identity(process.pid),browser:browserServer?await identity(browserServer.process().pid):null,portsClosed:{http:!http.listening,vite:!vite?.httpServer?.listening}},null,2));await rm(fixture,{recursive:true,force:true});}

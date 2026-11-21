@@ -1,0 +1,5 @@
+/* Optional macOS acceptance probe: emit only window IDs owned by the explicit Code PID. */
+#include <ApplicationServices/ApplicationServices.h>
+#include <stdio.h>
+#include <stdlib.h>
+int main(int argc,char **argv){if(argc!=2)return 2;int pid=atoi(argv[1]);CFArrayRef a=CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly,kCGNullWindowID);if(!a)return 3;int firstLayer0=0;for(CFIndex i=0;i<CFArrayGetCount(a);i++){CFDictionaryRef w=CFArrayGetValueAtIndex(a,i);int owner=0,id=0,layer=0;CFNumberGetValue(CFDictionaryGetValue(w,kCGWindowOwnerPID),kCFNumberIntType,&owner);CFNumberGetValue(CFDictionaryGetValue(w,kCGWindowLayer),kCFNumberIntType,&layer);if(layer==0&&!firstLayer0)firstLayer0=owner;if(owner!=pid)continue;CFNumberGetValue(CFDictionaryGetValue(w,kCGWindowNumber),kCFNumberIntType,&id);CFNumberGetValue(CFDictionaryGetValue(w,kCGWindowLayer),kCFNumberIntType,&layer);printf("{\"pid\":%d,\"windowId\":%d,\"layer\":%d,\"foreground\":%s}\n",owner,id,layer,firstLayer0==pid?"true":"false");}CFRelease(a);return 0;}

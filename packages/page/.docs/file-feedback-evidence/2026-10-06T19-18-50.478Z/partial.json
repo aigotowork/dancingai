@@ -1,0 +1,175 @@
+{
+  "address": ".icomments/comments.yaml#comments/c102",
+  "partial": {
+    "document": {
+      "documentId": "1d55e737-a408-481f-8484-7bdb193bdafd",
+      "url": "http://127.0.0.1:58736/?dai-p=review"
+    },
+    "observation": {
+      "capturedAt": "2026-10-06T19:19:07.877Z",
+      "facts": {
+        "referenceImages": [],
+        "screenshots": [
+          {
+            "reason": "capture-unsupported",
+            "role": "page",
+            "status": "unavailable"
+          }
+        ],
+        "severity": "bug",
+        "state": {
+          "reason": "not-requested",
+          "status": "unavailable"
+        },
+        "timeline": {
+          "capturedAt": 1791314347877,
+          "status": "captured",
+          "value": [
+            {
+              "id": "network_1",
+              "payload": {
+                "durationMs": 2,
+                "finishedAt": 1791314347574,
+                "id": "network_1",
+                "method": "POST",
+                "outcome": "succeeded",
+                "startedAt": 1791314347572,
+                "status": 200,
+                "statusText": "OK",
+                "transport": "fetch",
+                "url": "http://127.0.0.1:58737/api/v1/local-feedback/session"
+              },
+              "timestamp": 1791314347572,
+              "type": "network"
+            },
+            {
+              "id": "network_2",
+              "payload": {
+                "durationMs": 3,
+                "finishedAt": 1791314347578,
+                "id": "network_2",
+                "method": "POST",
+                "outcome": "succeeded",
+                "startedAt": 1791314347575,
+                "status": 200,
+                "statusText": "OK",
+                "transport": "fetch",
+                "url": "http://127.0.0.1:58737/api/v1/local-feedback/rpc"
+              },
+              "timestamp": 1791314347575,
+              "type": "network"
+            },
+            {
+              "id": "interaction_3",
+              "payload": {
+                "id": "interaction_3",
+                "pointerButton": 0,
+                "target": {
+                  "tagName": "div"
+                },
+                "timestamp": 1791314347814,
+                "type": "pointer-down"
+              },
+              "timestamp": 1791314347814,
+              "type": "interaction"
+            },
+            {
+              "id": "interaction_4",
+              "payload": {
+                "id": "interaction_4",
+                "pointerButton": 0,
+                "target": {
+                  "tagName": "div"
+                },
+                "timestamp": 1791314347814,
+                "type": "click"
+              },
+              "timestamp": 1791314347814,
+              "type": "interaction"
+            },
+            {
+              "id": "interaction_5",
+              "payload": {
+                "id": "interaction_5",
+                "target": {
+                  "tagName": "div"
+                },
+                "timestamp": 1791314347823,
+                "type": "input"
+              },
+              "timestamp": 1791314347823,
+              "type": "interaction"
+            },
+            {
+              "id": "interaction_6",
+              "payload": {
+                "id": "interaction_6",
+                "pointerButton": 0,
+                "target": {
+                  "tagName": "div"
+                },
+                "timestamp": 1791314347862,
+                "type": "pointer-down"
+              },
+              "timestamp": 1791314347862,
+              "type": "interaction"
+            },
+            {
+              "id": "interaction_7",
+              "payload": {
+                "id": "interaction_7",
+                "pointerButton": 0,
+                "target": {
+                  "tagName": "div"
+                },
+                "timestamp": 1791314347862,
+                "type": "click"
+              },
+              "timestamp": 1791314347862,
+              "type": "interaction"
+            }
+          ]
+        },
+        "visual": {
+          "reason": "not-requested",
+          "status": "unavailable"
+        }
+      },
+      "runtime": {
+        "previewId": "preview_55fba2d321f44e73af24734fac2fcfc2",
+        "projectId": "native-page-runtime",
+        "route": "/",
+        "sessionId": "session_5c921b19eb4047008b6eaead5889a091",
+        "url": "http://127.0.0.1:58736/?dai-p=review"
+      },
+      "selection": {
+        "selectedAt": 1791314347832,
+        "selectionId": "page_issue_1_mux2b8s8_1",
+        "target": {
+          "anchor": "订单页面",
+          "type": "page"
+        }
+      }
+    },
+    "materials": [
+      {
+        "byteLength": 3947,
+        "digest": "sha256:fcd22a13ecf2b2efb88288e57559f5219b4e5010a7cffc06d53d9ddc10a5df99",
+        "mediaType": "application/json",
+        "name": "observation",
+        "path": ".icomments/evidence/b96dafe5-08c9-4d36-a479-0dca9600b648/0.json",
+        "resource": ".icomments/material-b96dafe5-08c9-4d36-a479-0dca9600b648-0.yaml",
+        "state": "saved"
+      },
+      {
+        "name": "screenshot-page",
+        "reason": "capture-unsupported",
+        "state": "unavailable"
+      }
+    ],
+    "gaps": [
+      "screenshot-page: capture-unsupported"
+    ]
+  },
+  "producer": "fixture screenshot provider explicitly returns capture-unsupported"
+}

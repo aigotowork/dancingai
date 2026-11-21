@@ -1,0 +1,12 @@
+schema: feedback-resource
+name: page
+mediaType: image/webp
+byteLength: 10880
+digest: sha256:3283c46cb50e87efe883fce642a766e923f0eb5633bde4623526c9dbf3b6d7ce
+location:
+  file: ../attachments/b19c2ace48ff-page
+created_at: 2026-10-06T19:55:14.469Z
+source:
+  kind: page-material
+  purpose: evidence
+content: ""

@@ -1,0 +1,9 @@
+{
+  "apps/inspection-console/src/application/features/visual.ts": "a8963df3652316a1e3f5f4ef940930fbe3dc8f4984753dbb75b9cbc0556c9c79",
+  "apps/inspection-console/src/state/features/visual.ts": "581819f9f6a0e2e3cf97a7976b7a918bbceb3916d8f7c065b88704252209adce",
+  "apps/inspection-console/src/state/model.ts": "48b02e68c39ca6e834a39a900161736fa0b685fb26f389a6695b0eacbde31f0d",
+  "apps/inspection-console/src/state/reset.ts": "2859be91ec68b5b6f90525af6f6c333fa96dd6fdb3132182297a42ef875880ff",
+  "apps/inspection-console/src/ui/react/standalone-visual.tsx": "f7f201c8087b346ec22e718fe4d66f7f0e988d69adcb10c3e19503e6a4870f98",
+  "apps/inspection-console/src/ui/react/standalone-styles.ts": "e8df9551f2f684233e6410939cd808a57366bdea3df168702360d4eb88157aba",
+  "apps/inspection-console/src/view-model.ts": "6dfde0632b43dc1df7fb6e377a45bbe696de5a94f8e3dd28784166a51340f8df"
+}

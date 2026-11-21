@@ -1,0 +1,5747 @@
+{
+  "$id": "urn:harness:page-review-reading:1",
+  "$defs": {
+    "value0": {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "type": "string",
+          "const": "retained-feedback/1"
+        },
+        "instanceId": {
+          "type": "string"
+        },
+        "authorityId": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "catalog": {
+          "$ref": "#/$defs/value1"
+        },
+        "screenshots": {
+          "$ref": "#/$defs/value1"
+        },
+        "referenceImages": {
+          "$ref": "#/$defs/value1"
+        }
+      },
+      "required": [
+        "protocol",
+        "instanceId",
+        "authorityId",
+        "projectId"
+      ],
+      "additionalProperties": false
+    },
+    "value1": {
+      "anyOf": [
+        {
+          "type": "boolean",
+          "const": true
+        }
+      ]
+    },
+    "RetainedFeedbackSession": {
+      "$ref": "#/$defs/value0"
+    },
+    "value3": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "const": "sessions"
+        },
+        "input": {
+          "$ref": "#/$defs/value4"
+        }
+      },
+      "required": [
+        "action",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    "value4": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string"
+        },
+        "selection": {
+          "$ref": "#/$defs/value5"
+        }
+      },
+      "required": [
+        "instanceId",
+        "selection"
+      ],
+      "additionalProperties": false
+    },
+    "value5": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "$ref": "#/$defs/value6"
+        },
+        "cursor": {
+          "$ref": "#/$defs/value7"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "value6": {
+      "anyOf": [
+        {
+          "type": "number"
+        }
+      ]
+    },
+    "value7": {
+      "anyOf": [
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "value8": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "const": "issues"
+        },
+        "input": {
+          "$ref": "#/$defs/value9"
+        }
+      },
+      "required": [
+        "action",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    "value9": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string"
+        },
+        "selection": {
+          "$ref": "#/$defs/value10"
+        }
+      },
+      "required": [
+        "instanceId",
+        "selection"
+      ],
+      "additionalProperties": false
+    },
+    "value10": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "$ref": "#/$defs/value6"
+        },
+        "cursor": {
+          "$ref": "#/$defs/value7"
+        },
+        "status": {
+          "$ref": "#/$defs/value11"
+        },
+        "componentId": {
+          "$ref": "#/$defs/value7"
+        },
+        "severity": {
+          "$ref": "#/$defs/value12"
+        },
+        "retainedSessionId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "retainedSessionId"
+      ],
+      "additionalProperties": false
+    },
+    "value11": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "open"
+        },
+        {
+          "type": "string",
+          "const": "resolved"
+        }
+      ]
+    },
+    "value12": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "bug"
+        },
+        {
+          "type": "string",
+          "const": "suggestion"
+        },
+        {
+          "type": "string",
+          "const": "question"
+        }
+      ]
+    },
+    "value13": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "const": "trace"
+        },
+        "input": {
+          "$ref": "#/$defs/value14"
+        }
+      },
+      "required": [
+        "action",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    "value14": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string"
+        },
+        "selection": {
+          "$ref": "#/$defs/value15"
+        }
+      },
+      "required": [
+        "instanceId",
+        "selection"
+      ],
+      "additionalProperties": false
+    },
+    "value15": {
+      "type": "object",
+      "properties": {
+        "retainedSessionId": {
+          "type": "string"
+        },
+        "issueId": {
+          "type": "string"
+        },
+        "expectedRevision": {
+          "$ref": "#/$defs/value6"
+        }
+      },
+      "required": [
+        "retainedSessionId",
+        "issueId"
+      ],
+      "additionalProperties": false
+    },
+    "value16": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "const": "screenshot"
+        },
+        "input": {
+          "$ref": "#/$defs/value17"
+        }
+      },
+      "required": [
+        "action",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    "value17": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string"
+        },
+        "selection": {
+          "$ref": "#/$defs/value18"
+        }
+      },
+      "required": [
+        "instanceId",
+        "selection"
+      ],
+      "additionalProperties": false
+    },
+    "value18": {
+      "type": "object",
+      "properties": {
+        "referenceId": {
+          "type": "string"
+        },
+        "expectedRevision": {
+          "type": "number"
+        },
+        "retainedSessionId": {
+          "type": "string"
+        },
+        "issueId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "referenceId",
+        "expectedRevision",
+        "retainedSessionId",
+        "issueId"
+      ],
+      "additionalProperties": false
+    },
+    "value19": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "const": "reference-image"
+        },
+        "input": {
+          "$ref": "#/$defs/value20"
+        }
+      },
+      "required": [
+        "action",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    "value20": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string"
+        },
+        "selection": {
+          "$ref": "#/$defs/value21"
+        }
+      },
+      "required": [
+        "instanceId",
+        "selection"
+      ],
+      "additionalProperties": false
+    },
+    "value21": {
+      "type": "object",
+      "properties": {
+        "referenceId": {
+          "type": "string"
+        },
+        "expectedRevision": {
+          "type": "number"
+        },
+        "retainedSessionId": {
+          "type": "string"
+        },
+        "issueId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "referenceId",
+        "expectedRevision",
+        "retainedSessionId",
+        "issueId"
+      ],
+      "additionalProperties": false
+    },
+    "value2": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value3"
+        },
+        {
+          "$ref": "#/$defs/value8"
+        },
+        {
+          "$ref": "#/$defs/value13"
+        },
+        {
+          "$ref": "#/$defs/value16"
+        },
+        {
+          "$ref": "#/$defs/value19"
+        }
+      ]
+    },
+    "RetainedCatalogueRequest": {
+      "$ref": "#/$defs/value2"
+    },
+    "value22": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string"
+        },
+        "selection": {
+          "$ref": "#/$defs/value23"
+        }
+      },
+      "required": [
+        "instanceId",
+        "selection"
+      ],
+      "additionalProperties": false
+    },
+    "value23": {
+      "type": "object",
+      "properties": {
+        "retainedSessionId": {
+          "type": "string"
+        },
+        "issueId": {
+          "type": "string"
+        },
+        "expectedRevision": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "retainedSessionId",
+        "issueId",
+        "expectedRevision"
+      ],
+      "additionalProperties": false
+    },
+    "RetainedReadingRequest": {
+      "$ref": "#/$defs/value22"
+    },
+    "value25": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "const": "session"
+        },
+        "input": {
+          "$ref": "#/$defs/value26"
+        }
+      },
+      "required": [
+        "action",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    "value26": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "value27": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "const": "bind"
+        },
+        "input": {
+          "$ref": "#/$defs/value28"
+        }
+      },
+      "required": [
+        "action",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    "value28": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string"
+        },
+        "sourceId": {
+          "type": "string"
+        },
+        "profileId": {
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/value29"
+        }
+      },
+      "required": [
+        "instanceId",
+        "sourceId",
+        "profileId",
+        "target"
+      ],
+      "additionalProperties": false
+    },
+    "value29": {
+      "type": "object",
+      "properties": {
+        "backend": {
+          "$ref": "#/$defs/value30"
+        },
+        "dataDir": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "actor": {
+          "$ref": "#/$defs/value31"
+        }
+      },
+      "required": [
+        "backend",
+        "dataDir",
+        "projectId",
+        "actor"
+      ],
+      "additionalProperties": false
+    },
+    "value30": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "filesystem"
+        },
+        {
+          "type": "string",
+          "const": "sqlite"
+        }
+      ]
+    },
+    "value31": {
+      "type": "object",
+      "properties": {
+        "actorId": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/value32"
+        },
+        "displayName": {
+          "$ref": "#/$defs/value7"
+        }
+      },
+      "required": [
+        "actorId",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "value32": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "user"
+        },
+        {
+          "type": "string",
+          "const": "agent"
+        },
+        {
+          "type": "string",
+          "const": "system"
+        }
+      ]
+    },
+    "value33": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "const": "receipt"
+        },
+        "input": {
+          "$ref": "#/$defs/value34"
+        }
+      },
+      "required": [
+        "action",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    "value34": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string"
+        },
+        "bindingId": {
+          "type": "string"
+        },
+        "key": {
+          "$ref": "#/$defs/value35"
+        }
+      },
+      "required": [
+        "instanceId",
+        "bindingId",
+        "key"
+      ],
+      "additionalProperties": false
+    },
+    "value35": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string"
+        },
+        "actorId": {
+          "type": "string"
+        },
+        "operation": {
+          "type": "string"
+        },
+        "clientMutationId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "projectId",
+        "actorId",
+        "operation",
+        "clientMutationId"
+      ],
+      "additionalProperties": false
+    },
+    "value36": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "const": "read"
+        },
+        "input": {
+          "$ref": "#/$defs/value37"
+        }
+      },
+      "required": [
+        "action",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    "value37": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string"
+        },
+        "bindingId": {
+          "type": "string"
+        },
+        "address": {
+          "$ref": "#/$defs/value38"
+        }
+      },
+      "required": [
+        "instanceId",
+        "bindingId",
+        "address"
+      ],
+      "additionalProperties": false
+    },
+    "value38": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/value39"
+        },
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "value39": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "resolution"
+        },
+        {
+          "type": "string",
+          "const": "annotation"
+        },
+        {
+          "type": "string",
+          "const": "evidence"
+        },
+        {
+          "type": "string",
+          "const": "resource"
+        },
+        {
+          "type": "string",
+          "const": "thread"
+        },
+        {
+          "type": "string",
+          "const": "review"
+        },
+        {
+          "type": "string",
+          "const": "revision"
+        },
+        {
+          "type": "string",
+          "const": "sourceConnection"
+        },
+        {
+          "type": "string",
+          "const": "resolutionRecord"
+        },
+        {
+          "type": "string",
+          "const": "packetBundle"
+        }
+      ]
+    },
+    "value40": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "const": "evidence"
+        },
+        "input": {
+          "$ref": "#/$defs/value41"
+        }
+      },
+      "required": [
+        "action",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    "value41": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string"
+        },
+        "bindingId": {
+          "type": "string"
+        },
+        "selection": {
+          "$ref": "#/$defs/value42"
+        }
+      },
+      "required": [
+        "instanceId",
+        "bindingId",
+        "selection"
+      ],
+      "additionalProperties": false
+    },
+    "value42": {
+      "type": "object",
+      "properties": {
+        "owner": {
+          "$ref": "#/$defs/value43"
+        },
+        "ref": {
+          "$ref": "#/$defs/value45"
+        }
+      },
+      "required": [
+        "owner",
+        "ref"
+      ],
+      "additionalProperties": false
+    },
+    "value43": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/value44"
+        },
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "value44": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "annotation"
+        },
+        {
+          "type": "string",
+          "const": "resolutionRecord"
+        },
+        {
+          "type": "string",
+          "const": "packetBundle"
+        }
+      ]
+    },
+    "value45": {
+      "type": "object",
+      "properties": {
+        "evidenceId": {
+          "type": "string"
+        },
+        "revisionId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidenceId",
+        "revisionId"
+      ],
+      "additionalProperties": false
+    },
+    "value24": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value25"
+        },
+        {
+          "$ref": "#/$defs/value27"
+        },
+        {
+          "$ref": "#/$defs/value33"
+        },
+        {
+          "$ref": "#/$defs/value36"
+        },
+        {
+          "$ref": "#/$defs/value40"
+        }
+      ]
+    },
+    "RecoveryReadingRequest": {
+      "$ref": "#/$defs/value24"
+    },
+    "value47": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "const": "session"
+        },
+        "value": {
+          "$ref": "#/$defs/value48"
+        }
+      },
+      "required": [
+        "action",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "value48": {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "type": "string",
+          "const": "browser-recovery/1"
+        },
+        "instanceId": {
+          "type": "string"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value49"
+          }
+        }
+      },
+      "required": [
+        "protocol",
+        "instanceId",
+        "sources"
+      ],
+      "additionalProperties": false
+    },
+    "value49": {
+      "type": "object",
+      "properties": {
+        "sourceId": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "profileId": {
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/value29"
+        }
+      },
+      "required": [
+        "sourceId",
+        "label",
+        "profileId",
+        "target"
+      ],
+      "additionalProperties": false
+    },
+    "value50": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "const": "bind"
+        },
+        "value": {
+          "$ref": "#/$defs/value51"
+        }
+      },
+      "required": [
+        "action",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "value51": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string"
+        },
+        "bindingId": {
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/value49"
+        }
+      },
+      "required": [
+        "instanceId",
+        "bindingId",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "value52": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "const": "receipt"
+        },
+        "value": {
+          "$ref": "#/$defs/value53"
+        }
+      },
+      "required": [
+        "action",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "value54": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "unavailable"
+        },
+        "reason": {
+          "$ref": "#/$defs/value55"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "reason",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "value55": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "closed"
+        },
+        {
+          "type": "string",
+          "const": "invalid"
+        },
+        {
+          "type": "string",
+          "const": "io"
+        },
+        {
+          "type": "string",
+          "const": "limit"
+        },
+        {
+          "type": "string",
+          "const": "unsupported"
+        },
+        {
+          "type": "string",
+          "const": "missing"
+        },
+        {
+          "type": "string",
+          "const": "integrity"
+        }
+      ]
+    },
+    "value56": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "available"
+        },
+        "value": {
+          "$ref": "#/$defs/value57"
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "value58": {
+      "type": "object",
+      "properties": {
+        "observation": {
+          "type": "string",
+          "const": "recorded"
+        },
+        "retained": {
+          "$ref": "#/$defs/value59"
+        }
+      },
+      "required": [
+        "observation",
+        "retained"
+      ],
+      "additionalProperties": false
+    },
+    "value60": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": {
+        "$ref": "#/$defs/value59"
+      }
+    },
+    "value59": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean",
+          "const": false
+        },
+        {
+          "type": "boolean",
+          "const": true
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value59"
+          }
+        },
+        {
+          "$ref": "#/$defs/value60"
+        }
+      ]
+    },
+    "value61": {
+      "type": "object",
+      "properties": {
+        "observation": {
+          "type": "string",
+          "const": "unknown"
+        }
+      },
+      "required": [
+        "observation"
+      ],
+      "additionalProperties": false
+    },
+    "value57": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value58"
+        },
+        {
+          "$ref": "#/$defs/value61"
+        }
+      ]
+    },
+    "value53": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value54"
+        },
+        {
+          "$ref": "#/$defs/value56"
+        }
+      ]
+    },
+    "value62": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "const": "read"
+        },
+        "value": {
+          "$ref": "#/$defs/value63"
+        }
+      },
+      "required": [
+        "action",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "value64": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "available"
+        },
+        "value": {
+          "$ref": "#/$defs/value65"
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "value65": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "$ref": "#/$defs/value66"
+        },
+        "value": {
+          "$ref": "#/$defs/value67"
+        }
+      },
+      "required": [
+        "address",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "value66": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/value39"
+        },
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "value68": {
+      "type": "object",
+      "properties": {
+        "sourceId": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "sourceType": {
+          "type": "string"
+        },
+        "sourceVersion": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "externalIdentity": {
+          "type": "string"
+        },
+        "profile": {
+          "$ref": "#/$defs/value69"
+        },
+        "status": {
+          "$ref": "#/$defs/value76"
+        },
+        "createdAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sourceId",
+        "projectId",
+        "sourceType",
+        "sourceVersion",
+        "label",
+        "externalIdentity",
+        "profile",
+        "status",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    },
+    "value69": {
+      "type": "object",
+      "properties": {
+        "sourceType": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "targetKinds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value70"
+          }
+        },
+        "selectorTypes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value71"
+          }
+        },
+        "evidenceKinds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value72"
+          }
+        },
+        "canResolve": {
+          "$ref": "#/$defs/value73"
+        },
+        "canCaptureFullRevision": {
+          "$ref": "#/$defs/value73"
+        },
+        "limits": {
+          "$ref": "#/$defs/value74"
+        }
+      },
+      "required": [
+        "sourceType",
+        "version",
+        "targetKinds",
+        "selectorTypes",
+        "evidenceKinds",
+        "canResolve",
+        "canCaptureFullRevision"
+      ],
+      "additionalProperties": false
+    },
+    "value70": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "custom"
+        },
+        {
+          "type": "string",
+          "const": "text"
+        },
+        {
+          "type": "string",
+          "const": "region"
+        },
+        {
+          "type": "string",
+          "const": "element"
+        },
+        {
+          "type": "string",
+          "const": "whole-resource"
+        },
+        {
+          "type": "string",
+          "const": "diff"
+        },
+        {
+          "type": "string",
+          "const": "time-range"
+        }
+      ]
+    },
+    "value71": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "custom"
+        },
+        {
+          "type": "string",
+          "const": "path"
+        },
+        {
+          "type": "string",
+          "const": "rect"
+        },
+        {
+          "type": "string",
+          "const": "dom"
+        },
+        {
+          "type": "string",
+          "const": "text-quote"
+        },
+        {
+          "type": "string",
+          "const": "text-position"
+        },
+        {
+          "type": "string",
+          "const": "line-range"
+        },
+        {
+          "type": "string",
+          "const": "diff-hunk"
+        },
+        {
+          "type": "string",
+          "const": "fragment"
+        }
+      ]
+    },
+    "value72": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "blob"
+        },
+        {
+          "type": "string",
+          "const": "external"
+        },
+        {
+          "type": "string",
+          "const": "inline-text"
+        },
+        {
+          "type": "string",
+          "const": "structured"
+        }
+      ]
+    },
+    "value73": {
+      "anyOf": [
+        {
+          "type": "boolean",
+          "const": false
+        },
+        {
+          "type": "boolean",
+          "const": true
+        }
+      ]
+    },
+    "value75": {
+      "type": "object",
+      "properties": {
+        "maxInlineBytes": {
+          "$ref": "#/$defs/value6"
+        },
+        "maxAttachmentBytes": {
+          "$ref": "#/$defs/value6"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "value74": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value75"
+        }
+      ]
+    },
+    "value76": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "active"
+        },
+        {
+          "type": "string",
+          "const": "offline"
+        },
+        {
+          "type": "string",
+          "const": "revoked"
+        }
+      ]
+    },
+    "value77": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string"
+        },
+        "resourceId": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/value78"
+        },
+        "canonicalKey": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value79"
+          }
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/value80"
+        }
+      },
+      "required": [
+        "projectId",
+        "resourceId",
+        "kind",
+        "canonicalKey",
+        "label",
+        "aliases",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    },
+    "value78": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "file"
+        },
+        {
+          "type": "string",
+          "const": "other"
+        },
+        {
+          "type": "string",
+          "const": "image"
+        },
+        {
+          "type": "string",
+          "const": "web-page"
+        },
+        {
+          "type": "string",
+          "const": "design"
+        },
+        {
+          "type": "string",
+          "const": "pdf"
+        },
+        {
+          "type": "string",
+          "const": "log"
+        }
+      ]
+    },
+    "value79": {
+      "type": "object",
+      "properties": {
+        "sourceId": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sourceId",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "value80": {
+      "anyOf": [
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "value81": {
+      "type": "object",
+      "properties": {
+        "revisionId": {
+          "type": "string"
+        },
+        "resourceId": {
+          "type": "string"
+        },
+        "capturedAt": {
+          "type": "string"
+        },
+        "sourceId": {
+          "type": "string"
+        },
+        "identity": {
+          "$ref": "#/$defs/value82"
+        },
+        "availability": {
+          "$ref": "#/$defs/value93"
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value94"
+          }
+        },
+        "contentDigest": {
+          "$ref": "#/$defs/value97"
+        },
+        "sizeBytes": {
+          "$ref": "#/$defs/value6"
+        },
+        "parentRevisionIds": {
+          "$ref": "#/$defs/value98"
+        }
+      },
+      "required": [
+        "revisionId",
+        "resourceId",
+        "capturedAt",
+        "sourceId",
+        "identity",
+        "availability",
+        "gaps"
+      ],
+      "additionalProperties": false
+    },
+    "value83": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "file"
+        },
+        "workspaceId": {
+          "type": "string"
+        },
+        "relativePath": {
+          "type": "string"
+        },
+        "dirtyState": {
+          "$ref": "#/$defs/value84"
+        },
+        "contentRef": {
+          "$ref": "#/$defs/value45"
+        }
+      },
+      "required": [
+        "kind",
+        "workspaceId",
+        "relativePath",
+        "dirtyState",
+        "contentRef"
+      ],
+      "additionalProperties": false
+    },
+    "value84": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "unknown"
+        },
+        {
+          "type": "string",
+          "const": "clean"
+        },
+        {
+          "type": "string",
+          "const": "modified"
+        },
+        {
+          "type": "string",
+          "const": "untracked"
+        }
+      ]
+    },
+    "value85": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "git"
+        },
+        "repository": {
+          "type": "string"
+        },
+        "base": {
+          "$ref": "#/$defs/value7"
+        },
+        "head": {
+          "$ref": "#/$defs/value7"
+        },
+        "side": {
+          "$ref": "#/$defs/value86"
+        },
+        "commit": {
+          "$ref": "#/$defs/value7"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "repository",
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "value86": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "index"
+        },
+        {
+          "type": "string",
+          "const": "base"
+        },
+        {
+          "type": "string",
+          "const": "head"
+        },
+        {
+          "type": "string",
+          "const": "working-tree"
+        }
+      ]
+    },
+    "value87": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "web"
+        },
+        "url": {
+          "type": "string"
+        },
+        "canonicalUrl": {
+          "$ref": "#/$defs/value7"
+        },
+        "title": {
+          "$ref": "#/$defs/value7"
+        },
+        "loadedAt": {
+          "type": "string"
+        },
+        "viewport": {
+          "$ref": "#/$defs/value88"
+        },
+        "routeState": {
+          "$ref": "#/$defs/value90"
+        },
+        "buildId": {
+          "$ref": "#/$defs/value7"
+        }
+      },
+      "required": [
+        "kind",
+        "url",
+        "loadedAt"
+      ],
+      "additionalProperties": false
+    },
+    "value89": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        },
+        "devicePixelRatio": {
+          "$ref": "#/$defs/value6"
+        },
+        "scrollX": {
+          "$ref": "#/$defs/value6"
+        },
+        "scrollY": {
+          "$ref": "#/$defs/value6"
+        }
+      },
+      "required": [
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "value88": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value89"
+        }
+      ]
+    },
+    "value90": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value60"
+        }
+      ]
+    },
+    "value91": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "snapshot"
+        },
+        "snapshotRef": {
+          "$ref": "#/$defs/value45"
+        },
+        "mediaType": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "snapshotRef",
+        "mediaType"
+      ],
+      "additionalProperties": false
+    },
+    "value92": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "other"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "externalId": {
+          "$ref": "#/$defs/value7"
+        },
+        "attributes": {
+          "$ref": "#/$defs/value60"
+        }
+      },
+      "required": [
+        "kind",
+        "provider",
+        "attributes"
+      ],
+      "additionalProperties": false
+    },
+    "value82": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value83"
+        },
+        {
+          "$ref": "#/$defs/value85"
+        },
+        {
+          "$ref": "#/$defs/value87"
+        },
+        {
+          "$ref": "#/$defs/value91"
+        },
+        {
+          "$ref": "#/$defs/value92"
+        }
+      ]
+    },
+    "value93": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "partial"
+        },
+        {
+          "type": "string",
+          "const": "unavailable"
+        },
+        {
+          "type": "string",
+          "const": "available"
+        }
+      ]
+    },
+    "value94": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/value95"
+        },
+        "severity": {
+          "$ref": "#/$defs/value96"
+        },
+        "description": {
+          "type": "string"
+        },
+        "canContinue": {
+          "$ref": "#/$defs/value73"
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "description",
+        "canContinue"
+      ],
+      "additionalProperties": false
+    },
+    "value95": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "redacted"
+        },
+        {
+          "type": "string",
+          "const": "full-revision-unavailable"
+        },
+        {
+          "type": "string",
+          "const": "screenshot-failed"
+        },
+        {
+          "type": "string",
+          "const": "selector-missing"
+        },
+        {
+          "type": "string",
+          "const": "external-reference"
+        },
+        {
+          "type": "string",
+          "const": "missing-evidence"
+        }
+      ]
+    },
+    "value96": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "warning"
+        },
+        {
+          "type": "string",
+          "const": "info"
+        },
+        {
+          "type": "string",
+          "const": "blocking"
+        }
+      ]
+    },
+    "value97": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^sha256:.*$"
+        }
+      ]
+    },
+    "value98": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "value99": {
+      "type": "object",
+      "properties": {
+        "resolutionId": {
+          "type": "string"
+        },
+        "targetId": {
+          "type": "string"
+        },
+        "requestedRevisionId": {
+          "$ref": "#/$defs/value100"
+        },
+        "resolvedRevisionId": {
+          "$ref": "#/$defs/value100"
+        },
+        "status": {
+          "$ref": "#/$defs/value101"
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value102"
+          }
+        },
+        "resolvedAt": {
+          "type": "string"
+        },
+        "resolverSourceId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "resolutionId",
+        "targetId",
+        "status",
+        "candidates",
+        "resolvedAt",
+        "resolverSourceId"
+      ],
+      "additionalProperties": false
+    },
+    "value100": {
+      "anyOf": [
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "value101": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "exact"
+        },
+        {
+          "type": "string",
+          "const": "candidate"
+        },
+        {
+          "type": "string",
+          "const": "not-found"
+        },
+        {
+          "type": "string",
+          "const": "unsupported"
+        },
+        {
+          "type": "string",
+          "const": "ambiguous"
+        },
+        {
+          "type": "string",
+          "const": "not-attempted"
+        }
+      ]
+    },
+    "value102": {
+      "type": "object",
+      "properties": {
+        "candidateId": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "resourceId": {
+          "type": "string"
+        },
+        "revisionId": {
+          "type": "string"
+        },
+        "locators": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value103"
+          }
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value121"
+          }
+        }
+      },
+      "required": [
+        "candidateId",
+        "label",
+        "resourceId",
+        "revisionId",
+        "locators",
+        "reasons"
+      ],
+      "additionalProperties": false
+    },
+    "value104": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "text-quote"
+        },
+        "exact": {
+          "type": "string"
+        },
+        "prefix": {
+          "$ref": "#/$defs/value7"
+        },
+        "suffix": {
+          "$ref": "#/$defs/value7"
+        }
+      },
+      "required": [
+        "type",
+        "exact"
+      ],
+      "additionalProperties": false
+    },
+    "value105": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "text-position"
+        },
+        "start": {
+          "type": "number"
+        },
+        "end": {
+          "type": "number"
+        },
+        "unit": {
+          "$ref": "#/$defs/value106"
+        }
+      },
+      "required": [
+        "type",
+        "start",
+        "end",
+        "unit"
+      ],
+      "additionalProperties": false
+    },
+    "value106": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "utf16"
+        },
+        {
+          "type": "string",
+          "const": "codepoint"
+        }
+      ]
+    },
+    "value107": {
+      "type": "object",
+      "properties": {
+        "startLine": {
+          "type": "number"
+        },
+        "endLine": {
+          "type": "number"
+        },
+        "startColumn": {
+          "type": "number"
+        },
+        "endColumn": {
+          "type": "number"
+        },
+        "type": {
+          "type": "string",
+          "const": "line-range"
+        },
+        "side": {
+          "$ref": "#/$defs/value108"
+        }
+      },
+      "required": [
+        "startLine",
+        "endLine",
+        "startColumn",
+        "endColumn",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "value108": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "base"
+        },
+        {
+          "type": "string",
+          "const": "head"
+        },
+        {
+          "type": "string",
+          "const": "single"
+        }
+      ]
+    },
+    "value109": {
+      "type": "object",
+      "properties": {
+        "startLine": {
+          "type": "number"
+        },
+        "endLine": {
+          "type": "number"
+        },
+        "startColumn": false,
+        "endColumn": false,
+        "type": {
+          "type": "string",
+          "const": "line-range"
+        },
+        "side": {
+          "$ref": "#/$defs/value108"
+        }
+      },
+      "required": [
+        "startLine",
+        "endLine",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "value110": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "path"
+        },
+        "path": {
+          "type": "string"
+        },
+        "commit": {
+          "$ref": "#/$defs/value7"
+        },
+        "side": {
+          "$ref": "#/$defs/value111"
+        }
+      },
+      "required": [
+        "type",
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "value111": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "base"
+        },
+        {
+          "type": "string",
+          "const": "head"
+        }
+      ]
+    },
+    "value112": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "diff-hunk"
+        },
+        "hunk": {
+          "type": "string"
+        },
+        "oldRange": {
+          "$ref": "#/$defs/value113"
+        },
+        "newRange": {
+          "$ref": "#/$defs/value113"
+        },
+        "oldPath": {
+          "$ref": "#/$defs/value7"
+        },
+        "newPath": {
+          "$ref": "#/$defs/value7"
+        }
+      },
+      "required": [
+        "type",
+        "hunk"
+      ],
+      "additionalProperties": false
+    },
+    "value114": {
+      "type": "object",
+      "properties": {
+        "startLine": {
+          "type": "number"
+        },
+        "endLine": {
+          "type": "number"
+        },
+        "startColumn": {
+          "type": "number"
+        },
+        "endColumn": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "startLine",
+        "endLine",
+        "startColumn",
+        "endColumn"
+      ],
+      "additionalProperties": false
+    },
+    "value115": {
+      "type": "object",
+      "properties": {
+        "startLine": {
+          "type": "number"
+        },
+        "endLine": {
+          "type": "number"
+        },
+        "startColumn": false,
+        "endColumn": false
+      },
+      "required": [
+        "startLine",
+        "endLine"
+      ],
+      "additionalProperties": false
+    },
+    "value113": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value114"
+        },
+        {
+          "$ref": "#/$defs/value115"
+        }
+      ]
+    },
+    "value116": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "dom"
+        },
+        "css": {
+          "$ref": "#/$defs/value7"
+        },
+        "xpath": {
+          "$ref": "#/$defs/value7"
+        },
+        "testId": {
+          "$ref": "#/$defs/value7"
+        },
+        "role": {
+          "$ref": "#/$defs/value7"
+        },
+        "textQuote": {
+          "$ref": "#/$defs/value7"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "value117": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "rect"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        },
+        "coordinate": {
+          "$ref": "#/$defs/value118"
+        }
+      },
+      "required": [
+        "type",
+        "x",
+        "y",
+        "width",
+        "height",
+        "coordinate"
+      ],
+      "additionalProperties": false
+    },
+    "value118": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "viewport-css-px"
+        },
+        {
+          "type": "string",
+          "const": "document-css-px"
+        },
+        {
+          "type": "string",
+          "const": "image-px"
+        }
+      ]
+    },
+    "value119": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "fragment"
+        },
+        "value": {
+          "type": "string"
+        },
+        "conformsTo": {
+          "$ref": "#/$defs/value7"
+        }
+      },
+      "required": [
+        "type",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "value120": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "custom"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/value59"
+        }
+      },
+      "required": [
+        "type",
+        "provider",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "value103": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value104"
+        },
+        {
+          "$ref": "#/$defs/value105"
+        },
+        {
+          "$ref": "#/$defs/value107"
+        },
+        {
+          "$ref": "#/$defs/value109"
+        },
+        {
+          "$ref": "#/$defs/value110"
+        },
+        {
+          "$ref": "#/$defs/value112"
+        },
+        {
+          "$ref": "#/$defs/value116"
+        },
+        {
+          "$ref": "#/$defs/value117"
+        },
+        {
+          "$ref": "#/$defs/value119"
+        },
+        {
+          "$ref": "#/$defs/value120"
+        }
+      ]
+    },
+    "value121": {
+      "type": "object",
+      "properties": {
+        "selectorType": {
+          "$ref": "#/$defs/value71"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "score": {
+          "$ref": "#/$defs/value6"
+        }
+      },
+      "required": [
+        "selectorType",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "value122": {
+      "type": "object",
+      "properties": {
+        "evidenceId": {
+          "type": "string"
+        },
+        "revisionId": {
+          "type": "string"
+        },
+        "role": {
+          "$ref": "#/$defs/value123"
+        },
+        "mediaType": {
+          "type": "string"
+        },
+        "redactions": {
+          "$ref": "#/$defs/value124"
+        },
+        "capturedAt": {
+          "type": "string"
+        },
+        "completeness": {
+          "type": "string",
+          "const": "missing"
+        },
+        "gap": {
+          "$ref": "#/$defs/value94"
+        },
+        "content": false,
+        "digest": false,
+        "manifest": false
+      },
+      "required": [
+        "evidenceId",
+        "revisionId",
+        "role",
+        "mediaType",
+        "capturedAt",
+        "completeness",
+        "gap"
+      ],
+      "additionalProperties": false
+    },
+    "value123": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "environment"
+        },
+        {
+          "type": "string",
+          "const": "visual"
+        },
+        {
+          "type": "string",
+          "const": "operation"
+        },
+        {
+          "type": "string",
+          "const": "primary"
+        },
+        {
+          "type": "string",
+          "const": "context"
+        }
+      ]
+    },
+    "value125": {
+      "type": "object",
+      "properties": {
+        "rule": {
+          "type": "string"
+        },
+        "appliedAt": {
+          "type": "string"
+        },
+        "summary": {
+          "$ref": "#/$defs/value7"
+        }
+      },
+      "required": [
+        "rule",
+        "appliedAt"
+      ],
+      "additionalProperties": false
+    },
+    "value124": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value125"
+          }
+        }
+      ]
+    },
+    "value126": {
+      "type": "object",
+      "properties": {
+        "evidenceId": {
+          "type": "string"
+        },
+        "revisionId": {
+          "type": "string"
+        },
+        "role": {
+          "$ref": "#/$defs/value123"
+        },
+        "mediaType": {
+          "type": "string"
+        },
+        "redactions": {
+          "$ref": "#/$defs/value124"
+        },
+        "capturedAt": {
+          "type": "string"
+        },
+        "completeness": {
+          "$ref": "#/$defs/value127"
+        },
+        "content": {
+          "$ref": "#/$defs/value128"
+        },
+        "digest": {
+          "$ref": "#/$defs/value97"
+        },
+        "gap": false
+      },
+      "required": [
+        "evidenceId",
+        "revisionId",
+        "role",
+        "mediaType",
+        "capturedAt",
+        "completeness",
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "value127": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "complete"
+        },
+        {
+          "type": "string",
+          "const": "bounded"
+        }
+      ]
+    },
+    "value129": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "inline-text"
+        },
+        "text": {
+          "type": "string"
+        },
+        "start": {
+          "$ref": "#/$defs/value6"
+        },
+        "end": {
+          "$ref": "#/$defs/value6"
+        }
+      },
+      "required": [
+        "kind",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "value130": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "blob"
+        },
+        "blobRef": {
+          "type": "string"
+        },
+        "byteLength": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "blobRef",
+        "byteLength"
+      ],
+      "additionalProperties": false
+    },
+    "value131": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "structured"
+        },
+        "value": {
+          "$ref": "#/$defs/value59"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "value132": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "external"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "expiresAt": {
+          "$ref": "#/$defs/value80"
+        }
+      },
+      "required": [
+        "kind",
+        "uri"
+      ],
+      "additionalProperties": false
+    },
+    "value128": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value129"
+        },
+        {
+          "$ref": "#/$defs/value130"
+        },
+        {
+          "$ref": "#/$defs/value131"
+        },
+        {
+          "$ref": "#/$defs/value132"
+        }
+      ]
+    },
+    "value133": {
+      "type": "object",
+      "properties": {
+        "annotationId": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "reviewId": {
+          "$ref": "#/$defs/value134"
+        },
+        "target": {
+          "$ref": "#/$defs/value135"
+        },
+        "body": {
+          "$ref": "#/$defs/value136"
+        },
+        "evidenceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "threadId": {
+          "type": "string"
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "priority": {
+          "$ref": "#/$defs/value139"
+        },
+        "workflow": {
+          "$ref": "#/$defs/value140"
+        },
+        "locationStatus": {
+          "$ref": "#/$defs/value141"
+        },
+        "createdBy": {
+          "$ref": "#/$defs/value31"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "version": {
+          "type": "number"
+        },
+        "supersedes": {
+          "$ref": "#/$defs/value142"
+        }
+      },
+      "required": [
+        "annotationId",
+        "projectId",
+        "target",
+        "body",
+        "evidenceIds",
+        "threadId",
+        "labels",
+        "workflow",
+        "locationStatus",
+        "createdBy",
+        "createdAt",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "value134": {
+      "anyOf": [
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "value135": {
+      "type": "object",
+      "properties": {
+        "targetId": {
+          "type": "string"
+        },
+        "resourceId": {
+          "type": "string"
+        },
+        "revisionId": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/value70"
+        },
+        "selectors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value103"
+          }
+        },
+        "capturedLabel": {
+          "$ref": "#/$defs/value7"
+        },
+        "sourceCapabilities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "targetId",
+        "resourceId",
+        "revisionId",
+        "kind",
+        "selectors",
+        "sourceCapabilities"
+      ],
+      "additionalProperties": false
+    },
+    "value136": {
+      "type": "object",
+      "properties": {
+        "bodyVersionId": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "template": {
+          "$ref": "#/$defs/value137"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "createdBy": {
+          "$ref": "#/$defs/value31"
+        }
+      },
+      "required": [
+        "bodyVersionId",
+        "text",
+        "createdAt",
+        "createdBy"
+      ],
+      "additionalProperties": false
+    },
+    "value138": {
+      "type": "object",
+      "properties": {
+        "templateId": {
+          "type": "string"
+        },
+        "templateVersion": {
+          "type": "string"
+        },
+        "fields": {
+          "$ref": "#/$defs/value60"
+        }
+      },
+      "required": [
+        "templateId",
+        "templateVersion",
+        "fields"
+      ],
+      "additionalProperties": false
+    },
+    "value137": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value138"
+        }
+      ]
+    },
+    "value139": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "normal"
+        },
+        {
+          "type": "string",
+          "const": "high"
+        },
+        {
+          "type": "string",
+          "const": "low"
+        },
+        {
+          "type": "string",
+          "const": "critical"
+        }
+      ]
+    },
+    "value140": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "in-progress"
+        },
+        {
+          "type": "string",
+          "const": "archived"
+        },
+        {
+          "type": "string",
+          "const": "draft"
+        },
+        {
+          "type": "string",
+          "const": "submitted"
+        },
+        {
+          "type": "string",
+          "const": "awaiting-verification"
+        },
+        {
+          "type": "string",
+          "const": "resolved"
+        },
+        {
+          "type": "string",
+          "const": "reopened"
+        }
+      ]
+    },
+    "value141": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "partial"
+        },
+        {
+          "type": "string",
+          "const": "captured"
+        },
+        {
+          "type": "string",
+          "const": "unsupported"
+        },
+        {
+          "type": "string",
+          "const": "ambiguous"
+        },
+        {
+          "type": "string",
+          "const": "stale"
+        }
+      ]
+    },
+    "value142": {
+      "anyOf": [
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "value143": {
+      "type": "object",
+      "properties": {
+        "threadId": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "annotationId": {
+          "type": "string"
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value144"
+          }
+        },
+        "version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "threadId",
+        "projectId",
+        "annotationId",
+        "messages",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "value144": {
+      "type": "object",
+      "properties": {
+        "messageId": {
+          "type": "string"
+        },
+        "threadId": {
+          "type": "string"
+        },
+        "author": {
+          "$ref": "#/$defs/value31"
+        },
+        "kind": {
+          "$ref": "#/$defs/value145"
+        },
+        "text": {
+          "type": "string"
+        },
+        "evidenceIds": {
+          "$ref": "#/$defs/value146"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "inReplyTo": {
+          "$ref": "#/$defs/value147"
+        },
+        "basedOn": {
+          "$ref": "#/$defs/value148"
+        }
+      },
+      "required": [
+        "messageId",
+        "threadId",
+        "author",
+        "kind",
+        "text",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    },
+    "value145": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "system"
+        },
+        {
+          "type": "string",
+          "const": "comment"
+        },
+        {
+          "type": "string",
+          "const": "ai-response"
+        },
+        {
+          "type": "string",
+          "const": "processing-note"
+        }
+      ]
+    },
+    "value146": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "value147": {
+      "anyOf": [
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "value149": {
+      "type": "object",
+      "properties": {
+        "packetId": {
+          "type": "string"
+        },
+        "annotationVersion": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "packetId",
+        "annotationVersion"
+      ],
+      "additionalProperties": false
+    },
+    "value148": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value149"
+          }
+        }
+      ]
+    },
+    "value150": {
+      "type": "object",
+      "properties": {
+        "reviewId": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/value151"
+        },
+        "annotationIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "submittedSnapshot": {
+          "$ref": "#/$defs/value152"
+        },
+        "submittedAt": {
+          "$ref": "#/$defs/value80"
+        },
+        "submittedBy": {
+          "$ref": "#/$defs/value154"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "createdBy": {
+          "$ref": "#/$defs/value31"
+        },
+        "version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "reviewId",
+        "projectId",
+        "title",
+        "status",
+        "annotationIds",
+        "createdAt",
+        "createdBy",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "value151": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "closed"
+        },
+        {
+          "type": "string",
+          "const": "archived"
+        },
+        {
+          "type": "string",
+          "const": "draft"
+        },
+        {
+          "type": "string",
+          "const": "submitted"
+        }
+      ]
+    },
+    "value153": {
+      "type": "object",
+      "properties": {
+        "annotationId": {
+          "type": "string"
+        },
+        "version": {
+          "type": "number"
+        },
+        "targetRevisionId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "annotationId",
+        "version",
+        "targetRevisionId"
+      ],
+      "additionalProperties": false
+    },
+    "value152": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value153"
+          }
+        }
+      ]
+    },
+    "value154": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value31"
+        }
+      ]
+    },
+    "value155": {
+      "type": "object",
+      "properties": {
+        "resolutionRecordId": {
+          "type": "string"
+        },
+        "annotationId": {
+          "type": "string"
+        },
+        "outcome": {
+          "$ref": "#/$defs/value156"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "evidenceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "actor": {
+          "$ref": "#/$defs/value31"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "authority": {
+          "$ref": "#/$defs/value157"
+        }
+      },
+      "required": [
+        "resolutionRecordId",
+        "annotationId",
+        "outcome",
+        "summary",
+        "evidenceIds",
+        "actor",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    },
+    "value156": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "reopened"
+        },
+        {
+          "type": "string",
+          "const": "verified"
+        }
+      ]
+    },
+    "value158": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "human"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "value159": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "project-policy"
+        },
+        "policyId": {
+          "type": "string"
+        },
+        "decisionId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "policyId",
+        "decisionId"
+      ],
+      "additionalProperties": false
+    },
+    "value157": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value158"
+        },
+        {
+          "$ref": "#/$defs/value159"
+        }
+      ]
+    },
+    "value160": {
+      "type": "object",
+      "properties": {
+        "packet": {
+          "$ref": "#/$defs/value161"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value168"
+          }
+        }
+      },
+      "required": [
+        "packet",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "value161": {
+      "type": "object",
+      "properties": {
+        "packetId": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "reviewId": {
+          "$ref": "#/$defs/value134"
+        },
+        "itemIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "expiresAt": {
+          "$ref": "#/$defs/value80"
+        },
+        "sourceSnapshot": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value162"
+          }
+        },
+        "schemaVersion": {
+          "type": "string"
+        },
+        "readPolicy": {
+          "$ref": "#/$defs/value163"
+        },
+        "gaps": {
+          "$ref": "#/$defs/value164"
+        }
+      },
+      "required": [
+        "packetId",
+        "projectId",
+        "itemIds",
+        "createdAt",
+        "sourceSnapshot",
+        "schemaVersion",
+        "readPolicy"
+      ],
+      "additionalProperties": false
+    },
+    "value162": {
+      "type": "object",
+      "properties": {
+        "annotationId": {
+          "type": "string"
+        },
+        "version": {
+          "type": "number"
+        },
+        "targetRevisionId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "annotationId",
+        "version",
+        "targetRevisionId"
+      ],
+      "additionalProperties": false
+    },
+    "value163": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "hybrid"
+        },
+        {
+          "type": "string",
+          "const": "embedded-evidence"
+        },
+        {
+          "type": "string",
+          "const": "on-demand-evidence"
+        }
+      ]
+    },
+    "value165": {
+      "type": "object",
+      "properties": {
+        "itemId": {
+          "$ref": "#/$defs/value166"
+        },
+        "evidenceIds": {
+          "$ref": "#/$defs/value146"
+        },
+        "code": {
+          "$ref": "#/$defs/value167"
+        },
+        "description": {
+          "type": "string"
+        },
+        "blocking": {
+          "$ref": "#/$defs/value73"
+        }
+      },
+      "required": [
+        "code",
+        "description",
+        "blocking"
+      ],
+      "additionalProperties": false
+    },
+    "value166": {
+      "anyOf": [
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "value167": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "evidence-unavailable"
+        },
+        {
+          "type": "string",
+          "const": "permission-denied"
+        },
+        {
+          "type": "string",
+          "const": "annotation-unavailable"
+        },
+        {
+          "type": "string",
+          "const": "packet-expired"
+        }
+      ]
+    },
+    "value164": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value165"
+          }
+        }
+      ]
+    },
+    "value168": {
+      "type": "object",
+      "properties": {
+        "itemId": {
+          "type": "string"
+        },
+        "annotation": {
+          "$ref": "#/$defs/value133"
+        },
+        "thread": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value144"
+          }
+        },
+        "target": {
+          "$ref": "#/$defs/value135"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value169"
+          }
+        },
+        "resolution": {
+          "$ref": "#/$defs/value172"
+        }
+      },
+      "required": [
+        "itemId",
+        "annotation",
+        "thread",
+        "target",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "value170": {
+      "type": "object",
+      "properties": {
+        "evidenceId": {
+          "type": "string"
+        },
+        "revisionId": {
+          "type": "string"
+        },
+        "role": {
+          "$ref": "#/$defs/value123"
+        },
+        "mediaType": {
+          "type": "string"
+        },
+        "completeness": {
+          "type": "string",
+          "const": "missing"
+        },
+        "gap": {
+          "$ref": "#/$defs/value94"
+        },
+        "digest": false,
+        "manifest": false
+      },
+      "required": [
+        "evidenceId",
+        "revisionId",
+        "role",
+        "mediaType",
+        "completeness",
+        "gap"
+      ],
+      "additionalProperties": false
+    },
+    "value171": {
+      "type": "object",
+      "properties": {
+        "evidenceId": {
+          "type": "string"
+        },
+        "revisionId": {
+          "type": "string"
+        },
+        "role": {
+          "$ref": "#/$defs/value123"
+        },
+        "mediaType": {
+          "type": "string"
+        },
+        "completeness": {
+          "$ref": "#/$defs/value127"
+        },
+        "digest": {
+          "$ref": "#/$defs/value97"
+        },
+        "gap": false
+      },
+      "required": [
+        "evidenceId",
+        "revisionId",
+        "role",
+        "mediaType",
+        "completeness"
+      ],
+      "additionalProperties": false
+    },
+    "value169": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value170"
+        },
+        {
+          "$ref": "#/$defs/value171"
+        }
+      ]
+    },
+    "value172": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value99"
+        }
+      ]
+    },
+    "value67": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value68"
+        },
+        {
+          "$ref": "#/$defs/value77"
+        },
+        {
+          "$ref": "#/$defs/value81"
+        },
+        {
+          "$ref": "#/$defs/value99"
+        },
+        {
+          "$ref": "#/$defs/value122"
+        },
+        {
+          "$ref": "#/$defs/value126"
+        },
+        {
+          "$ref": "#/$defs/value133"
+        },
+        {
+          "$ref": "#/$defs/value143"
+        },
+        {
+          "$ref": "#/$defs/value150"
+        },
+        {
+          "$ref": "#/$defs/value155"
+        },
+        {
+          "$ref": "#/$defs/value160"
+        }
+      ]
+    },
+    "value63": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value54"
+        },
+        {
+          "$ref": "#/$defs/value64"
+        }
+      ]
+    },
+    "value173": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "const": "evidence"
+        },
+        "value": {
+          "$ref": "#/$defs/value174"
+        }
+      },
+      "required": [
+        "action",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "value175": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "available"
+        },
+        "value": {
+          "$ref": "#/$defs/value176"
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "value176": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/value45"
+        },
+        "evidence": {
+          "$ref": "#/$defs/value177"
+        },
+        "representation": {
+          "$ref": "#/$defs/value178"
+        }
+      },
+      "required": [
+        "ref",
+        "evidence",
+        "representation"
+      ],
+      "additionalProperties": false
+    },
+    "value177": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value122"
+        },
+        {
+          "$ref": "#/$defs/value126"
+        }
+      ]
+    },
+    "value179": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "content"
+        },
+        "content": {
+          "$ref": "#/$defs/value128"
+        }
+      },
+      "required": [
+        "kind",
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "value180": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "bytes"
+        },
+        "base64": {
+          "type": "string"
+        },
+        "manifest": {
+          "$ref": "#/$defs/value181"
+        }
+      },
+      "required": [
+        "kind",
+        "base64",
+        "manifest"
+      ],
+      "additionalProperties": false
+    },
+    "value181": {
+      "type": "object",
+      "properties": {
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:.*$"
+        },
+        "byteLength": {
+          "type": "number"
+        },
+        "mediaType": {
+          "type": "string"
+        },
+        "representation": {
+          "$ref": "#/$defs/value182"
+        }
+      },
+      "required": [
+        "digest",
+        "byteLength",
+        "mediaType",
+        "representation"
+      ],
+      "additionalProperties": false
+    },
+    "value183": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "binary"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "value184": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "text"
+        },
+        "encoding": {
+          "$ref": "#/$defs/value185"
+        },
+        "newline": {
+          "$ref": "#/$defs/value186"
+        },
+        "bom": {
+          "$ref": "#/$defs/value73"
+        }
+      },
+      "required": [
+        "kind",
+        "encoding",
+        "newline",
+        "bom"
+      ],
+      "additionalProperties": false
+    },
+    "value185": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "utf-8"
+        },
+        {
+          "type": "string",
+          "const": "utf-16le"
+        },
+        {
+          "type": "string",
+          "const": "utf-16be"
+        }
+      ]
+    },
+    "value186": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "type": "string",
+          "const": "lf"
+        },
+        {
+          "type": "string",
+          "const": "crlf"
+        },
+        {
+          "type": "string",
+          "const": "cr"
+        },
+        {
+          "type": "string",
+          "const": "mixed"
+        }
+      ]
+    },
+    "value187": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "json"
+        },
+        "encoding": {
+          "type": "string",
+          "const": "utf-8"
+        },
+        "serialization": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "encoding",
+        "serialization"
+      ],
+      "additionalProperties": false
+    },
+    "value182": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value183"
+        },
+        {
+          "$ref": "#/$defs/value184"
+        },
+        {
+          "$ref": "#/$defs/value187"
+        }
+      ]
+    },
+    "value178": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value179"
+        },
+        {
+          "$ref": "#/$defs/value180"
+        }
+      ]
+    },
+    "value174": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value54"
+        },
+        {
+          "$ref": "#/$defs/value175"
+        }
+      ]
+    },
+    "value46": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value47"
+        },
+        {
+          "$ref": "#/$defs/value50"
+        },
+        {
+          "$ref": "#/$defs/value52"
+        },
+        {
+          "$ref": "#/$defs/value62"
+        },
+        {
+          "$ref": "#/$defs/value173"
+        }
+      ]
+    },
+    "RecoveryReadingResult": {
+      "$ref": "#/$defs/value46"
+    },
+    "value188": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string",
+          "const": "inspection-issue-trace/1"
+        },
+        "digest": {
+          "type": "string"
+        },
+        "identity": {
+          "$ref": "#/$defs/value189"
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "missingReferences": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value190"
+          }
+        }
+      },
+      "required": [
+        "content",
+        "format",
+        "digest",
+        "identity",
+        "gaps",
+        "missingReferences"
+      ],
+      "additionalProperties": false
+    },
+    "value189": {
+      "type": "object",
+      "properties": {
+        "authorityId": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "sessionId": {
+          "type": "string"
+        },
+        "issueId": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "authorityId",
+        "projectId",
+        "sessionId",
+        "issueId",
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    "value190": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "RetainedFeedbackMaterial": {
+      "$ref": "#/$defs/value188"
+    },
+    "value192": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "const": "list"
+        },
+        "input": {
+          "$ref": "#/$defs/value193"
+        }
+      },
+      "required": [
+        "action",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    "value193": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "instanceId"
+      ],
+      "additionalProperties": false
+    },
+    "value194": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/value195"
+        },
+        "input": {
+          "$ref": "#/$defs/value196"
+        }
+      },
+      "required": [
+        "action",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    "value195": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "observe"
+        },
+        {
+          "type": "string",
+          "const": "inspect"
+        }
+      ]
+    },
+    "value196": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "instanceId",
+        "reference"
+      ],
+      "additionalProperties": false
+    },
+    "value191": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value192"
+        },
+        {
+          "$ref": "#/$defs/value194"
+        }
+      ]
+    },
+    "PageReviewHistoryRequest": {
+      "$ref": "#/$defs/value191"
+    },
+    "value198": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "const": "session"
+        },
+        "value": {
+          "$ref": "#/$defs/value199"
+        }
+      },
+      "required": [
+        "action",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "value199": {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "type": "string",
+          "const": "page-review-history/1"
+        },
+        "instanceId": {
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/value200"
+        }
+      },
+      "required": [
+        "protocol",
+        "instanceId",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "value200": {
+      "type": "object",
+      "properties": {
+        "directory": {
+          "type": "string"
+        },
+        "snapshotId": {
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/value201"
+        }
+      },
+      "required": [
+        "directory",
+        "snapshotId",
+        "target"
+      ],
+      "additionalProperties": false
+    },
+    "value201": {
+      "type": "object",
+      "properties": {
+        "backend": {
+          "$ref": "#/$defs/value30"
+        },
+        "dataDir": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "actor": {
+          "$ref": "#/$defs/value31"
+        }
+      },
+      "required": [
+        "backend",
+        "dataDir",
+        "projectId",
+        "actor"
+      ],
+      "additionalProperties": false
+    },
+    "value202": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "const": "list"
+        },
+        "value": {
+          "$ref": "#/$defs/value203"
+        }
+      },
+      "required": [
+        "action",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "value204": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "unavailable"
+        },
+        "reason": {
+          "$ref": "#/$defs/value55"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "reason",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "value205": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "available"
+        },
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "value203": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value204"
+        },
+        {
+          "$ref": "#/$defs/value205"
+        }
+      ]
+    },
+    "value206": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "const": "inspect"
+        },
+        "value": {
+          "$ref": "#/$defs/value207"
+        }
+      },
+      "required": [
+        "action",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "value208": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "available"
+        },
+        "value": {
+          "$ref": "#/$defs/value209"
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "value209": {
+      "type": "object",
+      "properties": {
+        "delivery": {
+          "$ref": "#/$defs/value210"
+        },
+        "digest": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "number"
+        },
+        "intent": {
+          "$ref": "#/$defs/value227"
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value266"
+          }
+        }
+      },
+      "required": [
+        "delivery",
+        "digest",
+        "revision",
+        "intent",
+        "attachments"
+      ],
+      "additionalProperties": false
+    },
+    "value211": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "prepared"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "value212": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "dispatching"
+        },
+        "stages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value213"
+          }
+        }
+      },
+      "required": [
+        "status",
+        "stages"
+      ],
+      "additionalProperties": false
+    },
+    "value213": {
+      "type": "object",
+      "properties": {
+        "manifest": {
+          "$ref": "#/$defs/value181"
+        },
+        "expiresAt": {
+          "type": "string"
+        },
+        "stageId": {
+          "type": "string"
+        },
+        "stageKey": {
+          "$ref": "#/$defs/value214"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "captureId": {
+          "type": "string"
+        },
+        "evidenceKey": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "manifest",
+        "expiresAt",
+        "stageId",
+        "stageKey",
+        "projectId",
+        "captureId",
+        "evidenceKey"
+      ],
+      "additionalProperties": false
+    },
+    "value214": {
+      "type": "object",
+      "properties": {
+        "captureId": {
+          "type": "string"
+        },
+        "evidenceKey": {
+          "type": "string"
+        },
+        "mutation": {
+          "$ref": "#/$defs/value215"
+        }
+      },
+      "required": [
+        "captureId",
+        "evidenceKey",
+        "mutation"
+      ],
+      "additionalProperties": false
+    },
+    "value215": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string"
+        },
+        "clientMutationId": {
+          "type": "string"
+        },
+        "actorId": {
+          "type": "string"
+        },
+        "operation": {
+          "type": "string",
+          "const": "submitCapture"
+        }
+      },
+      "required": [
+        "projectId",
+        "clientMutationId",
+        "actorId",
+        "operation"
+      ],
+      "additionalProperties": false
+    },
+    "value216": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "unknown"
+        },
+        "stages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value213"
+          }
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "stages",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "value217": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "committed"
+        },
+        "receipt": {
+          "$ref": "#/$defs/value218"
+        },
+        "stages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value213"
+          }
+        }
+      },
+      "required": [
+        "status",
+        "receipt",
+        "stages"
+      ],
+      "additionalProperties": false
+    },
+    "value218": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "$ref": "#/$defs/value219"
+        },
+        "requestSignature": {
+          "type": "string"
+        },
+        "key": {
+          "$ref": "#/$defs/value225"
+        },
+        "expiresAt": {
+          "type": "string"
+        },
+        "replayed": {
+          "$ref": "#/$defs/value73"
+        }
+      },
+      "required": [
+        "value",
+        "requestSignature",
+        "key",
+        "expiresAt",
+        "replayed"
+      ],
+      "additionalProperties": false
+    },
+    "value219": {
+      "type": "object",
+      "properties": {
+        "disposition": {
+          "$ref": "#/$defs/value220"
+        },
+        "capture": {
+          "$ref": "#/$defs/value221"
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value94"
+          }
+        }
+      },
+      "required": [
+        "disposition",
+        "capture",
+        "gaps"
+      ],
+      "additionalProperties": false
+    },
+    "value220": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "reused"
+        },
+        {
+          "type": "string",
+          "const": "created"
+        }
+      ]
+    },
+    "value221": {
+      "type": "object",
+      "properties": {
+        "resource": {
+          "$ref": "#/$defs/value77"
+        },
+        "revisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value81"
+          }
+        },
+        "draft": {
+          "$ref": "#/$defs/value222"
+        },
+        "revisionBindings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value223"
+          }
+        },
+        "evidenceBindings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value224"
+          }
+        }
+      },
+      "required": [
+        "resource",
+        "revisions",
+        "draft",
+        "revisionBindings",
+        "evidenceBindings"
+      ],
+      "additionalProperties": false
+    },
+    "value222": {
+      "type": "object",
+      "properties": {
+        "draftId": {
+          "type": "string"
+        },
+        "annotation": {
+          "$ref": "#/$defs/value133"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value177"
+          }
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value94"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "clientMutationId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "draftId",
+        "annotation",
+        "evidence",
+        "gaps",
+        "warnings",
+        "clientMutationId"
+      ],
+      "additionalProperties": false
+    },
+    "value223": {
+      "type": "object",
+      "properties": {
+        "revisionKey": {
+          "type": "string"
+        },
+        "revisionId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "revisionKey",
+        "revisionId"
+      ],
+      "additionalProperties": false
+    },
+    "value224": {
+      "type": "object",
+      "properties": {
+        "evidenceKey": {
+          "type": "string"
+        },
+        "ref": {
+          "$ref": "#/$defs/value45"
+        },
+        "stageId": {
+          "$ref": "#/$defs/value7"
+        }
+      },
+      "required": [
+        "evidenceKey",
+        "ref"
+      ],
+      "additionalProperties": false
+    },
+    "value225": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string"
+        },
+        "clientMutationId": {
+          "type": "string"
+        },
+        "actorId": {
+          "type": "string"
+        },
+        "operation": {
+          "type": "string",
+          "const": "submitCapture"
+        }
+      },
+      "required": [
+        "projectId",
+        "clientMutationId",
+        "actorId",
+        "operation"
+      ],
+      "additionalProperties": false
+    },
+    "value226": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "rejected"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "stages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value213"
+          }
+        }
+      },
+      "required": [
+        "status",
+        "reason",
+        "stages"
+      ],
+      "additionalProperties": false
+    },
+    "value210": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value211"
+        },
+        {
+          "$ref": "#/$defs/value212"
+        },
+        {
+          "$ref": "#/$defs/value216"
+        },
+        {
+          "$ref": "#/$defs/value217"
+        },
+        {
+          "$ref": "#/$defs/value226"
+        }
+      ]
+    },
+    "value227": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/value225"
+        },
+        "id": {
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/value201"
+        },
+        "request": {
+          "$ref": "#/$defs/value228"
+        }
+      },
+      "required": [
+        "key",
+        "id",
+        "target",
+        "request"
+      ],
+      "additionalProperties": false
+    },
+    "value228": {
+      "type": "object",
+      "properties": {
+        "graph": {
+          "$ref": "#/$defs/value229"
+        },
+        "resourceChoice": {
+          "$ref": "#/$defs/value253"
+        },
+        "body": {
+          "$ref": "#/$defs/value259"
+        },
+        "reviewId": {
+          "$ref": "#/$defs/value134"
+        },
+        "labels": {
+          "$ref": "#/$defs/value236"
+        },
+        "priority": {
+          "$ref": "#/$defs/value139"
+        },
+        "stages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value213"
+          }
+        },
+        "acceptedMissingEvidenceKeys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "acceptedGaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value94"
+          }
+        },
+        "external": {
+          "$ref": "#/$defs/value260"
+        },
+        "clientMutationId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "graph",
+        "resourceChoice",
+        "body",
+        "stages",
+        "acceptedMissingEvidenceKeys",
+        "acceptedGaps",
+        "clientMutationId"
+      ],
+      "additionalProperties": false
+    },
+    "value229": {
+      "type": "object",
+      "properties": {
+        "captureId": {
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/value230"
+        },
+        "resourceHint": {
+          "$ref": "#/$defs/value231"
+        },
+        "revisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value235"
+          }
+        },
+        "target": {
+          "$ref": "#/$defs/value240"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value241"
+          }
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value94"
+          }
+        },
+        "textRepresentation": {
+          "$ref": "#/$defs/value251"
+        }
+      },
+      "required": [
+        "captureId",
+        "source",
+        "resourceHint",
+        "revisions",
+        "target",
+        "evidence",
+        "gaps"
+      ],
+      "additionalProperties": false
+    },
+    "value230": {
+      "type": "object",
+      "properties": {
+        "sourceId": {
+          "type": "string"
+        },
+        "sourceType": {
+          "type": "string"
+        },
+        "sourceVersion": {
+          "type": "string"
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "sourceId",
+        "sourceType",
+        "sourceVersion",
+        "capabilities"
+      ],
+      "additionalProperties": false
+    },
+    "value231": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/value78"
+        },
+        "sourceId": {
+          "type": "string"
+        },
+        "knownResourceId": {
+          "$ref": "#/$defs/value232"
+        },
+        "addresses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value233"
+          }
+        },
+        "stableSourceIdentity": {
+          "$ref": "#/$defs/value7"
+        }
+      },
+      "required": [
+        "label",
+        "kind",
+        "sourceId",
+        "addresses"
+      ],
+      "additionalProperties": false
+    },
+    "value232": {
+      "anyOf": [
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "value233": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/value234"
+        },
+        "redactions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value125"
+          }
+        }
+      },
+      "required": [
+        "value",
+        "kind",
+        "redactions"
+      ],
+      "additionalProperties": false
+    },
+    "value234": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "url"
+        },
+        {
+          "type": "string",
+          "const": "path"
+        },
+        {
+          "type": "string",
+          "const": "external"
+        }
+      ]
+    },
+    "value235": {
+      "type": "object",
+      "properties": {
+        "capturedAt": {
+          "type": "string"
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value94"
+          }
+        },
+        "availability": {
+          "$ref": "#/$defs/value93"
+        },
+        "contentDigest": {
+          "$ref": "#/$defs/value97"
+        },
+        "sizeBytes": {
+          "$ref": "#/$defs/value6"
+        },
+        "revisionKey": {
+          "type": "string"
+        },
+        "parentRevisionKeys": {
+          "$ref": "#/$defs/value236"
+        },
+        "identity": {
+          "$ref": "#/$defs/value237"
+        }
+      },
+      "required": [
+        "capturedAt",
+        "gaps",
+        "availability",
+        "revisionKey",
+        "identity"
+      ],
+      "additionalProperties": false
+    },
+    "value236": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "value238": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "file"
+        },
+        "workspaceId": {
+          "type": "string"
+        },
+        "relativePath": {
+          "type": "string"
+        },
+        "dirtyState": {
+          "$ref": "#/$defs/value84"
+        },
+        "contentEvidenceKey": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "workspaceId",
+        "relativePath",
+        "dirtyState",
+        "contentEvidenceKey"
+      ],
+      "additionalProperties": false
+    },
+    "value239": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "snapshot"
+        },
+        "mediaType": {
+          "type": "string"
+        },
+        "snapshotEvidenceKey": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "mediaType",
+        "snapshotEvidenceKey"
+      ],
+      "additionalProperties": false
+    },
+    "value237": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value85"
+        },
+        {
+          "$ref": "#/$defs/value87"
+        },
+        {
+          "$ref": "#/$defs/value92"
+        },
+        {
+          "$ref": "#/$defs/value238"
+        },
+        {
+          "$ref": "#/$defs/value239"
+        }
+      ]
+    },
+    "value240": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/value70"
+        },
+        "selectors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value103"
+          }
+        },
+        "capturedLabel": {
+          "$ref": "#/$defs/value7"
+        },
+        "sourceCapabilities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "revisionKey": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "selectors",
+        "sourceCapabilities",
+        "revisionKey"
+      ],
+      "additionalProperties": false
+    },
+    "value242": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/value123"
+        },
+        "capturedAt": {
+          "type": "string"
+        },
+        "mediaType": {
+          "type": "string"
+        },
+        "redactions": {
+          "$ref": "#/$defs/value124"
+        },
+        "evidenceKey": {
+          "type": "string"
+        },
+        "revisionKey": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string",
+          "const": "missing"
+        },
+        "gap": {
+          "$ref": "#/$defs/value94"
+        },
+        "content": false,
+        "bytes": false,
+        "digest": false
+      },
+      "required": [
+        "role",
+        "capturedAt",
+        "mediaType",
+        "evidenceKey",
+        "revisionKey",
+        "state",
+        "gap"
+      ],
+      "additionalProperties": false
+    },
+    "value243": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/value123"
+        },
+        "capturedAt": {
+          "type": "string"
+        },
+        "mediaType": {
+          "type": "string"
+        },
+        "redactions": {
+          "$ref": "#/$defs/value124"
+        },
+        "evidenceKey": {
+          "type": "string"
+        },
+        "revisionKey": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string",
+          "const": "inline"
+        },
+        "completeness": {
+          "$ref": "#/$defs/value127"
+        },
+        "content": {
+          "$ref": "#/$defs/value244"
+        },
+        "digest": {
+          "$ref": "#/$defs/value97"
+        }
+      },
+      "required": [
+        "role",
+        "capturedAt",
+        "mediaType",
+        "evidenceKey",
+        "revisionKey",
+        "state",
+        "completeness",
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "value244": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value129"
+        },
+        {
+          "$ref": "#/$defs/value131"
+        },
+        {
+          "$ref": "#/$defs/value132"
+        }
+      ]
+    },
+    "value245": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/value123"
+        },
+        "capturedAt": {
+          "type": "string"
+        },
+        "mediaType": {
+          "type": "string"
+        },
+        "redactions": {
+          "$ref": "#/$defs/value124"
+        },
+        "evidenceKey": {
+          "type": "string"
+        },
+        "revisionKey": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string",
+          "const": "acquired"
+        },
+        "completeness": {
+          "$ref": "#/$defs/value127"
+        },
+        "bytes": {
+          "$ref": "#/$defs/value246"
+        },
+        "content": false
+      },
+      "required": [
+        "role",
+        "capturedAt",
+        "mediaType",
+        "evidenceKey",
+        "revisionKey",
+        "state",
+        "completeness",
+        "bytes"
+      ],
+      "additionalProperties": false
+    },
+    "value246": {
+      "type": "object",
+      "properties": {
+        "byteLength": {
+          "type": "number"
+        },
+        "representation": {
+          "$ref": "#/$defs/value182"
+        },
+        "digest": {
+          "$ref": "#/$defs/value247"
+        },
+        "normalization": {
+          "$ref": "#/$defs/value248"
+        },
+        "redactions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value125"
+          }
+        }
+      },
+      "required": [
+        "byteLength",
+        "representation",
+        "digest",
+        "normalization",
+        "redactions"
+      ],
+      "additionalProperties": false
+    },
+    "value247": {
+      "type": "object",
+      "properties": {
+        "algorithm": {
+          "type": "string",
+          "const": "sha256"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "algorithm",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "value249": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "none"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "value250": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "recorded"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "value248": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value249"
+        },
+        {
+          "$ref": "#/$defs/value250"
+        }
+      ]
+    },
+    "value241": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value242"
+        },
+        {
+          "$ref": "#/$defs/value243"
+        },
+        {
+          "$ref": "#/$defs/value245"
+        }
+      ]
+    },
+    "value252": {
+      "type": "object",
+      "properties": {
+        "evidenceKey": {
+          "type": "string"
+        },
+        "unit": {
+          "$ref": "#/$defs/value106"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidenceKey",
+        "unit",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "value251": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value252"
+        }
+      ]
+    },
+    "value254": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "existing"
+        },
+        "resourceId": {
+          "type": "string"
+        },
+        "binding": {
+          "$ref": "#/$defs/value255"
+        }
+      },
+      "required": [
+        "kind",
+        "resourceId"
+      ],
+      "additionalProperties": false
+    },
+    "value256": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/value257"
+        },
+        "version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "key",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "value257": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string"
+        },
+        "sourceId": {
+          "type": "string"
+        },
+        "policyNamespace": {
+          "type": "string"
+        },
+        "policyVersion": {
+          "type": "string"
+        },
+        "identityKey": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "projectId",
+        "sourceId",
+        "policyNamespace",
+        "policyVersion",
+        "identityKey"
+      ],
+      "additionalProperties": false
+    },
+    "value255": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value256"
+        }
+      ]
+    },
+    "value258": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "create-new"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "value253": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value254"
+        },
+        {
+          "$ref": "#/$defs/value258"
+        }
+      ]
+    },
+    "value259": {
+      "type": "object",
+      "properties": {
+        "template": {
+          "$ref": "#/$defs/value137"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "value261": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/value262"
+        },
+        "signatureProfile": {
+          "type": "string",
+          "const": "external-import/1"
+        },
+        "mappingVersion": {
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/value60"
+        },
+        "resourceIdentity": {
+          "$ref": "#/$defs/value60"
+        },
+        "upstreamCaptureTimes": {
+          "$ref": "#/$defs/value263"
+        }
+      },
+      "required": [
+        "key",
+        "signatureProfile",
+        "mappingVersion",
+        "provenance",
+        "resourceIdentity",
+        "upstreamCaptureTimes"
+      ],
+      "additionalProperties": false
+    },
+    "value262": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "collection": {
+          "type": "string"
+        },
+        "externalRecordId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "projectId",
+        "provider",
+        "collection",
+        "externalRecordId"
+      ],
+      "additionalProperties": false
+    },
+    "value263": {
+      "type": "object",
+      "properties": {
+        "revisions": {
+          "$ref": "#/$defs/value264"
+        },
+        "evidence": {
+          "$ref": "#/$defs/value264"
+        }
+      },
+      "required": [
+        "revisions",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "value264": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": {
+        "$ref": "#/$defs/value265"
+      }
+    },
+    "value265": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "value260": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value261"
+        }
+      ]
+    },
+    "value266": {
+      "type": "object",
+      "properties": {
+        "manifest": {
+          "$ref": "#/$defs/value181"
+        },
+        "evidenceKey": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "manifest",
+        "evidenceKey"
+      ],
+      "additionalProperties": false
+    },
+    "value207": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value204"
+        },
+        {
+          "$ref": "#/$defs/value208"
+        }
+      ]
+    },
+    "value267": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "const": "observe"
+        },
+        "value": {
+          "$ref": "#/$defs/value268"
+        }
+      },
+      "required": [
+        "action",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "value269": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "available"
+        },
+        "value": {
+          "$ref": "#/$defs/value270"
+        }
+      },
+      "required": [
+        "status",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "value270": {
+      "type": "object",
+      "properties": {
+        "record": {
+          "$ref": "#/$defs/value209"
+        },
+        "provider": {
+          "$ref": "#/$defs/value271"
+        }
+      },
+      "required": [
+        "record",
+        "provider"
+      ],
+      "additionalProperties": false
+    },
+    "value272": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "string",
+          "const": "recorded"
+        },
+        "receipt": {
+          "$ref": "#/$defs/value218"
+        },
+        "sourceId": {
+          "type": "string"
+        },
+        "snapshotId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "state",
+        "receipt",
+        "sourceId",
+        "snapshotId"
+      ],
+      "additionalProperties": false
+    },
+    "value273": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/value274"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "state",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "value274": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "unknown"
+        },
+        {
+          "type": "string",
+          "const": "unavailable"
+        }
+      ]
+    },
+    "value271": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value272"
+        },
+        {
+          "$ref": "#/$defs/value273"
+        }
+      ]
+    },
+    "value268": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value204"
+        },
+        {
+          "$ref": "#/$defs/value269"
+        }
+      ]
+    },
+    "value197": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/value198"
+        },
+        {
+          "$ref": "#/$defs/value202"
+        },
+        {
+          "$ref": "#/$defs/value206"
+        },
+        {
+          "$ref": "#/$defs/value267"
+        }
+      ]
+    },
+    "PageReviewHistoryResult": {
+      "$ref": "#/$defs/value197"
+    }
+  }
+}

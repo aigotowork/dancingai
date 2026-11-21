@@ -1,0 +1,21 @@
+"schemaVersion": 1
+"items":
+  - "projectId": "fixture-project"
+    "kind": "revision"
+    "id": "revision-buffer-v2"
+    "version": 1
+    "value":
+      "revisionId": "revision-buffer-v2"
+      "resourceId": "fixture-unsaved-file"
+      "sourceId": "fixture-editor"
+      "capturedAt": "2026-09-22T01:00:00.000Z"
+      "identity":
+        "kind": "file"
+        "workspaceId": "fixture-workspace"
+        "relativePath": "src/total.ts"
+        "dirtyState": "modified"
+        "contentRef":
+          "evidenceId": "evidence-unsaved-buffer"
+          "revisionId": "revision-buffer-v2"
+      "availability": "available"
+      "gaps": []

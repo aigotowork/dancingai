@@ -1,0 +1,14 @@
+[
+  "intents",
+  "provider",
+  "provider/commits",
+  "provider/evidence-objects",
+  "provider/evidence-objects/.pending",
+  "provider/generations",
+  "provider/generations/1e47d16b-6922-4839-98d0-1ab7b4981f59",
+  "provider/generations/1e47d16b-6922-4839-98d0-1ab7b4981f59/records",
+  "provider/generations/4a2799ac-28f5-491a-b99e-8acf3d62087d",
+  "provider/generations/4a2799ac-28f5-491a-b99e-8acf3d62087d/records",
+  "provider/generations/aaa79232-6571-4f82-b748-d191ed1bc87a",
+  "provider/generations/aaa79232-6571-4f82-b748-d191ed1bc87a/records"
+]

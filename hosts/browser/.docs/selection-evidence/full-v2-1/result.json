@@ -1,0 +1,959 @@
+{
+  "status": "pass",
+  "candidate": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/extensions/browser/dist",
+  "hashes": {
+    "LICENSE-NOTICE.md": "186581d359edb39c33e62075606569cc3e3f3fbb4e293970f200cff2d3e7264c",
+    "THIRD-PARTY-NOTICES.md": "a7b72b9222394f921158f3823b9855e823f736b4eec44641472b249e56241b7a",
+    "assets/index-CQKxFba3.css": "1e70b01c783a2f3085a0b0123644c214a6a40ec1bd44ee3398d3aa33e67d6b66",
+    "assets/panel-CwymIDK3.css": "c69feccd5178e072e89bb0ca57673e947fcd7e2f367aeb09622efde9785297f6",
+    "assets/sidepanel-CmTF5jU0.css": "413d373a74c37edc5b36a0e8c7a4e4088fdb31922e023ee96761ebff06dc3be1",
+    "chunks/contracts-CSbpcoWG.js": "7dde38821e22efecab39f78943a0a8eb6ac921f4c7d6ceced3ad7bee07777f2f",
+    "chunks/contracts-DeHc1rEM.js": "942298372bf668a60c7a314613fb9ead7e9189f087ee86018c43ee384ae85e6c",
+    "chunks/index-CX0x-NAx.js": "adb15db3e8d3f196889054590704029d0a9b63bbd8624202cbc57398fdbb6710",
+    "chunks/index-t4MTFBtd.js": "6812653093dc53f590182294485092401702b1ca671093fa26468627d479a8b8",
+    "chunks/panel-Cy2baGyV.js": "a39bccb603f0afafca356f79be85cd7bf859278c73f11e730b97bb302a1bb06c",
+    "content.js": "9d0a6328581835d1bdc31f6c4d5f29d1f12dd7bac4d5fc89c3a9a7fc18476090",
+    "example-provenance.json": "2940717753c2f176350253eb1b02ef123c15fd551fccd665daa58d1bb806cae5",
+    "feedback-capture.js": "08d973ed5d5a063b5544c7c987e40b3e52a91a2b12d13d9c5fdebeadc5f4b2e7",
+    "manifest.json": "f7a867915572654e9aceb5d0708711c2552132e148f397278dbd6e1741e668e7",
+    "owner-provenance.json": "7a522f38277143e72b920729d833d4a7aef6ef32f8b7fb7e6b4f275483c6c7eb",
+    "service-worker.js": "8db1c2f0b8fd7dcc3b9651cf1b9de73feba41bb315e3824309c90061e61deeda",
+    "sidepanel/index.html": "c7a666e2a27f0a4210830170de1ae2a6c244193d66ea2950edc5d45dec13d5a6",
+    "sidepanel.js": "bb106387cad1135ff704b55ca7984b2f7f8a25a8d3f4565d842bf1d9e3992dcd"
+  },
+  "checks": [
+    "Actual MV3 sidepanel connects disposable project and shows the original Runtime, v2 three-tab workspace and independent tray.",
+    "Opinion scope/status/type navigation remains inside a 320px viewport; project history available separately from Runtime.",
+    "Real Feedback preview, original text/viewport evidence, draft survives tab switches and appears in tray; double click sends exactly one canonical save.",
+    "Saved ordinary feedback is read back from project history through the real Browser API.",
+    "Real component branch and named state read; before/after visual snapshots and canonical comparison report changes or explicit incompatibility without inventing a diff.",
+    "Real component submit operation is discovered from its explicit form, requires confirmation and increments the original fixture exactly once.",
+    "Explicit whole-page audit executes against the original Runtime and retained run is read back.",
+    "Real Runtime Issue create succeeds with deliberately dropped reply; v2 freezes original draft and confirms original receipt without another create.",
+    "Canonical Inspection Issue resolve and reopen each retain exact original Issue/revision, independently of Feedback workflow.",
+    "Actual content overlay pointer drag returns a canonical region under the original Document; no mock geometry is injected.",
+    "Moving to an ordinary no-Runtime page preserves original region draft; page feedback saves and retained project Inspection history remains readable."
+  ],
+  "errors": [],
+  "wire": [
+    {
+      "at": 1791263493932,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263493941,
+      "ok": true
+    },
+    {
+      "at": 1791263493935,
+      "type": "dancingai.connection.request",
+      "action": "snapshot",
+      "end": 1791263493942,
+      "replyType": "dancingai.connection.result"
+    },
+    {
+      "at": 1791263493936,
+      "channel": "harness:local-server/1",
+      "operation": "state",
+      "end": 1791263493943,
+      "ok": true
+    },
+    {
+      "at": 1791263493936,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263493943,
+      "ok": true
+    },
+    {
+      "at": 1791263493945,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263493950,
+      "ok": true
+    },
+    {
+      "at": 1791263493957,
+      "channel": "harness:local-server/1",
+      "operation": "connect",
+      "end": 1791263494048,
+      "ok": true
+    },
+    {
+      "at": 1791263493959,
+      "type": "dancingai.sidepanel.targets.request",
+      "action": "snapshot",
+      "end": 1791263493965,
+      "replyType": "dancingai.sidepanel.targets.result"
+    },
+    {
+      "at": 1791263493959,
+      "channel": "harness:page-picker/1",
+      "action": "state",
+      "end": 1791263493966,
+      "ok": true
+    },
+    {
+      "at": 1791263493960,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263493966,
+      "ok": true
+    },
+    {
+      "at": 1791263493960,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263493966,
+      "ok": true
+    },
+    {
+      "at": 1791263493962,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263493966,
+      "ok": true
+    },
+    {
+      "at": 1791263493965,
+      "channel": "harness:local-server/1",
+      "operation": "state",
+      "end": 1791263493968,
+      "ok": true
+    },
+    {
+      "at": 1791263493966,
+      "type": "dancingai.sidepanel.targets.request",
+      "action": "snapshot",
+      "end": 1791263493968,
+      "replyType": "dancingai.sidepanel.targets.result"
+    },
+    {
+      "at": 1791263493966,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263493969,
+      "ok": true
+    },
+    {
+      "at": 1791263493985,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263493986,
+      "ok": true
+    },
+    {
+      "at": 1791263493985,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263493986,
+      "ok": true
+    },
+    {
+      "at": 1791263493986,
+      "type": "dancingai.sidepanel.targets.request",
+      "action": "snapshot",
+      "end": 1791263493987,
+      "replyType": "dancingai.sidepanel.targets.result"
+    },
+    {
+      "at": 1791263493986,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263493991,
+      "ok": true
+    },
+    {
+      "at": 1791263493986,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263493991,
+      "ok": true
+    },
+    {
+      "at": 1791263493990,
+      "type": "dancingai.sidepanel.targets.request",
+      "action": "snapshot",
+      "end": 1791263493992,
+      "replyType": "dancingai.sidepanel.targets.result"
+    },
+    {
+      "at": 1791263493991,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263493993,
+      "ok": true
+    },
+    {
+      "at": 1791263494006,
+      "type": "dancingai.sidepanel.targets.request",
+      "action": "snapshot",
+      "end": 1791263494008,
+      "replyType": "dancingai.sidepanel.targets.result"
+    },
+    {
+      "at": 1791263494048,
+      "type": "dancingai.sidepanel.targets.request",
+      "action": "snapshot",
+      "end": 1791263494048,
+      "replyType": "dancingai.sidepanel.targets.result"
+    },
+    {
+      "at": 1791263494050,
+      "type": "dancingai.sidepanel.targets.request",
+      "action": "snapshot",
+      "end": 1791263494052,
+      "replyType": "dancingai.sidepanel.targets.result"
+    },
+    {
+      "at": 1791263494074,
+      "channel": "harness:local-server/1",
+      "operation": "state",
+      "end": 1791263494075,
+      "ok": true
+    },
+    {
+      "at": 1791263494084,
+      "channel": "harness:feedback/1",
+      "operation": "capture",
+      "end": 1791263494454,
+      "ok": true
+    },
+    {
+      "at": 1791263494085,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263494086,
+      "ok": true
+    },
+    {
+      "at": 1791263494165,
+      "channel": "harness:project-comments/1",
+      "end": 1791263494172,
+      "ok": true
+    },
+    {
+      "at": 1791263494168,
+      "channel": "harness:project-comments/1",
+      "end": 1791263494174,
+      "ok": true
+    },
+    {
+      "at": 1791263494174,
+      "channel": "harness:project-comments/1",
+      "end": 1791263494179,
+      "ok": true
+    },
+    {
+      "at": 1791263494450,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263494451,
+      "ok": true
+    },
+    {
+      "at": 1791263494454,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263494455,
+      "ok": true
+    },
+    {
+      "at": 1791263494456,
+      "channel": "harness:feedback/1",
+      "operation": "capture",
+      "end": 1791263494511,
+      "ok": true
+    },
+    {
+      "at": 1791263494456,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263494457,
+      "ok": true
+    },
+    {
+      "at": 1791263494506,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263494507,
+      "ok": true
+    },
+    {
+      "at": 1791263494511,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263494513,
+      "ok": true
+    },
+    {
+      "at": 1791263494595,
+      "channel": "harness:feedback/1",
+      "operation": "save",
+      "end": 1791263494655,
+      "ok": true
+    },
+    {
+      "at": 1791263494731,
+      "channel": "harness:project-comments/1",
+      "end": 1791263494735,
+      "ok": true
+    },
+    {
+      "at": 1791263494735,
+      "channel": "harness:project-comments/1",
+      "end": 1791263494739,
+      "ok": true
+    },
+    {
+      "at": 1791263494790,
+      "channel": "harness:project-comments/1",
+      "end": 1791263494791,
+      "ok": true
+    },
+    {
+      "at": 1791263494792,
+      "channel": "harness:project-comments/1",
+      "end": 1791263494810,
+      "ok": true
+    },
+    {
+      "at": 1791263494810,
+      "channel": "harness:project-comments/1",
+      "end": 1791263494827,
+      "ok": true
+    },
+    {
+      "at": 1791263494810,
+      "channel": "harness:project-comments/1",
+      "end": 1791263494837,
+      "ok": true
+    },
+    {
+      "at": 1791263494839,
+      "channel": "harness:project-comments/1",
+      "end": 1791263494863,
+      "ok": true
+    },
+    {
+      "at": 1791263494937,
+      "channel": "harness:project-comments/1",
+      "end": 1791263494949,
+      "ok": true
+    },
+    {
+      "at": 1791263494950,
+      "channel": "harness:project-comments/1",
+      "end": 1791263494951,
+      "ok": true
+    },
+    {
+      "at": 1791263494951,
+      "channel": "harness:project-comments/1",
+      "end": 1791263494954,
+      "ok": true
+    },
+    {
+      "at": 1791263494954,
+      "channel": "harness:project-comments/1",
+      "end": 1791263494958,
+      "ok": true
+    },
+    {
+      "at": 1791263494955,
+      "channel": "harness:project-comments/1",
+      "end": 1791263494961,
+      "ok": true
+    },
+    {
+      "at": 1791263494963,
+      "channel": "harness:project-comments/1",
+      "end": 1791263494981,
+      "ok": true
+    },
+    {
+      "at": 1791263495001,
+      "type": "dancingai.sidepanel.workflow.request",
+      "action": "children",
+      "end": 1791263495027,
+      "replyType": "dancingai.sidepanel.workflow.result"
+    },
+    {
+      "at": 1791263495054,
+      "type": "dancingai.sidepanel.workflow.request",
+      "action": "source",
+      "end": 1791263495076,
+      "replyType": "dancingai.sidepanel.workflow.result"
+    },
+    {
+      "at": 1791263495078,
+      "type": "dancingai.sidepanel.inspection-feature.request",
+      "command": {
+        "method": "capture_review_preview",
+        "params": {
+          "selection": {
+            "selectionId": "b330e2ca-d488-440c-8ab0-8061f0ee5d0b",
+            "selectedAt": 1791263495077,
+            "target": {
+              "type": "component",
+              "componentId": "component_dfa76981f8994ae2a40844bd21e7f6ad"
+            }
+          },
+          "includeScreenshot": true
+        }
+      },
+      "end": 1791263496264,
+      "replyType": "dancingai.sidepanel.inspection-feature.result",
+      "resultStatus": "captured"
+    },
+    {
+      "at": 1791263496286,
+      "type": "dancingai.sidepanel.workflow.request",
+      "action": "state",
+      "end": 1791263496302,
+      "replyType": "dancingai.sidepanel.workflow.result",
+      "resultState": {
+        "status": "found",
+        "componentId": "component_dfa76981f8994ae2a40844bd21e7f6ad",
+        "snapshot": {
+          "componentId": "component_dfa76981f8994ae2a40844bd21e7f6ad",
+          "hooks": [
+            {
+              "index": 0,
+              "name": "reviewCount",
+              "kind": "useState",
+              "value": 7,
+              "source": {
+                "file": "src/App.tsx",
+                "line": 6,
+                "column": 40
+              }
+            }
+          ],
+          "capturedAt": 1791263496299
+        },
+        "cacheStatus": "miss",
+        "adapterErrors": []
+      }
+    },
+    {
+      "at": 1791263496380,
+      "type": "dancingai.sidepanel.inspection-feature.request",
+      "command": {
+        "method": "create_visual_snapshot",
+        "params": {
+          "target": {
+            "type": "component",
+            "componentId": "component_dfa76981f8994ae2a40844bd21e7f6ad"
+          },
+          "includeComputedStyle": true,
+          "includeRelations": true,
+          "includeAnomalies": true,
+          "maxBoxes": 32,
+          "maxCssProperties": 24,
+          "maxAnomalies": 16
+        }
+      },
+      "end": 1791263496391,
+      "replyType": "dancingai.sidepanel.inspection-feature.result",
+      "resultStatus": "created"
+    },
+    {
+      "at": 1791263496453,
+      "type": "dancingai.sidepanel.inspection-feature.request",
+      "command": {
+        "method": "create_visual_snapshot",
+        "params": {
+          "target": {
+            "type": "component",
+            "componentId": "component_dfa76981f8994ae2a40844bd21e7f6ad"
+          },
+          "includeComputedStyle": true,
+          "includeRelations": true,
+          "includeAnomalies": true,
+          "maxBoxes": 32,
+          "maxCssProperties": 24,
+          "maxAnomalies": 16
+        }
+      },
+      "end": 1791263496496,
+      "replyType": "dancingai.sidepanel.inspection-feature.result",
+      "resultStatus": "created"
+    },
+    {
+      "at": 1791263496506,
+      "type": "dancingai.sidepanel.inspection-feature.request",
+      "command": {
+        "method": "compare_visual_snapshot",
+        "params": {
+          "beforeSnapshotId": "visual-snapshot_929d40d6bf3a475fbb9c6a7702765b19",
+          "afterSnapshotId": "visual-snapshot_9220254c0bd848f1a4b62bebb23eb77f",
+          "maxChanges": 100
+        }
+      },
+      "end": 1791263496519,
+      "replyType": "dancingai.sidepanel.inspection-feature.result",
+      "resultStatus": "incompatible"
+    },
+    {
+      "at": 1791263496581,
+      "type": "dancingai.sidepanel.inspection-feature.request",
+      "command": {
+        "method": "get_component_operations",
+        "params": {
+          "componentId": "component_dfa76981f8994ae2a40844bd21e7f6ad"
+        }
+      },
+      "end": 1791263496594,
+      "replyType": "dancingai.sidepanel.inspection-feature.result",
+      "resultStatus": "found"
+    },
+    {
+      "at": 1791263496679,
+      "type": "dancingai.sidepanel.inspection-feature.request",
+      "command": {
+        "method": "invoke_component_operation",
+        "params": {
+          "componentId": "component_dfa76981f8994ae2a40844bd21e7f6ad",
+          "operationId": "component_dfa76981f8994ae2a40844bd21e7f6ad:ui:submit",
+          "discoveryRevision": "5:9:0",
+          "args": [],
+          "confirmed": true,
+          "initiator": "human"
+        }
+      },
+      "end": 1791263496696,
+      "replyType": "dancingai.sidepanel.inspection-feature.result",
+      "resultStatus": "succeeded"
+    },
+    {
+      "at": 1791263496697,
+      "type": "dancingai.sidepanel.inspection-feature.request",
+      "command": {
+        "method": "get_recent_operation_traces",
+        "params": {
+          "limit": 20,
+          "componentId": "component_dfa76981f8994ae2a40844bd21e7f6ad"
+        }
+      },
+      "end": 1791263496709,
+      "replyType": "dancingai.sidepanel.inspection-feature.result",
+      "resultStatus": "found"
+    },
+    {
+      "at": 1791263496711,
+      "type": "dancingai.sidepanel.page-audit.request",
+      "command": {
+        "action": "run",
+        "params": {
+          "requestId": "ea885d48-bf15-45f9-85a4-27c9e669e386",
+          "explicit": true,
+          "maxFindings": 50
+        }
+      },
+      "end": 1791263496732,
+      "replyType": "dancingai.sidepanel.page-audit.result",
+      "resultStatus": "completed"
+    },
+    {
+      "at": 1791263496733,
+      "type": "dancingai.sidepanel.page-audit.request",
+      "command": {
+        "action": "lookup",
+        "params": {
+          "runId": "source_5e3e05830c3848789f24322afd34cca6:run:1",
+          "limit": 100
+        }
+      },
+      "end": 1791263496749,
+      "replyType": "dancingai.sidepanel.page-audit.result",
+      "resultStatus": "found"
+    },
+    {
+      "at": 1791263496808,
+      "type": "dancingai.sidepanel.workflow.request",
+      "action": "create",
+      "end": 1791263496840,
+      "replyType": "dancingai.sidepanel.workflow.result",
+      "resultStatus": "confirmed"
+    },
+    {
+      "at": 1791263496896,
+      "type": "dancingai.sidepanel.workflow.request",
+      "action": "submission",
+      "end": 1791263496903,
+      "replyType": "dancingai.sidepanel.workflow.result",
+      "resultStatus": "confirmed"
+    },
+    {
+      "at": 1791263496982,
+      "type": "dancingai.sidepanel.workflow.request",
+      "action": "issues",
+      "end": 1791263496997,
+      "replyType": "dancingai.sidepanel.workflow.result",
+      "resultStatus": "found"
+    },
+    {
+      "at": 1791263497036,
+      "type": "dancingai.sidepanel.workflow.request",
+      "action": "trace",
+      "end": 1791263497057,
+      "replyType": "dancingai.sidepanel.workflow.result",
+      "resultStatus": "found"
+    },
+    {
+      "at": 1791263497065,
+      "type": "dancingai.sidepanel.workflow.request",
+      "action": "context",
+      "end": 1791263497079,
+      "replyType": "dancingai.sidepanel.workflow.result",
+      "resultStatus": "found"
+    },
+    {
+      "at": 1791263497091,
+      "type": "dancingai.sidepanel.inspection-feature.request",
+      "command": {
+        "method": "resolve_issue",
+        "params": {
+          "issueId": "issue_253649e1a4344c2ba406066d09db813d",
+          "clientMutationId": "6c65f258-b277-4368-8eb2-c1ec9d979472",
+          "expectedRevision": 1,
+          "action": "resolve"
+        }
+      },
+      "end": 1791263497107,
+      "replyType": "dancingai.sidepanel.inspection-feature.result",
+      "resultStatus": "updated"
+    },
+    {
+      "at": 1791263497109,
+      "type": "dancingai.sidepanel.workflow.request",
+      "action": "trace",
+      "end": 1791263497123,
+      "replyType": "dancingai.sidepanel.workflow.result",
+      "resultStatus": "found"
+    },
+    {
+      "at": 1791263497126,
+      "type": "dancingai.sidepanel.workflow.request",
+      "action": "context",
+      "end": 1791263497142,
+      "replyType": "dancingai.sidepanel.workflow.result",
+      "resultStatus": "found"
+    },
+    {
+      "at": 1791263497180,
+      "type": "dancingai.sidepanel.inspection-feature.request",
+      "command": {
+        "method": "resolve_issue",
+        "params": {
+          "issueId": "issue_253649e1a4344c2ba406066d09db813d",
+          "clientMutationId": "265f6bb3-efa0-4bd9-b56a-d0355e91a20a",
+          "expectedRevision": 2,
+          "action": "reopen"
+        }
+      },
+      "end": 1791263497194,
+      "replyType": "dancingai.sidepanel.inspection-feature.result",
+      "resultStatus": "updated"
+    },
+    {
+      "at": 1791263497196,
+      "type": "dancingai.sidepanel.workflow.request",
+      "action": "trace",
+      "end": 1791263497210,
+      "replyType": "dancingai.sidepanel.workflow.result",
+      "resultStatus": "found"
+    },
+    {
+      "at": 1791263497214,
+      "type": "dancingai.sidepanel.workflow.request",
+      "action": "context",
+      "end": 1791263497230,
+      "replyType": "dancingai.sidepanel.workflow.result",
+      "resultStatus": "found"
+    },
+    {
+      "at": 1791263497247,
+      "channel": "harness:page-picker/1",
+      "action": "start-region",
+      "end": 1791263497253,
+      "ok": true
+    },
+    {
+      "at": 1791263497442,
+      "type": "dancingai.sidepanel.inspection-feature.request",
+      "command": {
+        "method": "capture_review_preview",
+        "params": {
+          "selection": {
+            "selectionId": "631efb88-0a64-49db-8902-f1ef4bf8d197",
+            "target": {
+              "type": "region",
+              "rect": {
+                "x": 24,
+                "y": 40,
+                "width": 236,
+                "height": 130
+              }
+            },
+            "selectedAt": 1791263497423
+          },
+          "includeScreenshot": true
+        }
+      },
+      "end": 1791263497522,
+      "replyType": "dancingai.error",
+      "reason": "operation-failed"
+    },
+    {
+      "at": 1791263497502,
+      "type": "dancingai.sidepanel.targets.request",
+      "action": "snapshot",
+      "end": 1791263497503,
+      "replyType": "dancingai.sidepanel.targets.result"
+    },
+    {
+      "at": 1791263497520,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263497527,
+      "ok": true
+    },
+    {
+      "at": 1791263497520,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263497528,
+      "ok": true
+    },
+    {
+      "at": 1791263497521,
+      "type": "dancingai.sidepanel.targets.request",
+      "action": "snapshot",
+      "end": 1791263497527,
+      "replyType": "dancingai.sidepanel.targets.result"
+    },
+    {
+      "at": 1791263497522,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263497528,
+      "ok": true
+    },
+    {
+      "at": 1791263497525,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263497529,
+      "ok": true
+    },
+    {
+      "at": 1791263497527,
+      "type": "dancingai.sidepanel.targets.request",
+      "action": "snapshot",
+      "end": 1791263497528,
+      "replyType": "dancingai.sidepanel.targets.result"
+    },
+    {
+      "at": 1791263497527,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263497529,
+      "ok": true
+    },
+    {
+      "at": 1791263497547,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263497549,
+      "ok": true
+    },
+    {
+      "at": 1791263497547,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263497549,
+      "ok": true
+    },
+    {
+      "at": 1791263497547,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263497550,
+      "ok": true
+    },
+    {
+      "at": 1791263497547,
+      "type": "dancingai.sidepanel.targets.request",
+      "action": "snapshot",
+      "end": 1791263497549,
+      "replyType": "dancingai.sidepanel.targets.result"
+    },
+    {
+      "at": 1791263497548,
+      "channel": "harness:local-server/1",
+      "operation": "state",
+      "end": 1791263497549,
+      "ok": true
+    },
+    {
+      "at": 1791263497549,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263497550,
+      "ok": true
+    },
+    {
+      "at": 1791263497550,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263497552,
+      "ok": true
+    },
+    {
+      "at": 1791263497550,
+      "type": "dancingai.sidepanel.targets.request",
+      "action": "snapshot",
+      "end": 1791263497551,
+      "replyType": "dancingai.sidepanel.targets.result"
+    },
+    {
+      "at": 1791263497550,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263497552,
+      "ok": true
+    },
+    {
+      "at": 1791263497551,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263497552,
+      "ok": true
+    },
+    {
+      "at": 1791263497552,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263497552,
+      "ok": true
+    },
+    {
+      "at": 1791263497555,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263497556,
+      "ok": true
+    },
+    {
+      "at": 1791263497555,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263497556,
+      "ok": true
+    },
+    {
+      "at": 1791263497556,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263497557,
+      "ok": true
+    },
+    {
+      "at": 1791263497556,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263497558,
+      "ok": true
+    },
+    {
+      "at": 1791263497558,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263497558,
+      "ok": true
+    },
+    {
+      "at": 1791263497653,
+      "channel": "harness:local-server/1",
+      "operation": "state",
+      "end": 1791263497654,
+      "ok": true
+    },
+    {
+      "at": 1791263497658,
+      "channel": "harness:feedback/1",
+      "operation": "capture",
+      "end": 1791263498040,
+      "ok": true
+    },
+    {
+      "at": 1791263497658,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263497659,
+      "ok": true
+    },
+    {
+      "at": 1791263498034,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263498036,
+      "ok": true
+    },
+    {
+      "at": 1791263498040,
+      "channel": "harness:feedback/1",
+      "operation": "state",
+      "end": 1791263498042,
+      "ok": true
+    },
+    {
+      "at": 1791263498076,
+      "channel": "harness:feedback/1",
+      "operation": "save",
+      "end": 1791263498110,
+      "ok": true
+    },
+    {
+      "at": 1791263498145,
+      "channel": "harness:project-comments/1",
+      "end": 1791263498147,
+      "ok": true
+    },
+    {
+      "at": 1791263498147,
+      "channel": "harness:project-comments/1",
+      "end": 1791263498150,
+      "ok": true
+    },
+    {
+      "at": 1791263498150,
+      "channel": "harness:project-comments/1",
+      "end": 1791263498152,
+      "ok": true
+    },
+    {
+      "at": 1791263498200,
+      "channel": "harness:project-comments/1",
+      "end": 1791263498202,
+      "ok": true
+    },
+    {
+      "at": 1791263498202,
+      "channel": "harness:project-comments/1",
+      "end": 1791263498204,
+      "ok": true
+    },
+    {
+      "at": 1791263498204,
+      "channel": "harness:project-comments/1",
+      "end": 1791263498206,
+      "ok": true
+    }
+  ],
+  "cleanup": {
+    "closed": true,
+    "removed": true
+  }
+}

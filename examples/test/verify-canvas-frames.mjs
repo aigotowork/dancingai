@@ -1,0 +1,48 @@
+/** Same-origin and admitted cross-origin Canvas use the production Studio and original child capabilities. */
+import assert from 'node:assert/strict';
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {createServer as httpServer} from 'node:http';
+import {createServer} from 'vite';
+import react from '@vitejs/plugin-react';
+import {chromium,selectors} from 'playwright';
+const root=process.cwd();let childOrigin='',artifact='';
+const outerHtml=()=>`<!doctype html><meta charset="utf-8"><title>Canvas outer workspace</title><h1>Canvas iframe host</h1><iframe title="Canvas child" src="${childOrigin}/" style="width:1050px;height:1400px;border:2px solid #aaa"></iframe><script src="/candidate.js"></script><script>DancingAI.mount({service:false,frames:{allowedChildOrigins:[${JSON.stringify(childOrigin)}]}})</script>`;
+const outer=httpServer((req,res)=>{res.setHeader('Content-Type',req.url==='/candidate.js'?'text/javascript':'text/html');res.end(req.url==='/candidate.js'?artifact:outerHtml());});await new Promise(resolve=>outer.listen(0,'127.0.0.1',resolve));const outerOrigin=`http://127.0.0.1:${outer.address().port}`;
+const server=await createServer({root:`${root}/examples/canvas`,configFile:false,cacheDir:'/tmp/dancingai-canvas-frames-vite',plugins:[{name:'canvas-frame-acceptance',enforce:'pre',transform(code,id){if(id.endsWith('/examples/canvas/src/main.tsx'))return `const canvasTestFrames={allowedParentOrigins:[${JSON.stringify(outerOrigin)}]};\n`+code.replace('<DancingAI service={false}/>','<DancingAI service={false} frames={canvasTestFrames}/>');},configureServer(server){server.middlewares.use((req,res,next)=>{if(req.url==='/outer.html'||req.url==='/candidate.js'){res.setHeader('Content-Type',req.url==='/candidate.js'?'text/javascript':'text/html');res.end(req.url==='/candidate.js'?artifact:outerHtml());}else next();});}},react()],resolve:{dedupe:['react','react-dom'],alias:[{find:/^@dancingai\/inspection-page\/react$/,replacement:`${root}/packages/page/src/react/index.tsx`}]},server:{host:'127.0.0.1',port:0,hmr:false,watch:null,fs:{allow:[root]}}});
+await server.listen();childOrigin=`http://127.0.0.1:${server.httpServer.address().port}`;artifact=await readFile('packages/page/dist/browser/dancingai.global.js','utf8');
+await selectors.register('studioShadow',()=>({query(root,selector){return this.queryAll(root,selector)[0]??null;},queryAll(root,selector){return(window.__roots??[]).filter(root=>root.host.isConnected).flatMap(root=>[...root.querySelectorAll(selector)]).filter(node=>node.getClientRects().length&&getComputedStyle(node).visibility!=='hidden');}}));
+const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/google-chrome',args:['--enable-webgl','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']}),results=[];
+try{
+ await mkdir('.local/canvas-frames',{recursive:true});
+ for(const crossOrigin of process.env.CANVAS_FRAME_MODE==='cross'?[true]:process.env.CANVAS_FRAME_MODE==='same'?[false]:[false,true]){
+  console.error(JSON.stringify({crossOrigin,stage:'start'}));
+  const context=await browser.newContext({viewport:{width:1800,height:1600}}),page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));
+  await page.addInitScript(()=>{window.__roots=[];const attach=Element.prototype.attachShadow;Element.prototype.attachShadow=function(options){const root=attach.call(this,options);window.__roots.push(root);return root;};});
+  await page.goto((crossOrigin?outerOrigin:childOrigin)+'/outer.html');const child=page.frames().find(frame=>frame.parentFrame()===page.mainFrame());
+  await child.waitForFunction(()=>window.__threeExample&&window.__pixiExample&&window.dancingai?.inspection,null,{timeout:60000});
+  const childDraftBefore=await child.evaluate(()=>window.dancingai.page.notes.read({}));
+  const sh=selector=>page.locator('studioShadow='+selector);
+  await sh('select[aria-label="检查页面"]').locator('option:not(:disabled)').nth(1).waitFor({state:'attached'}).catch(async error=>{console.error(JSON.stringify({crossOrigin,errors,outer:await page.evaluate(()=>__roots.map(root=>root.textContent.slice(-2500))),child:await child.evaluate(()=>({origin:origin,text:__roots.map(root=>root.textContent.slice(-600)),peer:!!Reflect.get(document,Symbol.for('@dancingai/frame-targets/2'))}))}));throw error;});await sh('select[aria-label="检查页面"]').selectOption(await sh('select[aria-label="检查页面"]').locator('option:not(:disabled)').nth(1).getAttribute('value'));
+  const expand=sh('button[aria-label="展开 Inspection"]');if(await expand.count())await expand.click();await sh('button[aria-label="React / Runtime Inspection"]').click();
+  const engines=[];
+  for(const [library,label] of [['konva','Konva'],['fabric','Fabric'],['pixi','Pixi'],['three','Three']]){
+   console.error(JSON.stringify({crossOrigin,library,stage:'select'}));
+   await sh('select[aria-label="检查数据来源"]').selectOption({label:label+' 画布'});
+   const objectLabel=`${label} 前景${library==='three'?'模型':library==='pixi'?'图形':'矩形'}`;
+   await sh('.dv-studio-tree button').filter({hasText:objectLabel}).waitFor();await sh('.dv-studio-tree button').filter({hasText:objectLabel}).click();
+   await sh('.dv-object-path strong').filter({hasText:objectLabel}).waitFor();
+   await sh('[role="tab"]').filter({hasText:'数据'}).click();const summary=sh('.dv-studio-value-summary').first();assert.equal(await summary.evaluate(node=>getComputedStyle(node).whiteSpace),'nowrap');assert.equal(await summary.evaluate(node=>getComputedStyle(node).textOverflow),'ellipsis');if(library==='konva')await page.screenshot({path:`.local/canvas-frames/${crossOrigin?'cross':'same'}-values.png`});await summary.click();await sh('.dv-studio-value-detail').waitFor();assert.ok((await sh('.dv-studio-value-detail').textContent()).length);await sh('button').filter({hasText:/^关闭$/}).click();
+   await sh('[role="tab"]').filter({hasText:'能力'}).click();assert.ok(await sh('.dv-object-method-list>div').count()>0);await sh('.dv-object-method-list button').first().click();const code=await sh('.dv-object-method-detail pre').textContent();assert.ok(code.includes('const object = objects.get(')&&code.includes('await object['));await sh('button').filter({hasText:/^关闭$/}).click();
+   await sh('[role="tab"]').filter({hasText:'结构'}).click();await sh('button[aria-label="整个场景结构"]').click();await sh('button[aria-label="所有后代"]').click();assert.ok(await sh('[role="tabpanel"] .dv-studio-tree button').count()>1);
+   await sh('[role="tabpanel"] .dv-studio-tree button').filter({hasText:objectLabel}).hover();await child.locator('[data-dancingai-overlay-root="canvas-object"]').waitFor();assert.equal(await page.locator('[data-dancingai-overlay-root="canvas-object"]').count(),0);await sh('input[aria-label="向下展示层数"]').hover();await child.locator('[data-dancingai-overlay-root="canvas-object"]').waitFor({state:'detached'});
+   await sh('button[aria-label="显示结构边界"]').click();await sh('button[aria-label="显示外部名称标签"]').click();await child.locator('[data-dancingai-component-overview]').waitFor();assert.equal(await page.locator('[data-dancingai-component-overview]').count(),0);await sh('button[aria-label="显示结构边界"]').click();await child.locator('[data-dancingai-component-overview]').waitFor({state:'detached'});
+   await sh('button[aria-label="当前对象结构"]').click();await sh('button[aria-label="所有后代"]').click();await sh('input[aria-label="向下展示层数"]').fill('0');
+   await sh('button[aria-label="对象图像"]').click();await sh('img[alt="对象图像"]').waitFor();const png=(await sh('img[alt="对象图像"]').getAttribute('src')).split(',')[1];
+   await sh('button').filter({hasText:/^加入反馈$/}).click();const image=await page.evaluate(async expected=>{const note=await window.dancingai.page.notes.read({});return note.content.resources.find(item=>item.base64===expected);},png);assert.ok(image);assert.equal(image.page.url,childOrigin+'/');assert.equal(image.page.frame.path.length,2);
+   await sh('button[aria-label="添加对话材料"]').click();await sh('button[aria-label="添加当前对象结构"]').click();await page.waitForFunction(async source=>{const note=await window.dancingai.page.notes.read({});return(note.content.resources??[]).some(item=>{if(item.name!=='inspection-object-structure.json')return false;const data=JSON.parse(atob(item.base64));return data.source.id===source&&data.range.depth===0&&data.structure.nodes.length===1;});},await child.evaluate(library=>window['__'+library+'Example'].lease.scene.id,library));
+   engines.push({library,jsonDetail:true,compactValueRows:true,nativeMethodCode:true,structureDepth:0,highlightInChild:true,structureOverlayInChild:true,exactPngBytes:png.length,frameProvenance:true});
+  }
+  assert.deepEqual(errors,[]);await page.screenshot({path:`.local/canvas-frames/${crossOrigin?'cross':'same'}.png`});const childNote=await child.evaluate(()=>window.dancingai.page.notes.read({}));assert.deepEqual(childNote.content,childDraftBefore.content,'existing child editor is not the material destination');await page.locator('iframe').evaluate(frame=>frame.remove());await page.waitForFunction(()=>__roots.filter(root=>root.host.isConnected).some(root=>[...(root.querySelector('select[aria-label="检查页面"]')?.options??[])].filter(option=>!option.disabled).length===1));assert.ok((await page.evaluate(()=>window.dancingai.page.notes.read({}))).content.resources.length>=8);results.push({crossOrigin,engines,childDraftUntouched:true,materialsSurviveFrameRemoval:true,errors});await context.close();
+ }
+ await writeFile('.local/canvas-frames/report.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results));
+}finally{await browser.close();await server.close();await new Promise(resolve=>outer.close(resolve));}

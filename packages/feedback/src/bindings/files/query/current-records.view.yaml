@@ -1,0 +1,81 @@
+name: current-records
+description: Known current records filtered by schema and canonical storage owner before the result limit.
+parameters:
+  schema: {type: string, default: ''}
+  address: {type: string, default: ''}
+  directory: {type: string, default: ''}
+  recursive: {type: integer, enum: [0, 1], default: 0}
+  locations: {type: string, default: '[]'}
+  page_url: {type: string, default: ''}
+  server_id: {type: string, default: ''}
+  space_id: {type: string, default: ''}
+  build_project: {type: string, default: ''}
+  build_id: {type: string, default: ''}
+  build_server_id: {type: string, default: ''}
+  build_space_id: {type: string, default: ''}
+  limit: {type: integer, minimum: 1, default: 50}
+query:
+  op: sql
+  limit: {$param: limit}
+  parameters: {schema: {$param: schema}, address: {$param: address}, directory: {$param: directory}, recursive: {$param: recursive}, locations: {$param: locations}, page_url: {$param: page_url}, server_id: {$param: server_id}, space_id: {$param: space_id}, build_project: {$param: build_project}, build_id: {$param: build_id}, build_server_id: {$param: build_server_id}, build_space_id: {$param: build_space_id}}
+  sql: |
+    WITH RECURSIVE selected AS (
+      SELECT * FROM "current-summary-data"
+      WHERE (:address <> '' AND path = :address) OR (:address = '' AND kind = 'file'
+        AND schema IN ('feedback-annotation','feedback-response','feedback-resource','feedback-review')
+        AND (:schema = '' OR schema = :schema)
+        AND (:page_url = '' OR (schema = 'feedback-annotation' AND path IN (
+          SELECT d.path FROM "current-data" d, json_each(d.metadata, '$.feedbackService.pageAnchors') AS anchor
+          WHERE json_extract(d.metadata, '$.feedbackService.serverId') = :server_id
+            AND json_extract(d.metadata, '$.feedbackService.spaceId') = :space_id
+            AND CASE WHEN anchor.type = 'object' THEN json_extract(anchor.value, '$.pageUrl') END = :page_url
+        )))
+        AND (:build_id = '' OR (schema = 'feedback-annotation' AND path IN (
+          SELECT d.path FROM "current-data" d
+          WHERE json_extract(d.metadata, '$.feedbackService.serverId') = :build_server_id
+          AND json_extract(d.metadata, '$.feedbackService.spaceId') = :build_space_id
+          AND ((json_type(d.metadata, '$.feedbackService.sourceBuild') IS NOT NULL
+              AND json_extract(d.metadata, '$.feedbackService.sourceBuild.projectId') = :build_project
+              AND json_extract(d.metadata, '$.feedbackService.sourceBuild.buildId') = :build_id)
+            OR (json_type(d.metadata, '$.feedbackService.sourceBuild') IS NULL
+              AND json_type(d.metadata, '$.feedbackService.sourceCapture.positions') = 'array'
+              AND EXISTS (
+                SELECT 1 FROM json_each(d.metadata, '$.feedbackService.sourceCapture.positions') AS build_position
+                WHERE CASE WHEN build_position.type = 'object' THEN json_extract(build_position.value, '$.evidence.kind') = 'generated'
+                  AND json_extract(build_position.value, '$.evidence.build.projectId') = :build_project
+                  AND json_extract(build_position.value, '$.evidence.build.buildId') = :build_id END
+              )))
+        )))
+      )
+    ), split(carrier, tail, parent) AS (
+      SELECT DISTINCT carrier, carrier, '' FROM selected WHERE :directory <> ''
+      UNION ALL
+      SELECT carrier, substr(tail, instr(tail, '/') + 1),
+        CASE WHEN parent = '' THEN substr(tail, 1, instr(tail, '/') - 1)
+          ELSE parent || '/' || substr(tail, 1, instr(tail, '/') - 1) END
+      FROM split WHERE instr(tail, '/') > 0
+    ), parents AS (
+      SELECT carrier, tail AS filename, coalesce(nullif(parent, ''), '.') AS parent,
+        CASE WHEN parent = 'resources' THEN '.' WHEN substr(parent, -10) = '/resources' THEN substr(parent, 1, length(parent) - 10)
+          ELSE coalesce(nullif(parent, ''), '.') END AS location_parent
+      FROM split WHERE instr(tail, '/') = 0
+    ), locations AS (
+      SELECT key AS ordinal, json_extract(value, '$.directory') AS directory,
+        json_extract(value, '$.filename_prefix') AS prefix FROM json_each(:locations)
+    ), matches AS (
+      SELECT p.carrier,
+        CASE WHEN l.directory = '.' THEN p.location_parent
+          WHEN p.location_parent = l.directory THEN '.'
+          ELSE substr(p.location_parent, 1, length(p.location_parent) - length(l.directory) - 1) END AS owner,
+        row_number() OVER (PARTITION BY p.carrier ORDER BY length(l.directory) DESC, l.ordinal) AS priority
+      FROM parents p JOIN locations l
+        ON (l.directory = '.' OR p.location_parent = l.directory OR substr(p.location_parent, -(length(l.directory) + 1)) = '/' || l.directory)
+        AND (substr(p.filename, 1, length(l.prefix)) = l.prefix OR l.directory <> '.' AND p.location_parent <> p.parent)
+    ), owners AS (
+      SELECT p.carrier, coalesce(m.owner, p.parent) AS owner
+      FROM parents p LEFT JOIN matches m ON m.carrier = p.carrier AND m.priority = 1
+    )
+    SELECT s.* FROM selected s LEFT JOIN owners o ON s.carrier = o.carrier
+    WHERE :directory = '' OR o.owner = :directory
+      OR (:recursive = 1 AND (:directory = '.' OR substr(o.owner, 1, length(:directory) + 1) = :directory || '/'))
+    ORDER BY s.path

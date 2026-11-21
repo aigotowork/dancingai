@@ -1,0 +1,1577 @@
+--- a/src/local/workspace.ts
++++ b/src/local/workspace.ts
+@@ -1,458 +1,257 @@
+-/** @aiPurpose Assemble local HTML feedback with the existing Document session, picker, ideas and formatter. */
+-import { createButton, createSurface } from "@dancingai/ui/dom";
+-import { installStyles } from "@dancingai/ui/styles";
++/** Local acquisition/session/service authority; presentation borrows the existing v2 components. */
+ import { mountIdeasWorkspace } from "@dancingai/feedback-ui/ideas";
+ import type { ContextCapture, ContextComposer } from "@dancingai/feedback-ui/context-composer";
+ import type { FeedbackSessionReply } from "@dancingai/feedback-ui/session";
+-import {
+-  createContextPersistence,
+-  createPageIdeaPersistence,
+-} from "../context-workspace/persistence.js";
++import { createContextPersistence, createPageIdeaPersistence } from "../context-workspace/persistence.js";
+ import { createPageFeedbackSession } from "../feedback-session/adapter.js";
+ import { createPageEditorPresentation } from "../feedback-session/presentation.js";
+ import { createHtmlHighlight, pickHtmlElement } from "../context-workspace/html/picker.js";
++import type { InspectionPickCallbacks } from "../context-workspace/interaction.js";
+ import { createLocalHtmlScope } from "./scope.js";
+-import type {
+-  InspectionPageEnhancement,
+-  InspectionPageEnhancementHost,
+-  MountLocalInspectionPageOptions,
+-} from "./contracts.js";
+-import { localPageStyles } from "./styles.js";
++import type { InspectionPageEnhancement, InspectionPageEnhancementHost, MountLocalInspectionPageOptions } from "./contracts.js";
++import { createLocalPagePresentation, type LocalPresentationState, type LocalPresentationPorts } from "./presentation.js";
++import { readPreferences, savePreferences } from "../v2/preferences.js";
+ import type { LocalFeedbackServiceMount } from "../service-feedback/local/contracts.js";
+ 
+-/** @aiPurpose Own the local UI and optional bounded HTTP branch. @aiUsage Registry leases share this owner; no Runtime bridge or socket is created. */
+-export function createLocalPageWorkspace(
+-  document: Document,
+-  options: MountLocalInspectionPageOptions,
+-) {
+-  const view = document.defaultView!,
+-    element = document.createElement("div");
++/** Registry leases share this owner; no Runtime bridge, controller, producer or socket is created. */
++export function createLocalPageWorkspace(document: Document, options: MountLocalInspectionPageOptions) {
++  const view = document.defaultView!, element = document.createElement("div");
+   element.setAttribute("data-dancingai-page-tools", "local");
+-  const shadow = element.attachShadow({ mode: "closed" }),
+-    style = document.createElement("style");
+-  style.textContent = localPageStyles;
+-  const styles = installStyles(shadow),
+-    surface = createSurface(document, {
+-      density: "compact",
+-      palette: "sage",
+-      className: "inspection-local",
+-    });
+-  const panel = document.createElement("section"),
+-    toolbar = document.createElement("nav"),
+-    target = document.createElement("header");
+-  panel.className = "inspection-local-panel";
+-  panel.setAttribute("aria-label", "Inspection 本地评论");
+-  panel.hidden = true;
+-  toolbar.className = "inspection-local-toolbar";
+-  toolbar.setAttribute("aria-label", "Inspection");
+-  target.className = "inspection-local-target";
+-  const label = document.createElement("strong"),
+-    basis = document.createElement("small"),
+-    editorContainer = document.createElement("div");
+-  label.textContent = "意见";
+-  basis.textContent = "HTML";
+-  target.append(label, basis);
++  const shadow = element.attachShadow({ mode: "closed" });
++  const editorContainer = document.createElement("div"), serviceContainer = document.createElement("div"), extra = document.createElement("div");
+   editorContainer.className = "inspection-local-editor";
+-  const status = document.createElement("div"),
+-    actions = document.createElement("div"),
+-    extra = document.createElement("div"),
+-    serviceContainer = document.createElement("div");
+-  status.className = "inspection-local-status";
+-  status.setAttribute("role", "status");
+-  status.setAttribute("aria-live", "polite");
+-  actions.className = "inspection-local-enhancements";
+   extra.className = "inspection-local-extra";
+-  panel.append(target, editorContainer, actions, serviceContainer, status);
++  serviceContainer.dataset.available = String(options.service !== false);
+   const session = createPageFeedbackSession(document, false);
+-  let composer: ContextComposer | undefined,
+-    disposed = false,
+-    picking = false,
+-    pickEpoch = 0;
++  let composer: ContextComposer | undefined, disposed = false, pickEpoch = 0;
+   let editorPresentation: ReturnType<typeof createPageEditorPresentation> | undefined;
+-  let picker: ReturnType<typeof pickHtmlElement> | undefined,
+-    highlight: ReturnType<typeof createHtmlHighlight> | undefined;
+-  type EnhancementEntry = {
+-    value: InspectionPageEnhancement;
+-    button: HTMLButtonElement;
+-    leases: number;
+-    activation?: AbortController;
+-    cleanup?: () => void;
+-  };
++  let picker: ReturnType<typeof pickHtmlElement> | undefined, highlight: ReturnType<typeof createHtmlHighlight> | undefined;
++  let pickCallbacks: InspectionPickCallbacks | undefined;
++  type EnhancementEntry = { value: InspectionPageEnhancement; leases: number; busy: boolean; activation?: AbortController; cleanup?: () => void };
+   const enhancements = new Map<string, EnhancementEntry>();
+   let presentations = 0;
+-  const switchGuards = new Set<() => boolean>(),
+-    serviceLifetime = new AbortController();
+-  let service: LocalFeedbackServiceMount | undefined;
+-  let serviceDisconnected = false;
+-  function disconnectService() {
+-    serviceDisconnected = true;
+-    service?.disconnect();
+-  }
+-  const report = (message: string) => {
+-    if (!disposed) {
+-      status.textContent = message;
+-      panel.hidden = false;
+-    }
+-  };
++  const listeners = new Set<() => void>(), switchGuards = new Set<() => boolean>(), serviceLifetime = new AbortController();
++  let service: LocalFeedbackServiceMount | undefined, serviceDisconnected = false;
++  let state: LocalPresentationState;
++  function update(patch: Partial<LocalPresentationState>) {
++    if (disposed) return;
++    if (Object.entries(patch).every(([key, value]) => state[key as keyof LocalPresentationState] === value)) return;
++    state = { ...state, ...patch };
++    for (const listener of listeners) listener();
++  }
++  function disconnectService() { serviceDisconnected = true; service?.disconnect(); }
++  const report = (message: string) => update({ message });
+   function cancelPick() {
+     pickEpoch++;
+-    picker?.dispose();
+-    picker = undefined;
+-    highlight?.dispose();
+-    highlight = undefined;
+-    picking = false;
+-    pickButton.textContent = "选择";
+-    pickButton.setAttribute("aria-label", "选择 HTML 元素");
+-    pickButton.setAttribute("aria-pressed", "false");
++    picker?.dispose(); picker = undefined;
++    highlight?.dispose(); highlight = undefined;
++    const callbacks = pickCallbacks; pickCallbacks = undefined;
++    update({ picking: false });
++    callbacks?.onFinish();
+   }
+   let scope: ReturnType<typeof createLocalHtmlScope>;
+   try {
+     scope = createLocalHtmlScope(document, () => {
+-      cancelPick();
+-      basis.textContent = "HTML · 原对象已失效，冻结引用保留";
+-      disconnectService();
++      cancelPick(); disconnectService();
+       for (const entry of enhancements.values()) stopEnhancement(entry);
+-      report("页面地址已变化；原文字和冻结材料保留。");
++      update({ provider: scope.current(), stale: !!state.target, message: "页面地址已变化；原文字和冻结材料保留。" });
+     });
+-  } catch (error) {
+-    session.dispose();
+-    styles.release();
+-    throw error;
+-  }
++  } catch (error) { session.dispose(); throw error; }
++  state = { mode: readPreferences(document).mode, expanded: false, feedbackOpen: false, htmlOpen: false, htmlCompact: false,
++    details: false, foreground: "feedback", picking: false, borrowed: false, message: "", serviceAttention: "", stale: false,
++    provider: scope.current(), enhancements: [] };
++  const ports: LocalPresentationPorts = {
++    getSnapshot: () => state,
++    subscribe(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
++    open, pick: () => { void startPick("comment"); }, hide, closeComment: closeFeedback,
++    mode(value) {
++      cancelPick(); update({ mode: value, expanded: true, details: false, foreground: "feedback" });
++      savePreferences(document, { ...readPreferences(document), mode: value });
++      if (!presentations) composer?.setPresentation?.(value === "lightweight" ? "inline" : "standard");
++    },
++    html(open) {
++      if (open && state.mode === "lightweight" && state.stale && state.target) { report("原对象已失效；可查看已留存引用或重新选择。"); return; }
++      cancelPick(); update({ htmlOpen: open, expanded: true, details: state.mode === "lightweight" && open, foreground: open ? "html" : "feedback" });
++    },
++    compact(value) { update({ htmlCompact: value }); },
++    activate(value) { if (state.foreground === "html" && value !== "html") cancelPick(); update({ foreground: value }); },
++    enhance(id) { const entry = enhancements.get(id); if (entry) activateEnhancement(entry); },
++    selection: {
++      get selectedId() { return state.target && !state.stale ? state.target.id : undefined; },
++      get picking() { return state.picking; },
++      startPick(callbacks) { void startPick("inspect", callbacks); }, cancelPick,
++      select(id) { selectHtml(id); },
++      locate(id) {
++        const target = scope.current().resolveElement(id);
++        if (!target) return;
++        highlight ??= createHtmlHighlight(document);
++        target.scrollIntoView({ block: "nearest", inline: "nearest" }); highlight.show(target);
++      },
++    },
++    addLocalCapture: capture => session.addLocal(capture),
++  };
++  const presentation = createLocalPagePresentation(document, shadow, ports, editorContainer, serviceContainer);
++  shadow.append(extra);
++  (options.parent ?? document.body).append(element);
+   function hide() {
+     if (editorPresentation?.close()) return;
+-    cancelPick();
+-    panel.hidden = true;
+-    void composer?.flush();
+-    openButton.focus({ preventScroll: true });
+-  }
+-  function showEditor() {
++    cancelPick(); update({ feedbackOpen: false, htmlOpen: false, expanded: false, details: false });
++    void composer?.flush(); presentation.focus();
++  }
++  function closeFeedback() {
++    if (editorPresentation?.close()) return;
++    if (state.mode === "lightweight") { update({ feedbackOpen: false }); void startPick("comment"); }
++    else { update({ feedbackOpen: false }); void composer?.flush(); }
++  }
++  async function showEditor() {
++    await presentation.ready;
+     if (disposed) return;
+     if (!composer) {
+-      composer = mountIdeasWorkspace({
+-        document,
+-        container: editorContainer,
+-        presentation: "inline",
+-        persistence: options.persistence ?? createContextPersistence(document),
+-        ideas: options.ideas ?? createPageIdeaPersistence(document),
+-        canSwitch: () => [...switchGuards].every((allowed) => allowed()),
+-        onBrowse: () => {
+-          if (!editorPresentation?.browse()) void startPick();
+-        },
+-        onClose: hide,
+-      });
++      composer = mountIdeasWorkspace({ document, container: editorContainer,
++        presentation: state.mode === "lightweight" ? "inline" : "standard",
++        persistence: options.persistence ?? createContextPersistence(document), ideas: options.ideas ?? createPageIdeaPersistence(document),
++        canSwitch: () => [...switchGuards].every(allowed => allowed()),
++        onBrowse: () => { if (!editorPresentation?.browse()) void startPick("comment"); }, onClose: closeFeedback });
+       editorPresentation = createPageEditorPresentation(editorContainer, composer);
+-      editorPresentation.setActive(presentations > 0);
+-      session.mount.attach(composer);
++      editorPresentation.setActive(presentations > 0); session.mount.attach(composer);
+     }
+-    if (!editorPresentation?.show()) panel.hidden = false;
++    if (!editorPresentation?.show()) update({ feedbackOpen: true, expanded: true, details: false, foreground: "feedback" });
+     composer.show();
+   }
+-  session.mount.setOpen(showEditor);
++  session.mount.setOpen(() => { void showEditor().catch(error => report(String(error))); });
+   async function showSession(): Promise<FeedbackSessionReply> {
+     const reply = await session.show();
+     if (reply.state === "accepted") {
+-      try {
+-        await session.acknowledge(reply.requestId);
+-      } catch (error) {
+-        report(error instanceof Error ? error.message : "本地评论会话未能确认结果。");
+-      }
++      try { await session.acknowledge(reply.requestId); }
++      catch (error) { report(error instanceof Error ? error.message : "本地评论会话未能确认结果。"); }
+     }
+     return reply;
+   }
+   async function editor() {
+     const reply = await showSession();
+-    if (disposed || reply.state !== "accepted") {
+-      if (reply.state !== "accepted") report(reply.message);
+-      return null;
+-    }
+-    return composer && (await composer.ready) && !disposed ? composer : null;
+-  }
+-  function open() {
+-    if (!disposed) {
+-      for (const entry of enhancements.values()) stopEnhancement(entry);
+-      cancelPick();
+-      void editor().catch((error) => report(String(error)));
+-    }
+-  }
+-  async function startPick() {
++    if (disposed || reply.state !== "accepted") { if (reply.state !== "accepted") report(reply.message); return null; }
++    return composer && await composer.ready && !disposed ? composer : null;
++  }
++  function open(library = false) {
+     if (disposed) return;
+     for (const entry of enhancements.values()) stopEnhancement(entry);
+-    if (picking) {
+-      cancelPick();
+-      panel.hidden = false;
+-      return;
+-    }
+     cancelPick();
+-    const epoch = pickEpoch;
++    void editor().then(value => { if (library) return value?.showLibrary?.(); }).catch(error => report(String(error)));
++  }
++  function selectHtml(id: string) {
++    const provider = scope.current(), selected = provider.resolveElement(id);
++    if (!provider.isCurrent() || !selected) return false;
++    update({ provider, target: { basis: "html", id, label: selected.getAttribute("aria-label") || selected.textContent?.trim().slice(0, 60) || selected.localName }, stale: false });
++    return true;
++  }
++  async function startPick(purpose: "comment" | "inspect", callbacks?: InspectionPickCallbacks) {
++    if (disposed) return;
++    for (const entry of enhancements.values()) stopEnhancement(entry);
++    if (state.picking) { cancelPick(); return; }
++    cancelPick(); pickCallbacks = callbacks; const epoch = pickEpoch;
+     try {
+       const reply = await showSession();
+       if (disposed || epoch !== pickEpoch) return;
+-      if (reply.state !== "accepted") {
+-        report(reply.message);
+-        return;
+-      }
++      if (reply.state !== "accepted") { report(reply.message); cancelPick(); return; }
+       const provider = scope.current();
+-      if (!provider.isCurrent()) {
+-        report("当前页面不支持 HTML 选取。");
+-        return;
+-      }
+-      picking = true;
+-      panel.hidden = true;
+-      pickButton.textContent = "取消";
+-      pickButton.setAttribute("aria-label", "取消选择");
+-      pickButton.setAttribute("aria-pressed", "true");
++      if (!provider.isCurrent()) { report("当前页面不支持 HTML 选取。"); cancelPick(); return; }
++      update({ picking: true, expanded: true, details: false, provider, message: "", ...(purpose === "inspect" ? { htmlOpen: true, foreground: "html" } : {}) });
+       highlight = createHtmlHighlight(document);
+       picker = pickHtmlElement(document, {
+-        onHover: (element) => highlight?.show(element),
+-        onCancel: () => {
+-          cancelPick();
+-          open();
+-        },
+-        onSelect: (selected) => {
+-          cancelPick();
+-          const captureEpoch = pickEpoch;
++        onHover: selected => highlight?.show(selected),
++        onCancel: () => { cancelPick(); presentation.focus(); },
++        onSelect: selected => {
++          // Keep this callback's identity before cancelPick retires input and advances the fence.
++          const selectedCallbacks = pickCallbacks; pickCallbacks = undefined;
++          cancelPick(); const captureEpoch = pickEpoch;
+           try {
+-            label.textContent = selected.localName;
+-            basis.textContent = "HTML · 无组件源码";
++            if (!provider.isCurrent() || scope.current() !== provider) return;
+             const id = provider.registerElement(selected);
+-            void provider
+-              .capture(id)
+-              .then(async (capture) => {
+-                if (
+-                  disposed ||
+-                  captureEpoch !== pickEpoch ||
+-                  scope.current() !== provider ||
+-                  !provider.isCurrent()
+-                )
+-                  return;
+-                if (!(await session.addLocal(capture))) report("原编辑器未接纳该引用；请核对。");
+-              })
+-              .catch((error) => {
+-                if (!disposed && captureEpoch === pickEpoch)
+-                  report(error instanceof Error ? error.message : String(error));
+-              });
+-          } catch (error) {
+-            report(error instanceof Error ? error.message : String(error));
+-          }
++            if (!selectHtml(id)) return;
++            const rect = selected.getBoundingClientRect();
++            update({ anchor: { x: rect.x + rect.width / 2, y: rect.bottom }, feedbackOpen: purpose === "comment" || state.feedbackOpen,
++              foreground: purpose === "comment" ? "feedback" : "html", details: purpose === "inspect" && state.mode === "lightweight" });
++            selectedCallbacks?.onSelect(id);
++            if (purpose !== "comment") return;
++            void provider.capture(id).then(async capture => {
++              if (disposed || captureEpoch !== pickEpoch || scope.current() !== provider || !provider.isCurrent()) return;
++              if (!(await session.addLocal(capture))) report("原编辑器未接纳该引用；请核对。");
++            }).catch(error => { if (!disposed && captureEpoch === pickEpoch) report(error instanceof Error ? error.message : String(error)); });
++          } catch (error) { report(error instanceof Error ? error.message : String(error)); }
++          finally { selectedCallbacks?.onFinish(); }
+         },
+       });
+-    } catch (error) {
+-      report(String(error));
+-    }
+-  }
+-  const openButton = createButton(document, {
+-    label: "Inspection",
+-    variant: "quiet",
+-    onClick: open,
+-  });
+-  openButton.setAttribute("aria-label", "展开 Inspection");
+-  const pickButton = createButton(document, {
+-    label: "选择",
+-    variant: "quiet",
+-    onClick: () => {
+-      void startPick();
+-    },
+-  });
+-  pickButton.setAttribute("aria-label", "选择 HTML 元素");
+-  pickButton.setAttribute("aria-pressed", "false");
+-  pickButton.setAttribute("aria-keyshortcuts", "Alt+Shift+C");
+-  const ideasButton = createButton(document, {
+-    label: "想法",
+-    variant: "quiet",
+-    onClick: () => {
+-      void editor()
+-        .then((value) => value?.showLibrary?.())
+-        .catch((error) => report(String(error)));
+-    },
+-  });
+-  ideasButton.setAttribute("aria-label", "评论与已有想法");
+-  const closeButton = createButton(document, { label: "收起", variant: "quiet", onClick: hide });
+-  toolbar.append(openButton, pickButton, ideasButton, closeButton);
+-  surface.append(panel, extra, toolbar);
+-  shadow.append(style, surface);
++    } catch (error) { if (!disposed && epoch === pickEpoch) { report(String(error)); cancelPick(); } }
++  }
+   const shortcut = (event: KeyboardEvent) => {
+     if (event.isComposing || event.repeat || event.keyCode === 229) return;
+-    if (
+-      event.altKey &&
+-      event.shiftKey &&
+-      event.code === "KeyC" &&
+-      event.composedPath().includes(element)
+-    ) {
+-      event.preventDefault();
+-      void startPick();
++    if (event.altKey && event.shiftKey && event.code === "KeyC" && event.composedPath().includes(element)) {
++      event.preventDefault(); void startPick(state.foreground === "html" ? "inspect" : "comment");
+     }
+   };
+   element.addEventListener("keydown", shortcut);
+-  const suspend = () => {
++  const suspend = () => { cancelPick(); disconnectService(); for (const entry of enhancements.values()) stopEnhancement(entry); };
++  view.addEventListener("pagehide", suspend);
++  const serviceLoaded = options.service === false ? Promise.resolve() : Promise.resolve().then(async () => {
++    const { mountLocalFeedbackService } = await import("../service-feedback/local/index.js");
++    if (disposed || serviceLifetime.signal.aborted) return;
++    service = mountLocalFeedbackService({ document, container: serviceContainer, signal: serviceLifetime.signal, editor,
++      attention(message) { update({ serviceAttention: message }); },
++      guardSwitch(allowed) { switchGuards.add(allowed); return () => { switchGuards.delete(allowed); }; } }, options.service || {}, serviceDisconnected);
++  }).catch(error => report(error instanceof Error ? error.message : String(error)));
++  function syncEnhancements() {
++    update({ enhancements: [...enhancements.values()].map(entry => ({ id: entry.value.id, label: entry.value.label, busy: entry.busy, active: !!entry.activation })) });
++  }
++  function stopEnhancement(entry: EnhancementEntry) {
++    entry.activation?.abort(); delete entry.activation;
++    try { entry.cleanup?.(); } catch (error) { report(error instanceof Error ? error.message : String(error)); }
++    delete entry.cleanup; entry.busy = false; syncEnhancements();
++  }
++  function activateEnhancement(owned: EnhancementEntry) {
++    if (disposed) return;
++    if (owned.activation) { stopEnhancement(owned); return; }
+     cancelPick();
+-    disconnectService();
+-    for (const entry of enhancements.values()) stopEnhancement(entry);
+-  };
+-  view.addEventListener("pagehide", suspend);
+-  (options.parent ?? document.body).append(element);
+-  // Local readiness resolves independently. Locator code and all HTTP work begin on this separate branch.
+-  const serviceLoaded =
+-    options.service === false
+-      ? Promise.resolve()
+-      : Promise.resolve()
+-          .then(async () => {
+-            const { mountLocalFeedbackService } = await import(
+-              "../service-feedback/local/index.js"
+-            );
+-            if (disposed || serviceLifetime.signal.aborted) return;
+-            service = mountLocalFeedbackService(
+-              {
+-                document,
+-                container: serviceContainer,
+-                signal: serviceLifetime.signal,
+-                editor,
+-                guardSwitch(allowed) {
+-                  switchGuards.add(allowed);
+-                  return () => {
+-                    switchGuards.delete(allowed);
+-                  };
+-                },
+-              },
+-              options.service || {},
+-              serviceDisconnected,
+-            );
+-          })
+-          .catch((error) => report(error instanceof Error ? error.message : String(error)));
+-  function stopEnhancement(entry: EnhancementEntry) {
+-    entry.activation?.abort();
+-    delete entry.activation;
+-    try {
+-      entry.cleanup?.();
+-    } catch (error) {
+-      report(error instanceof Error ? error.message : String(error));
+-    }
+-    delete entry.cleanup;
+-    entry.button.setAttribute("aria-pressed", "false");
+-    entry.button.disabled = false;
++    const activation = new AbortController(); owned.activation = activation; owned.busy = true; syncEnhancements();
++    const host: InspectionPageEnhancementHost = {
++      document, container: extra, signal: activation.signal, editor,
++      editorPresentation: () => !disposed && !activation.signal.aborted ? editorPresentation?.port ?? null : null,
++      addLocalCapture: capture => session.addLocal(capture), report,
++      takePresentation() {
++        presentations++; update({ borrowed: true }); editorPresentation?.setActive(true);
++        let released = false;
++        return () => {
++          if (released) return; released = true; presentations--;
++          if (!presentations) { editorPresentation?.setActive(false); composer?.setPresentation?.(state.mode === "lightweight" ? "inline" : "standard"); }
++          if (!disposed && !presentations) update({ borrowed: false, feedbackOpen: true, expanded: true });
++        };
++      },
++      close() { if (owned.activation === activation) { stopEnhancement(owned); open(); } }, showLocal: open,
++    };
++    void Promise.resolve().then(() => owned.value.open(host)).then(cleanup => {
++      if (typeof cleanup === "function") { if (activation.signal.aborted || disposed) cleanup(); else owned.cleanup = cleanup; }
++    }, error => { report(String(error)); if (owned.activation === activation) stopEnhancement(owned); }).finally(() => {
++      if (owned.activation === activation) { owned.busy = false; syncEnhancements(); }
++    });
+   }
+   function addEnhancement(value: InspectionPageEnhancement) {
+     if (disposed) throw Error("Inspection Page 已结束。");
+-    if (!value.id.trim() || !value.label.trim())
+-      throw TypeError("Enhancement requires an id and label.");
++    if (!value.id.trim() || !value.label.trim()) throw TypeError("Enhancement requires an id and label.");
+     let entry = enhancements.get(value.id);
+-    if (entry && entry.value !== value)
+-      throw Error(`Inspection enhancement already registered: ${value.id}`);
+-    if (!entry) {
+-      const button = createButton(document, { label: value.label, variant: "quiet" });
+-      entry = { value, button, leases: 0 };
+-      enhancements.set(value.id, entry);
+-      actions.append(button);
+-      const owned = entry;
+-      button.onclick = () => {
+-        if (disposed) return;
+-        if (owned.activation) {
+-          stopEnhancement(owned);
+-          return;
+-        }
+-        cancelPick();
+-        const activation = new AbortController();
+-        owned.activation = activation;
+-        button.disabled = true;
+-        button.setAttribute("aria-pressed", "true");
+-        const host: InspectionPageEnhancementHost = {
+-          document,
+-          container: extra,
+-          signal: activation.signal,
+-          editor,
+-          editorPresentation: () =>
+-            !disposed && !activation.signal.aborted ? (editorPresentation?.port ?? null) : null,
+-          addLocalCapture: (capture) => session.addLocal(capture),
+-          report,
+-          takePresentation() {
+-            presentations++;
+-            panel.hidden = true;
+-            toolbar.hidden = true;
+-            editorPresentation?.setActive(true);
+-            let released = false;
+-            return () => {
+-              if (released) return;
+-              released = true;
+-              presentations--;
+-              if (!presentations) editorPresentation?.setActive(false);
+-              if (!disposed && !presentations) {
+-                panel.hidden = false;
+-                toolbar.hidden = false;
+-              }
+-            };
+-          },
+-          close() {
+-            if (owned.activation === activation) {
+-              stopEnhancement(owned);
+-              open();
+-            }
+-          },
+-          showLocal: open,
+-        };
+-        void Promise.resolve()
+-          .then(() => value.open(host))
+-          .then(
+-            (cleanup) => {
+-              if (typeof cleanup === "function") {
+-                if (activation.signal.aborted || disposed) cleanup();
+-                else owned.cleanup = cleanup;
+-              }
+-            },
+-            (error) => {
+-              report(String(error));
+-              if (owned.activation === activation) stopEnhancement(owned);
+-            },
+-          )
+-          .finally(() => {
+-            button.disabled = false;
+-          });
+-      };
+-    }
+-    const owned = entry;
+-    owned.leases++;
+-    let released = false;
+-    return () => {
+-      if (released) return;
+-      released = true;
+-      if (--owned.leases === 0) {
+-        stopEnhancement(owned);
+-        owned.button.remove();
+-        enhancements.delete(value.id);
+-      }
+-    };
++    if (entry && entry.value !== value) throw Error(`Inspection enhancement already registered: ${value.id}`);
++    if (!entry) { entry = { value, leases: 0, busy: false }; enhancements.set(value.id, entry); syncEnhancements(); }
++    const owned = entry; owned.leases++; let released = false;
++    return () => { if (released) return; released = true; if (--owned.leases === 0) { stopEnhancement(owned); enhancements.delete(value.id); syncEnhancements(); } };
+   }
+   return {
+-    element,
+-    ready: Promise.resolve(),
+-    open,
+-    pick: () => {
+-      void startPick();
+-    },
+-    addLocalCapture: (capture: ContextCapture) => session.addLocal(capture),
+-    addEnhancement,
+-    async refreshService() {
+-      serviceDisconnected = false;
+-      await serviceLoaded;
+-      if (!disposed) await service?.refresh();
+-    },
+-    disconnectService,
++    element, ready: presentation.ready, open, pick: () => { void startPick("comment"); },
++    addLocalCapture: (capture: ContextCapture) => session.addLocal(capture), addEnhancement,
++    async refreshService() { serviceDisconnected = false; await serviceLoaded; if (!disposed) await service?.refresh(); }, disconnectService,
+     dispose() {
+-      if (disposed) return;
+-      cancelPick();
+-      disposed = true;
+-      serviceLifetime.abort();
+-      service?.dispose();
+-      switchGuards.clear();
+-      for (const entry of enhancements.values()) stopEnhancement(entry);
+-      enhancements.clear();
+-      scope.dispose();
+-      view.removeEventListener("pagehide", suspend);
+-      element.removeEventListener("keydown", shortcut);
+-      editorPresentation?.dispose();
+-      session.dispose();
+-      composer?.dispose();
+-      styles.release();
+-      element.remove();
++      if (disposed) return; cancelPick(); disposed = true;
++      serviceLifetime.abort(); service?.dispose(); switchGuards.clear();
++      for (const entry of enhancements.values()) stopEnhancement(entry); enhancements.clear();
++      scope.dispose(); view.removeEventListener("pagehide", suspend); element.removeEventListener("keydown", shortcut);
++      editorPresentation?.dispose(); session.dispose(); composer?.dispose(); presentation.dispose(); listeners.clear(); element.remove();
+     },
+   };
+ }
+--- /dev/null
++++ b/src/local/presentation.tsx
+@@ -0,0 +1,141 @@
++/** Adapt the local owner's real ports to the same DancingAI presentation as v2. */
++import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentType, type RefObject } from "react";
++import { createRoot } from "react-dom/client";
++import { Button, Disclosure, Surface } from "@dancingai/ui";
++import { installStyles } from "@dancingai/ui/styles";
++import { INSPECTION_EXPERIENCE_STYLES } from "@dancingai/inspection-page-ui/experience";
++import { LightweightLauncher, StandardLauncher, InlineSubject, type InlineTarget } from "../v2/lightweight/controls.js";
++import { TwoPanelLayout, ToolPanel, twoPanelStyles } from "../v2/layouts/two-panel-layout.js";
++import { lightweightStyles } from "../v2/lightweight/styles.js";
++import { styles } from "../v2/styles.js";
++import type { CommentAnchor } from "../v2/lightweight/placement.js";
++import type { PageMode } from "../v2/preferences.js";
++import type { HtmlInspectionPanel, HtmlInspectionSelectionPort } from "../context-workspace/html/panel.js";
++import type { HtmlInspectionProvider } from "@icomment/sources/browser/context";
++import type { ContextCapture } from "@dancingai/feedback-ui/context-composer";
++import { localPageStyles } from "./styles.js";
++
++export interface LocalPresentationState {
++  readonly mode: PageMode;
++  readonly expanded: boolean;
++  readonly feedbackOpen: boolean;
++  readonly htmlOpen: boolean;
++  readonly htmlCompact: boolean;
++  readonly details: boolean;
++  readonly foreground: "feedback" | "html";
++  readonly picking: boolean;
++  readonly borrowed: boolean;
++  readonly message: string;
++  readonly serviceAttention: string;
++  readonly target?: InlineTarget;
++  readonly anchor?: CommentAnchor;
++  readonly stale: boolean;
++  readonly provider: HtmlInspectionProvider;
++  readonly enhancements: readonly { id: string; label: string; busy: boolean; active: boolean }[];
++}
++export interface LocalPresentationPorts {
++  getSnapshot(): LocalPresentationState;
++  subscribe(listener: () => void): () => void;
++  open(library?: boolean): void;
++  pick(): void;
++  hide(): void;
++  closeComment(): void;
++  mode(value: PageMode): void;
++  html(open: boolean): void;
++  compact(value: boolean): void;
++  activate(value: "feedback" | "html"): void;
++  enhance(id: string): void;
++  readonly selection: HtmlInspectionSelectionPort;
++  addLocalCapture(capture: ContextCapture): Promise<boolean>;
++}
++
++/** Borrow existing DOM only. React never mounts, saves or disposes the editor. */
++function OwnedSlot({ element }: { element: HTMLElement }) {
++  const slot = useRef<HTMLDivElement>(null);
++  useLayoutEffect(() => {
++    slot.current!.append(element);
++    return () => { if (element.parentNode === slot.current) element.remove(); };
++  }, [element]);
++  return <div ref={slot} />;
++}
++
++/** The existing HTML explorer is a real delayed entry, not a second local tree. */
++function HtmlDetails({ state, ports, document }: { state: LocalPresentationState; ports: LocalPresentationPorts; document: Document }) {
++  const [Panel, setPanel] = useState<ComponentType<Parameters<typeof HtmlInspectionPanel>[0]>>();
++  const [error, setError] = useState("");
++  useEffect(() => {
++    let current = true;
++    void import("../context-workspace/html/panel.js").then(
++      module => { if (current) setPanel(() => module.HtmlInspectionPanel); },
++      reason => { if (current) setError(reason instanceof Error ? reason.message : "HTML 资料暂不可用。"); },
++    );
++    return () => { current = false; };
++  }, []);
++  if (!Panel) return <p role="status">{error || "正在读取 HTML 资料…"}</p>;
++  return <Panel provider={state.provider} document={document} open={state.htmlOpen} compact={state.htmlCompact} active={state.foreground === "html"}
++    selectionPort={ports.selection} onPicking={() => {}} onAddLocal={ports.addLocalCapture} onAddRetained={() => {}} />;
++}
++
++function LocalPagePresentation({ document, ports, editor, service, ready, launcher }: {
++  document: Document; ports: LocalPresentationPorts; editor: HTMLElement; service: HTMLElement; ready(): void; launcher: RefObject<HTMLButtonElement | null>;
++}) {
++  const state = useSyncExternalStore(ports.subscribe, ports.getSnapshot, ports.getSnapshot);
++  const lightweight = state.mode === "lightweight";
++  const tools = useRef<HTMLDivElement>(null), previous = useRef({ expanded: state.expanded, picking: state.picking });
++  useLayoutEffect(() => {
++    const before = previous.current; previous.current = { expanded: state.expanded, picking: state.picking };
++    if (before.expanded && !state.expanded) launcher.current?.focus({ preventScroll: true });
++    else if (before.picking && !state.picking) {
++      const button = tools.current?.querySelector<HTMLButtonElement>(lightweight ? ".dv-light-pick" : '[data-surface="html"] .dv-inspection-toolbar button');
++      if (button && !button.disabled) button.focus({ preventScroll: true });
++    }
++  }, [state.expanded, state.picking, lightweight, launcher]);
++  useLayoutEffect(ready, [ready]);
++  return <Surface density="compact" palette="sage">
++    <div hidden={state.borrowed}>
++      <TwoPanelLayout rootRef={tools} subject={false} mode={state.expanded ? state.mode : "lightweight"} lightExpanded={state.expanded} lightDetails={state.details}
++        foreground={state.foreground} picking={state.picking}
++        onKeyDown={event => {
++          if (lightweight && event.key === "Escape" && !event.defaultPrevented && !event.nativeEvent.isComposing && event.keyCode !== 229 && !state.picking) {
++            event.preventDefault(); event.stopPropagation();
++            if (state.details) ports.html(false); else if (state.feedbackOpen) ports.closeComment(); else ports.hide();
++          }
++        }}
++        launcher={!state.expanded || lightweight ? <LightweightLauncher expanded={state.expanded} picking={state.picking} runtime={false}
++          notice={!!state.message || !!state.serviceAttention} launcherRef={launcher} onExpand={lightweight ? ports.pick : () => ports.open()} onPick={ports.pick}
++          onIdeas={() => ports.open(true)} onStandard={() => ports.mode("standard")} onCollapse={ports.hide} />
++          : <StandardLauncher feedbackOpen={state.feedbackOpen} htmlOpen={state.htmlOpen}
++            onLightweight={() => ports.mode("lightweight")} onIdeas={() => ports.open()}
++            onHtml={() => ports.html(true)} onClose={ports.hide} />}
++        feedback={<ToolPanel surface="feedback" contentHeading name="想法" document={document} subject={false}
++          open={state.feedbackOpen} onClose={ports.hide} onActivate={() => ports.activate("feedback")}
++          commentPlacement={{ mode: state.mode, active: !state.borrowed && state.feedbackOpen && !state.picking && (!lightweight || state.expanded && !state.details), ...(state.anchor ? { anchor: state.anchor } : {}) }}>
++          {lightweight && <InlineSubject {...(state.target ? { target: state.target } : {})} stale={state.stale} details={state.details} onDetails={() => ports.html(true)} />}
++          <section aria-label="想法记录"><OwnedSlot element={editor} /></section>
++          {(state.message || state.enhancements.length > 0 || service.dataset.available === "true") && <Disclosure summary={state.serviceAttention ? `功能与服务 · ${state.serviceAttention}` : state.message ? "功能与服务 · 有提示" : "功能与服务"} className="dv-feedback-more">
++            {state.message && <p role="status">{state.message}</p>}
++            {state.enhancements.map(action => <Button key={action.id} variant="quiet" aria-pressed={action.active} disabled={action.busy} onClick={() => ports.enhance(action.id)}>{action.label}</Button>)}
++            <OwnedSlot element={service} />
++          </Disclosure>}
++        </ToolPanel>}
++        inspection={<ToolPanel surface="html" name="HTML Inspection" document={document} subject={false}
++          open={state.htmlOpen} compact={state.htmlCompact} onCompactChange={ports.compact} picking={state.picking} onClose={() => ports.html(false)} onActivate={() => ports.activate("html")}>
++          {state.htmlOpen && <HtmlDetails state={state} ports={ports} document={document} />}
++        </ToolPanel>}
++      />
++    </div>
++  </Surface>;
++}
++
++export function createLocalPagePresentation(document: Document, shadow: ShadowRoot, ports: LocalPresentationPorts, editor: HTMLElement, service: HTMLElement) {
++  const style = document.createElement("style"), container = document.createElement("div");
++  style.textContent = `${INSPECTION_EXPERIENCE_STYLES}\n${styles}\n${twoPanelStyles}\n${lightweightStyles}\n${localPageStyles}`;
++  shadow.append(style, container);
++  const lease = installStyles(shadow);
++  const launcher: RefObject<HTMLButtonElement | null> = { current: null };
++  let resolve!: () => void, reject!: (reason: unknown) => void;
++  const ready = new Promise<void>((done, failed) => { resolve = done; reject = failed; });
++  const root = createRoot(container, { onUncaughtError: reject });
++  root.render(<LocalPagePresentation document={document} ports={ports} editor={editor} service={service} ready={resolve} launcher={launcher} />);
++  return { ready, focus() { launcher.current?.focus({ preventScroll: true }); }, dispose() { resolve(); root.unmount(); lease.release(); style.remove(); container.remove(); } };
++}
+--- a/src/local/styles.ts
++++ b/src/local/styles.ts
+@@ -1,16 +1,13 @@
+-/** @aiPurpose Keep local picking, the original composer and optional actions in one compact workspace. */
++/** Only local host/service embedding; layout, controls and comment placement are v2-owned. */
+ export const localPageStyles = `
+-:host{all:initial;--inspection-inset:16px;--inspection-width:454px;--inspection-gap:6px;--inspection-pad:10px;--inspection-radius:12px;--inspection-layer:2147483200;--inspection-font:12px;position:fixed;right:var(--inspection-inset);bottom:var(--inspection-inset);z-index:var(--inspection-layer);width:var(--inspection-width);max-width:calc(100vw - 2 * var(--inspection-inset));pointer-events:none}
+-*{box-sizing:border-box}[hidden]{display:none!important}
+-.inspection-local{display:flex;flex-direction:column;gap:var(--inspection-gap);font-size:var(--inspection-font);color:var(--hui-text);pointer-events:none}
+-.inspection-local-toolbar,.inspection-local-panel{pointer-events:auto;background:var(--hui-surface);border:1px solid var(--hui-border);border-radius:var(--inspection-radius);box-shadow:var(--hui-shadow)}
+-.inspection-local-toolbar{display:flex;align-items:center;gap:var(--inspection-gap);padding:var(--inspection-gap);align-self:flex-end;max-width:100%;flex-wrap:wrap}
+-.inspection-local-panel{display:flex;flex-direction:column;min-height:0;max-height:calc(100dvh - 6 * var(--inspection-inset));overflow:auto;overscroll-behavior:contain}
+-.inspection-local-target,.inspection-local-status,.inspection-local-enhancements{padding:var(--inspection-gap) var(--inspection-pad);overflow-wrap:anywhere}
+-.inspection-local-target{display:flex;align-items:center;justify-content:space-between;gap:var(--inspection-gap);border-bottom:1px solid var(--hui-border)}
+-.inspection-local-target small{color:var(--hui-muted)}.inspection-local-status:empty,.inspection-local-enhancements:empty{display:none}
+-.inspection-local-enhancements{display:flex;gap:var(--inspection-gap);flex-wrap:wrap}.inspection-local-extra{pointer-events:none}.inspection-local-extra:empty{display:none}
+-.inspection-local-editor{min-height:0}.inspection-local-status{color:var(--hui-muted)}
+-.inspection-local-service{border-top:1px solid var(--hui-border);padding:var(--inspection-pad);overflow-wrap:anywhere}.inspection-local-service p{margin:var(--inspection-gap) 0}.inspection-service-actions{display:flex;align-items:center;gap:var(--inspection-gap);flex-wrap:wrap}.inspection-service-actions>small,.inspection-service-actions>label{width:100%}.inspection-service-actions label{display:grid;gap:var(--inspection-gap)}.inspection-service-actions select{width:100%;min-width:0}.inspection-local-service textarea{width:100%}.inspection-local-service [aria-label="服务保存结果"]{display:flex;flex-wrap:wrap;gap:var(--inspection-gap)}.inspection-local-service [aria-label="服务保存结果"]>p,.inspection-local-service details{width:100%}
+-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
++:host{--dv-local-tools-layer:2147483001;all:initial;position:fixed;inset:0;z-index:var(--dv-local-tools-layer);pointer-events:none}
++.inspection-local-extra{pointer-events:none}.inspection-local-extra:empty{display:none}
++.inspection-local-editor{min-height:0}
++.inspection-local-service{overflow-wrap:anywhere}.inspection-local-service p{margin:var(--dv-light-gap) 0}
++.inspection-service-actions{display:flex;align-items:center;gap:var(--dv-compact-gap);flex-wrap:wrap}
++.inspection-service-actions>small,.inspection-service-actions>label{width:100%}
++.inspection-service-actions label{display:grid;gap:var(--dv-compact-gap)}
++.inspection-service-actions select,.inspection-local-service textarea{width:100%;min-width:0}
++.inspection-local-service [aria-label="服务保存结果"]{display:flex;flex-wrap:wrap;gap:var(--dv-compact-gap)}
++.inspection-local-service [aria-label="服务保存结果"]>p,.inspection-local-service details{width:100%}
+ `;
+--- a/src/local/scope.ts
++++ b/src/local/scope.ts
+@@ -23,7 +23,11 @@
+   const replace: History['replaceState'] = function(this: History, ...args) {originalReplace.apply(this, args); refresh();};
+   history.pushState = push; history.replaceState = replace;
+   const navigation = () => refresh();
+-  const restore = () => refresh(true);
++  // The first pageshow belongs to the initial Document. Its provider was just
++  // created above; refreshing it there can abort the first service locator
++  // before it publishes a descriptor. BFCache restoration is a real scope
++  // boundary, so rebuild only for persisted pageshow events.
++  const restore = (event: PageTransitionEvent) => {if (event.persisted) refresh(true);};
+   view.addEventListener('popstate', navigation); view.addEventListener('hashchange', navigation); view.addEventListener('pageshow', restore);
+   return {
+     current() {refresh(); return provider;},
+--- a/src/v2/workspace.tsx
++++ b/src/v2/workspace.tsx
+@@ -11,7 +11,7 @@
+ } from "react";
+ import { Button, IconButton, Disclosure, Textarea } from "@dancingai/ui";
+ import { createPanelPreferences } from "@dancingai/ui/dom";
+-import { X, Layers, MessageSquare, Code, Settings, Paintbrush, CircleDot } from "lucide-react";
++import { X } from "lucide-react";
+ import type { CssWorkspaceTarget } from "@dancingai/overlay-agent";
+ import type {
+   ContextComposer,
+@@ -22,7 +22,7 @@
+ import type { PageSession } from "./session.js";
+ import type { PageV2RootOptions } from "./contracts.js";
+ import { readPreferences, savePreferences, type PageMode, type SavedDraft } from "./preferences.js";
+-import { LightweightLauncher, InlineSubject, type InlineTarget } from "./lightweight/controls.js";
++import { LightweightLauncher, StandardLauncher, InlineSubject, type InlineTarget } from "./lightweight/controls.js";
+ import { type CommentAnchor } from "./lightweight/placement.js";
+ import { readElementContext } from "@icomment/sources/browser/context";
+ import { isHtmlTool } from "../context-workspace/html/provider.js";
+@@ -650,64 +650,16 @@
+             onCollapse={collapseLight}
+           />
+         ) : (
+-          <>
+-            <Button
+-              variant="quiet"
+-              aria-label="切换精简模式"
+-              onClick={() => changeMode("lightweight")}
+-            >
+-              <CircleDot size={16} aria-hidden="true" />
+-              精简
+-            </Button>
+-            <IconButton
+-              label="想法"
+-              disabled={!!unknownRequest}
+-              variant="quiet"
+-              aria-pressed={feedbackOpen}
+-              aria-expanded={feedbackOpen}
+-              onClick={() => openFeedback()}
+-            >
+-              <MessageSquare size={16} aria-hidden="true" />
+-            </IconButton>
+-            <IconButton
+-              label="HTML Inspection"
+-              variant="quiet"
+-              aria-pressed={htmlOpen}
+-              aria-expanded={htmlOpen}
+-              onClick={() => openInspection("html")}
+-            >
+-              <Code size={16} aria-hidden="true" />
+-            </IconButton>
+-            {scope?.isCurrent() && (
+-              <IconButton
+-                label="Runtime Inspection"
+-                variant="quiet"
+-                aria-pressed={runtimeOpen}
+-                aria-expanded={runtimeOpen}
+-                onClick={() => openInspection("runtime")}
+-              >
+-                <Layers size={16} aria-hidden="true" />
+-              </IconButton>
+-            )}
+-            <IconButton
+-              label="CSS"
+-              variant="quiet"
+-              aria-pressed={cssOpen}
+-              aria-expanded={cssOpen}
+-              onClick={() => {
+-                setCssOpen(true);
+-                activate("css");
+-              }}
+-            >
+-              <Paintbrush size={16} aria-hidden="true" />
+-            </IconButton>
+-            <IconButton label="Open Sidebar" variant="quiet" onClick={() => void openSidebar()}>
+-              <Settings size={16} aria-hidden="true" />
+-            </IconButton>
+-            <IconButton variant="quiet" onClick={closeTools} label="关闭页面工具">
+-              <X size={16} />
+-            </IconButton>
+-          </>
++          <StandardLauncher
++            feedbackOpen={feedbackOpen} htmlOpen={htmlOpen} runtimeOpen={runtimeOpen} cssOpen={cssOpen}
++            feedbackDisabled={!!unknownRequest}
++            onLightweight={() => changeMode("lightweight")}
++            onIdeas={() => openFeedback()}
++            onHtml={() => openInspection("html")}
++            {...(scope?.isCurrent() ? { onRuntime: () => openInspection("runtime") } : {})}
++            onCss={() => { setCssOpen(true); activate("css"); }}
++            onSidebar={() => void openSidebar()} onClose={closeTools}
++          />
+         )
+       }
+       status={
+--- a/src/v2/lightweight/controls.tsx
++++ b/src/v2/lightweight/controls.tsx
+@@ -1,7 +1,23 @@
+ /** Global presentation controls; all editing and effects stay in the native owners. */
+ import {Button, IconButton} from '@dancingai/ui';
+-import {CircleDot, MousePointer2, MessageSquare, PanelTop, ChevronDown, ChevronRight} from 'lucide-react';
++import {CircleDot, MousePointer2, MessageSquare, PanelTop, ChevronDown, ChevronRight, Code, Layers, Paintbrush, Settings, X} from 'lucide-react';
+ import type {Ref} from 'react';
++/** The standard launcher is shared by local and Runtime hosts; optional actions
++ * describe actual host capabilities rather than supplying synthetic authority. */
++export function StandardLauncher({feedbackOpen, htmlOpen, runtimeOpen, cssOpen, feedbackDisabled, onLightweight, onIdeas, onHtml, onRuntime, onCss, onSidebar, onClose}: {
++  feedbackOpen: boolean; htmlOpen: boolean; runtimeOpen?: boolean; cssOpen?: boolean; feedbackDisabled?: boolean;
++  onLightweight(): void; onIdeas(): void; onHtml(): void; onRuntime?(): void; onCss?(): void; onSidebar?(): void; onClose(): void;
++}) {
++  return <>
++    <Button variant="quiet" aria-label="切换精简模式" onClick={onLightweight}><CircleDot size={16} aria-hidden="true"/>精简</Button>
++    <IconButton label="想法" disabled={feedbackDisabled} variant="quiet" aria-pressed={feedbackOpen} aria-expanded={feedbackOpen} onClick={onIdeas}><MessageSquare size={16} aria-hidden="true"/></IconButton>
++    <IconButton label="HTML Inspection" variant="quiet" aria-pressed={htmlOpen} aria-expanded={htmlOpen} onClick={onHtml}><Code size={16} aria-hidden="true"/></IconButton>
++    {onRuntime && <IconButton label="Runtime Inspection" variant="quiet" aria-pressed={runtimeOpen} aria-expanded={runtimeOpen} onClick={onRuntime}><Layers size={16} aria-hidden="true"/></IconButton>}
++    {onCss && <IconButton label="CSS" variant="quiet" aria-pressed={cssOpen} aria-expanded={cssOpen} onClick={onCss}><Paintbrush size={16} aria-hidden="true"/></IconButton>}
++    {onSidebar && <IconButton label="Open Sidebar" variant="quiet" onClick={onSidebar}><Settings size={16} aria-hidden="true"/></IconButton>}
++    <IconButton label="关闭页面工具" variant="quiet" onClick={onClose}><X size={16}/></IconButton>
++  </>;
++}
+ export function LightweightLauncher({expanded, picking, runtime, notice, launcherRef, onExpand, onPick, onIdeas, onStandard, onCollapse}: {
+   expanded: boolean; picking: boolean; runtime: boolean; notice: boolean; launcherRef: Ref<HTMLButtonElement>;
+   onExpand(): void; onPick(): void; onIdeas(): void; onStandard(): void; onCollapse(): void;
+--- a/src/context-workspace/html/panel.tsx
++++ b/src/context-workspace/html/panel.tsx
+@@ -12,19 +12,33 @@
+ import {isHtmlTool} from './provider.js';
+ import type {InspectionPickCallbacks, InspectionPickHandle} from '../interaction.js';
+ 
++/** A local Page may retain its original picker/selection authority while borrowing
++ * the same explorer/details. This port never creates a second input controller. */
++export interface HtmlInspectionSelectionPort extends InspectionPickHandle {
++  readonly selectedId: string | undefined;
++  readonly picking: boolean;
++  select(id: string): void;
++  locate(id: string): void;
++}
++
+ /** @aiPurpose Preserve one explorer across compact and picking transitions. @aiUsage External pick callbacks borrow selection without opening the inspector. */
+-export function HtmlInspectionPanel({provider, document, open, compact = false, active = open, onAddLocal, retain, onAddRetained, onPicking, onSelection, onBeforePick, designContext, ref}: {
++export function HtmlInspectionPanel({provider, document, open, compact = false, active = open, onAddLocal, retain, onAddRetained, onPicking, onSelection, onBeforePick, designContext, selectionPort, ref}: {
+   designContext?: PageDesignContextOptions;
+   provider: HtmlInspectionProvider; document: Document; open: boolean; active?: boolean;
+   compact?: boolean; onBeforePick?(): void;
+   onPicking(picking: boolean): void;
+   onSelection?(nodeId: string): void;
+   ref?: Ref<InspectionPickHandle>;
++  selectionPort?: HtmlInspectionSelectionPort;
+ } & InspectionActionPorts) {
+   const container = useRef<HTMLDivElement>(null);
+   const compactContainer = useRef<HTMLDivElement>(null), externalPick = useRef<InspectionPickCallbacks | undefined>(undefined);
+-  const [selectedId, setSelectedId] = useState<string>();
+-  const [picking, setPicking] = useState(false), [error, setError] = useState('');
++  const [ownSelectedId, setOwnSelectedId] = useState<string>();
++  const [ownPicking, setPicking] = useState(false), [error, setError] = useState('');
++  const selectedId = selectionPort ? selectionPort.selectedId : ownSelectedId;
++  const picking = selectionPort ? selectionPort.picking : ownPicking;
++  const delegated = useRef(selectionPort); delegated.current = selectionPort;
++  const setSelectedId = (id: string) => delegated.current ? delegated.current.select(id) : setOwnSelectedId(id);
+   const latest = useRef({onPicking}); latest.current = {onPicking};
+   const actions = useRef<InspectionActionHandle>(null), referenceRequested = useRef<string | undefined>(undefined);
+   const highlight = useRef<ReturnType<typeof createHtmlHighlight> | undefined>(undefined);
+@@ -35,6 +49,7 @@
+   const selectionCallback = useRef(onSelection); selectionCallback.current = onSelection;
+   useEffect(() => {if (selectedId) selectionCallback.current?.(selectedId);}, [selectedId]);
+   function finishPick(id?: string) {
++    if (selectionPort) {selectionPort.cancelPick(); return;}
+     const callbacks = externalPick.current; externalPick.current = undefined;
+     picker.current?.dispose(); setPicking(false);
+     if (id) callbacks?.onSelect(id);
+@@ -42,19 +57,23 @@
+     if (open && !callbacks) selectButton.current?.focus();
+   }
+   function startPick(callbacks?: InspectionPickCallbacks) {
++    if (selectionPort) {selectionPort.startPick(callbacks); return;}
+     if (picking || !provider.isCurrent() || (!callbacks && (!active || !open))) return;
+     onBeforePick?.(); externalPick.current = callbacks; setPicking(true);
+   }
+   useImperativeHandle(ref, () => ({startPick, cancelPick: () => finishPick()}));
+   useEffect(() => {if (selectedId && referenceRequested.current === selectedId && actions.current?.nodeId === selectedId) {referenceRequested.current = undefined; void actions.current.addLocal();}}, [selectedId]);
+   useEffect(() => {
+-    if ((!open || !active) && !externalPick.current) finishPick();
+-  }, [open, active]);
++    // A delegated panel does not own the host's pending input or foreground.
++    // The real owner cancels it when its mode/scope/presentation is withdrawn.
++    if (!selectionPort && (!open || !active) && !externalPick.current) finishPick();
++  }, [open, active, !!selectionPort]);
+   useEffect(() => {
++    if (selectionPort) return;
+     if (!open && !picking) return;
+     const paint = createHtmlHighlight(document); highlight.current = paint;
+     return () => {paint.dispose(); if (highlight.current === paint) highlight.current = undefined;};
+-  }, [open || picking, document]);
++  }, [open || picking, document, !!selectionPort]);
+   useEffect(() => {
+     latest.current.onPicking(picking);
+     return () => latest.current.onPicking(false);
+@@ -73,6 +92,7 @@
+       },
+       onSelect: id => {if (provider.resolveElement(id)) {setSelectedId(id); setError('');}},
+       onLocate: id => {
++        if (delegated.current) {delegated.current.locate(id); return;}
+         const element = provider.resolveElement(id);
+         if (element) {element.scrollIntoView({block: 'nearest', inline: 'nearest'}); highlight.current?.show(element);}
+       },
+@@ -91,9 +111,11 @@
+   useEffect(() => {
+     if (picking || !open) return;
+     explorer.current?.setSelected(selectedId);
++    if (selectionPort) return;
+     highlight.current?.show(selectedId ? provider.resolveElement(selectedId) : undefined);
+   }, [provider, selectedId, picking, open]);
+   useEffect(() => {
++    if (selectionPort) return;
+     if (!picking) return;
+     const input = pickHtmlElement(document, {
+       onHover: element => highlight.current?.show(element),
+@@ -105,7 +127,7 @@
+     });
+     picker.current = input;
+     return () => {input.dispose(); if (picker.current === input) picker.current = undefined;};
+-  }, [document, provider, picking]);
++  }, [document, provider, picking, !!selectionPort]);
+   useEffect(() => () => {externalPick.current?.onFinish(); externalPick.current = undefined;}, []);
+   return <>
+     <div className="dv-inspection-toolbar">
+--- a/src/service-feedback/local/contracts.ts
++++ b/src/service-feedback/local/contracts.ts
+@@ -22,6 +22,8 @@
+   readonly signal: AbortSignal;
+   editor(): Promise<ContextComposer | null>;
+   guardSwitch(allowed: () => boolean): () => void;
++  /** Surface unresolved original effects in the host's normal disclosure; no authority transfer. */
++  attention?(message: string): void;
+ }
+ 
+ export interface LocalFeedbackServiceMount {
+--- a/src/service-feedback/local/index.ts
++++ b/src/service-feedback/local/index.ts
+@@ -31,6 +31,7 @@
+     if (disposed) return;
+     const journal = submission?.state(), attempt = journal?.attempt;
+     const result = attempt?.result;
++    host.attention?.(journal?.blocked ? '原请求需核对' : retainedSpaces.length || attempt && (!result || result.state === 'unknown') ? '原保存结果待核对' : '');
+     let feedbackUrl: string | undefined;
+     if (discovery?.endpoint && result?.state === 'saved' && 'feedbackId' in result) {
+       const query = new URLSearchParams({space: result.spaceId, feedback: result.feedbackId});
+--- a/src/local/contracts.ts
++++ b/src/local/contracts.ts
+@@ -38,10 +38,11 @@
+   open(host: InspectionPageEnhancementHost): void | (() => void) | Promise<void | (() => void)>;
+ }
+ 
+-/** @aiPurpose Configure a genuine local Page mount. @aiUsage First active Document mount owns persistence; repeated mounts borrow it and cannot replace these resources. */
++/** @aiPurpose Configure the local owner with the shared DancingAI presentation. @aiUsage First active Document mount owns persistence; repeated mounts borrow it and cannot replace these resources. */
+ export interface MountLocalInspectionPageOptions {
+   readonly document?: Document;
+   readonly parent?: HTMLElement;
++  /** Open the existing Ideas editor. Otherwise the shared ring starts HTML picking on explicit expand. */
+   readonly initiallyOpen?: boolean;
+   readonly persistence?: ContextComposerPersistence;
+   readonly ideas?: IdeaPersistence;
+@@ -50,7 +51,7 @@
+   readonly service?: false | InspectionFeedbackServiceOptions;
+ }
+ 
+-/** @aiPurpose Lease the one local Page in a Document. @aiUsage ready means the local shell can accept commands, independently of editor restoration or any remote readiness. */
++/** @aiPurpose Lease the one local Page in a Document. @aiUsage ready means the shared presentation has committed and can accept commands, independently of editor restoration or any remote readiness. */
+ export interface LocalInspectionPageMount {
+   readonly element: HTMLElement;
+   readonly ready: Promise<void>;
+@@ -63,7 +64,12 @@
+    * An unresolved request pins its original destination/actor. An idle identity change
+    * requires a fresh admitted space; local ideas are independent of that selection. */
+   refreshService(): Promise<void>;
+-  /** Host logout/withdrawal: cancel actual HTTP work and retain original drafts/unknown attempts. */
++  /** Host logout/withdrawal: cancel actual HTTP work and retain original drafts/unknown attempts.
++   * The host separately invalidates its real session. Cancellation or a not-found
++   * original lookup does not authorize replay or acknowledgement of an unknown attempt.
++   * Delivered pagehide withdraws the same HTTP lifetime before ending a non-persisted
++   * Document owner. Cancellation does not undo a remote commit; a new Document
++   * recovers the original unresolved journal, never the old live HTML identities. */
+   disconnectService(): void;
+   /** Idempotently release this lease; the last lease disposes only Page resources. */
+   dispose(): void;
+--- a/src/react/index.tsx
++++ b/src/react/index.tsx
+@@ -11,7 +11,7 @@
+   readonly onError?: (error: unknown) => void;
+ }
+ 
+-/** @aiPurpose Add local Inspection to an existing React page. @aiUsage Render <Inspection /> in a client tree; it returns no business markup and acquires browser resources only in an effect. */
++/** @aiPurpose Add the shared DancingAI UI with genuine local HTML feedback to an existing React page. @aiUsage Render <Inspection /> in a client tree; it returns no business markup and acquires browser resources only in an effect. */
+ export function Inspection({onReady, onError, document, parent, initiallyOpen, persistence, ideas, enhancements, service}: InspectionProps) {
+   const callbacks = useRef({onReady, onError}); callbacks.current = {onReady, onError};
+   useEffect(() => {
+--- a/test/local-entry.test.tsx
++++ b/test/local-entry.test.tsx
+@@ -150,15 +150,17 @@
+   mounts.push(first);
+   await vi.waitFor(() => expect(ui.body(first.element)?.disabled).toBe(false));
+   const body = ui.body(first.element)!;
+-  const panel = ui.all<HTMLElement>(first.element, ".inspection-local-panel")[0]!;
+-  const editor = panel.querySelector(".inspection-local-editor")!;
++  const panel = ui.all<HTMLElement>(first.element, '[data-surface="feedback"]')[0]!;
++  const localPresentation = ui.all<HTMLElement>(first.element, ".dv-tools")[0]!.parentElement!;
++  const editor = panel.querySelector(".inspection-local-editor")!, home = editor.parentNode;
++  ui.all<HTMLElement>(first.element, "summary").find(value => value.textContent === "功能与服务")!.click();
+   const enhancement = ui.all<HTMLButtonElement>(
+     first.element,
+-    ".inspection-local-enhancements button",
+-  )[0]!;
++    "button",
++  ).find(button => button.textContent === "完整检查")!;
+   enhancement.click();
+-  await vi.waitFor(() => expect(editor.parentNode).not.toBe(panel));
+-  expect(panel.hidden).toBe(true);
++  await vi.waitFor(() => expect(editor.parentNode).not.toBe(home));
++  expect(localPresentation.hidden).toBe(true);
+   const capture: ContextCapture = {
+     snapshot: {
+       kind: "element",
+@@ -175,7 +177,7 @@
+   validateContextCapture(structuredClone(capture));
+   expect(await first.addLocalCapture(capture)).toBe(true);
+   expect(onShow).toHaveBeenCalledOnce();
+-  expect(panel.hidden).toBe(true);
++  expect(localPresentation.hidden).toBe(true);
+   expect(ui.all<HTMLTextAreaElement>(first.element, '[aria-label="想法正文"]')).toEqual([body]);
+   expect(body.value).toContain("[#1]");
+   const content = borrowed.port!.composer.getContent();
+@@ -184,8 +186,8 @@
+   ui.all<HTMLButtonElement>(first.element, '[aria-label="关闭想法"]')[0]!.click();
+   expect(onClose).toHaveBeenCalledOnce();
+   first.open();
+-  await vi.waitFor(() => expect(panel.hidden).toBe(false));
+-  expect(editor.parentNode).toBe(panel);
++  await vi.waitFor(() => expect(localPresentation.hidden).toBe(false));
++  expect(editor.parentNode).toBe(home);
+   expect(ui.body(first.element)).toBe(body);
+   expect(borrowed.port!.composer.getContent()).toEqual(content);
+ });
+@@ -201,6 +203,68 @@
+   await Promise.resolve();
+   expect(fetcher).not.toHaveBeenCalled();
+   expect(socket).not.toHaveBeenCalled();
++});
++
++it("uses the native DancingAI ring and preserves one editor and move control through both modes without Runtime", async () => {
++  const ui = browserSession(), options = localResources(), fetcher = vi.fn(), socket = vi.fn();
++  vi.stubGlobal("fetch", fetcher); vi.stubGlobal("WebSocket", socket);
++  const key = "dancingai.page-tools.v2.preferences", before = localStorage.getItem(key);
++  localStorage.removeItem(key);
++  try {
++    const mount = mountLocalInspectionPage({ ...options, initiallyOpen: false }); mounts.push(mount);
++    await mount.ready;
++    expect(ui.all(mount.element, ".inspection-local-toolbar,.inspection-local-panel")).toHaveLength(0);
++    expect(ui.all(mount.element, ".dv-light-ring")).toHaveLength(1);
++    expect(ui.all(mount.element, '[aria-label="Runtime Inspection"]')).toHaveLength(0);
++    expect(ui.body(mount.element)).toBeNull();
++    mount.open();
++    await vi.waitFor(() => expect(ui.body(mount.element)?.disabled).toBe(false));
++    const body = ui.body(mount.element)!, grip = ui.all<HTMLButtonElement>(mount.element, '[aria-label="移动评论"]')[0]!;
++    const tools = ui.all<HTMLElement>(mount.element, ".dv-tools")[0]!;
++    expect(tools.dataset.mode).toBe("lightweight");
++    expect(grip.getAttribute("aria-keyshortcuts")).toContain("ArrowRight");
++    ui.all<HTMLButtonElement>(mount.element, '[aria-label="切换标准模式"]')[0]!.click();
++    await vi.waitFor(() => expect(tools.dataset.mode).toBe("standard"));
++    expect(ui.body(mount.element)).toBe(body);
++    expect(ui.all(mount.element, '[aria-label="移动评论"]')).toEqual([grip]);
++    expect(ui.all(mount.element, '[aria-label="HTML Inspection"]')).not.toHaveLength(0);
++    expect(ui.all(mount.element, '[aria-label="Runtime Inspection"]')).toHaveLength(0);
++    ui.all<HTMLButtonElement>(mount.element, '[aria-label="切换精简模式"]')[0]!.click();
++    await vi.waitFor(() => expect(tools.dataset.mode).toBe("lightweight"));
++    ui.all<HTMLButtonElement>(mount.element, '[aria-label="收起 Inspection"]')[0]!.click();
++    mount.open();
++    await vi.waitFor(() => expect(ui.body(mount.element)).toBe(body));
++    expect(body.value).toBe("Retained local comment");
++    expect(ui.all(mount.element, '[aria-label="想法正文"]')).toEqual([body]);
++    expect(fetcher).not.toHaveBeenCalled(); expect(socket).not.toHaveBeenCalled();
++  } finally { if (before === null) localStorage.removeItem(key); else localStorage.setItem(key, before); }
++});
++
++it("uses the shared ring picker for a real local reference and discloses URL withdrawal without another shell", async () => {
++  const ui = browserSession(), options = localResources(), originalUrl = window.location.href;
++  const target = document.createElement("button"); target.textContent = "Shared local target"; document.body.append(target);
++  const key = "dancingai.page-tools.v2.preferences", before = localStorage.getItem(key); localStorage.removeItem(key);
++  const mount = mountLocalInspectionPage({ ...options, initiallyOpen: false }); mounts.push(mount);
++  try {
++    await mount.ready;
++    ui.all<HTMLButtonElement>(mount.element, '.dv-light-ring')[0]!.click();
++    await vi.waitFor(() => expect(ui.all(mount.element, '[aria-label="取消选择"]')).toHaveLength(1));
++    target.click();
++    await vi.waitFor(() => expect(ui.body(mount.element)?.value).toContain("[#1]"));
++    const body = ui.body(mount.element)!, content = body.value;
++    expect(ui.all(mount.element, ".dv-inline-target strong")[0]!.textContent).toContain("Shared local target");
++    window.history.pushState({}, "", "#shared-shell-url-withdrawal");
++    await vi.waitFor(() => expect(ui.all<HTMLElement>(mount.element, "summary").some(node => node.textContent?.includes("有提示"))).toBe(true));
++    const disclosure = ui.all<HTMLElement>(mount.element, "summary").find(node => node.textContent?.includes("功能与服务"))!;
++    expect(disclosure.parentElement?.tagName).toBe("DETAILS");
++    disclosure.click();
++    expect(disclosure.parentElement?.textContent).toContain("页面地址已变化");
++    expect(ui.body(mount.element)).toBe(body); expect(body.value).toBe(content);
++    expect(ui.all(mount.element, ".inspection-local-panel")).toHaveLength(0);
++  } finally {
++    mount.dispose(); await Promise.resolve(); window.history.replaceState({}, "", originalUrl);
++    if (before === null) localStorage.removeItem(key); else localStorage.setItem(key, before);
++  }
+ });
+ it("does not hold local ready behind a pending locator and aborts that lifetime at final release", async () => {
+   let request: Request | undefined;
+@@ -317,7 +381,7 @@
+       target.click();
+       await vi.waitFor(() => expect(ui.body(mount.element)!.value).toContain("[#1]"));
+       ui.all<HTMLButtonElement>(mount.element, "button")
+-        .find((button) => button.textContent === "收起")!
++        .find((button) => button.getAttribute("aria-label") === "收起 Inspection")!
+         .click();
+       await vi.waitFor(async () => {
+         const saved = await options.ideas.request({ operation: "read-library" });
+@@ -346,7 +410,7 @@
+       target.click();
+       await vi.waitFor(() => expect(ui.body(mount.element)!.value).toContain("[#2]"));
+       ui.all<HTMLButtonElement>(mount.element, "button")
+-        .find((button) => button.textContent === "收起")!
++        .find((button) => button.getAttribute("aria-label") === "收起 Inspection")!
+         .click();
+       await vi.waitFor(async () => {
+         const saved = await options.ideas.request({ operation: "read-library" });
+--- /dev/null
++++ b/test/local-scope.test.ts
+@@ -0,0 +1,22 @@
++// @vitest-environment jsdom
++/** Initial pageshow must not withdraw the first local scope or its locator. */
++import {afterEach, expect, it, vi} from "vitest";
++import {createLocalHtmlScope} from "../src/local/scope.js";
++
++const cleanups: Array<() => void> = [];
++afterEach(() => {for (const cleanup of cleanups.splice(0)) cleanup(); vi.restoreAllMocks();});
++
++function pageshow(persisted: boolean) {
++  const event = new Event("pageshow");
++  Object.defineProperty(event, "persisted", {value: persisted});
++  window.dispatchEvent(event);
++}
++
++it("keeps the initial scope through the first pageshow", () => {
++  const changed = vi.fn(), scope = createLocalHtmlScope(document, changed);
++  cleanups.push(() => scope.dispose());
++  pageshow(false);
++  expect(changed).not.toHaveBeenCalled();
++  pageshow(true);
++  expect(changed).toHaveBeenCalledOnce();
++});
+--- a/test/portable/html-explorer.test.tsx
++++ b/test/portable/html-explorer.test.tsx
+@@ -4,7 +4,7 @@
+ import type {InspectionPickHandle} from '../../src/context-workspace/interaction.js';
+ import {createRoot} from 'react-dom/client';
+ import {afterEach, beforeEach, expect, it, vi} from 'vitest';
+-import {HtmlInspectionPanel} from '../../src/context-workspace/html/panel.js';
++import {HtmlInspectionPanel, type HtmlInspectionSelectionPort} from '../../src/context-workspace/html/panel.js';
+ import {createPageHtmlProvider} from '../../src/context-workspace/html/provider.js';
+ Object.assign(globalThis, {IS_REACT_ACT_ENVIRONMENT: true});
+ const cleanup: Array<() => void> = [];
+@@ -72,3 +72,32 @@
+   await act(async () => window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'})));
+   expect(selected).not.toHaveBeenCalled(); expect(finished).toHaveBeenCalledOnce();
+ });
++
++it('borrows a local selection port without installing a competing picker or highlight owner', async () => {
++  vi.stubGlobal('ResizeObserver', class {observe() {} unobserve() {} disconnect() {}});
++  const content = document.createElement('main'); content.innerHTML = '<button>Original business action</button>';
++  const host = document.createElement('div'); host.setAttribute('data-dancingai-page-tools', 'test'); document.body.append(content, host);
++  const provider = createPageHtmlProvider(document), root = createRoot(host), business = vi.fn();
++  content.querySelector('button')!.addEventListener('click', business);
++  cleanup.push(() => {root.unmount(); provider.dispose(); content.remove(); host.remove();});
++  const port: HtmlInspectionSelectionPort = {selectedId: undefined, picking: false, startPick: vi.fn(), cancelPick: vi.fn(), select: vi.fn(), locate: vi.fn()};
++  const render = async (active = true) => act(async () => root.render(<HtmlInspectionPanel provider={provider} document={document} open active={active} selectionPort={port} onPicking={() => {}} onAddLocal={() => true} onAddRetained={() => {}}/>));
++  await render();
++  await vi.waitFor(() => expect(host.querySelector('[data-tree-node-id]')).toBeTruthy());
++  await act(async () => host.querySelector<HTMLButtonElement>('[aria-label="选择 HTML 元素"]')!.click());
++  expect(port.startPick).toHaveBeenCalledOnce();
++  await act(async () => host.querySelector<HTMLButtonElement>('.exploration-name')!.click());
++  expect(port.select).toHaveBeenCalledOnce();
++  const selectedId = provider.registerElement(content.querySelector('button')!);
++  Object.assign(port, {selectedId, picking: true}); await render();
++  expect(document.querySelector('[data-dancingai-overlay-root="html-selection"]')).toBeNull();
++  // Only the supplied owner's real picker may intercept business input. Merely
++  // rendering the shared inspector with delegated picking cannot install input.
++  await act(async () => content.querySelector('button')!.click());
++  expect(business).toHaveBeenCalledOnce();
++  await render(false);
++  expect(port.cancelPick).not.toHaveBeenCalled();
++  await render(true);
++  await act(async () => host.querySelector<HTMLButtonElement>('[aria-label="取消 HTML 选择"]')!.click());
++  expect(port.cancelPick).toHaveBeenCalledOnce();
++});
+--- a/test/local-service.test.ts
++++ b/test/local-service.test.ts
+@@ -38,14 +38,14 @@
+ }
+ async function setup(http = transport(), configuredEndpoint: string | false = endpoint) {
+   const editorContainer = document.createElement('div'), container = document.createElement('div'); document.body.append(editorContainer, container);
+-  const guards = new Set<() => boolean>(), states: InspectionServiceState[] = [], lifetime = new AbortController();
++  const guards = new Set<() => boolean>(), states: InspectionServiceState[] = [], attention: string[] = [], lifetime = new AbortController();
+   const ideas = createMemoryIdeaStore();
+   const composer = mountIdeasWorkspace({document, container: editorContainer, presentation: 'inline', ideas,
+     persistence: createContextPersistence(document, false), canSwitch: () => [...guards].every(allowed => allowed())});
+   cleanups.push(() => {lifetime.abort(); composer.dispose();});
+   expect(await composer.ready).toBe(true);
+   const options = {...(configuredEndpoint ? {endpoint: configuredEndpoint} : {}), fetch: http.fetcher, onStateChange: (state: InspectionServiceState) => states.push(state)};
+-  const host = {document, container, signal: lifetime.signal, editor: async () => composer,
++  const host = {document, container, signal: lifetime.signal, editor: async () => composer, attention: (message: string) => attention.push(message),
+     guardSwitch(allowed: () => boolean) {guards.add(allowed); return () => {guards.delete(allowed);};}};
+   let service = mountLocalFeedbackService(host, options); cleanups.push(() => service.dispose());
+   const button = (label: string) => [...container.querySelectorAll('button')].find(button => button.textContent?.trim() === label)!;
+@@ -57,7 +57,7 @@
+   const root = editorContainer.querySelector('[data-harness-ideas]')!.shadowRoot!;
+   const body = () => root.querySelector('[data-harness-page-context]')!.shadowRoot!.querySelector<HTMLTextAreaElement>('[aria-label="想法正文"]')!;
+   function edit(value: string) {body().value = value; body().dispatchEvent(new Event('input'));}
+-  return {http, container, composer, ideas, guards, states, button, connect, choose, edit,
++  return {http, container, composer, ideas, guards, states, attention, button, connect, choose, edit,
+     disconnect: () => service.disconnect(), remount() {service.dispose(); states.length = 0; service = mountLocalFeedbackService(host, options);}};
+ }
+ it('locates without admission, then explicitly connects, saves the original idea and recovers without replay', async () => {
+@@ -70,6 +70,7 @@
+   expect(ui.composer.addResource({source: 'file', name: 'note.txt', mediaType: 'text/plain', base64: 'aGk='})).toBe(true);
+   ui.button('保存到反馈服务').click();
+   await vi.waitFor(() => expect(ui.button('核对原服务请求')?.disabled).toBe(false));
++  expect(ui.attention.at(-1)).toBe('原保存结果待核对');
+   expect(ui.http.writes).toHaveLength(1);
+   const original = ui.http.writes[0]!;
+   // Canonical service material names retain the body marker association.
+@@ -90,6 +91,7 @@
+   await vi.waitFor(() => expect(ui.button('确认结果并继续')).toBeDefined());
+   expect(ui.container.querySelector<HTMLAnchorElement>('a')!.href).toBe(endpoint + 'ui/#/feedback?space=one&feedback=saved%2Fid');
+   ui.button('确认结果并继续').click(); expect([...ui.guards].every(allowed => allowed())).toBe(true);
++  expect(ui.attention.at(-1)).toBe('');
+   expect(ui.composer.getContent().body).toContain('Keep this local idea'); expect(ui.http.writes).toHaveLength(1);
+ });
+ it('rechecks an offered space before dispatch and keeps the local draft when its grant was revoked', async () => {
+--- /dev/null
++++ b/test/public-local-ui/browser.mjs
+@@ -0,0 +1,195 @@
++/** Public UI acceptance helper. The integration owner supplies the real installed
++ * React/local consumer, browser, service and evidence writer; this launches nothing. */
++import assert from "node:assert/strict";
++import { verifyVisibleCommentMovement } from "../lightweight/comment-movement.mjs";
++
++/** Observe closed roots without changing their mode or any product state. Install
++ * before navigation, as in the existing native public consumer. */
++export async function installLocalPresentationObserver(page, selectors) {
++  await selectors.register("local-ui", () => ({
++    query(root, selector) { return this.queryAll(root, selector)[0] ?? null; },
++    queryAll(root, selector) {
++      const roots = (globalThis.__localPresentationRoots ?? []).filter(scope => scope.host.isConnected);
++      const owner = document.querySelector('[data-dancingai-page-tools="local"]');
++      const boundary = root === document ? roots.find(scope => scope.host === owner) : root;
++      if (!boundary) return [];
++      const within = element => {
++        let node = element;
++        while (node) {
++          if (node === boundary || boundary.contains(node)) return true;
++          const scope = node.getRootNode();
++          node = scope instanceof ShadowRoot ? scope.host : null;
++        }
++        return false;
++      };
++      return [...new Set([boundary, ...roots.filter(scope => scope !== boundary && within(scope.host))]
++        .flatMap(scope => [...scope.querySelectorAll(selector)]))];
++    },
++  }));
++  await page.addInitScript(() => {
++    globalThis.__localPresentationRoots = [];
++    const attach = Element.prototype.attachShadow;
++    Element.prototype.attachShadow = function (options) {
++      const root = attach.call(this, options);
++      globalThis.__localPresentationRoots.push(root);
++      return root;
++    };
++  });
++}
++
++/** Preconditions: a fresh private context, actual published /react or /local with
++ * initiallyOpen, default presentation preference, two real business targets, and no
++ * Runtime/plugin in this basic scene. saveBundle reads the actual download;
++ * checkpoint retains a viewport screenshot plus supplied scalar state. */
++export async function runLocalPresentationJourney({ page, context, expect, businessTarget, saveBundle, checkpoint, nextBusinessTarget }) {
++  const check = expect.configure({ timeout: 20_000 });
++  let checkpoints = 0;
++  async function record(name, value) { await checkpoint(name, value); checkpoints++; }
++  page.setDefaultTimeout(20_000);
++  const tools = page.locator("local-ui=.dv-tools");
++  const launcher = tools.locator(".dv-tool-launcher");
++  const comment = tools.locator('[data-surface="feedback"]');
++  const body = comment.locator('local-ui=textarea[aria-label="想法正文"]');
++  await check(tools).toHaveCount(1);
++  await check(tools).toHaveAttribute("data-mode", "lightweight");
++  await check(body).toBeVisible(); await check(body).toBeEnabled();
++  await check(page.locator("local-ui=.inspection-local-toolbar,.inspection-local-panel")).toHaveCount(0);
++  await check(launcher.getByRole("button", { name: "Runtime Inspection", exact: true })).toHaveCount(0);
++  const editor = await body.elementHandle();
++  const originalViewport = page.viewportSize();
++  assert(originalViewport && nextBusinessTarget, "Declare a viewport and a different real business target");
++  await record("local-default-comments", { mode: "lightweight", sharedShell: true, noRuntimeControls: true });
++  const originalBody = await body.inputValue();
++  await body.fill(originalBody || "评论移开，保留对象与原材料。");
++  await launcher.getByRole("button", { name: "选择 HTML 元素", exact: true }).click();
++  await check(launcher.getByRole("button", { name: "取消选择", exact: true })).toBeVisible();
++  await businessTarget.click();
++  await check(body).toBeVisible(); await check(body).toHaveValue(/\[#1\]/);
++  let expectedBody = await body.inputValue();
++  const grip = comment.getByRole("button", { name: "移动评论", exact: true });
++  const title = "同一 DancingAI 评论与材料";
++  const titleInput = comment.locator('local-ui=input[aria-label="想法标题"]');
++  let originalTitle;
++  async function reveal(control) {
++    await check(control).toBeVisible();
++    const box = await control.boundingBox(), viewport = page.viewportSize();
++    assert(box && viewport, "No visible public control bounds");
++    if (box.y < 0 || box.y + box.height > viewport.height) {
++      // Use the original move grip to make lower controls reachable; do not write
++      // private coordinates or use Escape (which changes the comment/picker mode).
++      const point = await comment.boundingBox();
++      const step = await comment.evaluate(node => Number.parseFloat(getComputedStyle(node).getPropertyValue("--dv-comment-key-step")));
++      assert(point && Number.isFinite(step) && step > 0);
++      await grip.focus();
++      for (let n = 0; n < Math.ceil(point.y / step); n++) await grip.press("ArrowUp");
++    }
++    await control.scrollIntoViewIfNeeded();
++  }
++  async function supporting(action) {
++    const more = comment.locator('local-ui=details.composer-more');
++    const inline = (await tools.getAttribute("data-mode")) === "lightweight";
++    await check(more).toHaveCount(inline ? 1 : 0);
++    const reopen = inline && await more.getAttribute("open") === null;
++    const summary = more.locator(':scope > summary[aria-label="更多：资料、复制与提交"]');
++    if (reopen) { await reveal(summary); await summary.click(); }
++    const result = await action();
++    if (reopen) { await reveal(summary); await summary.click(); }
++    await reveal(body);
++    return result;
++  }
++  await supporting(async () => {
++    const titleButton = comment.getByRole("button", { name: "编辑想法标题", exact: true });
++    await reveal(titleButton); await titleButton.click();
++    await check(titleInput).toBeVisible(); originalTitle = await titleInput.elementHandle();
++    await titleInput.fill(title); await titleInput.press("Enter");
++    await check(titleInput).toBeHidden(); await check(titleButton).toHaveText(title);
++  });
++  // The same original detail component is loaded by the actual object action.
++  await comment.getByRole("button", { name: "对象资料", exact: true }).click();
++  const html = tools.locator('[data-surface="html"]');
++  await check(html).toBeVisible();
++  await check.poll(() => html.locator("local-ui=[data-tree-node-id]").count()).toBeGreaterThan(0);
++  await check(html.locator('local-ui=[aria-label="HTML 元素详情"]')).toHaveAttribute("data-empty", "false");
++  await html.getByRole("button", { name: "关闭HTML Inspection", exact: true }).click();
++  await check(body).toBeVisible();
++
++
++  async function readInvariant() {
++    await check(body).toHaveCount(1); await check(body).toBeEnabled();
++    assert(await body.evaluate((node, original) => node === original, editor), "Local mode replaced the original editor");
++    await check(body).toHaveValue(expectedBody);
++    assert(await titleInput.evaluate((node, original) => node === original, originalTitle), "Original title input replaced");
++    await check(titleInput).toHaveValue(title);
++    const bundle = await supporting(async () => {
++      const download = comment.locator('local-ui=button[aria-label="下载上下文 JSON"]');
++      await reveal(download); await check(download).toBeEnabled();
++      const [file, click] = await Promise.allSettled([page.waitForEvent("download", { timeout: 20_000 }), download.click()]);
++      if (file.status !== "fulfilled" || click.status !== "fulfilled")
++        throw new AggregateError([file, click].filter(value => value.status === "rejected").map(value => value.reason), "Original bundle export did not complete");
++      return saveBundle(file.value);
++    });
++    return bundle;
++  }
++  // Movement's existing author helper requires controls in the same Locator; its
++  // role/text queries pierce these actual open Ideas/Composer roots naturally.
++  const initial = await readInvariant();
++  await record("local-inline", { mode: "lightweight", originalEditor: true, bundle: initial });
++  const inlineMove = await verifyVisibleCommentMovement({ page, comment, expect: check, readInvariant });
++  const inlinePosition = { x: inlineMove.moved.x, y: inlineMove.moved.y };
++  await record("local-inline-moved", inlineMove);
++  const caret = await body.evaluate(node => ({ start: node.selectionStart, end: node.selectionEnd }));
++  await launcher.getByRole("button", { name: "切换标准模式", exact: true }).click();
++  await check(tools).toHaveAttribute("data-mode", "standard");
++  check(await readInvariant()).toEqual(initial);
++  check(await body.evaluate(node => ({ start: node.selectionStart, end: node.selectionEnd }))).toEqual(caret);
++  await check(launcher.getByRole("button", { name: "HTML Inspection", exact: true })).toBeVisible();
++  const standardMove = await verifyVisibleCommentMovement({ page, comment, expect: check, readInvariant });
++  await record("local-standard-moved", standardMove);
++  await launcher.getByRole("button", { name: "切换精简模式", exact: true }).click();
++  await check.poll(async () => { const box = await comment.boundingBox(); return box && { x: box.x, y: box.y }; }).toEqual(inlinePosition);
++  check(await readInvariant()).toEqual(initial);
++  await launcher.getByRole("button", { name: "收起 Inspection", exact: true }).click();
++  await check(comment).toBeHidden();
++  await launcher.getByRole("button", { name: "展开 Inspection", exact: true }).click();
++  await check(launcher.getByRole("button", { name: "取消选择", exact: true })).toBeVisible();
++  await launcher.getByRole("button", { name: "评论与已有想法", exact: true }).click();
++  const originalRecord = comment.locator("local-ui=.ideas-row-open");
++  await check(originalRecord).toHaveCount(1); await originalRecord.click();
++  check(await readInvariant()).toEqual(initial);
++  await record("local-same-record-reopen", { originalEditor: true, originalBundle: true });
++
++  await page.setViewportSize({ width: 390, height: 844 });
++  const narrow = await verifyVisibleCommentMovement({ page, comment, expect: check, readInvariant });
++  const box = await grip.boundingBox(), before = await comment.boundingBox();
++  assert(box && before, "Narrow comment/move grip is not reachable");
++  const viewport = page.viewportSize();
++  assert(box.x >= 0 && box.y >= 0 && box.x + box.width <= viewport.width && box.y + box.height <= viewport.height);
++  const cdp = await context.newCDPSession(page);
++  const x = box.x + box.width / 2, y = box.y + box.height / 2;
++  const dx = before.x >= 20 ? -20 : 20;
++  try {
++    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y, id: 1 }] });
++    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + dx, y, id: 1 }] });
++    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
++  } finally { await cdp.detach(); }
++  await check.poll(async () => (await comment.boundingBox())?.x).toBe(before.x + dx);
++  check(await readInvariant()).toEqual(initial);
++  await record("local-390-touch", { ...narrow, touchDelta: dx, originalEditor: true, originalBundle: true });
++  await page.setViewportSize(originalViewport);
++  const point = await comment.boundingBox();
++  assert(point);
++  await launcher.getByRole("button", { name: "选择 HTML 元素", exact: true }).click();
++  await check(launcher.getByRole("button", { name: "取消选择", exact: true })).toBeVisible();
++  await nextBusinessTarget.click();
++  await check(body).toHaveValue(/\[#2\]/);
++  expectedBody = await body.inputValue();
++  const extended = await readInvariant();
++  check(extended.title).toBe(initial.title);
++  check(extended.references.slice(0, initial.references.length)).toEqual(initial.references);
++  check(extended.references).toHaveLength(initial.references.length + 1);
++  check(extended.resources ?? []).toEqual(initial.resources ?? []);
++  check(extended.images ?? []).toEqual(initial.images ?? []);
++  await check.poll(async () => { const box = await comment.boundingBox(); return box && { x: box.x, y: box.y }; }).toEqual({ x: point.x, y: point.y });
++  await record("local-new-target-retains-original", { originalEditor: true, originalReferences: true, positionRetained: true, bundle: extended });
++  return { checkpoints, originalEditor: true, originalBundle: true, noRuntimeRequired: true };
++}

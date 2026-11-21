@@ -1,0 +1,43 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "declaration": false,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "types": [
+      "vite/client"
+    ],
+    "baseUrl": ".",
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    },
+    "allowImportingTsExtensions": true
+  },
+  "include": [
+    "src/app/main.tsx",
+    "src/app/focused/**/*.ts",
+    "src/app/focused/**/*.tsx",
+    "src/files/**/*.ts",
+    "src/files/**/*.tsx",
+    "src/current-preview/**/*.ts",
+    "src/current-preview/**/*.tsx",
+    "../../src/experience/WorkbenchFrame.tsx",
+    "../../src/experience/WorkspaceDialog.tsx",
+    "../../src/experience/draft-memory.ts",
+    "../../src/experience/ProductPage.tsx",
+    "../../src/experience/Overview.tsx",
+    "../../src/experience/ResourceCatalogue.tsx"
+  ]
+}

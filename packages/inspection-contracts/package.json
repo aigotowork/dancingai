@@ -1,0 +1,52 @@
+{
+  "name": "@dancingai/inspection-contracts",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "files": [
+    "dist",
+    "src",
+    "schema",
+    "protocol",
+    "docs"
+  ],
+  "exports": {
+    "./values": {
+      "types": "./dist/values/index.d.ts",
+      "import": "./dist/values/index.js"
+    },
+    "./protocol": {
+      "types": "./dist/protocol/index.d.ts",
+      "import": "./dist/protocol/index.js"
+    },
+    "./context": {
+      "types": "./dist/context/index.d.ts",
+      "import": "./dist/context/index.js"
+    },
+    "./design-context": {
+      "types": "./dist/design-context/index.d.ts",
+      "import": "./dist/design-context/index.js"
+    },
+    "./design-context/node": {
+      "types": "./dist/design-context/node/index.d.ts",
+      "import": "./dist/design-context/node/index.js"
+    },
+    "./design-context/schema/publication.json": "./schema/design-context/publication.json",
+    "./design-context/schema/manifest.json": "./schema/design-context/manifest.json",
+    "./design-context/schema/bindings.json": "./schema/design-context/bindings.json"
+  },
+  "dependencies": {
+    "@orpc/contract": "1.16.1",
+    "zod": "4.6.7",
+    "@dancingai/service-contract": "workspace:*",
+    "@orpc/server": "1.16.1",
+    "@dancingai/feedback": "workspace:*"
+  },
+  "peerDependencies": {},
+  "scripts": {
+    "build": "node ../../scripts/build.mjs inspection-contracts"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

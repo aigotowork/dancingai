@@ -1,0 +1,464 @@
+{
+  "fixtureFormat": "web-sdk-scenario-vectors",
+  "fixtureVersion": 1,
+  "authority": "Scenario inputs and expected behavior, not a public SDK schema or executed browser test",
+  "expectedCaptureScope": "Canonical IDs and draft fields describe the Client/application result after source facts are assembled; Source capture neither allocates these IDs nor writes business state (D-006).",
+  "sourceCaptureRequiresBusinessIds": false,
+  "sourceCaptureWritesBusinessState": false,
+  "design": "scenario-design.md",
+  "normal": {
+    "id": "WSDK-N01",
+    "name": "Explicit component identity survives reorder in one build",
+    "input": {
+      "binding": {
+        "projectId": "project-demo",
+        "sourceId": "source-browser-demo",
+        "resourceId": "resource-pricing",
+        "acceptedProjectKey": "catalog-review-demo"
+      },
+      "page": {
+        "url": "https://store.example.test/pricing",
+        "canonicalUrl": "https://store.example.test/pricing",
+        "title": "Pricing",
+        "loadedAt": "2026-09-22T02:00:00Z",
+        "routeState": {
+          "page": "pricing"
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "devicePixelRatio": 2,
+          "scrollX": 0,
+          "scrollY": 120
+        }
+      },
+      "registration": {
+        "projectKey": "catalog-review-demo",
+        "buildId": "web-2026-09-22.a",
+        "generation": "document-1:g1",
+        "descriptorCompatibility": "accepted-by-host"
+      },
+      "identifications": [
+        {
+          "node": "node-basic",
+          "connected": true,
+          "stableId": "pricing:plan-basic:purchase",
+          "component": "PurchaseButton",
+          "text": "购买",
+          "context": "套餐 Basic"
+        },
+        {
+          "node": "node-pro",
+          "connected": true,
+          "stableId": "pricing:plan-pro:purchase",
+          "component": "PurchaseButton",
+          "text": "购买",
+          "context": "套餐 Pro",
+          "sourceMappingHint": "app/pricing/PurchaseButton.tsx at web-2026-09-22.a",
+          "publicDomAttributes": {
+            "data-icomment-id": "pricing:plan-pro:purchase"
+          }
+        }
+      ],
+      "selectedNode": "node-pro",
+      "body": "套餐 Pro 的购买按钮缺少价格说明。",
+      "capturedAt": "2026-09-22T02:05:00Z",
+      "hostCapabilities": {
+        "sdkDescriptorRead": true,
+        "screenshot": true,
+        "durableDraftQueue": true,
+        "fullRevision": false
+      },
+      "hostScreenshotOutcome": "available-as-test-double",
+      "network": "online",
+      "clientMutationId": "mutation-web-normal-1"
+    },
+    "expectedCapture": {
+      "resourceId": "resource-pricing",
+      "revisionId": "revision-web-normal-1",
+      "revisionKind": "web",
+      "revisionAvailability": "partial",
+      "buildId": "web-2026-09-22.a",
+      "targetId": "target-web-normal-1",
+      "targetRevisionId": "revision-web-normal-1",
+      "targetResourceId": "resource-pricing",
+      "targetKind": "element",
+      "capturedLabel": "套餐 Pro · 购买",
+      "selectors": [
+        {
+          "type": "dom",
+          "css": "[data-icomment-id=\"pricing:plan-pro:purchase\"]",
+          "role": "button",
+          "textQuote": "购买"
+        },
+        {
+          "type": "text-quote",
+          "exact": "购买",
+          "prefix": "套餐 Pro"
+        },
+        {
+          "type": "rect",
+          "x": 640,
+          "y": 320,
+          "width": 144,
+          "height": 40,
+          "coordinate": "viewport-css-px"
+        }
+      ],
+      "evidenceExpectations": [
+        {
+          "role": "primary",
+          "kind": "inline-text",
+          "content": "套餐 Pro · 购买",
+          "completeness": "complete",
+          "scope": "selected visible text only"
+        },
+        {
+          "role": "context",
+          "kind": "structured",
+          "completeness": "bounded",
+          "scope": "selected plan context, not application props or full DOM"
+        },
+        {
+          "role": "environment",
+          "kind": "structured",
+          "completeness": "complete",
+          "scope": "recorded URL, route, viewport, build, component and approved source hint"
+        },
+        {
+          "role": "visual",
+          "kind": "blob",
+          "completeness": "bounded",
+          "scope": "host-provided screenshot test double; no actual image bytes in this fixture"
+        }
+      ],
+      "gaps": [
+        {
+          "code": "full-revision-unavailable",
+          "severity": "warning",
+          "canContinue": true,
+          "description": "Only target context and a screenshot are captured; server data and application runtime are not archived."
+        }
+      ],
+      "workflow": "draft",
+      "userStates": [
+        "正在采集",
+        "预览：组件身份可用，页面仅保留局部证据",
+        "正在同步",
+        "已保存"
+      ],
+      "revisionGapRefs": [
+        "full-revision-unavailable"
+      ],
+      "initialLocationStatus": "partial"
+    },
+    "resolveAfterReorder": {
+      "currentBuildId": "web-2026-09-22.a",
+      "currentGeneration": "document-1:g1",
+      "sameResourceAndRoute": true,
+      "connectedStableIdMatches": [
+        "node-pro-remounted"
+      ],
+      "oldNodeConnected": false,
+      "supplementaryContextMatches": true,
+      "expectedResolution": "exact",
+      "expectedLocationStatus": "captured",
+      "expectedWorkflow": "draft",
+      "originalTargetAndEvidenceUnchanged": true
+    },
+    "retry": {
+      "attempts": [
+        {
+          "clientMutationId": "mutation-web-normal-1",
+          "payloadLabel": "frozen-normal-capture",
+          "outcome": "confirmed"
+        },
+        {
+          "clientMutationId": "mutation-web-normal-1",
+          "payloadLabel": "frozen-normal-capture",
+          "outcome": "same-result"
+        }
+      ],
+      "expectedAnnotationCount": 1
+    }
+  },
+  "failureOffline": {
+    "id": "WSDK-F01",
+    "name": "No SDK and screenshot failure remain a retry-safe offline draft",
+    "input": {
+      "binding": {
+        "projectId": "project-demo",
+        "sourceId": "source-browser-demo",
+        "resourceId": "resource-pricing"
+      },
+      "page": {
+        "url": "https://store.example.test/pricing",
+        "loadedAt": "2026-09-22T03:00:00Z",
+        "routeState": {
+          "page": "pricing"
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "devicePixelRatio": 2,
+          "scrollX": 0,
+          "scrollY": 120
+        }
+      },
+      "sdkAvailability": "not-installed",
+      "selectedNode": {
+        "role": "button",
+        "text": "购买",
+        "context": "套餐 Pro",
+        "connected": true
+      },
+      "body": "套餐 Pro 的购买按钮缺少价格说明。",
+      "capturedAt": "2026-09-22T03:05:00Z",
+      "hostCapabilities": {
+        "sdkDescriptorRead": false,
+        "screenshot": true,
+        "durableDraftQueue": true,
+        "fullRevision": false
+      },
+      "hostScreenshotOutcome": "failed-before-bytes-acquired",
+      "network": "offline",
+      "clientMutationId": "mutation-web-offline-1"
+    },
+    "expectedCapture": {
+      "resourceId": "resource-pricing",
+      "revisionId": "revision-web-offline-1",
+      "revisionKind": "web",
+      "revisionAvailability": "partial",
+      "targetId": "target-web-offline-1",
+      "targetRevisionId": "revision-web-offline-1",
+      "targetResourceId": "resource-pricing",
+      "targetKind": "element",
+      "capturedLabel": "套餐 Pro · 购买",
+      "selectors": [
+        {
+          "type": "dom",
+          "role": "button",
+          "textQuote": "购买"
+        },
+        {
+          "type": "text-quote",
+          "exact": "购买",
+          "prefix": "套餐 Pro"
+        },
+        {
+          "type": "rect",
+          "x": 640,
+          "y": 320,
+          "width": 144,
+          "height": 40,
+          "coordinate": "viewport-css-px"
+        }
+      ],
+      "mustOmit": [
+        "buildId",
+        "stableId",
+        "sourceRef",
+        "fakeScreenshotBlobRef"
+      ],
+      "evidenceExpectations": [
+        {
+          "role": "primary",
+          "kind": "inline-text",
+          "content": "套餐 Pro · 购买",
+          "completeness": "complete",
+          "scope": "selected visible text only"
+        },
+        {
+          "role": "context",
+          "kind": "structured",
+          "completeness": "bounded",
+          "scope": "bounded plan context"
+        },
+        {
+          "role": "environment",
+          "kind": "structured",
+          "completeness": "bounded",
+          "scope": "observed URL/route/viewport; component/build identity unavailable"
+        },
+        {
+          "role": "visual",
+          "completeness": "missing",
+          "scope": "D-001: no content or digest; canonical missing evidence branch pending Core release",
+          "acquisition": "failed-before-bytes-acquired"
+        }
+      ],
+      "gaps": [
+        {
+          "code": "full-revision-unavailable",
+          "severity": "warning",
+          "canContinue": true,
+          "description": "Only bounded target context is available."
+        },
+        {
+          "code": "screenshot-failed",
+          "severity": "warning",
+          "canContinue": true,
+          "description": "Host did not acquire screenshot bytes; preserve the body and other evidence."
+        }
+      ],
+      "warnings": [
+        "No SDK identity or build information; ordinary browser selectors only."
+      ],
+      "workflow": "draft",
+      "userStates": [
+        "页面未提供组件身份",
+        "正文可保存；截图未取得",
+        "本机已保存，待同步",
+        "已保存；截图仍缺失"
+      ],
+      "revisionGapRefs": [
+        "full-revision-unavailable"
+      ],
+      "initialLocationStatus": "partial"
+    },
+    "reconnectAndRetry": {
+      "queueSurvivesHostRestart": true,
+      "recapturePageOnRetry": false,
+      "capturedAtRemains": "2026-09-22T03:05:00Z",
+      "attempts": [
+        {
+          "clientMutationId": "mutation-web-offline-1",
+          "payloadLabel": "frozen-offline-capture",
+          "outcome": "transport-unavailable"
+        },
+        {
+          "clientMutationId": "mutation-web-offline-1",
+          "payloadLabel": "frozen-offline-capture",
+          "outcome": "server-committed-response-lost"
+        },
+        {
+          "clientMutationId": "mutation-web-offline-1",
+          "payloadLabel": "frozen-offline-capture",
+          "outcome": "same-confirmed-result"
+        }
+      ],
+      "expectedAnnotationCount": 1,
+      "missingScreenshotRemainsMissing": true
+    },
+    "resolveAfterReconnect": {
+      "pageChanged": true,
+      "matchingPurchaseButtonCount": 2,
+      "uniqueSupplementaryContext": false,
+      "expectedResolution": "ambiguous",
+      "expectedLocationStatus": "ambiguous",
+      "expectedWorkflow": "draft",
+      "originalTargetAndEvidenceUnchanged": true,
+      "userAction": "Select a candidate or inspect historical text; do not auto-resolve the annotation."
+    }
+  },
+  "variants": [
+    {
+      "id": "WSDK-V01",
+      "base": "WSDK-N01",
+      "change": "Two connected nodes claim pricing:plan-pro:purchase in one scope",
+      "expectedResolution": "ambiguous",
+      "expectedLocationStatus": "ambiguous",
+      "expected": [
+        "Return both candidates",
+        "No first-match or last-writer-wins identity",
+        "Preserve original target and workflow"
+      ],
+      "candidateSelectionTrace": [
+        "Show distinguishable candidates A and B",
+        "User explicitly chooses B",
+        "Open revalidates selected candidate document/generation/revision",
+        "Highlight B only while still valid; otherwise return expired candidate and resolve again",
+        "Never rewrite original target or workflow"
+      ]
+    },
+    {
+      "id": "WSDK-V02",
+      "base": "WSDK-N01",
+      "change": "HMR switches build/generation between identity read and screenshot response",
+      "expected": [
+        "Discard the unfrozen mixed sample",
+        "Keep body text",
+        "Reject late result from old generation",
+        "Recapture only after user reconfirms target"
+      ]
+    },
+    {
+      "id": "WSDK-V03",
+      "base": "WSDK-N01",
+      "change": "Virtual list unmounts the target with no current candidates",
+      "expectedResolution": "not-found",
+      "expectedLocationStatus": "stale",
+      "expected": [
+        "Show historical evidence",
+        "Do not activate the application to force materialization",
+        "Retire detached node binding"
+      ]
+    },
+    {
+      "id": "WSDK-V04",
+      "base": "WSDK-N01",
+      "change": "Same stableId is uniquely present in a new build with no verified compatibility mapping",
+      "expectedResolution": "candidate",
+      "expectedLocationStatus": "partial",
+      "expected": [
+        "Show current versus captured build",
+        "Do not promise exact from stableId alone",
+        "sourceRef remains a captured-build hint"
+      ]
+    },
+    {
+      "id": "WSDK-V05",
+      "base": "WSDK-F01",
+      "change": "SDK exists but descriptor version is unsupported, or projectKey does not match accepted host binding",
+      "expected": [
+        "Ignore incompatible SDK descriptor",
+        "Do not silently switch project",
+        "Continue generic browser capture when its minimum input is valid",
+        "Do not reuse old descriptor"
+      ]
+    },
+    {
+      "id": "WSDK-V06",
+      "base": "WSDK-N01",
+      "change": "Chosen target is inside an inaccessible cross-origin frame or closed shadow root without cooperative descriptor",
+      "expectedResolution": "unsupported",
+      "expectedLocationStatus": "unsupported",
+      "expected": [
+        "No empty or fabricated DOM selector",
+        "Offer host element/region as a new explicitly confirmed capture",
+        "Keep prior target and evidence unchanged"
+      ]
+    },
+    {
+      "id": "WSDK-V07",
+      "base": "WSDK-F01",
+      "change": "No durable host queue, or a replay reuses the mutation ID with changed body",
+      "expected": [
+        "No durable queue: say unsaved in this page and allow copying body",
+        "Changed payload with same mutation ID: visible idempotency conflict",
+        "Corrected logical operation gets a new mutation ID after confirmation"
+      ]
+    },
+    {
+      "id": "WSDK-V08",
+      "base": "WSDK-N01",
+      "change": "Inline metadata or attachment exceeds host-advertised budget",
+      "expected": [
+        "Trim only under explicit capture policy",
+        "Record omitted scope and bounded evidence",
+        "Preserve allowed body text",
+        "Do not claim complete metadata or allocate unbounded payload"
+      ]
+    }
+  ],
+  "invariants": [
+    "No DOM handles, functions or framework instances cross the persistence boundary",
+    "StableId, projectKey, URL and buildId are not domain IDs",
+    "Same build can have distinct revisions",
+    "All target resource/revision references agree within each fixture",
+    "A retry of a frozen capture does not recapture current page",
+    "Same mutation plus same payload has one logical result",
+    "Later resolution never overwrites historical target/evidence",
+    "Location status never auto-resolves annotation workflow"
+  ]
+}

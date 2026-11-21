@@ -1,0 +1,45 @@
+{
+  "name": "@dancingai/editor",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Explicit local editor host over shared capture and feedback",
+  "engines": {
+    "node": ">=24.21.0 <25"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/desktop/current.d.ts",
+      "import": "./dist/desktop/current.js"
+    },
+    "./current": {
+      "types": "./dist/desktop/current.d.ts",
+      "import": "./dist/desktop/current.js"
+    },
+    "./recovery": {
+      "types": "./dist/desktop/recovery/index.d.ts",
+      "import": "./dist/desktop/recovery/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "extension",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.current.json",
+    "test": "npm run build && node --test test/review-experience/*.test.mjs test/recovery/*.test.mjs",
+    "test:current-files": "node test/review-experience/acceptance.mjs",
+    "test:recovery": "npm run build && node --test test/recovery/*.test.mjs"
+  },
+  "dependencies": {
+    "@dancingai/api": "workspace:*",
+    "@dancingai/feedback": "workspace:*",
+    "@icomment/sources": "workspace:*",
+    "@icomment/xschema": "file:../../vendor/icomment-xschema-0.1.0.tgz",
+    "@dancingai/cli": "workspace:*",
+    "@orpc/server": "1.16.1",
+    "@opentelemetry/api": "1.9.0"
+  },
+  "devDependencies": {}
+}

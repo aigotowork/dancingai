@@ -1,0 +1,101 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Current-file discussion",
+    "version": "current-feedback/v2"
+  },
+  "paths": {
+    "/api/v1/current-feedback/session": {
+      "get": {
+        "operationId": "session",
+        "description": "Discover the original mounted project instance.",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-icomment-instance",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Original current-file result; no durable receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./current-feedback-schema.json#/$defs/CurrentFeedbackSession"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Original grant refused before dispatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./current-feedback-schema.json#/$defs/CurrentFeedbackRejection"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No valid undispatched rejection means effect unknown; preserve the original intent and do not replay"
+          }
+        }
+      }
+    },
+    "/api/v1/current-feedback/rpc": {
+      "post": {
+        "operationId": "rpc",
+        "description": "Correlate a finite original current-file call.",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-icomment-instance",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./current-feedback-schema.json#/$defs/CurrentFeedbackRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Original current-file result; no durable receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./current-feedback-schema.json#/$defs/CurrentFeedbackResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Original grant refused before dispatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./current-feedback-schema.json#/$defs/CurrentFeedbackRejection"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No valid undispatched rejection means effect unknown; preserve the original intent and do not replay"
+          }
+        }
+      }
+    }
+  }
+}

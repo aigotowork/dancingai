@@ -1,0 +1,222 @@
+{
+  "sampledAt": "2026-10-06T04:52:28.475Z",
+  "deployment": {
+    "schema": "examples-local-projects/1",
+    "apiPort": 6430,
+    "serverOrigin": "http://127.0.0.1:6430",
+    "configPath": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/harness/.local/server.json",
+    "projects": [
+      {
+        "key": "admin",
+        "name": "Shadcn Admin 本地开发",
+        "port": 5430,
+        "projectId": "95bfdecc-c26b-47c2-b392-05b55dfc820d",
+        "projectRoot": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/admin",
+        "descriptorPath": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/admin/.local/project.json",
+        "website": "http://127.0.0.1:5430"
+      },
+      {
+        "key": "reading-room",
+        "name": "Reading Room",
+        "port": 5432,
+        "projectId": "c356e76b-ae57-4927-8d15-30cd44151349",
+        "projectRoot": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/reading-room",
+        "descriptorPath": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/reading-room/.local/project.json",
+        "website": "http://127.0.0.1:5432"
+      }
+    ],
+    "stopCommand": "npm --prefix examples run stop",
+    "scenario": {
+      "configPath": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/harness/.local/journey-scenario/managed.json",
+      "projectId": "e4fd01b5-849f-4b51-9133-db481204e6e0",
+      "origin": "http://127.0.0.1:6434",
+      "taskUrl": "http://127.0.0.1:6434/scenario.html",
+      "targetUrl": "http://127.0.0.1:5434/orders",
+      "apiPort": 6434,
+      "webPort": 5434,
+      "navigation": {
+        "scenario": {
+          "href": "http://127.0.0.1:6434/scenario.html",
+          "title": "场景试用 · 专属 Admin",
+          "targetDescription": "操作受管 Chrome 中的独立 Admin 项目；执行器不会操作日常原标签页。",
+          "projectId": "e4fd01b5-849f-4b51-9133-db481204e6e0"
+        }
+      }
+    }
+  },
+  "roots": [
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/harness/.local/deployment.json",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/harness/.local/server.json",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/harness/.local/features.json",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/harness/.local/project-registry.json",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/harness/.local/identity.json",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/harness/.local/local-api.json",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/harness/.local/journey-scenario/managed.json",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/harness/.local/journey-scenario/setup-request.json",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/harness/.local/journey-scenario/registry.json",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/harness/.local/journey-scenario/admin/.host",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/harness/.local/journey-scenario/admin/.journey",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/admin/.local/project.json",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/harness/.local/feedback",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/harness/.local/inspection",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/harness/.local/workbench-journal",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/harness/.local/page-review-journal",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/admin/.local/review-source.json",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/admin/.local/browser-image-source.json",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/admin/.local/browser-reference-source.json",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/admin/.local/journey",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/admin/.comments",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/admin/.controller/tasks",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/reading-room/.local/project.json",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/reading-room/.local/feedback",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/reading-room/.local/inspection",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/reading-room/.local/workbench-journal",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/reading-room/.local/page-review-journal",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/reading-room/.local/review-source.json",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/reading-room/.local/browser-image-source.json",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/reading-room/.local/browser-reference-source.json",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/reading-room/.local/journey",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/reading-room/.comments",
+    "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/reading-room/.controller/tasks"
+  ],
+  "files": {
+    "examples/harness/.local/deployment.json": {
+      "bytes": 1846,
+      "sha256": "4bde3bd016262acb83f94153c357471e528ad2aa04fd25d263bab29bf9f21365"
+    },
+    "examples/harness/.local/server.json": {
+      "bytes": 341,
+      "sha256": "176f76509bda8605a5e070e74844c71f1a69bd8df4cf5119e75fef00698353f3"
+    },
+    "examples/harness/.local/features.json": {
+      "bytes": 1637,
+      "sha256": "fb2fa5d925bdd7331029601b5fb4c2049ef0ef753cab9389f492f05952cc3d4d"
+    },
+    "examples/harness/.local/project-registry.json": {
+      "bytes": 696,
+      "sha256": "d31400a43273bea9379cce22d64cc80241e46eaabd19f77b5ec6b237c9b08d54"
+    },
+    "examples/harness/.local/identity.json": {
+      "bytes": 1061,
+      "sha256": "cc1588e9c025d73da8615c0e21d16f23273237d4b661da2505af1f168a4172b9"
+    },
+    "examples/harness/.local/local-api.json": {
+      "bytes": 1558,
+      "sha256": "baa623ca74b22b76032a39f921e186b40fa4959499335590ba101f77cd644e09"
+    },
+    "examples/harness/.local/journey-scenario/managed.json": {
+      "bytes": 1039,
+      "sha256": "c4d2beade212177404c097f318c4ee637b90de88424774b2caf884f9936dd86d"
+    },
+    "examples/harness/.local/journey-scenario/setup-request.json": {
+      "bytes": 845,
+      "sha256": "b71537e56aeb2f438944a49d501873532f0f857a48016e24fd2fadc7199c268b"
+    },
+    "examples/harness/.local/journey-scenario/registry.json": {
+      "bytes": 425,
+      "sha256": "756a8ea72dbdbb4ba3a4aa59f55080fdd37f75f925e28432fb24c520a09f0543"
+    },
+    "examples/harness/.local/journey-scenario/admin/.host/feedback/metadata.sqlite": {
+      "bytes": 143360,
+      "sha256": "f26d7e61c40390b8762fd5526f103023969c79b1701539e62e320da29097d0e3"
+    },
+    "examples/harness/.local/journey-scenario/admin/.host/initialization.json": {
+      "bytes": 2854,
+      "sha256": "60a5a9013f8544c1fcc3f228f94d35d98c6da0d980156a3dfc57ee93bf63be48"
+    },
+    "examples/harness/.local/journey-scenario/admin/.host/page-review-journal/capture-journal.sqlite": {
+      "bytes": 16384,
+      "sha256": "81961ba5caa18ad34fe77e015031c0df50317ddaee37d529c0c7342ab136aa01"
+    },
+    "examples/harness/.local/journey-scenario/admin/.host/project.json": {
+      "bytes": 1310,
+      "sha256": "ea8699d0b8bdf54f84f1a507f26d1bcb55f612f313274d6e4a4c276929a18add"
+    },
+    "examples/harness/.local/journey-scenario/admin/.journey/orders-guided.plan.json": {
+      "bytes": 4170,
+      "sha256": "bdcfd661a5f2ac8ce72efe5405d30a064b3a199b7796ef8a10c4ba5afff42f08"
+    },
+    "examples/harness/.local/journey-scenario/admin/.journey/orders.plan.json": {
+      "bytes": 5297,
+      "sha256": "2833e436ac76b6cad6d5979ac5194983cdb529738789cec4824d254c8a951c43"
+    },
+    "examples/harness/.local/journey-scenario/admin/.journey/orders.scenes.json": {
+      "bytes": 4538,
+      "sha256": "cd8015ea88c0f881599f208b3e003410a0c90b7c5cc7989258997dae0eda235a"
+    },
+    "examples/admin/.local/project.json": {
+      "bytes": 1688,
+      "sha256": "29f88970d90c86b45e3b5c4606a37e6f501a9c4648464a691f2195188d56469f"
+    },
+    "examples/harness/.local/feedback/metadata.sqlite": {
+      "bytes": 425984,
+      "sha256": "637fb071046f7639a0f7492da01dc723c5297ea8db02f0c88a4340a0da9430b3"
+    },
+    "examples/harness/.local/inspection/dancingai-storage.json": {
+      "bytes": 1372152,
+      "sha256": "dcdfbee043f4504917328e1f24791e4e7cfa38ad54a21377acd07501e8156b18"
+    },
+    "examples/harness/.local/workbench-journal/51441aeb-c60c-457b-813c-9badaa1b5299.native.json": {
+      "bytes": 1426,
+      "sha256": "c7d327ee7fb325e6703af6fbb7bf42bb1d975d4cd91b321ccaa5f1e31aa976f6"
+    },
+    "examples/harness/.local/workbench-journal/51441aeb-c60c-457b-813c-9badaa1b5299.native.json.dispatch.json": {
+      "bytes": 661,
+      "sha256": "e7d0de47132a37656ff6c958656fc0992ab810b2c602c3ff9940482c2f4fe8b9"
+    },
+    "examples/harness/.local/workbench-journal/51441aeb-c60c-457b-813c-9badaa1b5299.native.json.receipt.json": {
+      "bytes": 2717,
+      "sha256": "34f4de2828c5b1a0dec44cf2c81c92d7d2678997688b0e695c8ca67517c01ccf"
+    },
+    "examples/harness/.local/workbench-journal/cc18dbfb-6086-4721-81f2-95bdf8346247.native.json": {
+      "bytes": 1192,
+      "sha256": "8495f052a7ad33ddd12475e59817479e00954f280c4b11f1ced47297aca6f6b6"
+    },
+    "examples/harness/.local/workbench-journal/cc18dbfb-6086-4721-81f2-95bdf8346247.native.json.dispatch.json": {
+      "bytes": 544,
+      "sha256": "cec114a0bc7f07e8075b7ee6d423771ce9aeee934e0903727cf7454368507ac0"
+    },
+    "examples/harness/.local/workbench-journal/cc18dbfb-6086-4721-81f2-95bdf8346247.native.json.receipt.json": {
+      "bytes": 1871,
+      "sha256": "0d6756eb35071097b4f9024db729be438ceb31f3ba4a57fe49afcfa92e895968"
+    },
+    "examples/harness/.local/page-review-journal/capture-journal.sqlite": {
+      "bytes": 94208,
+      "sha256": "7169a94f06088fb406bbcb740add908528ceabc82d08bbc7e16dc22d6117e096"
+    },
+    "examples/admin/.local/review-source.json": {
+      "bytes": 1266,
+      "sha256": "5e0a1389033c16685679b063c87e79086bae804b381cab868cc1c0d73e18a53b"
+    },
+    "examples/admin/.local/browser-reference-source.json": {
+      "bytes": 3932,
+      "sha256": "2891d10977cb88573d9de91f0f801a1f14b65a282c2918b7a3553bf2977dd958"
+    },
+    "examples/reading-room/.local/project.json": {
+      "bytes": 1286,
+      "sha256": "60b2304a05a2c798ddbf9a598ecb296b33d978db981a8ab3139c96f90b9ac3c7"
+    },
+    "examples/reading-room/.local/feedback/metadata.sqlite": {
+      "bytes": 172032,
+      "sha256": "818d32b7ce824ebd7fabdd376f2015e94013e49562e1065e132b2b22538fd3db"
+    },
+    "examples/reading-room/.local/inspection/dancingai-storage.json": {
+      "bytes": 14474,
+      "sha256": "1f2f8182b6a1dd6dc9811b49bef3bb2e9568823db5e7b6ed3f869df7459a0189"
+    },
+    "examples/reading-room/.local/page-review-journal/capture-journal.sqlite": {
+      "bytes": 16384,
+      "sha256": "b43a9e2cefb8b41b0550cba51ee1f634a5dbebdd8beeaea725f4f85f6c9ed3ad"
+    },
+    "examples/reading-room/.local/review-source.json": {
+      "bytes": 1262,
+      "sha256": "53f8b53b560d025b53153f495f4c6a7557ae146a38f871d3fab467ffdc7aa942"
+    },
+    "examples/reading-room/.local/browser-reference-source.json": {
+      "bytes": 3929,
+      "sha256": "2329102e3bd0ad3d5b008ad6975008df327d62f70eff9a480e0090f466c9def8"
+    }
+  },
+  "backupDirectory": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/harness/.local/selection-preview-before",
+  "drained": true
+}

@@ -1,0 +1,372 @@
+{
+  "address": ".icomments/comments.yaml#comments/c102",
+  "partial": {
+    "document": {
+      "documentId": "0d191a50-a015-4d61-bc2a-b083fe1f3e1d",
+      "url": "http://127.0.0.1:53251/?dai-p=review"
+    },
+    "observation": {
+      "capturedAt": "2026-10-06T19:52:13.959Z",
+      "facts": {
+        "referenceImages": [],
+        "screenshots": [
+          {
+            "reason": "capture-unsupported",
+            "role": "page",
+            "status": "unavailable"
+          }
+        ],
+        "severity": "bug",
+        "state": {
+          "reason": "not-requested",
+          "status": "unavailable"
+        },
+        "timeline": {
+          "capturedAt": 1791316333959,
+          "status": "captured",
+          "value": [
+            {
+              "id": "network_1",
+              "payload": {
+                "durationMs": 4,
+                "finishedAt": 1791316333661,
+                "id": "network_1",
+                "method": "POST",
+                "outcome": "succeeded",
+                "startedAt": 1791316333657,
+                "status": 200,
+                "statusText": "OK",
+                "transport": "fetch",
+                "url": "http://127.0.0.1:53252/api/v1/local-feedback/session"
+              },
+              "timestamp": 1791316333657,
+              "type": "network"
+            },
+            {
+              "id": "network_2",
+              "payload": {
+                "durationMs": 3,
+                "finishedAt": 1791316333665,
+                "id": "network_2",
+                "method": "POST",
+                "outcome": "succeeded",
+                "startedAt": 1791316333662,
+                "status": 200,
+                "statusText": "OK",
+                "transport": "fetch",
+                "url": "http://127.0.0.1:53252/api/v1/local-feedback/rpc"
+              },
+              "timestamp": 1791316333662,
+              "type": "network"
+            },
+            {
+              "id": "interaction_3",
+              "payload": {
+                "id": "interaction_3",
+                "pointerButton": 0,
+                "target": {
+                  "tagName": "div"
+                },
+                "timestamp": 1791316333895,
+                "type": "pointer-down"
+              },
+              "timestamp": 1791316333895,
+              "type": "interaction"
+            },
+            {
+              "id": "interaction_4",
+              "payload": {
+                "id": "interaction_4",
+                "pointerButton": 0,
+                "target": {
+                  "tagName": "div"
+                },
+                "timestamp": 1791316333895,
+                "type": "click"
+              },
+              "timestamp": 1791316333895,
+              "type": "interaction"
+            },
+            {
+              "id": "interaction_5",
+              "payload": {
+                "id": "interaction_5",
+                "target": {
+                  "tagName": "div"
+                },
+                "timestamp": 1791316333905,
+                "type": "input"
+              },
+              "timestamp": 1791316333905,
+              "type": "interaction"
+            },
+            {
+              "id": "interaction_6",
+              "payload": {
+                "id": "interaction_6",
+                "pointerButton": 0,
+                "target": {
+                  "tagName": "div"
+                },
+                "timestamp": 1791316333944,
+                "type": "pointer-down"
+              },
+              "timestamp": 1791316333944,
+              "type": "interaction"
+            },
+            {
+              "id": "interaction_7",
+              "payload": {
+                "id": "interaction_7",
+                "pointerButton": 0,
+                "target": {
+                  "tagName": "div"
+                },
+                "timestamp": 1791316333944,
+                "type": "click"
+              },
+              "timestamp": 1791316333944,
+              "type": "interaction"
+            }
+          ]
+        },
+        "visual": {
+          "reason": "not-requested",
+          "status": "unavailable"
+        }
+      },
+      "runtime": {
+        "previewId": "preview_2cd1f558927c418c99e150119c24d127",
+        "projectId": "native-page-runtime",
+        "route": "/",
+        "sessionId": "session_db87f8873d16404b8df103ed865b9eb6",
+        "url": "http://127.0.0.1:53251/?dai-p=review"
+      },
+      "selection": {
+        "selectedAt": 1791316333912,
+        "selectionId": "page_issue_1_mux3ht94_1",
+        "target": {
+          "anchor": "订单页面",
+          "type": "page"
+        }
+      }
+    },
+    "gaps": [
+      "screenshot-page: capture-unsupported"
+    ]
+  },
+  "partialAttachments": {
+    "ok": true,
+    "value": {
+      "owner": ".icomments/comments.yaml#comments/c102",
+      "field": "resources",
+      "items": [
+        {
+          "ref": "./page-ca1e2439-aa8a-4ad0-9367-a48e21692ed9.yaml",
+          "address": ".icomments/page-ca1e2439-aa8a-4ad0-9367-a48e21692ed9.yaml",
+          "resource": {
+            "address": ".icomments/page-ca1e2439-aa8a-4ad0-9367-a48e21692ed9.yaml",
+            "record": {
+              "address": ".icomments/page-ca1e2439-aa8a-4ad0-9367-a48e21692ed9.yaml",
+              "metadata": {
+                "schema": "feedback-resource",
+                "location": {
+                  "uri": "http://127.0.0.1:53251/?dai-p=review"
+                },
+                "description": "Original page selection",
+                "pageDocument": {
+                  "documentId": "0d191a50-a015-4d61-bc2a-b083fe1f3e1d",
+                  "url": "http://127.0.0.1:53251/?dai-p=review"
+                },
+                "observation": {
+                  "capturedAt": "2026-10-06T19:52:13.959Z",
+                  "selection": {
+                    "selectionId": "page_issue_1_mux3ht94_1",
+                    "target": {
+                      "type": "page",
+                      "anchor": "订单页面"
+                    },
+                    "selectedAt": 1791316333912
+                  },
+                  "runtime": {
+                    "projectId": "native-page-runtime",
+                    "sessionId": "session_db87f8873d16404b8df103ed865b9eb6",
+                    "route": "/",
+                    "url": "http://127.0.0.1:53251/?dai-p=review",
+                    "previewId": "preview_2cd1f558927c418c99e150119c24d127"
+                  },
+                  "facts": {
+                    "severity": "bug",
+                    "referenceImages": [],
+                    "state": {
+                      "status": "unavailable",
+                      "reason": "not-requested"
+                    },
+                    "visual": {
+                      "status": "unavailable",
+                      "reason": "not-requested"
+                    },
+                    "timeline": {
+                      "status": "captured",
+                      "capturedAt": 1791316333959,
+                      "value": [
+                        {
+                          "id": "network_1",
+                          "type": "network",
+                          "timestamp": 1791316333657,
+                          "payload": {
+                            "durationMs": 4,
+                            "finishedAt": 1791316333661,
+                            "id": "network_1",
+                            "method": "POST",
+                            "outcome": "succeeded",
+                            "startedAt": 1791316333657,
+                            "status": 200,
+                            "statusText": "OK",
+                            "transport": "fetch",
+                            "url": "http://127.0.0.1:53252/api/v1/local-feedback/session"
+                          }
+                        },
+                        {
+                          "id": "network_2",
+                          "type": "network",
+                          "timestamp": 1791316333662,
+                          "payload": {
+                            "durationMs": 3,
+                            "finishedAt": 1791316333665,
+                            "id": "network_2",
+                            "method": "POST",
+                            "outcome": "succeeded",
+                            "startedAt": 1791316333662,
+                            "status": 200,
+                            "statusText": "OK",
+                            "transport": "fetch",
+                            "url": "http://127.0.0.1:53252/api/v1/local-feedback/rpc"
+                          }
+                        },
+                        {
+                          "id": "interaction_3",
+                          "type": "interaction",
+                          "timestamp": 1791316333895,
+                          "payload": {
+                            "id": "interaction_3",
+                            "pointerButton": 0,
+                            "target": {
+                              "tagName": "div"
+                            },
+                            "timestamp": 1791316333895,
+                            "type": "pointer-down"
+                          }
+                        },
+                        {
+                          "id": "interaction_4",
+                          "type": "interaction",
+                          "timestamp": 1791316333895,
+                          "payload": {
+                            "id": "interaction_4",
+                            "pointerButton": 0,
+                            "target": {
+                              "tagName": "div"
+                            },
+                            "timestamp": 1791316333895,
+                            "type": "click"
+                          }
+                        },
+                        {
+                          "id": "interaction_5",
+                          "type": "interaction",
+                          "timestamp": 1791316333905,
+                          "payload": {
+                            "id": "interaction_5",
+                            "target": {
+                              "tagName": "div"
+                            },
+                            "timestamp": 1791316333905,
+                            "type": "input"
+                          }
+                        },
+                        {
+                          "id": "interaction_6",
+                          "type": "interaction",
+                          "timestamp": 1791316333944,
+                          "payload": {
+                            "id": "interaction_6",
+                            "pointerButton": 0,
+                            "target": {
+                              "tagName": "div"
+                            },
+                            "timestamp": 1791316333944,
+                            "type": "pointer-down"
+                          }
+                        },
+                        {
+                          "id": "interaction_7",
+                          "type": "interaction",
+                          "timestamp": 1791316333944,
+                          "payload": {
+                            "id": "interaction_7",
+                            "pointerButton": 0,
+                            "target": {
+                              "tagName": "div"
+                            },
+                            "timestamp": 1791316333944,
+                            "type": "click"
+                          }
+                        }
+                      ]
+                    },
+                    "screenshots": [
+                      {
+                        "role": "page",
+                        "status": "unavailable",
+                        "reason": "capture-unsupported"
+                      }
+                    ]
+                  }
+                },
+                "created_at": "2026-10-06T19:52:13.968Z"
+              },
+              "content": "Page target and original observation; current discussion belongs to the Annotation."
+            },
+            "location": {
+              "kind": "uri",
+              "uri": "http://127.0.0.1:53251/?dai-p=review"
+            }
+          }
+        },
+        {
+          "ref": "./resources/91d3d928efde.yaml",
+          "address": ".icomments/resources/91d3d928efde.yaml",
+          "resource": {
+            "address": ".icomments/resources/91d3d928efde.yaml",
+            "record": {
+              "address": ".icomments/resources/91d3d928efde.yaml",
+              "metadata": {
+                "schema": "feedback-resource",
+                "name": "observation",
+                "mediaType": "application/json",
+                "byteLength": 3947,
+                "digest": "sha256:418999216ff0fb121c1dedc3ef5e10e7588139a5950f0ff504daa27a5138b3b6",
+                "location": {
+                  "file": "../attachments/91d3d928efde-observation"
+                },
+                "created_at": "2026-10-06T19:52:13.966Z",
+                "source": {
+                  "kind": "page-material",
+                  "purpose": "evidence"
+                }
+              },
+              "content": ""
+            },
+            "location": {
+              "kind": "file",
+              "file": ".icomments/attachments/91d3d928efde-observation"
+            }
+          }
+        }
+      ],
+      "complete": true
+    }
+  },
+  "producer": "fixture screenshot provider explicitly returns capture-unsupported"
+}

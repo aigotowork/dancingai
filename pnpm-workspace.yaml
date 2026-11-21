@@ -1,0 +1,13 @@
+packages:
+  - packages/*
+  - hosts/*
+
+onlyBuiltDependencies:
+  - better-sqlite3
+  - esbuild
+
+patchedDependencies:
+  '@simonwep/pickr@1.10.2': packages/inspection/.patches/overlay/@simonwep__pickr@1.10.2.patch
+
+autoInstallPeers: false
+

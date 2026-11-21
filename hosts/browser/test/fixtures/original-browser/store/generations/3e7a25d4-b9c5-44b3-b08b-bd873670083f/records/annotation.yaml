@@ -1,0 +1,52 @@
+"schemaVersion": 1
+"items":
+  - "projectId": "original-project"
+    "kind": "annotation"
+    "id": "c1da73b7-40ab-4d5f-859e-21467d99a257"
+    "version": 1
+    "value":
+      "annotationId": "c1da73b7-40ab-4d5f-859e-21467d99a257"
+      "projectId": "original-project"
+      "target":
+        "kind": "element"
+        "selectors":
+          - "type": "dom"
+            "css": "html:nth-of-type(1) > body:nth-of-type(1)"
+          - "type": "text-quote"
+            "exact": "原页面需要保留的原文字。"
+          - "type": "rect"
+            "x": 8
+            "y": 8
+            "width": 1264
+            "height": 696
+            "coordinate": "viewport-css-px"
+        "sourceCapabilities":
+          - "text"
+          - "element"
+          - "dom"
+          - "text-quote"
+          - "rect"
+          - "inline-text"
+        "targetId": "6ddf57ba-2313-4656-964b-1c021fc6b473"
+        "resourceId": "bb74c94e-cd06-4728-8067-759ebedd196c"
+        "revisionId": "def8ef96-a5f1-418f-93d9-53d574ffcb46"
+      "body":
+        "text": "旧反馈原正文"
+        "bodyVersionId": "603a577f-984d-4f55-8b5f-188f60fff0fa"
+        "createdAt": "2026-10-10T17:44:55.474Z"
+        "createdBy":
+          "actorId": "original-user"
+          "kind": "user"
+          "displayName": "Original user"
+      "evidenceIds":
+        - "6027fd86-d826-4dbf-a964-59c164274695"
+      "threadId": "db0d6b05-71ad-4005-87c0-52d88b4633f8"
+      "labels": []
+      "workflow": "draft"
+      "locationStatus": "partial"
+      "createdBy":
+        "actorId": "original-user"
+        "kind": "user"
+        "displayName": "Original user"
+      "createdAt": "2026-10-10T17:44:55.474Z"
+      "version": 1

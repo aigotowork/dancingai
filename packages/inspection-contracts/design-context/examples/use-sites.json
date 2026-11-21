@@ -1,0 +1,4 @@
+[
+  {"useSiteId": "checkout:confirm:header", "instanceId": "confirm-header", "designIds": ["component.confirm"]},
+  {"useSiteId": "checkout:confirm:footer", "instanceId": "confirm-footer", "designIds": ["component.confirm"]}
+]

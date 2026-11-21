@@ -1,0 +1,49 @@
+选择项目
+Reading Room
+Shadcn Admin 本地开发
+已连接
+127.0.0.1:54320/tasks
+Runtime 在线
+反馈
+意见
+检查
+返回意见列表
+SidebarGroupLabel
+现场
+当时保存的资料
+
+admin selection-time evidence kept after live change
+
+http://127.0.0.1:54320/tasks
+
+保存于 2026/10/6 13:04:52
+
+图片 · 5
+查看大图
+组件截图 · WEBP · 224 × 32 px
+查看大图
+父级截图 · WEBP · 240 × 116 px
+查看大图
+页面截图 · WEBP · 1054 × 905 px
+查看大图
+参考图：tall-reference.png · PNG · 120 × 1800 px
+查看大图
+参考图：second-reference.png · PNG · 120 × 1800 px
+更多现场资料
+采集提示
+
+现场记录：待处理 · v1
+与讨论处理状态分别保存。
+
+讨论
+最新
+刷新
+
+尚未建立协作讨论
+
+建立讨论
+复制引用
+复制不会通知 Agent
+原记录与证据引用
+草稿 / 待核对
+暂无

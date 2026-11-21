@@ -1,0 +1,12 @@
+schema: package
+description: 当前文件与原意图只读恢复的浏览器入口、共享传输和独立本机资源生命周期。
+artifacts:
+  - {kind: source, path: ./index.ts, description: 当前文件与恢复的浏览器公共入口。}
+  - {kind: directory, path: ./current, description: 现有目录下的文件反馈会话与本机进程。}
+  - {kind: directory, path: ./recovery, description: 原目标与关闭副本的独立只读核对。}
+  - {kind: source, path: ./shared-contracts.ts, description: 当前与恢复共用的身份和传输政策。}
+  - {kind: directory, path: ./native, description: 保留的stdio framing与当前公共组合。}
+  - {kind: source, path: ./channel.ts, description: Chrome native port适配。}
+  - {kind: source, path: ./codec.ts, description: 有界JSON与字节编码。}
+  - {kind: source, path: ./transport.ts, description: 有限分片、确认与传输。}
+  - {kind: source, path: ./validation.ts, description: 原始目标和canonical值验证。}

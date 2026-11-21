@@ -1,0 +1,10 @@
+name: current-edges
+description: Explicit Feedback relation closure with original carrier evidence and keyed record identity.
+parameters: {}
+query:
+  op: sql
+  sql: |
+    SELECT coalesce(json_extract(data, '$.attributes.record_address'), from_path) AS from_path,
+      coalesce(json_extract(data, '$.attributes.target_address'), to_path) AS to_path,
+      relation, evidence, data
+    FROM "feedback-relations"

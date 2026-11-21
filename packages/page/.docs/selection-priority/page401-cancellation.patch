@@ -1,0 +1,238 @@
+--- a/capabilities/inspection/page-control/src/contracts.ts
++++ b/capabilities/inspection/page-control/src/contracts.ts
+@@ -1,4 +1,5 @@
+ /** @aiPurpose Define the host-bound page task, scratch draft and guarded observation contracts. */
++import type {DevtoolsRequestOptions} from "@dancingai/inspection-client-transport";
+ import type {ReferenceImage, ReferenceImageDraft, GetIssueReferenceImageResult} from "@dancingai/protocol";
+ import type {
+   ComponentSummary,
+@@ -169,10 +170,12 @@
+ 
+ /** Required dedicated connection lease. The controller may connect/disconnect it; the host owns endpoint/authentication and terminal transport disposal. */
+ export interface PageInspectionTransport {
++  /** Optional scoped wire support; not a Server capability or remote-settlement acknowledgement. */
++  readonly inventoryCancellation?: "scoped-v1";
+   getConnectionSnapshot(): PageInspectionConnection;
+   connect(): Promise<void>;
+   disconnect(): Promise<void>;
+-  request<M extends RpcContractMethod>(request: PageInspectionRequest<M>): Promise<unknown>;
++  request<M extends RpcContractMethod>(request: PageInspectionRequest<M>, options?: DevtoolsRequestOptions): Promise<unknown>;
+   subscribeConnection(listener: (snapshot: PageInspectionConnection) => void): () => void;
+   subscribeEvents(listener: (event: RpcEvent) => void): () => void;
+ }
+--- a/apps/inspection-page/src/v2/investigation/shared.tsx
++++ b/apps/inspection-page/src/v2/investigation/shared.tsx
+@@ -8,7 +8,7 @@
+ 	scope: PageV2Scope,
+ 	current: () => boolean,
+ 	revoke: () => void = () => {},
+-): Pick<DevtoolsTransport, "request"> {
++): Pick<DevtoolsTransport, "request" | "inventoryCancellation"> {
+ 	const assertCurrent = () => {
+ 		if (!scope.isCurrent() || !current()) {
+ 			revoke();
+@@ -16,10 +16,13 @@
+ 		}
+ 	};
+ 	return {
+-		async request(request) {
++    ...(scope.transport.inventoryCancellation === "scoped-v1" ? {inventoryCancellation: "scoped-v1" as const} : {}),
++		async request(request, options) {
+ 			assertCurrent();
++      if (options?.signal && scope.transport.inventoryCancellation !== "scoped-v1")
++        throw new Error("当前连接未提供可取消的结构读取。");
+ 			try {
+-				const result = await scope.transport.request(request);
++				const result = await scope.transport.request(request, options);
+ 				assertCurrent();
+ 				return result;
+ 			} catch (error) {
+@@ -37,7 +40,7 @@
+ /** Construction is inert; effects adopt and dispose only the feature, including StrictMode remounts. */
+ export function useFeature<T extends OwnedFeature>(
+ 	scope: PageV2Scope,
+-	create: (transport: Pick<DevtoolsTransport, "request">) => T,
++	create: (transport: Pick<DevtoolsTransport, "request" | "inventoryCancellation">) => T,
+ ): T | null {
+ 	const [feature, setFeature] = useState<T | null>(null);
+ 	const [, redraw] = useState(0);
+--- a/apps/inspection-page/src/frames/cooperation.ts
++++ b/apps/inspection-page/src/frames/cooperation.ts
+@@ -135,7 +135,11 @@
+         getConnectionSnapshot: () => connection,
+         async connect() { await call("connect"); },
+         async disconnect() { if (alive && selected) await call("disconnect"); },
+-        async request(request) { return call("request", {request}); },
++        async request(request, options) {
++          // AbortSignal is not a frame wire value; this adapter advertises no scoped cancellation.
++          if (options?.signal) throw new Error("Frame inventory cancellation is unavailable");
++          return call("request", {request});
++        },
+         subscribeConnection(listener) {connectionListeners.add(listener); return () => {connectionListeners.delete(listener);};},
+         subscribeEvents(listener) {eventListeners.add(listener); return () => {eventListeners.delete(listener);};},
+       },
+--- a/apps/inspection-page/src/context-workspace/provider.ts
++++ b/apps/inspection-page/src/context-workspace/provider.ts
+@@ -22,7 +22,9 @@
+   const current = () => {if (signal?.aborted || !scope.isCurrent()) throw new Error('原页面范围已结束。');};
+   current();
+   const __wait = __ip()?.begin('page.transport-wait', {kind: params.kind, sessionId: scope.session.id});
+-  const result = await scope.transport.request({method: 'get_component_exploration', sessionId: scope.session.id, params}).finally(() => __wait?.end());
++  const options = params.kind === 'inventory' && signal && scope.transport.inventoryCancellation === 'scoped-v1'
++    ? {signal} : undefined;
++  const result = await scope.transport.request({method: 'get_component_exploration', sessionId: scope.session.id, params}, options).finally(() => __wait?.end());
+   current();
+   const __validation = __ip()?.begin('page.validation', {kind: params.kind});
+   try {if (!isComponentExplorationResult(result, params)) throw new Error('组件结构数据无法验证。');}
+--- a/apps/inspection-page/src/v2/component-layout.ts
++++ b/apps/inspection-page/src/v2/component-layout.ts
+@@ -28,7 +28,17 @@
+   const [requestedScope, setRequestedScope] = useState<string | null>(null);
+   const surface = useRef<ReturnType<typeof createBrowserComponentExploration> | null>(null);
+   const [inventoryReads, setInventoryReads] = useState<readonly {scope: PageV2Scope}[]>([]);
++  const inventoryAborts = useRef(new Set<AbortController>());
++  const [cancelRequestedScope, setCancelRequestedScope] = useState<PageV2Scope | null>(null);
+   const alive = useRef(false);
++  const cancelInventories = useCallback(() => {
++    for (const abort of inventoryAborts.current) {
++      if (abort.signal.aborted) continue;
++      // This only sends the original call's scoped intent. Runtime still owns settlement.
++      abort.abort();
++      if (alive.current) setCancelRequestedScope(scope);
++    }
++  }, [scope]);
+   useEffect(() => {
+     alive.current = true;
+     return () => {alive.current = false;};
+@@ -44,21 +54,22 @@
+   const mounted = available && requestedScope === scope?.key;
+   const enabled = mounted && !selecting;
+   const stop = useCallback(() => {
++    cancelInventories();
+     // Explicit disposal; temporary picker/hidden states disable the same surface below.
+     surface.current?.dispose();
+     surface.current = null;
+     deliveredSelection.current = null;
+     setRequestedScope(null);
+-  }, []);
++  }, [cancelInventories]);
+   useEffect(() => {
+     if (!mounted || !scope) {
+       setRequestedScope(null);
+       return;
+     }
+     let active = true;
+-    async function read(params: ComponentExplorationParams) {
++    async function read(params: ComponentExplorationParams, signal?: AbortSignal) {
+       if (!active || !scope!.isCurrent()) throw new Error("页面布局已关闭");
+-      const result = await readRuntimeExploration(scope!, params);
++      const result = await readRuntimeExploration(scope!, params, signal);
+       if (!active || !scope!.isCurrent()) throw new Error("页面布局已关闭");
+       return result;
+     }
+@@ -101,12 +112,16 @@
+       cancel: stop,
+       async readInventory(technical) {
+         const pending = {scope: scope!};
++        const abort = scope!.transport.inventoryCancellation === "scoped-v1" ? new AbortController() : null;
++        if (abort) inventoryAborts.current.add(abort);
+         if (alive.current) setInventoryReads(previous => [...previous, pending]);
+         try {
+-          const result = await read({ kind: "inventory", technical });
++          const result = await read({ kind: "inventory", technical }, abort?.signal);
+           if (result.kind !== "inventory") throw new Error("组件布局数据无法验证");
++          if (alive.current) setCancelRequestedScope(previous => previous === scope ? null : previous);
+           return result;
+         } finally {
++          if (abort) inventoryAborts.current.delete(abort);
+           if (alive.current) setInventoryReads(previous => previous.filter(value => value !== pending));
+         }
+       },
+@@ -121,6 +136,7 @@
+ 
+     return () => {
+       active = false;
++      cancelInventories();
+       exploration.dispose();
+       if (surface.current === exploration) surface.current = null;
+       if (deliveredSelection.current?.surface === exploration) deliveredSelection.current = null;
+@@ -131,7 +147,10 @@
+   useEffect(() => {
+     const exploration = surface.current;
+     if (!exploration) return;
+-    if (!enabled) exploration.setEnabled(false);
++    if (!enabled) {
++      exploration.setEnabled(false);
++      cancelInventories();
++    }
+     const delivered = deliveredSelection.current;
+     if (!delivered || delivered.surface !== exploration || delivered.id !== selectedId) {
+       exploration.setSelected(selectedId);
+@@ -144,6 +163,7 @@
+   }, [mounted, presentation.compact]);
+   return {
+     reading: inventoryReads.some(value => value.scope === scope),
++    cancellationRequested: cancelRequestedScope !== null && cancelRequestedScope === scope,
+     enabled,
+     available,
+     stop,
+--- a/apps/inspection-page/src/context-workspace/inspection-panel.tsx
++++ b/apps/inspection-page/src/context-workspace/inspection-panel.tsx
+@@ -340,8 +340,9 @@
+       )}
+       {open && (selectionBusy || selectionReads.waiting || picking) && (
+         <p className="dv-muted" role="status" aria-label="组件读取进度">
+-          {layout.reading
+-            ? "上一轮结构读取仍待结果；新的结构读取已暂停。"
++          {layout.cancellationRequested
++            ? "已请求取消上一轮结构读取；远端仍可能在完成，后续读取按原顺序处理。"
++            : layout.reading ? "上一轮结构读取仍待结果；新的结构读取已暂停。"
+             : picking ? "完整结构已暂停。" : "正在读取选中对象；完整结构随后加载。"}
+         </p>
+       )}
+--- a/apps/inspection-page/.docs/context-workspace.md
++++ b/apps/inspection-page/.docs/context-workspace.md
+@@ -332,3 +332,24 @@
+ observation mode is used. Eliminating that earlier wait requires an owner-scoped
+ read-cancellation contract from the transport/relay owners; it is not claimed by
+ this Page correction. Total inventory membership/geometry CPU is unchanged.
++
++
++### Optional scoped inventory withdrawal
++
++When the public transport advertises `inventoryCancellation: "scoped-v1"`, Page
++owns an AbortController per full-tree inventory call. Picker/preparation,
++selection-read gating, close, scope replacement and disposal abort only those
++calls. The provider passes the canonical optional signal only for inventory;
++detail, state, highlight, capture authority and unknown effects are unchanged.
++Surface epoch/currentness still withdraws publication independently.
++
++The marker describes the transport extension, not Server support. New Server
++admission errors and older Server METHOD_NOT_FOUND remain errors; Page never
++falls back to an uncancellable replacement. An abort can reject the local
++Promise before the remote handler settles. Progress therefore says cancellation
++was requested, never that Runtime is idle. Subsequent selected requests still
++use the original serial queue, whose active slot is retained until settlement.
++Legacy transports without the marker retain original no-signal reads and honest
++waiting. Borrowed requests forward both marker and canonical options under the
++original scope fence. Frame cooperation advertises no marker and rejects signal
++before MessagePort dispatch; it does not serialize a signal or invent a wire.
+--- a/capabilities/inspection/page-control/README.md
++++ b/capabilities/inspection/page-control/README.md
+@@ -140,3 +140,16 @@
+ A remote bridge must revoke control on channel/session loss and must not replay effects.
+ `selectComponent(id, 'inspect')` reads the current summary into an inspect result without
+ creating a Review selection, capture plan or draft; the default remains Review selection.
++
++
++## Optional inventory cancellation port
++
++`PageInspectionTransport.request` accepts the public client-transport
++`DevtoolsRequestOptions` as its optional second argument. Only exact component
++inventory may use its signal. `inventoryCancellation?: "scoped-v1"` advertises
++port implementation, not Server support or remote settlement. Omitting the
++marker/options preserves structural legacy hosts; adapters must not silently
++claim support or discard a supplied signal. Abort is a caller-scoped read intent,
++not permission to cancel another owner/session or any effect. Original controller
++leases, scope fences, requests without options and unknown outcomes are unchanged.
++The client-transport reference is type-only, adding no browser/React runtime here.

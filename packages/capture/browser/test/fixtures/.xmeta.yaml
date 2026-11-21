@@ -1,0 +1,8 @@
+schema: package
+description: Browser test pages and synthetic project inputs loaded by explicit filenames, outside immutable bundle inventories.
+artifacts:
+  - {kind: fixture, path: ./capture-page.html, description: Controlled ordinary DOM text/element scene for no-SDK capture and selection failures.}
+  - {kind: fixture, path: ./project-c04-fenu.mjs, description: Fresh synthetic C04 capture facts and fault-injection ports without provider evidence.}
+  - {kind: fixture, path: ./project-history.mjs, description: Synthetic scoped annotation history and evidence payloads for project reader checks.}
+  - {kind: fixture, path: ./repeated-targets.html, description: Repeated candidate landings for explicit A/B choice and current-page invalidation.}
+  - {kind: fixture, path: ./visual-page.html, description: Controlled screenshot colors and geometry for pixel/region/redaction witnesses.}

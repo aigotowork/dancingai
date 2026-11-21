@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "system": "product",
+  "id": "product/layout",
+  "kind": "layout",
+  "title": "队列、主体与证据布局",
+  "summary": "消费 @dancingai/ui 同一正式实现，业务数据与效果由应用提供。",
+  "maturity": "stable",
+  "source": [
+    "./product.web.ts"
+  ],
+  "design": "./layout.design.md",
+  "useWhen": [
+    "组合紧凑任务工作区与局部披露"
+  ],
+  "avoidWhen": [
+    "不要把场景夹具或状态颜色当作业务权限与持久化结果"
+  ],
+  "dependencies": [
+    "product/theme",
+    "product/controls"
+  ],
+  "events": [],
+  "states": [],
+  "interactions": [],
+  "scenes": [
+    {
+      "id": "empty",
+      "title": "空槽编辑边界",
+      "description": "编辑标记仅在预览中显示；正式空槽无伪造内容。",
+      "kind": "overview",
+      "controls": [
+        {
+          "id": "editing",
+          "label": "显示空槽边界",
+          "type": "boolean",
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "toolPanel",
+      "title": "Inspector · 有界工具面板",
+      "description": "选中长状态后保持动作可达，窄容器、主题切换和草稿保留。展示数据为显式夹具。",
+      "kind": "interaction"
+    },
+    {
+      "id": "continuity",
+      "title": "材料阅读连续性",
+      "description": "宽窄披露、局部菜单、单选侧面与草稿保留；演示不执行业务写入。",
+      "kind": "interaction"
+    }
+  ],
+  "usage": {
+    "entry": "./product.web.ts",
+    "symbols": [
+      "WorkbenchShell",
+      "TaskPage",
+      "WorkspaceLayout",
+      "SubjectLayout",
+      "ToolPanelLayout",
+      "ValueSummaryList",
+      "ResponsiveDisclosure"
+    ]
+  }
+}

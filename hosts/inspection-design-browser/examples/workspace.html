@@ -1,0 +1,5 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inspection · 真实 Document 设计档案台</title><style>:root{--workspace-margin:0}body{margin:var(--workspace-margin)}</style></head><body>
+<div id="workspace"></div><iframe id="business" title="独立订单 Document" src="./business.html"></iframe>
+<script src="../dist/inspection-design.js"></script><script>
+window.designWorkspace=InspectionDesign.mountDesignDocumentWorkspace({container:document.getElementById('workspace'),frame:document.getElementById('business'),browser:{source:{kind:'url',url:'./design-manifest.json'}}});
+</script></body></html>

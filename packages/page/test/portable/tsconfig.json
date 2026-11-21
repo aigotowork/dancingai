@@ -1,0 +1,38 @@
+{
+  "extends": "../../tsconfig.json",
+  "include": [
+    "../../src"
+  ],
+  "compilerOptions": {
+    "baseUrl": "../../../..",
+    "paths": {
+      "@dancingai/ui/dom": [
+        "capabilities/ui/src/dom/index.ts"
+      ],
+      "@dancingai/inspection-contracts/context": [
+        "capabilities/inspection/context/src/index.ts"
+      ],
+      "@icomment/sources/browser/context": [
+        "capabilities/capture/browser/src/context/index.ts"
+      ],
+      "@dancingai/inspection/client": [
+        "capabilities/inspection/client/src/index.ts"
+      ],
+      "@dancingai/inspection-page/feedback-ui/context-composer": [
+        "capabilities/feedback/ui/src/context-composer/index.ts"
+      ],
+      "@dancingai/inspection-page/feedback-ui/session": [
+        "capabilities/feedback/ui/src/feedback-session/index.ts"
+      ],
+      "@dancingai/inspection-page/feedback-ui/session/browser": [
+        "capabilities/feedback/ui/src/feedback-session/browser.ts"
+      ],
+      "@dancingai/inspection/overlay": [
+        "capabilities/inspection/overlay-agent/src/index.ts"
+      ],
+      "@icomment/sources/browser": [
+        "capabilities/capture/browser/src/index.ts"
+      ]
+    }
+  }
+}

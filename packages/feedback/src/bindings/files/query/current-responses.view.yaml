@@ -1,0 +1,30 @@
+name: current-responses
+description: Ordered descendant replies, optionally including current Review members.
+parameters:
+  target: {type: string}
+  members: {type: integer, enum: [0, 1], default: 0}
+  limit: {type: integer, minimum: 1, default: 50}
+query:
+  op: sql
+  limit: {$param: limit}
+  parameters: {target: {$param: target}, members: {$param: members}}
+  sql: |
+    WITH RECURSIVE descendants(path) AS (
+      SELECT :target
+      UNION
+      SELECT e.to_path FROM "current-edges" e WHERE :members = 1 AND e.from_path = :target AND e.relation = 'feedback-review.member'
+      UNION
+      SELECT e.from_path FROM "current-edges" e JOIN descendants d ON e.to_path = d.path
+      WHERE e.relation = 'feedback-response.reply-to'
+    )
+    SELECT r.*, reply.data AS edge,
+      t.kind AS target_kind, t.model AS target_model, t.metadata AS target_metadata,
+      requested.fingerprint AS owner_fingerprint
+    FROM "current-data" r
+    JOIN "current-edges" reply ON reply.from_path = r.path AND reply.relation = 'feedback-response.reply-to'
+    LEFT JOIN "current-endpoints" t ON t.path = reply.to_path
+    LEFT JOIN "current-data" requested ON requested.path = :target
+    WHERE r.kind = 'file' AND json_extract(r.metadata, '$.schema') = 'feedback-response'
+      AND r.path <> :target AND r.path IN (SELECT path FROM descendants)
+    ORDER BY CASE WHEN json_extract(r.metadata, '$.sequence') IS NULL THEN 0 ELSE 1 END,
+      json_extract(r.metadata, '$.sequence'), coalesce(json_extract(r.metadata, '$.created_at'), ''), r.carrier, r.ordinal, r.path

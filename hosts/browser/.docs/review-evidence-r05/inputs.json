@@ -1,0 +1,58 @@
+{
+  "stage": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/zome-browser-evidence-ntP8ar",
+  "node": "v24.21.0",
+  "versions": {
+    "apps/browser": "0.0.0",
+    "capabilities/inspection/protocol": "0.0.0",
+    "capabilities/inspection/client": "0.0.0"
+  },
+  "files": {
+    "apps/browser/src/sidepanel/workflow-view.tsx": {
+      "executedStageSha256": "c302742846bc21b9c9f72d0fb66c1f54d08ca495f0c94a8539f1ba2a80aef038",
+      "currentSha256": "c302742846bc21b9c9f72d0fb66c1f54d08ca495f0c94a8539f1ba2a80aef038"
+    },
+    "apps/browser/src/common/workflow-contracts.ts": {
+      "executedStageSha256": "f81ee79b682bbb3f358b6548d89fb753c91aecd9fd2214ec6deb4839f9007980",
+      "currentSha256": "f81ee79b682bbb3f358b6548d89fb753c91aecd9fd2214ec6deb4839f9007980"
+    },
+    "apps/browser/src/common/workflow-validation.ts": {
+      "executedStageSha256": "1c49accf11df43ea9cd4a3f4e968d13973e0dc10b7ccdba3b1af76d22d321013",
+      "currentSha256": "1c49accf11df43ea9cd4a3f4e968d13973e0dc10b7ccdba3b1af76d22d321013"
+    },
+    "apps/browser/src/background/worker.ts": {
+      "executedStageSha256": "15248bafa03099860ef7f04ed097277c2fa693d01f88ef573b16aaf140d29422",
+      "currentSha256": "005fe0941751a4487bc940bdd76f5dacc07c80340f09298da336ab242fa89fcf"
+    },
+    "apps/browser/src/background/target-worker.test.ts": {
+      "executedStageSha256": "479c04f52d2cdece1ee0e06384247adfd49dc0a32357ba1b6e50f5c289d272ce",
+      "currentSha256": "3228c5db8c7d0033eaf57722a8b40186f6ca110ed402765e0b04288c770d9866"
+    },
+    "capabilities/inspection/protocol/src/review/capture-plan.ts": {
+      "executedStageSha256": "4e3f65d316fc76cf7c11281993711c0f47044a2befbd247d12be308afa5058bb",
+      "currentSha256": "d3cd5f4815215fc0ce0f4c4ba887eed3eb9663dcf569c9888d6ab40a299e404d"
+    },
+    "capabilities/inspection/client/src/review/runtime-review-rpc-lifecycle.ts": {
+      "executedStageSha256": "f4226a0b428f50c32b5a0a51943030da8f0423482ca31f26d55dfc1d02588237",
+      "currentSha256": "f63040a97aca6f9ce451a79ec41ae042eb974bdee6db323b3e47116c1a87dd87"
+    },
+    "apps/browser/test/review-evidence-browser.mjs": {
+      "executedStageSha256": "736c38e2e764a74c4c3a8c1dbd350114fbcb26cf16931a9b38cb7b365554b236",
+      "currentSha256": "736c38e2e764a74c4c3a8c1dbd350114fbcb26cf16931a9b38cb7b365554b236"
+    }
+  },
+  "isolation": "Selected R05 snapshot; in-progress page-audit protocol registration edits excluded from this stage; original source and shared dist untouched",
+  "focusedChecks": {
+    "files": [
+      "src/background/target-worker.test.ts",
+      "src/sidepanel/sidepanel-targets.test.ts",
+      "src/background/review.test.ts"
+    ],
+    "passed": 79,
+    "typecheck": "passed",
+    "protocolBuild": "passed",
+    "clientBuild": "passed",
+    "browserBuild": "passed"
+  },
+  "finalSharedWorktreeTypecheck": "passed; noEmit only, includes concurrent page-audit source at check time",
+  "postCaptureChanges": "Added file-level JSDoc to worker/test and updated README/Task; no executable changes after run-5-final. Shared owner edits may change whole-file hashes independently."
+}

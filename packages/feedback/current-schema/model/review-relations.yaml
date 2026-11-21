@@ -1,0 +1,3 @@
+type: feedback-review
+relations:
+  member: {field: [members], cardinality: many, target_schema: feedback-annotation}

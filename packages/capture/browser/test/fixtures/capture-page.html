@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>iComment controlled capture fixture</title>
+<style>body{font:18px system-ui;margin:40px;max-width:700px}button{padding:12px}p{line-height:1.8}</style>
+<h1>No-SDK review fixture</h1>
+<p id="quote">Before <strong>selected café 中文 😀</strong> after.</p>
+<button id="first">Repeated button</button>
+<button id="second">Repeated button</button>
+<p id="large"></p>
+<div id="closed"></div>
+<iframe title="Cross-origin content" src="http://localhost:19482/frame"></iframe>
+<script>
+document.querySelector('#large').textContent = '预算😀'.repeat(1500);
+document.querySelector('#closed').attachShadow({mode:'closed'}).innerHTML='<button>Hidden closed-root text</button>';
+</script>
+</html>

@@ -1,0 +1,108 @@
+{
+  "name": "@icomment/sources",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "files": [
+    "dist",
+    "src"
+  ],
+  "exports": {
+    "./cli/preview": {
+      "types": "./dist/cli/src/preview.d.ts",
+      "import": "./dist/cli/src/preview.js"
+    },
+    "./cli/packet-bundle": {
+      "types": "./dist/cli/src/packet-bundle-entry.d.ts",
+      "import": "./dist/cli/src/packet-bundle-entry.js"
+    },
+    "./cli/packet-export": {
+      "types": "./dist/cli/src/packet-export-entry.d.ts",
+      "import": "./dist/cli/src/packet-export-entry.js"
+    },
+    "./cli/current-import": {
+      "types": "./dist/cli/src/current-import/index.d.ts",
+      "import": "./dist/cli/src/current-import/index.js"
+    },
+    "./vscode/current": {
+      "types": "./dist/vscode/src/current.d.ts",
+      "import": "./dist/vscode/src/current.js"
+    },
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js"
+    },
+    "./node": {
+      "types": "./dist/src/node.d.ts",
+      "import": "./dist/src/node.js"
+    },
+    "./cli": {
+      "types": "./dist/cli/src/index.d.ts",
+      "import": "./dist/cli/src/index.js"
+    },
+    "./vscode": {
+      "types": "./dist/vscode/src/index.d.ts",
+      "import": "./dist/vscode/src/index.js"
+    },
+    "./web-sdk": {
+      "types": "./dist/web-sdk/src/index.d.ts",
+      "import": "./dist/web-sdk/src/index.js"
+    },
+    "./browser": {
+      "types": "./dist/browser/src/index.d.ts",
+      "import": "./dist/browser/src/index.js"
+    },
+    "./browser/project": {
+      "types": "./dist/browser/src/project-entry.d.ts",
+      "import": "./dist/browser/src/project-entry.js"
+    },
+    "./delivery": {
+      "types": "./dist/delivery/index.d.ts",
+      "import": "./dist/delivery/index.js"
+    },
+    "./delivery/node": {
+      "types": "./dist/delivery/node.d.ts",
+      "import": "./dist/delivery/node.js"
+    },
+    "./browser/chrome": {
+      "types": "./dist/browser/src/chrome/index.d.ts",
+      "import": "./dist/browser/src/chrome/index.js"
+    },
+    "./delivery/history-reading": {
+      "types": "./dist/delivery/history-reading/index.d.ts",
+      "import": "./dist/delivery/history-reading/index.js"
+    },
+    "./delivery/history-reading/node": {
+      "types": "./dist/delivery/history-reading/node.d.ts",
+      "import": "./dist/delivery/history-reading/node.js"
+    },
+    "./vscode/history-reading": {
+      "types": "./dist/vscode/src/history-reading/index.d.ts",
+      "import": "./dist/vscode/src/history-reading/index.js"
+    },
+    "./cli/history-reading": {
+      "types": "./dist/cli/src/history-reading/index.d.ts",
+      "import": "./dist/cli/src/history-reading/index.js"
+    },
+    "./browser/context": {
+      "types": "./dist/browser/src/context/index.d.ts",
+      "import": "./dist/browser/src/context/index.js"
+    }
+  },
+  "dependencies": {
+    "@dancingai/inspection-contracts": "workspace:*",
+    "@dancingai/feedback": "workspace:*",
+    "@orpc/contract": "1.16.1",
+    "@orpc/server": "1.16.1",
+    "@opentelemetry/api": "1.9.0",
+    "zod": "4.6.7",
+    "dom-accessibility-api": "0.7.1"
+  },
+  "peerDependencies": {},
+  "scripts": {
+    "build": "node ../../scripts/build.mjs capture"
+  },
+  "engines": {
+    "node": ">=24.21.0 <25"
+  }
+}

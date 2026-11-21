@@ -1,0 +1,575 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Retained continuation and original Browser recovery reads",
+    "version": "1"
+  },
+  "paths": {
+    "/api/v1/retained-feedback/session": {
+      "get": {
+        "operationId": "retainedFeedbackSession",
+        "responses": {
+          "200": {
+            "description": "Read-only observation; absence never authorizes replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./page-review-current-schema.json#/$defs/RetainedFeedbackSession"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Original read unavailable or malformed"
+          },
+          "403": {
+            "description": "Origin not admitted"
+          },
+          "503": {
+            "description": "Reader closing or at capacity"
+          }
+        }
+      }
+    },
+    "/api/v1/retained-feedback/prepare": {
+      "post": {
+        "operationId": "prepareRetainedFeedback",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./page-review-current-schema.json#/$defs/RetainedReadingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Read-only observation; absence never authorizes replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./page-review-current-schema.json#/$defs/RetainedFeedbackMaterial"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Original read unavailable or malformed"
+          },
+          "403": {
+            "description": "Origin not admitted"
+          },
+          "503": {
+            "description": "Reader closing or at capacity"
+          }
+        }
+      }
+    },
+    "/api/v1/browser-recovery/session": {
+      "post": {
+        "operationId": "browserRecoverySession",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./page-review-current-schema.json#/$defs/value26"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Read-only observation; absence never authorizes replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./page-review-current-schema.json#/$defs/value48"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Original read unavailable or malformed"
+          },
+          "403": {
+            "description": "Origin not admitted"
+          },
+          "503": {
+            "description": "Reader closing or at capacity"
+          }
+        }
+      }
+    },
+    "/api/v1/browser-recovery/bind": {
+      "post": {
+        "operationId": "browserRecoveryBind",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./page-review-current-schema.json#/$defs/value28"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Read-only observation; absence never authorizes replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./page-review-current-schema.json#/$defs/value51"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Original read unavailable or malformed"
+          },
+          "403": {
+            "description": "Origin not admitted"
+          },
+          "503": {
+            "description": "Reader closing or at capacity"
+          }
+        }
+      }
+    },
+    "/api/v1/browser-recovery/receipt": {
+      "post": {
+        "operationId": "browserRecoveryReceipt",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./page-review-current-schema.json#/$defs/value34"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Read-only observation; absence never authorizes replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./page-review-current-schema.json#/$defs/value53"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Original read unavailable or malformed"
+          },
+          "403": {
+            "description": "Origin not admitted"
+          },
+          "503": {
+            "description": "Reader closing or at capacity"
+          }
+        }
+      }
+    },
+    "/api/v1/browser-recovery/read": {
+      "post": {
+        "operationId": "browserRecoveryRead",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./page-review-current-schema.json#/$defs/value37"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Read-only observation; absence never authorizes replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./page-review-current-schema.json#/$defs/value63"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Original read unavailable or malformed"
+          },
+          "403": {
+            "description": "Origin not admitted"
+          },
+          "503": {
+            "description": "Reader closing or at capacity"
+          }
+        }
+      }
+    },
+    "/api/v1/browser-recovery/evidence": {
+      "post": {
+        "operationId": "browserRecoveryEvidence",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./page-review-current-schema.json#/$defs/value41"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Read-only observation; absence never authorizes replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./page-review-current-schema.json#/$defs/value174"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Original read unavailable or malformed"
+          },
+          "403": {
+            "description": "Origin not admitted"
+          },
+          "503": {
+            "description": "Reader closing or at capacity"
+          }
+        }
+      }
+    },
+    "/api/v1/page-review-history/session": {
+      "get": {
+        "operationId": "pageReviewHistorySession",
+        "responses": {
+          "200": {
+            "description": "Read-only observation; absence never authorizes replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./page-review-current-schema.json#/$defs/value199"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Original read unavailable or malformed"
+          },
+          "403": {
+            "description": "Origin not admitted"
+          },
+          "503": {
+            "description": "Reader closing or at capacity"
+          }
+        }
+      }
+    },
+    "/api/v1/page-review-history/list": {
+      "post": {
+        "operationId": "pageReviewHistoryList",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./page-review-current-schema.json#/$defs/value193"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Read-only observation; absence never authorizes replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./page-review-current-schema.json#/$defs/value203"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Original read unavailable or malformed"
+          },
+          "403": {
+            "description": "Origin not admitted"
+          },
+          "503": {
+            "description": "Reader closing or at capacity"
+          }
+        }
+      }
+    },
+    "/api/v1/page-review-history/inspect": {
+      "post": {
+        "operationId": "pageReviewHistoryInspect",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./page-review-current-schema.json#/$defs/value196"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Read-only observation; absence never authorizes replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./page-review-current-schema.json#/$defs/value207"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Original read unavailable or malformed"
+          },
+          "403": {
+            "description": "Origin not admitted"
+          },
+          "503": {
+            "description": "Reader closing or at capacity"
+          }
+        }
+      }
+    },
+    "/api/v1/page-review-history/observe": {
+      "post": {
+        "operationId": "pageReviewHistoryObserve",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./page-review-current-schema.json#/$defs/value196"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Read-only observation; absence never authorizes replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./page-review-current-schema.json#/$defs/value268"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Original read unavailable or malformed"
+          },
+          "403": {
+            "description": "Origin not admitted"
+          },
+          "503": {
+            "description": "Reader closing or at capacity"
+          }
+        }
+      }
+    },
+    "/api/v1/retained-feedback/sessions": {
+      "post": {
+        "operationId": "retainedInspectionSessions",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./page-review-current-schema.json#/$defs/value4"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Read-only observation; absence never authorizes replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "x-canonical-type": "RetainedCatalogueResults[\"sessions\"] in src/page-review/current/catalogue-contract.ts",
+                  "x-runtime-validator": "src/page-review/current/catalogue-validation.ts and @dancingai/protocol"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Original read unavailable or malformed"
+          },
+          "403": {
+            "description": "Origin not admitted"
+          },
+          "503": {
+            "description": "Reader closing or at capacity"
+          }
+        }
+      }
+    },
+    "/api/v1/retained-feedback/issues": {
+      "post": {
+        "operationId": "retainedInspectionIssues",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./page-review-current-schema.json#/$defs/value9"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Read-only observation; absence never authorizes replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "x-canonical-type": "RetainedCatalogueResults[\"issues\"] in src/page-review/current/catalogue-contract.ts",
+                  "x-runtime-validator": "src/page-review/current/catalogue-validation.ts and @dancingai/protocol"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Original read unavailable or malformed"
+          },
+          "403": {
+            "description": "Origin not admitted"
+          },
+          "503": {
+            "description": "Reader closing or at capacity"
+          }
+        }
+      }
+    },
+    "/api/v1/retained-feedback/trace": {
+      "post": {
+        "operationId": "retainedInspectionTrace",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./page-review-current-schema.json#/$defs/value14"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Read-only observation; absence never authorizes replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "x-canonical-type": "RetainedCatalogueResults[\"trace\"] in src/page-review/current/catalogue-contract.ts",
+                  "x-runtime-validator": "src/page-review/current/catalogue-validation.ts and @dancingai/protocol"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Original read unavailable or malformed"
+          },
+          "403": {
+            "description": "Origin not admitted"
+          },
+          "503": {
+            "description": "Reader closing or at capacity"
+          }
+        }
+      }
+    },
+    "/api/v1/retained-feedback/screenshot": {
+      "post": {
+        "operationId": "retainedInspectionScreenshot",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./page-review-current-schema.json#/$defs/value17"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Read-only observation; absence never authorizes replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "x-canonical-type": "RetainedCatalogueResults[\"screenshot\"] in src/page-review/current/catalogue-contract.ts",
+                  "x-runtime-validator": "src/page-review/current/catalogue-validation.ts and @dancingai/protocol"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Original read unavailable or malformed"
+          },
+          "403": {
+            "description": "Origin not admitted"
+          },
+          "503": {
+            "description": "Reader closing or at capacity"
+          }
+        }
+      }
+    },
+    "/api/v1/retained-feedback/reference-image": {
+      "post": {
+        "operationId": "retainedInspectionReferenceImage",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./page-review-current-schema.json#/$defs/value20"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Read-only observation; absence never authorizes replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "x-canonical-type": "RetainedCatalogueResults[\"reference-image\"] in src/page-review/current/catalogue-contract.ts",
+                  "x-runtime-validator": "src/page-review/current/catalogue-validation.ts and @dancingai/protocol"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Original read unavailable or malformed"
+          },
+          "403": {
+            "description": "Origin not admitted"
+          },
+          "503": {
+            "description": "Reader closing or at capacity"
+          }
+        }
+      }
+    }
+  }
+}

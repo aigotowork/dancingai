@@ -1,0 +1,25 @@
+schema: "module"
+description: "统一文件、编辑器和网页的内容捕获与目标定位接口，向应用提供可保存的来源事实。"
+artifacts:
+  - {kind: configuration, path: ./package.json, description: Capture 独立包依赖、公共子路径导出及构建/测试命令。}
+  - {kind: implementation, path: ./src, description: 便携 Source SDK 合同、冻结文本与观察选择；局部地图标明 Node 专用入口。}
+  - {kind: configuration, path: ./tsconfig.json, description: Sources 通用编译基线、公共子路径源码解析及默认产物范围。}
+  - {kind: configuration, path: ./tsconfig.browser.json, description: Browser 适配器的 DOM/ES module 定向编译配置。}
+  - {kind: configuration, path: ./tsconfig.portable.json, description: 无 Node 环境类型的便携 SDK 与公共合同类型检查。}
+  - {kind: configuration, path: ./tsconfig.shared.json, description: 仅编译共享 SDK src 的定向发布配置。}
+  - {kind: configuration, path: ./tsconfig.vscode.json, description: 共享 SDK 与桌面公共适配入口的定向发布配置。}
+  - {kind: configuration, path: ./tsconfig.web-sdk.json, description: 独立页面身份公共入口及其依赖的定向编译配置。}
+  - { kind: tooling, path: ./.tools/publish-leaves.mjs, description: 只发布显式指定的稳定 Sources 叶子，并核对源码稳定及其他父输出字节不变。 }
+  - { kind: usage, path: ./README.md, description: Source SDK 的导出、文本捕获用法与构建命令。 }
+  - { kind: guidance, path: ./AGENTS.md, description: 共享 SDK 与宿主适配的职责边界。 }
+  - { kind: contract, path: ./src/index.ts, description: SourceAdapter 接口、冻结文本捕获及应用身份绑定。 }
+  - { kind: documentation, path: ./.docs, description: 来源适配合同、宿主方案与实施计划。 }
+  - { kind: coordination, path: ./.controller/controller.md, description: 共享 SDK 与四类宿主适配的历史分工和交接。 }
+  - { kind: task, path: ./.controller, description: 来源适配的任务、接口交接与验收证据。 }
+  - { kind: test, path: ./test, description: 文本冻结、字节预算与身份绑定；integration 验证 durable capture journal 和真实 source→Feedback 映射。 }
+  - { kind: module, path: ./cli, description: 从本地文件生成导入预览，确认后按固定计划提交或恢复。 }
+  - { kind: module, path: ./vscode, description: VSCode 扩展：捕获编辑器选区或全文，生成临时只读预览。 }
+  - { kind: module, path: ./browser, description: 浏览器文字/元素采样与临时预览；真实公共 artifact 证据归 BR-C01。 }
+  - { kind: module, path: ./web-sdk, description: 页面身份注册、有限 descriptor codec 与 DOM 发布；联合 Browser 定位证据见本场景 README。 }
+  - { kind: contract, path: ./delivery/contracts.ts, description: 冻结意图、完整目标、窄 Client 与持久 CAS 交付协议。 }
+  - { kind: implementation, path: ./delivery, description: 唯一 portable no-replay coordinator 与有限 Node SQLite journal。 }

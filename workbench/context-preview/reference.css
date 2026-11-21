@@ -1,0 +1,23 @@
+.context-reference{height:100%;min-height:0;container-type:inline-size}
+.context-reference>.panel{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.context-reference .panel-heading{flex-shrink:0}
+.context-reference-rows{min-height:0;overflow:auto;flex:1}
+.context-reference .material-row>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+.context-reference .material-row small{overflow-wrap:anywhere}
+.context-reference .context-reference-reading{min-height:0;display:flex;flex-direction:column;flex:1}
+.context-reference .detail-tabs{flex-shrink:0}
+.context-reference .context-reader{min-height:0;overflow:auto;flex:1}
+.context-reference .context-footer{flex-shrink:0}
+.context-reference .context-meta a,.context-reference .context-footer a{display:inline-flex;align-items:center;gap:var(--wb-4);color:var(--wb-accent)}
+.context-reference-directory-return{display:none}
+.context-reference-media{margin:0;max-width:var(--wb-context-preview-w);margin-inline:auto}
+.context-reference-media>img{width:100%;height:auto;display:block}
+.context-reference-media figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:var(--wb-8);font-size:var(--wb-f-meta);color:var(--wb-muted);padding-block:var(--wb-8)}
+.context-reference-media figcaption>span{flex-basis:100%}
+@media(max-width:760px){
+ .context-reference{grid-template-columns:minmax(0,1fr)}
+ .context-reference[data-pane="detail"]>.context-reference-directory,.context-reference[data-pane="list"]>.context-reference-reader{display:none}
+ .context-reference>.panel:first-child{max-height:none}
+ .context-reference-directory-return{display:inline-flex}
+ .context-reference .context-meta{overflow-wrap:anywhere}
+}

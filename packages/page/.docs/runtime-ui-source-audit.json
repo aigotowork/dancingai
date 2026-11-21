@@ -1,0 +1,510 @@
+{
+  "description": "Read-only source basis for the Runtime UI design brief and capability-gap investigation. Hashes identify dirty-worktree inputs, not a released build.",
+  "capturedAt": "2026-10-06T01:34:30.611686+00:00",
+  "verification": "Static source inspection and document link/signature checks only; no browser execution or runtime regression claim.",
+  "scanRoots": [
+    "capabilities/inspection/client/src",
+    "capabilities/inspection/runtime-core/src",
+    "capabilities/inspection/runtime-ws-client/src",
+    "capabilities/inspection/page-control/src",
+    "apps/inspection-page/src",
+    "capabilities/inspection/server/src"
+  ],
+  "scanInventory": {
+    "sourceFileCount": 175,
+    "pathAndContentSha256": "704152f305fa660ffa6786bf37e5cd8022539572ad17d6f773efb4fdffd3436d"
+  },
+  "observations": {
+    "catalog_only_methods": {
+      "get_global_state": {
+        "inCatalog": true,
+        "inRpcMethodContractMap": false,
+        "runtimeSourceReferences": []
+      },
+      "get_layout_relations": {
+        "inCatalog": true,
+        "inRpcMethodContractMap": false,
+        "runtimeSourceReferences": []
+      }
+    },
+    "unknown_submission": {
+      "controllerReadsGetIssuesLimit20": true,
+      "getIssuesParamsHasClientMutationId": false,
+      "publicCreationReceiptMethodNames": []
+    },
+    "reference_images_in_progress": {
+      "catalogMethodPresent": true,
+      "methodContractPresent": true,
+      "directRpcContractMethodMemberPresent": false,
+      "runtimeReferences": [
+        {
+          "path": "capabilities/inspection/client/src/issues/issue-protocol-projection.ts",
+          "lines": [
+            89,
+            112
+          ]
+        },
+        {
+          "path": "capabilities/inspection/client/src/issues/issue-rpc-lifecycle.ts",
+          "lines": [
+            1,
+            118,
+            209,
+            210,
+            216,
+            217,
+            218,
+            244
+          ]
+        },
+        {
+          "path": "capabilities/inspection/runtime-core/src/component-debug-bus.ts",
+          "lines": [
+            461,
+            462
+          ]
+        },
+        {
+          "path": "capabilities/inspection/runtime-core/src/issue/issue-clone.ts",
+          "lines": [
+            32
+          ]
+        },
+        {
+          "path": "capabilities/inspection/runtime-core/src/issue/issue-contracts.ts",
+          "lines": [
+            118,
+            181
+          ]
+        },
+        {
+          "path": "capabilities/inspection/runtime-core/src/issue/issue-request.ts",
+          "lines": [
+            27,
+            46,
+            94,
+            106,
+            130,
+            147,
+            149,
+            238
+          ]
+        },
+        {
+          "path": "capabilities/inspection/runtime-core/src/issue/issue-service.ts",
+          "lines": [
+            117,
+            180,
+            379,
+            474,
+            526,
+            636,
+            638,
+            684
+          ]
+        }
+      ],
+      "pageReferences": [],
+      "serverReferences": [
+        {
+          "path": "capabilities/inspection/server/src/issues/request.ts",
+          "lines": [
+            46,
+            468,
+            471,
+            524,
+            527,
+            551,
+            553,
+            555,
+            556
+          ]
+        },
+        {
+          "path": "capabilities/inspection/server/src/retained-export.ts",
+          "lines": [
+            5,
+            6,
+            74,
+            95,
+            98
+          ]
+        },
+        {
+          "path": "capabilities/inspection/server/src/runtime/review-boundary.ts",
+          "lines": [
+            7,
+            8,
+            73,
+            132,
+            133
+          ]
+        },
+        {
+          "path": "capabilities/inspection/server/src/storage/coordinator.ts",
+          "lines": [
+            70,
+            72
+          ]
+        },
+        {
+          "path": "capabilities/inspection/server/src/storage/legacy-format.ts",
+          "lines": [
+            37,
+            90,
+            91,
+            93,
+            96,
+            99
+          ]
+        },
+        {
+          "path": "capabilities/inspection/server/src/storage/memory-storage.ts",
+          "lines": [
+            10,
+            11,
+            12,
+            57,
+            183,
+            248,
+            251,
+            260,
+            261,
+            267
+          ]
+        },
+        {
+          "path": "capabilities/inspection/server/src/storage/reference-images.ts",
+          "lines": [
+            3,
+            8,
+            9,
+            15
+          ]
+        },
+        {
+          "path": "capabilities/inspection/server/src/storage/types.ts",
+          "lines": [
+            6,
+            7,
+            78,
+            88,
+            90
+          ]
+        },
+        {
+          "path": "capabilities/inspection/server/src/transport/connection-authority.ts",
+          "lines": [
+            450
+          ]
+        }
+      ],
+      "submissionValueCopiesReferenceImages": false,
+      "issueStoragePortReferencesImages": true,
+      "endToEndExecutedByThisAudit": false,
+      "serverOriginalReferenceImageReadPresent": true
+    },
+    "component_exploration": {
+      "methodContractPresent": true,
+      "handlerReferences": [
+        {
+          "path": "capabilities/inspection/client/src/page/overlay-lifecycle.ts",
+          "lines": [
+            158
+          ]
+        }
+      ],
+      "queryPaginationDeclared": true
+    }
+  },
+  "sources": [
+    {
+      "path": "apps/api/src/journey/recording/client.ts",
+      "sha256": "c4278e4698eda44598b718d2b19825c45d6180185d91e5127b28ae53dae2f1ab"
+    },
+    {
+      "path": "apps/api/src/journey/recording/contracts.ts",
+      "sha256": "84ea99be85fa23172158926d67753d1d0a6bf910de804e3d00cf625df2c474c0"
+    },
+    {
+      "path": "apps/inspection-page/src/index.ts",
+      "sha256": "db952198de60f437110ddb572b53116c6f975bcb3cc928d931570a9b49a02582"
+    },
+    {
+      "path": "apps/inspection-page/src/journey/contracts.ts",
+      "sha256": "b25a734d2f62e6eae4b44d6b584af2a47046795cfbd1f7c04c8bc7f8abdc1738"
+    },
+    {
+      "path": "apps/inspection-page/src/screenshot-provider.ts",
+      "sha256": "7b61beb9593a8ef96802fc593a7a1e16e0ef845b2a18f666a061e91a50337a14"
+    },
+    {
+      "path": "capabilities/inspection/adapters/src/registry/adapter-registry.ts",
+      "sha256": "b84e28403e922fb3b45c3d606269a209efa8ea6a9cc1be57e8836210c94055ed"
+    },
+    {
+      "path": "capabilities/inspection/client-transport/src/contracts.ts",
+      "sha256": "7b9ef215b54a6428579eedd1ce7509efe74b73ffa69f410fde45c3114227a8d4"
+    },
+    {
+      "path": "capabilities/inspection/client-transport/src/websocket.ts",
+      "sha256": "234c596862fe8f69ccd9b219c5f183a5907abb4b883cfa59d6f33def541c65a0"
+    },
+    {
+      "path": "capabilities/inspection/client/src/evidence/ecosystem-evidence-lifecycle.ts",
+      "sha256": "ff2bf7ccb9a94ab6822abf57711fe9d6cf04dac6153b03217bd6460f84e9ee62"
+    },
+    {
+      "path": "capabilities/inspection/client/src/evidence/visual-evidence-lifecycle.ts",
+      "sha256": "ef2207e01629ecdcb01a74a12c019f7691c0be6d5a5cebccadbe6990209c1e80"
+    },
+    {
+      "path": "capabilities/inspection/client/src/issues/issue-protocol-projection.ts",
+      "sha256": "8596fbcd6f6ac1c87c2980104acc63944d3597654e2898c581b1420b7e849ee7"
+    },
+    {
+      "path": "capabilities/inspection/client/src/issues/issue-rpc-lifecycle.ts",
+      "sha256": "c910c0b7c33fbf81e26f11668204d931c9b73524e54e6bc1d66baa2e7fba35df"
+    },
+    {
+      "path": "capabilities/inspection/client/src/page/component-exploration.ts",
+      "sha256": "bd3b724a231a68f4d59db11d835dae97893a117f7bec42fdf5c18edc4fcd2258"
+    },
+    {
+      "path": "capabilities/inspection/client/src/page/overlay-lifecycle.ts",
+      "sha256": "3c0ae9a2c61f93748eb2549d807da45e46fe2d6ce7b3616c509ef77d29e86b1c"
+    },
+    {
+      "path": "capabilities/inspection/client/src/screenshot/screenshot-host-contract.ts",
+      "sha256": "dd62653f148364692dfa4dbdd87dbd295c5f08202b6643bceeae02735c440673"
+    },
+    {
+      "path": "capabilities/inspection/page-control/src/contracts.ts",
+      "sha256": "696c4f180e0f4e009f1e71f10a145696427c4d205b9cdb29b7ec71dff91b8082"
+    },
+    {
+      "path": "capabilities/inspection/page-control/src/controller.ts",
+      "sha256": "5df6cfcddb0f517badc2baf0d9e4942d3fcea838a01887e719aad2cb6aec8faa"
+    },
+    {
+      "path": "capabilities/inspection/page-control/src/submission.ts",
+      "sha256": "f62940a8807e4a7b95a5032da912b2002959491c90336395687ac7970b57adbf"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/component/adapter-health.ts",
+      "sha256": "3f6e5e625a6e23c0e03439be53fe1b18dcdf5566cc5171f83ce1b0fa7d3f3c50"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/component/exploration.ts",
+      "sha256": "1559494cc221be68bba1c91f314d29634d74a56adf1b49716bfe39fa2cf3db85"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/component/interaction-control.ts",
+      "sha256": "faeb3173ba8d95bf179067c916d16010b653e0fc935d951598247cb52f339dd3"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/component/overlay.ts",
+      "sha256": "5861035e6f1e070ff3c52ff3eb98bddcf4736caf1eba6a0325f4f22ff5349006"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/component/point.ts",
+      "sha256": "914ca9b02ee50f428dbbf7b9f7ddc15deac3480d887d49aa510dbd7c023498f6"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/component/query.ts",
+      "sha256": "4e199bca1b608c0ba8d54eded9b3091b4ba079c14664f833c8ad7a924c02fdb9"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/component/state.ts",
+      "sha256": "d054fd6bd513f93af4ac0ccbea581dfbcdcc56cca2371574f1c436c0d970390f"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/contracts.ts",
+      "sha256": "3decb161928fa6042906416250303aca980a62688f3d07ab6ec729ee7484e401"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/issue/commands.ts",
+      "sha256": "fb1184f5abbe51bc275dcc64a49fe234c07b590f6879377592e694c772037cb4"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/issue/model.ts",
+      "sha256": "c96fcdb0f1dcb1a3587b83d3a0a6fdf62b6b96a9edf6a4d9b38f7a1c33ceb9c4"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/issue/queries.ts",
+      "sha256": "a067a043d7ceb493941888db5aeae32005049b8c1ddd32e9c2c55e6225dceb6b"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/issue/recovery.ts",
+      "sha256": "2bfce5a56e126dda1988de743f67c972bd414f88c85010dec393d51ad48a6190"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/issue/reference-images.ts",
+      "sha256": "1c44acb4e6e84d59db971184e1fa4b40b109458cf4c8f4b28490eec78c3428cc"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/issue/request.ts",
+      "sha256": "b742171ab53dd0e50cffc2225e001214bc3f313a96b2ebac8bae26b2489c6f99"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/issue/screenshot.ts",
+      "sha256": "bb3298b7d8f4cdefcb4c1eab19b7dbb26af8cc791fbacfa91d1cb3a43496e505"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/issue/timeline.ts",
+      "sha256": "91b87dad08bbacb02b8f771388e0a884c459eb0a1f0c8facdcc2e836f28ea957"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/operation/discovery.ts",
+      "sha256": "0eb835d579a31abea80ed0647ee465f9b887cdb87c374452f33a7937cef07cff"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/operation/invocation.ts",
+      "sha256": "35b1331b2683465809faad8f2c0b36285f25b639afd6d3415c08fa94bd22467c"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/operation/trace.ts",
+      "sha256": "9c0f87b3475b69a5e57860a08562c11df10812d54a3742a906d9efaa36a44e2b"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/review/audit.ts",
+      "sha256": "a42a15254f47a96a691b70a0194707ff0158432fc63f1bfe3ab91d388536aa1d"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/review/capture-plan.ts",
+      "sha256": "ae15c20f76a98688256677fa8fd1d17f831aec119497d03a6e3e527b3c6536e8"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/review/context.ts",
+      "sha256": "cfcaa2ec5a009b165d9a958b0ff6f7490794180524e1e2889f195a21f9ab3982"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/review/page-audit.ts",
+      "sha256": "422f2660d8a5731fb03ff602e74d6e34bf512b1bd5e789c59cd2b3f51d84712f"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/review/promotion.ts",
+      "sha256": "01c387932d09332c03e4fb743aacb2587280093b2869f069371c1bae01a6431b"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/review/request.ts",
+      "sha256": "70a7dff21fc58dd66e80b9d8c3e5cd177eb0a8cfa48e380873285ab91f40e161"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/transport/catalog.ts",
+      "sha256": "0aa582e1fb8643d9a01c8a878eed46fc635d2400c29a36edefa251327abea571"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/transport/envelope.ts",
+      "sha256": "f2e58b1cb6a7deb6dc67a31363e658a450ab0b14c9e331dbfd4db649f653f900"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/visual/anomaly.ts",
+      "sha256": "14efbd8bc581026f7b13492b64cd9f5a348d54d6c153b355c19eddd7f1d123f7"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/visual/component.ts",
+      "sha256": "6e498929dcef89f260c503135521309cde18d79cb71dda6a5b4162c470b87c94"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/visual/diff.ts",
+      "sha256": "a7ab8d64f72304e91225b00737c6f892d71923f0bffaca3078635c263741337f"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/visual/snapshot.ts",
+      "sha256": "a893aaf0ddb20bc91960302492f2d793398d7894523c390c8812068e3088a03f"
+    },
+    {
+      "path": "capabilities/inspection/protocol/src/visual/style-attribution.ts",
+      "sha256": "7df2117882f4babdefb56704f0973d1e27090d7eb4a92267c452ea36e080053b"
+    },
+    {
+      "path": "capabilities/inspection/runtime-core/src/issue/issue-mutation-store.ts",
+      "sha256": "e24798b8a1b9d313dfb17391ca021ac3055b4dd064191c32485d1e09cd4d9d69"
+    },
+    {
+      "path": "capabilities/inspection/runtime-core/src/issue/issue-service.ts",
+      "sha256": "c374d70aefa2e6890087a827699e962ef8d86619bdc29e004e8c66eaeb9d2a52"
+    },
+    {
+      "path": "capabilities/inspection/runtime-visual/src/diff/VisualDiffService.ts",
+      "sha256": "2a6177d355e399b18c4fa3ee304a37ad883cbafb7b5f0c026feb4787a86160c1"
+    },
+    {
+      "path": "capabilities/inspection/runtime-visual/src/relation/LayoutRelationAnalyzer.ts",
+      "sha256": "38ad8dc43d73bf638de03ffe3b6128f6305f981f9791a496200533edf78e82b3"
+    },
+    {
+      "path": "capabilities/inspection/runtime-ws-client/src/request/component-query-adapter.ts",
+      "sha256": "7cb1c5c6ceb732f7c9d19c8f07ba08ad27f9f6f53d61e51d10a4e953042700ee"
+    },
+    {
+      "path": "capabilities/inspection/runtime-ws-client/src/request/runtime-handlers.ts",
+      "sha256": "f78b0654622620514949c4511084959f76e4f8dcf18c64670f430ecf0da9d255"
+    },
+    {
+      "path": "capabilities/inspection/server/src/issues/application.ts",
+      "sha256": "5c02af68051cf997031e9ad5750f83664106b927c449764ef89d93ee77d6ca28"
+    },
+    {
+      "path": "capabilities/inspection/server/src/issues/request.ts",
+      "sha256": "8a6759ad6b18cac22365416357d4dd5a3c63efe68df579bfdfb72b7b27fcc237"
+    },
+    {
+      "path": "capabilities/inspection/server/src/runtime/relay.ts",
+      "sha256": "0b1172fd7c663ff78b4c5d8ac47aa1284c56acbb95532829720fd35a750fe035"
+    },
+    {
+      "path": "capabilities/inspection/server/src/storage/types.ts",
+      "sha256": "4e06eff7012be763d4ab7996825178a977c9e079681e5ef0ec5ff6abeb6895ae"
+    },
+    {
+      "path": "capabilities/inspection/server/src/transport/connection-authority.ts",
+      "sha256": "40817a7658ecdf29dcb43f3744c78a9ad850e62c297692ec5153d211de99e544"
+    },
+    {
+      "path": "capabilities/inspection/shared/src/component-locator.ts",
+      "sha256": "74cb6114bd623bd784c6290a8df8929b0408ebbad112f152fa93ed4980d610f7"
+    },
+    {
+      "path": "capabilities/inspection/shared/src/contracts/reference-images.ts",
+      "sha256": "0a005fb04bdeddd9b852a472daac53a364ab11832dc9d64f14adfdc18a3c5aa2"
+    },
+    {
+      "path": "capabilities/inspection/shared/src/contracts/screenshot.ts",
+      "sha256": "4aaa665d87ab0d8f6b738030ad15272242eff1c26c64703da87f6f4a7c8d93ca"
+    },
+    {
+      "path": "capabilities/inspection/shared/src/contracts/serialized-value.ts",
+      "sha256": "bb902360eeb6ece5522b0cf2f5a36815d141fcc60e51a81b1e1c0a9b6d89ce68"
+    },
+    {
+      "path": "capabilities/inspection/shared/src/contracts/state.ts",
+      "sha256": "b89a443082c4bad9c2d7568d5baf3dcea8a0e04a149b8f0061eb4a89329eebc3"
+    },
+    {
+      "path": "capabilities/journey/src/contracts/natural-recording.ts",
+      "sha256": "6c367d97a614f3dc6ba69c80d54fee1bbafbd5f6306271f3287aaede722f44dc"
+    }
+  ],
+  "changedDuringCapture": [],
+  "previousCaptureAt": "2026-10-06T01:33:15.207094+00:00",
+  "reviewedConcurrentChanges": [
+    {
+      "path": "capabilities/inspection/server/src/issues/request.ts",
+      "previousSha256": "d441e3c7309f1521c5535d58d572980bae6744634fee335856f5c00e5fd0e786",
+      "sha256": "8a6759ad6b18cac22365416357d4dd5a3c63efe68df579bfdfb72b7b27fcc237"
+    },
+    {
+      "path": "capabilities/inspection/server/src/storage/types.ts",
+      "previousSha256": "72a8c229266c77519080271d90eab0cf9fcfce8931c1507a267145d8c2b36c4a",
+      "sha256": "4e06eff7012be763d4ab7996825178a977c9e079681e5ef0ec5ff6abeb6895ae"
+    },
+    {
+      "path": "capabilities/inspection/server/src/transport/connection-authority.ts",
+      "previousSha256": "436f8271f430f7e5867dec6e9c92a99234288844bd9abcfb19d334ba5ce52928",
+      "sha256": "40817a7658ecdf29dcb43f3744c78a9ad850e62c297692ec5153d211de99e544"
+    }
+  ],
+  "concurrentChangeReview": "Server reference-image persistence input and storage port were added during final review; Q01 was corrected to in-progress integration, not wholly absent server support. Snapshot claims stop at this capture time."
+}

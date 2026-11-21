@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" data-design-project="checkout-demo" data-design-revision="preview-1" data-design-document="checkout-document" data-design-page="checkout">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>URL design publication consumer</title></head>
+<body>
+  <main>
+    <h1>Confirm order</h1>
+    <section data-design-region="payment">
+      <h2>Payment summary</h2><p>Total: $42</p>
+      <button id="confirm-top" data-design-instance="confirm-top">Confirm order</button>
+      <button id="confirm-bottom" data-design-instance="confirm-bottom">Confirm order</button>
+    </section>
+    <p>Confirmations: <output id="confirmation-count">0</output></p>
+    <button id="missing-design" data-design-id="component.unpublished">Unpublished design</button>
+  </main>
+  <script>
+    let confirmations = 0;
+    document.addEventListener('click', event => {
+      if (event.target.closest('[data-design-instance]')) document.getElementById('confirmation-count').value = String(++confirmations);
+    });
+  </script>
+  <script src="../dist/inspection-design.js" data-inspection-auto data-inspection-manifest="./catalog/design-manifest.json"></script>
+</body>
+</html>

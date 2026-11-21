@@ -1,0 +1,22 @@
+name: inspection-central
+services:
+  server:
+    image: ${SERVER_IMAGE:-inspection-central:unified-node24}
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${PORT:-8822}:8822"
+    volumes:
+      - data:/data
+      - ./private:/private
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+volumes:
+  data:

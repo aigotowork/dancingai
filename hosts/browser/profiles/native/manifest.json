@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "iComment Project Review · Owned Development Host",
+  "version": "0.1.0",
+  "description": "Trusted extension-origin review of an explicitly configured existing local project.",
+  "key": "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDcBHwzDvyBQ6bDppkIs9MP4ksKqCMyXQ/A52JivHZKh4YO/9vJsT3oaYhSpDCE9RPocOEQvwsHsFReW2nUEc6OLLyoCFFxIb7KkLGsmfakkut/fFdNJYh0xOTbSN8YvLWcqph09XAY2Y/f0AL7vfO1cuCqtkMt8hFrBGWxDdf9CQIDAQAB",
+  "permissions": ["activeTab", "scripting", "nativeMessaging"],
+  "action": { "default_title": "打开项目审阅" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "commands": { "_execute_action": { "suggested_key": { "default": "Ctrl+Shift+Y", "mac": "Command+Shift+Y" } } }
+}

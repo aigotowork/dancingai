@@ -1,0 +1,72 @@
+/** @aiPurpose Exercise actual Canvas picking, live values and persisted feedback through the public page. */
+import assert from 'node:assert/strict';
+import {chromium,selectors} from 'playwright';
+import {openFeedbackClient} from '@dancingai/api/feedback';
+const origin=process.env.AGENT_SPACE_ORIGIN??'http://192.168.2.178:18981',target=origin+'/space/?supply=demo';
+await selectors.register('spaceTools',()=>({query(root,selector){return this.queryAll(root,selector)[0]??null;},queryAll(root,selector){return(window.__roots??[]).filter(root=>root.host.isConnected).flatMap(root=>[...root.querySelectorAll(selector)]).filter(node=>node.getClientRects().length&&getComputedStyle(node).visibility!=='hidden');}}));
+const browser=await chromium.launch({executablePath:process.env.CHROME_EXECUTABLE??'/usr/bin/google-chrome',args:['--no-proxy-server']});
+try{
+ const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.addInitScript(()=>{window.__roots=[];const original=Element.prototype.attachShadow;Element.prototype.attachShadow=function(options){const root=original.call(this,options);window.__roots.push(root);return root;};});
+ await page.goto(target,{waitUntil:'networkidle'});
+ await page.waitForFunction(()=>window.dancingai?.inspection?.sources().some(source=>source.id.startsWith('agent-space:')));
+ const tools=selector=>page.locator('spaceTools='+selector);
+ await tools('button[aria-label="展开 Inspection"]').click();
+ await tools('button[aria-label="React / Runtime Inspection"]').click();
+ await tools('button').filter({hasText:'点选页面对象'}).waitFor();
+ const selection=await page.evaluate(()=>{const api=window.dancingai.inspection,source=api.sources().find(item=>item.id.startsWith('agent-space:'));const actor=api.list(source.id,2000).items.find(item=>item.type==='AgentSpace/actor'&&item.label==='@tobi');const box=api.bounds(actor.handle);return{id:actor.id,label:actor.label,x:box.x+box.width/2,y:box.y+box.height/2};});
+ assert.equal(await tools('.dv-object-browser[open]').count(),0,'Lists are secondary to point selection');
+ await tools('button').filter({hasText:'点选页面对象'}).click();
+ await page.mouse.move(selection.x,selection.y);
+ await page.locator('[data-dancingai-overlay-root="object-selection"]').waitFor({state:'visible'});
+ await page.mouse.click(selection.x,selection.y);
+ await tools('.dv-object-path strong').filter({hasText:selection.label}).waitFor();
+ assert.equal(await page.getByRole('region',{name:'人物对话',exact:true}).isVisible(),false,'Inspection does not activate conversation');
+ assert.equal(await tools('#object-tab-data').getAttribute('aria-selected'),'true');
+ await tools('button[aria-label="开始实时观察"]').click();
+ const reader=tools('#object-reader'),before=await reader.innerText();await page.waitForTimeout(650);assert.notEqual(await reader.innerText(),before);
+ await tools('button[aria-label="查看 frame 详情"]').click();
+ const full=tools('.dv-studio-value-detail pre'),nested=await full.innerText();await page.waitForTimeout(450);assert.notEqual(await full.innerText(),nested,'Open field detail also follows live samples');
+ await tools('dialog[open] .hui-dialog-header button').filter({hasText:'关闭'}).click();
+ await tools('button[aria-label="暂停实时观察"]').click();
+ const paused=await reader.innerText();await page.waitForTimeout(450);assert.equal(await reader.innerText(),paused);
+ await page.screenshot({path:process.env.AGENT_SPACE_SCREENSHOT??'/tmp/agent-space-runtime-feedback.png'});
+ // Read a semantic human through the same Runtime selection contract.
+ const human=await page.evaluate(()=>{const api=window.dancingai.inspection,source=api.sources().find(item=>item.id.startsWith('agent-space:'));const item=api.list(source.id,2000).items.find(item=>item.type==='AgentSpace/human');const detail=api.inspect(item.handle);return {animation:detail.data.animation,sources:detail.sources};});
+ assert.ok(human.animation.activity);assert.ok(human.sources.some(source=>source.file.endsWith('/cat.ts')));
+ await tools('button[aria-label="加入当前对象面板上下文"]').click();
+ await tools('summary').filter({hasText:'反馈连接'}).click();
+ const address=tools('input[aria-label="反馈服务地址"]'),space=tools('select[aria-label="反馈空间"]');
+ await space.waitFor();assert.ok(await space.inputValue(),'Sole writable space selected before submitting');
+ assert.equal(await address.inputValue(),origin+'/dancingai/');
+ await tools('button').filter({hasText:/^断开连接$/}).click();
+ const writes=[];page.on('request',request=>{if(request.method()==='POST')writes.push(request.url());});
+ // Capture the legacy HTTP clipboard write while retaining the actual application copy flow.
+ await page.evaluate(()=>{const original=document.execCommand.bind(document);document.execCommand=function(command,...args){if(command==='copy'){const field=[...(window.__roots??[])].flatMap(root=>[...root.querySelectorAll('textarea[aria-label="复制内容"]')])[0]??document.querySelector('textarea[aria-label="复制内容"]');window.__copied=field?.value;return true;}return original(command,...args);};});
+ await tools('button[aria-label="复制给 AI"]').click();
+ await page.waitForFunction(()=>!!window.__copied);
+ const copied=await page.evaluate(()=>window.__copied);assert.ok(copied.includes('源码：'));assert.ok(copied.includes('runtime/sprite.ts'));assert.ok(copied.includes('"animation"'));assert.ok(copied.includes('完整文字材料'));
+ assert.equal(writes.length,0,'Text copy makes no service upload');
+ await address.fill(origin+'/dancingai/');
+ await tools('button').filter({hasText:/^连接 \/ 重连$/}).click();
+ await page.waitForFunction(()=>!!localStorage.getItem('dancingai.feedback.connection.v1'));
+ const preference=await page.evaluate(()=>JSON.parse(localStorage.getItem('dancingai.feedback.connection.v1')));assert.equal(preference.endpoint,origin+'/dancingai/');assert.ok(preference.spaceId);
+
+ const marker=`[接入验证 Agent Space ${Date.now()}]`;
+ const editor=tools('textarea[aria-label="反馈正文"]');await editor.fill(marker+' 验证画布对象定位、实时观察与持久保存。');
+ const saved=page.waitForResponse(response=>response.url().endsWith('/feedback-service/submit')&&response.request().method()==='POST');
+ await tools('button').filter({hasText:/^发送反馈$/}).click();
+ const receipt=await(await saved).json();assert.equal(receipt.state,'returned',JSON.stringify(receipt));assert.equal(receipt.result.ok,true);assert.equal(receipt.result.value.state,'complete');
+ const result={spaceId:receipt.spaceId,feedbackId:receipt.result.value.steps.find(step=>step.kind==='annotation'&&step.effect==='saved').address};
+ const client=await openFeedbackClient({endpoint:origin+'/dancingai/'});
+ const record=await client.readFeedback({spaceId:result.spaceId,feedbackId:result.feedbackId});
+ assert.ok(JSON.stringify(record).includes(marker));assert.ok(JSON.stringify(record).includes('inspection-object-data.json'));
+ await page.reload({waitUntil:'networkidle'});
+ const reloaded=await client.readFeedback({spaceId:result.spaceId,feedbackId:result.feedbackId});assert.ok(JSON.stringify(reloaded).includes(marker));
+ await page.setViewportSize({width:390,height:844});
+ if(await tools('button[aria-label="展开 Inspection"]').count())await tools('button[aria-label="展开 Inspection"]').click();
+ if(!await tools('button').filter({hasText:'点选页面对象'}).count())await tools('button[aria-label="React / Runtime Inspection"]').click();
+ await tools('button').filter({hasText:'点选页面对象'}).waitFor();
+ assert.deepEqual(errors,[]);
+ console.log(JSON.stringify({passed:true,target,feedbackId:result.feedbackId,spaceId:result.spaceId,cases:['Runtime custom source','Canvas hit and bounds','business click suppressed','secondary list','live frame and expanded field','pause retention','object material','offline full text copy and sources','editable reconnect and sole space persistence','UI submit and readback after reload','390px Runtime']}));
+}finally{await browser.close();}

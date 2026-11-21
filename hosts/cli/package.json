@@ -1,0 +1,64 @@
+{
+  "name": "@dancingai/cli-host",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Unified DancingAI command application: service, local files and retained history",
+  "engines": {
+    "node": ">=24.21.0 <25"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./cli": {
+      "types": "./dist/local/cli.d.ts",
+      "import": "./dist/local/cli.js"
+    },
+    "./configuration": {
+      "types": "./dist/configuration.d.ts",
+      "import": "./dist/configuration.js"
+    },
+    "./history-packet": {
+      "types": "./dist/history-packet/index.d.ts",
+      "import": "./dist/history-packet/index.js"
+    },
+    "./receiver": "./src/remote/receiver/index.mjs",
+    "./service": "./src/remote/cli.mjs"
+  },
+  "bin": {
+    "dancingai": "src/cli.mjs",
+    "icomment": "dist/local/cli.js"
+  },
+  "files": [
+    "dist",
+    "src/cli.mjs",
+    "src/remote",
+    "README.md",
+    "docs"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/prune-retired.mjs && node --check src/cli.mjs",
+    "start": "node src/cli.mjs",
+    "test": "npm run build && node --test test/application/current-*.test.mjs test/application/entry.test.mjs test/application/packet-bundle-cli-boundary.test.mjs test/application/review-sharing-arguments.test.mjs test/application/recovery-lifetime.test.mjs test/fixed-share/*.test.mjs",
+    "test:integration": "node --test test/integration/current-*.test.mjs test/integration/review-sharing.test.mjs test/integration/intent-history.test.mjs",
+    "test:remote": "node --test test/remote/*.test.mjs"
+  },
+  "dependencies": {
+    "@dancingai/feedback": "workspace:*",
+    "@icomment/sources": "workspace:*",
+    "@dancingai/cli": "workspace:*",
+    "@dancingai/service-contract": "workspace:*",
+    "@dancingai/api": "workspace:*"
+  },
+  "devDependencies": {},
+  "peerDependencies": {
+    "@dancingai/agents-platform": "*"
+  },
+  "peerDependenciesMeta": {
+    "@dancingai/agents-platform": {
+      "optional": true
+    }
+  }
+}

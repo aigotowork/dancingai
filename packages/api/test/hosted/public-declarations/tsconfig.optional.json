@@ -1,0 +1,4 @@
+{
+  "extends": "../../../test/public-declarations/tsconfig.optional.json",
+  "files": ["consumer.ts"]
+}

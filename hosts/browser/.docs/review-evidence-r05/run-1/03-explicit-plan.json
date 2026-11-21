@@ -1,0 +1,94 @@
+{
+  "name": "03-explicit-plan",
+  "dom": {
+    "text": "订单项目\n\nBrowser Inspection fixture · /\n\n组件\nJourney 流程\n文字评论\n选择组件\n组件\n评论\n返回组件（保留草稿）\n写组件评论\n\nInspectionChild · http://127.0.0.1:54079\n\n评论内容\n评论类型\n问题\n建议\n疑问\n请求现场截图（可包含可见文字、表单与图片）\n\n已请求截图，保存时才尝试采集\n\n此评论不保证历史原图留存；原图归档入口尚未提供。独立页面截图仅供临时预览。\n\n本次取证计划\n保存评论\n原请求详情\n取消并丢弃这份草稿\n更多检查工具\n网页文字评论\n本地服务",
+    "width": 360,
+    "height": 740,
+    "overflow": false,
+    "controls": [
+      {
+        "role": "button",
+        "text": "返回组件（保留草稿）",
+        "disabled": false
+      },
+      {
+        "role": "checkbox",
+        "text": "",
+        "disabled": false,
+        "checked": true
+      },
+      {
+        "role": "button",
+        "text": "重新核对计划",
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "text": "保存评论",
+        "disabled": false
+      }
+    ]
+  },
+  "plan": {
+    "status": "available",
+    "plan": {
+      "policyRevision": "review-issue-capture/v1",
+      "evaluatedAt": 1791201101424,
+      "target": {
+        "selectionKind": "component",
+        "componentId": "component_e2941a7d97a84821a0e4e9d2f382047f"
+      },
+      "lanes": {
+        "state": {
+          "intent": "requested",
+          "readiness": "ready",
+          "semantics": "snapshot"
+        },
+        "visual": {
+          "intent": "requested",
+          "readiness": "ready",
+          "semantics": "snapshot"
+        },
+        "screenshot": {
+          "intent": "requested",
+          "readiness": "ready",
+          "semantics": "snapshot"
+        },
+        "operation": {
+          "intent": "requested",
+          "readiness": "ready",
+          "semantics": "recent-terminal-history"
+        },
+        "browser": {
+          "intent": "requested",
+          "readiness": "ready",
+          "semantics": "causal-history"
+        },
+        "anomaly": {
+          "intent": "requested",
+          "readiness": "unavailable",
+          "semantics": "derived-history",
+          "reason": "not-available"
+        },
+        "diff": {
+          "intent": "requested",
+          "readiness": "unavailable",
+          "semantics": "derived-history",
+          "reason": "not-available"
+        },
+        "timeline": {
+          "intent": "requested",
+          "readiness": "ready",
+          "semantics": "causal-history"
+        }
+      },
+      "history": {
+        "mode": "causal-default",
+        "anchor": "capture-start",
+        "lookbackMs": 120000,
+        "scope": "selected-component",
+        "limit": 200
+      }
+    }
+  }
+}

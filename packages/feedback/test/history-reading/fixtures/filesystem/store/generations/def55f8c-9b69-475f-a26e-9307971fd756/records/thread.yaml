@@ -1,0 +1,32 @@
+"schemaVersion": 1
+"items":
+  - "projectId": "fixture-project"
+    "kind": "thread"
+    "id": "thread-p3-0"
+    "version": 1
+    "value":
+      "threadId": "thread-p3-0"
+      "projectId": "fixture-project"
+      "annotationId": "annotation-p3-0"
+      "version": 1
+      "messages": []
+  - "projectId": "fixture-project"
+    "kind": "thread"
+    "id": "thread-p3-1"
+    "version": 1
+    "value":
+      "threadId": "thread-p3-1"
+      "projectId": "fixture-project"
+      "annotationId": "annotation-p3-1"
+      "version": 1
+      "messages": []
+  - "projectId": "fixture-project"
+    "kind": "thread"
+    "id": "thread-p3-2"
+    "version": 1
+    "value":
+      "threadId": "thread-p3-2"
+      "projectId": "fixture-project"
+      "annotationId": "annotation-p3-2"
+      "version": 1
+      "messages": []

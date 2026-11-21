@@ -1,0 +1,51 @@
+"schemaVersion": 1
+"items":
+  - "projectId": "fixture-project"
+    "kind": "thread"
+    "id": "thread-p3-0"
+    "version": 1
+    "value":
+      "threadId": "thread-p3-0"
+      "projectId": "fixture-project"
+      "annotationId": "annotation-p3-0"
+      "version": 1
+      "messages": []
+  - "projectId": "fixture-project"
+    "kind": "thread"
+    "id": "thread-p3-1"
+    "version": 1
+    "value":
+      "threadId": "thread-p3-1"
+      "projectId": "fixture-project"
+      "annotationId": "annotation-p3-1"
+      "version": 1
+      "messages": []
+  - "projectId": "fixture-project"
+    "kind": "thread"
+    "id": "thread-p3-2"
+    "version": 1
+    "value":
+      "threadId": "thread-p3-2"
+      "projectId": "fixture-project"
+      "annotationId": "annotation-p3-2"
+      "version": 1
+      "messages": []
+  - "projectId": "fixture-project"
+    "kind": "thread"
+    "id": "thread-p3-0"
+    "version": 2
+    "value":
+      "threadId": "thread-p3-0"
+      "projectId": "fixture-project"
+      "annotationId": "annotation-p3-0"
+      "version": 2
+      "messages":
+        - "messageId": "8643cc42-555e-4273-a95e-289ba2963c52"
+          "threadId": "thread-p3-0"
+          "author":
+            "actorId": "fixture-user"
+            "kind": "user"
+            "displayName": "Fixture author"
+          "kind": "comment"
+          "text": "Discussion after fixed Packet"
+          "createdAt": "2026-10-10T17:28:41.812Z"

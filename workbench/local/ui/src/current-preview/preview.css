@@ -1,0 +1,11 @@
+/* Host-owned demonstration layout; shared tokens and actual public components own presentation. */
+.current-preview { min-height: 100vh; }
+.current-preview > main { max-width: 1120px; margin: 0 auto; padding: 24px; display: grid; gap: 24px; }
+.current-preview header { display: grid; gap: 12px; }
+.current-preview h1, .current-preview h2 { margin: 0 0 12px; }
+.current-preview-foundation { padding: 20px; }
+.current-preview-foundation section { display: grid; gap: 16px; }
+.current-preview-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.current-preview .current-record { overflow-wrap: anywhere; }
+.current-preview .current-record pre { white-space: pre-wrap; }
+@media (max-width: 600px) { .current-preview > main { padding: 12px; gap: 16px; } }

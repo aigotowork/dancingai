@@ -1,0 +1,32 @@
+name: current-summary-data
+description: Bounded display scalars from already observed metadata; never source bodies or arbitrary objects.
+parameters: {}
+query:
+  op: sql
+  sql: |
+    SELECT path,
+      carrier,
+      kind,
+      model,
+      fingerprint,
+      json_extract(metadata, '$.schema') AS schema,
+      CASE WHEN json_extract(metadata, '$.schema') IN ('feedback-annotation','feedback-review') AND json_type(metadata, '$.title') = 'text' AND instr(json_extract(metadata, '$.title'), char(0)) = 0 AND length(json_extract(metadata, '$.title')) <= 200 THEN json_extract(metadata, '$.title') END AS title,
+      CASE WHEN json_extract(metadata, '$.schema') IN ('feedback-annotation','feedback-review') AND json_type(metadata, '$.title') = 'text' AND (instr(json_extract(metadata, '$.title'), char(0)) > 0 OR length(json_extract(metadata, '$.title')) > 200) THEN 1 ELSE 0 END AS title_omitted,
+      CASE WHEN json_type(metadata, '$.description') = 'text' AND instr(json_extract(metadata, '$.description'), char(0)) = 0 AND length(json_extract(metadata, '$.description')) <= 512 THEN json_extract(metadata, '$.description') END AS description,
+      CASE WHEN json_type(metadata, '$.description') = 'text' AND (instr(json_extract(metadata, '$.description'), char(0)) > 0 OR length(json_extract(metadata, '$.description')) > 512) THEN 1 ELSE 0 END AS description_omitted,
+      CASE WHEN json_type(metadata, '$.status') = 'text' AND instr(json_extract(metadata, '$.status'), char(0)) = 0 AND length(json_extract(metadata, '$.status')) <= 256 THEN json_extract(metadata, '$.status') END AS status,
+      CASE WHEN json_type(metadata, '$.status') = 'text' AND (instr(json_extract(metadata, '$.status'), char(0)) > 0 OR length(json_extract(metadata, '$.status')) > 256) THEN 1 ELSE 0 END AS status_omitted,
+      CASE WHEN json_type(metadata, '$.author') = 'text' AND instr(json_extract(metadata, '$.author'), char(0)) = 0 AND length(json_extract(metadata, '$.author')) <= 256 THEN json_extract(metadata, '$.author') END AS author,
+      CASE WHEN json_type(metadata, '$.author') = 'text' AND (instr(json_extract(metadata, '$.author'), char(0)) > 0 OR length(json_extract(metadata, '$.author')) > 256) THEN 1 ELSE 0 END AS author_omitted,
+      CASE WHEN json_type(metadata, '$.role') = 'text' AND instr(json_extract(metadata, '$.role'), char(0)) = 0 AND length(json_extract(metadata, '$.role')) <= 256 THEN json_extract(metadata, '$.role') END AS role,
+      CASE WHEN json_type(metadata, '$.role') = 'text' AND (instr(json_extract(metadata, '$.role'), char(0)) > 0 OR length(json_extract(metadata, '$.role')) > 256) THEN 1 ELSE 0 END AS role_omitted,
+      CASE WHEN json_type(metadata, '$.created_at') = 'text' AND instr(json_extract(metadata, '$.created_at'), char(0)) = 0 AND length(json_extract(metadata, '$.created_at')) <= 64 THEN json_extract(metadata, '$.created_at') END AS created_at,
+      CASE WHEN json_type(metadata, '$.created_at') = 'text' AND (instr(json_extract(metadata, '$.created_at'), char(0)) > 0 OR length(json_extract(metadata, '$.created_at')) > 64) THEN 1 ELSE 0 END AS created_at_omitted,
+      CASE WHEN json_type(metadata, '$.content') = 'text' AND instr(json_extract(metadata, '$.content'), char(0)) = 0 THEN substr(json_extract(metadata, '$.content'), 1, 160) END AS preview,
+      CASE WHEN json_type(metadata, '$.content') = 'text' AND length(json_extract(metadata, '$.content')) > 160 THEN 1 ELSE 0 END AS preview_truncated,
+      CASE WHEN json_type(metadata, '$.content') = 'text' AND instr(json_extract(metadata, '$.content'), char(0)) > 0 THEN 1 ELSE 0 END AS preview_omitted,
+      CASE WHEN json_extract(metadata, '$.schema') = 'feedback-annotation' AND json_type(metadata, '$.resources') = 'array' THEN json_array_length(metadata, '$.resources') WHEN json_extract(metadata, '$.schema') = 'feedback-response' AND json_type(metadata, '$.outputs') = 'array' THEN json_array_length(metadata, '$.outputs') END AS resource_count,
+      CASE WHEN json_extract(metadata, '$.target.kind') IN ('file','directory','resource') THEN json_extract(metadata, '$.target.kind') END AS target_kind,
+      CASE WHEN json_type(metadata, '$.target.ref') = 'text' AND length(CAST(json_extract(metadata, '$.target.ref') AS BLOB)) <= 16384 THEN json_extract(metadata, '$.target.ref') END AS target_ref,
+      CASE WHEN json_type(metadata, '$.target.ref') = 'text' AND length(CAST(json_extract(metadata, '$.target.ref') AS BLOB)) > 16384 THEN 1 ELSE 0 END AS target_ref_omitted
+    FROM "current-data"

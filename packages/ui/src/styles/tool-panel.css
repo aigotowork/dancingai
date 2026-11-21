@@ -1,0 +1,78 @@
+/* Tool layouts own containment; consumers own subjects, selection and effects. */
+.hui-root :is(.hui-tool-panel,.hui-tool-column,.hui-tool-mount) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 0;
+  max-inline-size: 100%;
+}
+.hui-root .hui-tool-panel { overflow: hidden; background: var(--hui-surface); }
+.hui-root .hui-tool-panel > :not(.hui-tool-content) { flex-shrink: 0; }
+.hui-root .hui-tool-mount { inline-size: 100%; }
+.hui-root .hui-tool-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.hui-root .hui-tool-content[data-scroll="nested"] { overflow: hidden; }
+.hui-root .hui-tool-reader { flex: 1; min-inline-size: 0; min-block-size: 0; overflow: auto; overscroll-behavior: contain; }
+.hui-root .hui-tool-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  flex: none;
+  min-inline-size: 0;
+  min-block-size: var(--hui-studio-action-height);
+  gap: var(--hui-studio-xs);
+  padding-inline: var(--hui-studio-gap);
+  border-block-start: var(--hui-hairline) solid var(--hui-border);
+  background: var(--hui-surface);
+}
+.hui-root .hui-tool-actions > small { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hui-root .hui-tool-tabs { display: flex; flex: none; min-inline-size: 0; max-inline-size: 100%; overflow-x: auto; scrollbar-width: thin; }
+.hui-root .hui-tool-tabs > :is(button,[role="tab"]) { flex: none; }
+.hui-root[data-hui-variant="studio"] .hui-icon-button {
+  inline-size: var(--hui-studio-control);
+  min-inline-size: var(--hui-studio-control);
+  block-size: var(--hui-studio-control);
+  min-block-size: var(--hui-studio-control);
+  padding: 0;
+}
+.hui-root[data-hui-variant="studio"] .hui-icon-button svg { inline-size: var(--hui-studio-icon); block-size: var(--hui-studio-icon); }
+.hui-root .hui-value-list { min-inline-size: 0; font: var(--hui-studio-font-sm)/var(--hui-studio-code-leading) var(--hui-mono); }
+.hui-root .hui-value-list > div {
+  display: grid;
+  grid-template-columns: minmax(0,.8fr) minmax(0,1.8fr);
+  min-inline-size: 0;
+  gap: var(--hui-studio-sm);
+  padding-block: var(--hui-studio-gap);
+  border-block-end: var(--hui-hairline) solid var(--hui-border);
+}
+.hui-root .hui-value-list > div > code { min-inline-size: 0; font: inherit; color: var(--hui-muted); overflow-wrap: anywhere; }
+.hui-root .hui-value-summary {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--hui-text);
+  font: inherit;
+  cursor: pointer;
+}
+.hui-root .hui-value-summary[data-type="string"] { color: var(--hui-studio-value-string); }
+.hui-root .hui-value-summary:is([data-type="number"],[data-type="boolean"]) { color: var(--hui-studio-value-number); }
+.hui-root .hui-value-summary:hover { color: var(--hui-accent); }
+.hui-root .hui-value-summary:focus-visible { outline: var(--hui-focus-width) solid var(--hui-focus); outline-offset: calc(-1 * var(--hui-focus-width)); }
+.hui-root .hui-value-list[data-variant="compact"] > div { padding-block: var(--hui-studio-tiny); border: 0; align-items: baseline; }
+.hui-root .hui-value-list[data-variant="compact"] .hui-value-summary { text-align: end; }
+.hui-root .hui-value-list:empty::after { content: '—'; color: var(--hui-muted); }

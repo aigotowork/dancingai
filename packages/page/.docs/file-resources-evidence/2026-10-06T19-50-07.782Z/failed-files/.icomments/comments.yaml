@@ -1,0 +1,568 @@
+schema: feedback-collection
+comments:
+  c100:
+    target:
+      kind: resource
+      ref: ./page-e1409ca1-8bf9-48a8-a715-089b1f49e7a8.yaml
+    status: open
+    resources:
+      - ./page-e1409ca1-8bf9-48a8-a715-089b1f49e7a8.yaml
+      - ./resources/e960c8475022.yaml
+      - ./resources/8a6edf5cdb3a.yaml
+      - ./resources/dd7dbbb77909.yaml
+      - ./resources/bf798a530a15.yaml
+      - ./resources/ebbadb39bbb5.yaml
+      - ./resources/3af6ce78e155.yaml
+    pageFeedback:
+      document:
+        documentId: ec86087d-45a4-4b53-a8b6-1b4b32961d99
+        url: http://127.0.0.1:51534/?dai-p=review
+      observation:
+        capturedAt: 2026-10-06T19:50:12.718Z
+        selection:
+          selectionId: selection_fb0d2ced293d4d03911b90419b0a3b92
+          target:
+            type: component
+            componentId: component_11dbcbc758834909a46df8fc9dd23db7
+          selectedAt: 1791316212386
+        runtime:
+          projectId: native-page-runtime
+          sessionId: session_71b66935160c42c4b5747f44b7c02678
+          route: /
+          url: http://127.0.0.1:51534/?dai-p=review
+          previewId: preview_dd1798d2144d4ec98e78bea51356ab26
+        facts:
+          severity: bug
+          referenceImages:
+            - id: ref-cb395d06-bc39-4c40-9dc2-790e4b9f2c8b
+              role: user-reference
+              name: reference.png
+              mediaType: image/png
+              byteLength: 7841
+              width: 330
+              height: 187
+          state:
+            status: captured
+            capturedAt: 1791316212719
+            value:
+              componentId: component_11dbcbc758834909a46df8fc9dd23db7
+              hooks:
+                - index: 0
+                  name: count
+                  kind: useState
+                  value: 0
+                  source:
+                    file: src/App.tsx
+                    line: 1
+                    column: 76
+              capturedAt: 1791316212719
+          visual:
+            status: captured
+            capturedAt: 1791316212720
+            value:
+              kind: context
+              componentId: component_11dbcbc758834909a46df8fc9dd23db7
+              viewport:
+                width: 1440
+                height: 1000
+                deviceScaleFactor: 1
+              componentBox:
+                id: component_11dbcbc758834909a46df8fc9dd23db7
+                visible: true
+                x: 44
+                y: 169.875
+                width: 330
+                height: 185.8125
+              capturedAt: 1791316212720
+              childBoxes:
+                - id: root:child:child:0:0
+                  label: 今日订单
+                  visible: true
+                  x: 69
+                  y: 214.78125
+                  width: 280
+                  height: 33
+                - id: root:child:child:0:1
+                  label: 金额与订单编号需要对齐
+                  visible: true
+                  x: 69
+                  y: 267.6875
+                  width: 280
+                  height: 22
+                - id: root:child:child:0:2
+                  label: 处理订单 0
+                  visible: true
+                  x: 69
+                  y: 305.6875
+                  width: 80.453125
+                  height: 25
+              domBoxes:
+                - id: root:dom:dom:0
+                  label: 今日订单金额与订单编号需要对齐处理订单 0
+                  visible: true
+                  x: 44
+                  y: 169.875
+                  width: 330
+                  height: 185.8125
+                - id: root:dom:dom:0.0
+                  label: 今日订单
+                  visible: true
+                  x: 69
+                  y: 214.78125
+                  width: 280
+                  height: 33
+                - id: root:dom:dom:0.1
+                  label: 金额与订单编号需要对齐
+                  visible: true
+                  x: 69
+                  y: 267.6875
+                  width: 280
+                  height: 22
+                - id: root:dom:dom:0.2
+                  label: 处理订单 0
+                  visible: true
+                  x: 69
+                  y: 305.6875
+                  width: 80.453125
+                  height: 25
+              computedStyle:
+                align-items: normal
+                box-sizing: content-box
+                clip-path: none
+                display: block
+                flex-direction: row
+                flex-wrap: nowrap
+                gap: normal
+                grid-template-columns: none
+                grid-template-rows: none
+                height: 135.812px
+                justify-content: normal
+                margin-bottom: 0px
+                margin-left: 0px
+                margin-right: 0px
+                margin-top: 0px
+                max-height: none
+                max-width: none
+                min-height: 0px
+                min-width: 0px
+                opacity: "1"
+                overflow: visible
+                overflow-x: visible
+                overflow-y: visible
+                padding-bottom: 24px
+                padding-left: 24px
+                padding-right: 24px
+                padding-top: 24px
+                pointer-events: auto
+                position: static
+                visibility: visible
+                width: 280px
+                z-index: auto
+          timeline:
+            status: captured
+            capturedAt: 1791316212718
+            value:
+              - id: interaction_5
+                type: interaction
+                componentId: component_11dbcbc758834909a46df8fc9dd23db7
+                timestamp: 1791316212385
+                payload:
+                  componentId: component_11dbcbc758834909a46df8fc9dd23db7
+                  id: interaction_5
+                  pointerButton: 0
+                  target:
+                    tagName: button
+                  timestamp: 1791316212385
+                  type: pointer-down
+              - id: interaction_6
+                type: interaction
+                componentId: component_11dbcbc758834909a46df8fc9dd23db7
+                timestamp: 1791316212385
+                payload:
+                  componentId: component_11dbcbc758834909a46df8fc9dd23db7
+                  id: interaction_6
+                  pointerButton: 0
+                  target:
+                    tagName: button
+                  timestamp: 1791316212385
+                  type: click
+          screenshots:
+            - role: component
+              status: captured
+              mimeType: image/png
+              width: 330
+              height: 186
+              sampling:
+                kind: component-viewport-intersection
+                componentRect:
+                  x: 44
+                  y: 169.875
+                  width: 330
+                  height: 185.8125
+                rect:
+                  x: 44
+                  y: 169.875
+                  width: 330
+                  height: 185.8125
+                viewport:
+                  width: 1440
+                  height: 1000
+                  deviceScaleFactor: 1
+              capturedAt: 1791316212720
+              sourceComponentId: component_11dbcbc758834909a46df8fc9dd23db7
+            - role: parent
+              status: captured
+              mimeType: image/png
+              width: 1424
+              height: 992
+              sampling:
+                kind: component-viewport-intersection
+                componentRect:
+                  x: 8
+                  y: 8
+                  width: 1424
+                  height: 1072
+                rect:
+                  x: 8
+                  y: 8
+                  width: 1424
+                  height: 992
+                viewport:
+                  width: 1440
+                  height: 1000
+                  deviceScaleFactor: 1
+              capturedAt: 1791316213149
+              sourceComponentId: component_c3f45aaf1eb54804a791d846e037340e
+            - role: page
+              status: captured
+              mimeType: image/png
+              width: 1440
+              height: 1000
+              capturedAt: 1791316213566
+      gaps: []
+      referenceBase: target-resource
+    created_at: 2026-10-06T19:50:14.056Z
+    content: ""
+    next_reply: 4
+    replies:
+      r1:
+        outputs:
+          - ./resources/6f5001502757.yaml
+        reply_to: ./comments.yaml#comments/c100
+        thread: ./comments.yaml#comments/c100
+        sequence: 1
+        created_at: 2026-10-06T19:50:19.198Z
+        content: ""
+      r2:
+        reply_to: ./comments.yaml#comments/c100
+        thread: ./comments.yaml#comments/c100
+        sequence: 2
+        created_at: 2026-10-06T19:50:20.477Z
+        content: Agent 已核对并修复金额对齐，请人工验证。
+      r3:
+        reply_to: ./comments.yaml#comments/c100
+        thread: ./comments.yaml#comments/c100
+        sequence: 3
+        created_at: 2026-10-06T19:50:24.902Z
+        content: Agent 第二次回复：已补充窄屏检查。
+  c101:
+    target:
+      kind: resource
+      ref: ./page-0351dc3b-b24f-45b8-b998-f094ade5e562.yaml
+    status: open
+    resources:
+      - ./page-0351dc3b-b24f-45b8-b998-f094ade5e562.yaml
+      - ./resources/dfec35361805.yaml
+      - ./resources/0deb35e6083a.yaml
+      - ./resources/aa689286a9d0.yaml
+    pageFeedback:
+      document:
+        documentId: 9b072d5d-a85f-4d37-ade0-06bbcb88514a
+        url: http://127.0.0.1:51534/?dai-p=review
+      observation:
+        capturedAt: 2026-10-06T19:50:29.275Z
+        selection:
+          selectionId: selection_2546f2bb1d73487996aca3081e53e205
+          target:
+            type: region
+            rect:
+              x: 50
+              y: 140
+              width: 310
+              height: 190
+            componentId: component_447c1959bf0a46c5ba0f9ded9b9386f1
+          selectedAt: 1791316229189
+        runtime:
+          projectId: native-page-runtime
+          sessionId: session_0886f3c8016a4abc86c8109b80ecb819
+          route: /
+          url: http://127.0.0.1:51534/?dai-p=review
+          previewId: preview_813f83ffea5b422398621b244665e1d4
+        facts:
+          severity: bug
+          referenceImages: []
+          state:
+            status: captured
+            capturedAt: 1791316229275
+            value:
+              componentId: component_447c1959bf0a46c5ba0f9ded9b9386f1
+              hooks:
+                - index: 0
+                  name: count
+                  kind: useState
+                  value: 0
+                  source:
+                    file: src/App.tsx
+                    line: 1
+                    column: 76
+              capturedAt: 1791316229275
+          visual:
+            status: captured
+            capturedAt: 1791316229275
+            value:
+              kind: context
+              componentId: component_447c1959bf0a46c5ba0f9ded9b9386f1
+              viewport:
+                width: 1440
+                height: 1000
+                deviceScaleFactor: 1
+              componentBox:
+                id: component_447c1959bf0a46c5ba0f9ded9b9386f1
+                visible: true
+                x: 44
+                y: 169.875
+                width: 330
+                height: 185.8125
+              capturedAt: 1791316229275
+              childBoxes:
+                - id: root:child:child:0:0
+                  label: 今日订单
+                  visible: true
+                  x: 69
+                  y: 214.78125
+                  width: 280
+                  height: 33
+                - id: root:child:child:0:1
+                  label: 金额与订单编号需要对齐
+                  visible: true
+                  x: 69
+                  y: 267.6875
+                  width: 280
+                  height: 22
+                - id: root:child:child:0:2
+                  label: 处理订单 0
+                  visible: true
+                  x: 69
+                  y: 305.6875
+                  width: 80.453125
+                  height: 25
+              domBoxes:
+                - id: root:dom:dom:0
+                  label: 今日订单金额与订单编号需要对齐处理订单 0
+                  visible: true
+                  x: 44
+                  y: 169.875
+                  width: 330
+                  height: 185.8125
+                - id: root:dom:dom:0.0
+                  label: 今日订单
+                  visible: true
+                  x: 69
+                  y: 214.78125
+                  width: 280
+                  height: 33
+                - id: root:dom:dom:0.1
+                  label: 金额与订单编号需要对齐
+                  visible: true
+                  x: 69
+                  y: 267.6875
+                  width: 280
+                  height: 22
+                - id: root:dom:dom:0.2
+                  label: 处理订单 0
+                  visible: true
+                  x: 69
+                  y: 305.6875
+                  width: 80.453125
+                  height: 25
+              computedStyle:
+                align-items: normal
+                box-sizing: content-box
+                clip-path: none
+                display: block
+                flex-direction: row
+                flex-wrap: nowrap
+                gap: normal
+                grid-template-columns: none
+                grid-template-rows: none
+                height: 135.812px
+                justify-content: normal
+                margin-bottom: 0px
+                margin-left: 0px
+                margin-right: 0px
+                margin-top: 0px
+                max-height: none
+                max-width: none
+                min-height: 0px
+                min-width: 0px
+                opacity: "1"
+                overflow: visible
+                overflow-x: visible
+                overflow-y: visible
+                padding-bottom: 24px
+                padding-left: 24px
+                padding-right: 24px
+                padding-top: 24px
+                pointer-events: auto
+                position: static
+                visibility: visible
+                width: 280px
+                z-index: auto
+          timeline:
+            status: captured
+            capturedAt: 1791316229275
+            value: []
+          screenshots:
+            - role: component
+              status: captured
+              mimeType: image/png
+              width: 310
+              height: 190
+              capturedAt: 1791316229275
+              sourceComponentId: component_447c1959bf0a46c5ba0f9ded9b9386f1
+            - role: page
+              status: captured
+              mimeType: image/png
+              width: 1440
+              height: 1000
+              capturedAt: 1791316229687
+      gaps: []
+      referenceBase: target-resource
+    created_at: 2026-10-06T19:50:30.264Z
+    content: 区域保存的响应未知时，不应重发。
+  c102:
+    target:
+      kind: resource
+      ref: ./page-509a75ea-cd18-45ee-914f-f841d332a90e.yaml
+    status: open
+    resources:
+      - ./page-509a75ea-cd18-45ee-914f-f841d332a90e.yaml
+      - ./resources/eb90945def44.yaml
+    pageFeedback:
+      document:
+        documentId: 95ee8708-3bc0-4976-a75f-52f18f4e52da
+        url: http://127.0.0.1:51534/?dai-p=review
+      observation:
+        capturedAt: 2026-10-06T19:50:32.027Z
+        selection:
+          selectionId: page_issue_1_mux3fmit_1
+          target:
+            type: page
+            anchor: 订单页面
+          selectedAt: 1791316231877
+        runtime:
+          projectId: native-page-runtime
+          sessionId: session_4e03763d8cbb4d65bfa1407146296a67
+          route: /
+          url: http://127.0.0.1:51534/?dai-p=review
+          previewId: preview_7a788bf2bba042aebce398bf211b06de
+        facts:
+          severity: bug
+          referenceImages: []
+          state:
+            status: unavailable
+            reason: not-requested
+          visual:
+            status: unavailable
+            reason: not-requested
+          timeline:
+            status: captured
+            capturedAt: 1791316232027
+            value:
+              - id: network_1
+                type: network
+                timestamp: 1791316231339
+                payload:
+                  durationMs: 20
+                  finishedAt: 1791316231359
+                  id: network_1
+                  method: POST
+                  outcome: succeeded
+                  startedAt: 1791316231339
+                  status: 200
+                  statusText: OK
+                  transport: fetch
+                  url: http://127.0.0.1:51535/api/v1/local-feedback/session
+              - id: network_2
+                type: network
+                timestamp: 1791316231362
+                payload:
+                  durationMs: 8
+                  finishedAt: 1791316231370
+                  id: network_2
+                  method: POST
+                  outcome: succeeded
+                  startedAt: 1791316231362
+                  status: 200
+                  statusText: OK
+                  transport: fetch
+                  url: http://127.0.0.1:51535/api/v1/local-feedback/rpc
+              - id: interaction_3
+                type: interaction
+                timestamp: 1791316231861
+                payload:
+                  id: interaction_3
+                  pointerButton: 0
+                  target:
+                    tagName: div
+                  timestamp: 1791316231861
+                  type: pointer-down
+              - id: interaction_4
+                type: interaction
+                timestamp: 1791316231861
+                payload:
+                  id: interaction_4
+                  pointerButton: 0
+                  target:
+                    tagName: div
+                  timestamp: 1791316231861
+                  type: click
+              - id: interaction_5
+                type: interaction
+                timestamp: 1791316231938
+                payload:
+                  id: interaction_5
+                  target:
+                    tagName: div
+                  timestamp: 1791316231938
+                  type: input
+              - id: interaction_6
+                type: interaction
+                timestamp: 1791316232023
+                payload:
+                  id: interaction_6
+                  pointerButton: 0
+                  target:
+                    tagName: div
+                  timestamp: 1791316232023
+                  type: pointer-down
+              - id: interaction_7
+                type: interaction
+                timestamp: 1791316232024
+                payload:
+                  id: interaction_7
+                  pointerButton: 0
+                  target:
+                    tagName: div
+                  timestamp: 1791316232024
+                  type: click
+          screenshots:
+            - role: page
+              status: unavailable
+              reason: capture-unsupported
+      gaps:
+        - "screenshot-page: capture-unsupported"
+      referenceBase: target-resource
+    created_at: 2026-10-06T19:50:32.044Z
+    content: 没有图片时仍保存整页意见，并说明材料缺口。
+next_comment: 103

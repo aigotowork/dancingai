@@ -1,0 +1,32 @@
+[
+  {
+    "sent": {
+      "id": "req_98bacee9df0d4471b75056106d1867f1",
+      "type": "request",
+      "method": "runtime.register",
+      "params": {
+        "role": "runtime",
+        "protocolVersion": 5,
+        "appName": "Shadcn Admin 本地开发",
+        "route": "/tasks",
+        "url": "http://127.0.0.1:54320/tasks",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36"
+      }
+    }
+  },
+  {
+    "received": {
+      "id": "req_98bacee9df0d4471b75056106d1867f1",
+      "type": "response",
+      "ok": true,
+      "result": {
+        "id": "session_9cd014b608584a6cb89b07616d48ae35",
+        "projectId": "d326bfb9-0b51-4762-8ee3-edcf04d1ebc2",
+        "appName": "Shadcn Admin 本地开发",
+        "connectedAt": 1791263088569,
+        "route": "/tasks",
+        "url": "http://127.0.0.1:54320/tasks"
+      }
+    }
+  }
+]

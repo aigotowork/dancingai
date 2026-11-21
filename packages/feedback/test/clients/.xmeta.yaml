@@ -1,0 +1,14 @@
+schema: package
+description: "Client 解析、取消/未知结果恢复、配对会话和固定历史读取的行为测试；受控回调不证明真实提供方耐久性。"
+links: [../.xmeta.yaml]
+artifacts:
+  - { kind: fixture, path: ./boundary-fixtures.mjs, description: "供命令和结果边界测试复用的固定身份、初始化、捕获与审阅值。" }
+  - { kind: test, path: ./boundary.test.mjs, description: "验证 DTO 封闭形状、原 key、作用域以及命令结果和收据的精确关联。" }
+  - { kind: test, path: ./calls.test.mjs, description: "验证单次派发、取消、异常和原 mutation 恢复语义及等待资源释放。" }
+  - { kind: test, path: ./source-registration.test.mjs, description: "验证来源登记的请求/结果/收据校验及当前来源发现消费。" }
+  - { kind: test, path: ./discovery.test.mjs, description: "拒绝错误作用域、筛选、排序或不前进游标的 Review/Packet 发现页。" }
+  - { kind: test, path: ./history-boundary.test.mjs, description: "验证新 Review 初态、精确批注 context 和按选择读取历史证据的消费边界。" }
+  - { kind: test, path: ./packet-reader.test.mjs, description: "验证按需分页、停止/取消、固定缺口和精确证据字节及表示的保留。" }
+  - { kind: test, path: ".archive/bridge.test.mjs", description: "验证握手、完整方法覆盖、预算、故障和关闭，以及真实 Node IPC 子进程行为。" }
+  - { kind: fixture, path: ".archive/bridge-fixtures.mjs", description: "提供完整受控应用回调、固定会话作用域与测试字节，不模拟耐久提供方保证。" }
+  - { kind: fixture, path: ".archive/bridge-child.mjs", description: "供 bridge 测试拥有的有限 Node 子进程，执行受控回调并提供真实 IPC/退出观察。" }

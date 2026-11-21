@@ -1,0 +1,15 @@
+# Editor application
+
+Read [application guidance](../AGENTS.md), [usage](README.md), the [current entry](src/desktop/current.ts), [original recovery](docs/original-work.md) and the completed [recovery Task](../../products/.controller/inspection-feedback-experience/tasks/editor-recovery.md). This app composes public Capture and Feedback; it owns trusted terminal policy, exact per-window project selection, external Node/IPC and awaited shutdown.
+
+`extension/` is the actual local VSCode entry. `src/desktop/` owns current entry, runtime policy and independent recovery; historical writer adapters and frozen action recipes are archived as non-running historical snapshots. Capture owns dirty-buffer facts, native controls and its existing queue. Keep persisted identifiers and replay/recovery policies unchanged. Complete Actor, canonical data directory and backend are part of the target. Acquisition never initializes, silently reconnects or replays.
+
+Build with `npm run build`; Node 24.21.0 is the tested external provider runtime. Current/recovery tests consume frozen real producer fixtures; original registration/provider suites are archived history and are not selected by normal scripts. Build the selected public dependencies first; no V1 test or compiler tree is required. Native verification uses disposable profiles and actual public activation with explicitly counted picker/modal shims. Never launch historical runners against user profiles or replace installed extensions. See the Task for finite resource ownership and evidence.
+
+当前普通文件模式由 [file-feedback](src/file-feedback/AGENTS.md) 与 [使用说明](docs/current-files.md) 拥有；独立 activation 不要求历史 desktop policy，Node selection is lazy: use an explicit User executable when provided; otherwise detect a supported host-installed executable, without writing settings. Scope selection and native Settings do not acquire a runtime.只有其固定 child 导入公共 `@dancingai/feedback/node`。当前 Task 的实际宿主 runner 与旧 immutable release/campaign 分开。
+
+For the active user-experience work, follow the [scenario/domain design](../../products/.docs/editor-review-experience.md) and [current assignments](../../products/.controller/editor-review-experience/controller.md). Native navigation, Comments/drafts, settings and the shared session have separate finite source owners. User reading remains primary: no automatic welcome focus, repeated success notifications or implicit project scans. The previously completed current-file Task supplies evidence, not current write authority.
+
+Markdown inline work follows [its host guide](src/file-feedback/inline/AGENTS.md), [usage](docs/inline.md), and the [current Task](../../products/.controller/inline-feedback/task.md). InlineDocuments belongs to the existing ReviewSession and uses pure public Feedback values/plans; no external Node or source filesystem writes.
+
+Current activation imports `@dancingai/editor/current` and `/recovery`; see [original work](docs/original-work.md). Default build uses tsconfig.current.json. Old writers and producer recipes are archived as non-running historical snapshots; never activate those writers to inspect an original queue.

@@ -1,0 +1,58 @@
+--- a/src/context-workspace/inspection-panel.tsx
++++ b/src/context-workspace/inspection-panel.tsx
+@@ -301,7 +301,7 @@
+         sessionId: scope.session.id,
+         params: { componentId: id },
+       });
+-      if (scope.isCurrent()) setNotice("已高亮组件；屏幕外对象请先滚动到可见位置。");
++      if (scope.isCurrent()) setNotice("高亮请求已处理；若未见框，请检查组件是否有当前可见范围。");
+     } catch (reason) {
+       if (scope.isCurrent())
+         setNotice(reason instanceof Error ? reason.message : "当前页面无法定位该组件。");
+--- a/test/portable/interactions.test.tsx
++++ b/test/portable/interactions.test.tsx
+@@ -19,6 +19,7 @@
+   native: false,
+   select: undefined as undefined | ((id: string) => void),
+   reference: undefined as undefined | ((id: string) => void),
++  locate: undefined as undefined | ((id: string) => void),
+   create: vi.fn(),
+   dispose: vi.fn(),
+   enabled: vi.fn(),
+@@ -35,6 +36,7 @@
+       explorer.create();
+       explorer.select = options.onSelect;
+       explorer.reference = options.onReference;
++      explorer.locate = options.onLocate;
+       return {
+         setEnabled: explorer.enabled,
+         setSelected() {},
+@@ -272,6 +274,28 @@
+     },
+   };
+ }
++it("describes an ID-only locate acknowledgement without claiming visible paint", async () => {
++  const f = await mount();
++  f.request.mockClear();
++  await act(async () => explorer.locate?.("a"));
++  expect(f.request.mock.calls).toEqual([[{
++    method: "overlay.highlight_component", sessionId: "original", params: {componentId: "a"},
++  }]]);
++  expect(f.host.textContent).toContain("高亮请求已处理");
++  expect(f.host.textContent).not.toContain("已高亮组件");
++  f.request.mockRejectedValueOnce(new Error("Original locate denied"));
++  await act(async () => explorer.locate?.("a"));
++  expect(f.host.textContent).toContain("Original locate denied");
++});
++it("does not publish a locate acknowledgement after the original scope is withdrawn", async () => {
++  const f = await mount();
++  let finish!: (value: unknown) => void;
++  f.request.mockImplementationOnce(() => new Promise(resolve => {finish = resolve;}));
++  await act(async () => explorer.locate?.("a"));
++  f.revoke();
++  await act(async () => finish({componentId: "a"}));
++  expect(f.host.textContent).not.toContain("高亮请求已处理");
++});
+ it("tree selection highlights the original Runtime component and reads state automatically", async () => {
+   const f = await mount();
+   await f.select("a");

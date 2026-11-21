@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Source Map 发布示例</title>
+</head>
+<body>
+  <main class="demo">
+    <header class="demo-header"><h1>发布示例</h1><code id="build"></code></header>
+    <div class="demo-counter">
+      <output id="count" aria-live="polite">0</output>
+      <button id="increment" type="button">计数 +1</button>
+    </div>
+    <nav aria-label="示例操作">
+      <button id="pick" type="button" disabled>选取元素并反馈</button>
+      <a id="catalogue">查看发布记录</a>
+    </nav>
+    <p id="state" role="status"></p>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

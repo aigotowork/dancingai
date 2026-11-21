@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+import {join} from 'node:path';
+import {historyFixture} from './history-fixture.mjs';
+import {openFeedbackHistory} from '@dancingai/feedback/history-reading/node';
+import {createLocalFeedbackApplication} from '@dancingai/api/local-feedback/node';
+import {createBrowserRecoveryBinding} from '@dancingai/api/page-review/current/node';
+import {openBrowserRecoveryClient} from '@dancingai/api/page-review/legacy-recovery';
+
+for (const backend of ['filesystem','sqlite']) test(`${backend} original recovery requires full target, configured extension, original generation/key; no receipt never grants replay`, async t => {
+  const f = await historyFixture(t, backend), workspace = join(f.directory, 'current');await mkdir(workspace);
+  const opened = await openFeedbackHistory(f.input); assert.equal(opened.status, 'available');
+  const extensionOrigin = 'chrome-extension://' + 'a'.repeat(32), target = f.target;
+  const source = {sourceId: 'source', label: 'Original', profileId: 'http://127.0.0.1:3456', target};
+  const host = await createLocalFeedbackApplication({roots: [{directory: workspace}], extensionOrigins: [extensionOrigin], browserRecovery: scope => createBrowserRecoveryBinding({...scope, extensionOrigins: [extensionOrigin], sources: [{source, reader: opened.value}]})});
+  t.after(async () => {await host.close(); await opened.value.close();}); const origin = await host.start();
+  const transport = async request => {const headers = new Headers(request.headers); headers.set('origin', extensionOrigin); return fetch(new Request(request, {headers}));};
+  const client = await openBrowserRecoveryClient({origin, fetch: transport}); assert.deepEqual(client.session.sources, [source]);
+  await assert.rejects(client.bind({...source, target: {...target, actor: {...target.actor, displayName: 'Same ID but different full Actor'}}}), /differs/);
+  await assert.rejects(client.bind({...source, target: {...target, dataDir: f.dataDirectory}}), /differs/);
+  await assert.rejects(client.bind({...source, profileId: 'http://127.0.0.1:9999'}), /differs/);
+  const binding = await client.bind(source), key = f.receiptKey;
+  assert.equal((await binding.receipt(key)).value.observation, 'recorded');
+  assert.equal((await binding.receipt({...key, clientMutationId: 'unknown'})).value.observation, 'unknown');
+  await assert.rejects(binding.receipt({...key, actorId: 'other'}), /differs/);
+  const wrong = await fetch(origin + '/api/v1/browser-recovery/receipt', {method: 'POST', headers: {origin: extensionOrigin, 'content-type': 'application/json'}, body: JSON.stringify({instanceId: 'other', bindingId: binding.grant.bindingId, key})}); assert.equal(wrong.status, 400);
+  const foreign = await fetch(origin + '/api/v1/browser-recovery/session', {method: 'POST', headers: {origin: 'chrome-extension://' + 'b'.repeat(32), 'content-type': 'application/json'}, body: '{}'}); assert.equal(foreign.status, 403);
+  const rejected = await fetch(origin + '/api/v1/browser-recovery/receipt', {method: 'POST', headers: {origin: extensionOrigin, 'content-type': 'application/json'}, body: JSON.stringify({instanceId: client.session.instanceId, bindingId: binding.grant.bindingId, key, execute: true})}); assert.equal(rejected.status, 400);
+  await host.close();await host.whenClosed();await opened.value.close();
+  assert.equal(opened.value.read(f.reviewAddress).reason,'closed');await f.assertUnchanged();
+});

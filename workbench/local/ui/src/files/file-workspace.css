@@ -1,0 +1,6 @@
+/* File screen layout consumes the existing file feature theme. */
+.file-workspace{--files-space:1rem;--files-toolbar-padding:.5rem 1rem;--files-content-padding:1rem;--files-source-width:18rem;--files-rule:1px;display:flex;flex-direction:column;min-width:0;background:var(--gw-canvas)}
+.file-workspace-toolbar{display:flex;align-items:center;gap:var(--files-space);padding:var(--files-toolbar-padding);border-bottom:var(--files-rule) solid var(--gw-border);background:var(--gw-surface)}
+.file-workspace-toolbar .gw-field{max-width:var(--files-source-width);min-width:0;flex:1}
+.file-workspace-access{margin-left:auto;color:var(--gw-muted);white-space:nowrap}
+.file-workspace-content{display:flex;flex-direction:column;min-height:0;flex:1;padding:var(--files-content-padding)}

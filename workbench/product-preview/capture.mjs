@@ -1,0 +1,17 @@
+/** One canonical capture/submission against the isolated product Document; never replay an existing receipt. */
+import {access,mkdir,writeFile} from 'node:fs/promises';
+import {chromium,selectors} from '@playwright/test';
+const out='workbench/product-preview/evidence';await mkdir(out,{recursive:true});
+try{await access(out+'/capture-receipt.json');throw Error('Original capture receipt exists; do not replay.');}catch(e){if(e.code!=='ENOENT')throw e;}
+await selectors.register('self',()=>({query(root,s){return this.queryAll(root,s)[0]??null;},queryAll(root,s){return window.__selfRoots.filter(root=>{let h=root.host;while(h){if(h.matches('[data-dancingai-page-tools]'))return h.isConnected;h=h.getRootNode().host;}return false;}).flatMap(root=>[...root.querySelectorAll(s)]);}}));
+const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});const context=await browser.newContext({viewport:{width:1440,height:1000}});
+await context.addInitScript(()=>{window.__selfRoots=[];const original=Element.prototype.attachShadow;Element.prototype.attachShadow=function(options){const root=original.call(this,options);window.__selfRoots.push(root);return root;};});
+const page=await context.newPage(),errors=[],posts=[];page.on('pageerror',e=>errors.push(String(e)));page.on('request',r=>{if(r.method()==='POST')posts.push({url:r.url(),body:r.postDataJSON()});});
+const visible=s=>page.locator('self='+s).filter({visible:true}),click=label=>visible(`[aria-label="${label}"]`).first().click(),button=t=>visible('button').filter({hasText:new RegExp('^'+t+'$')}).first();
+async function dump(){await writeFile(out+'/capture-visible.txt',await visible('button,input,textarea,p,h2,h3,[role=status]').evaluateAll(ns=>ns.map(n=>`${n.tagName} ${n.getAttribute('aria-label')??''} ${n.textContent}`).join('\n')));}
+try{
+ await page.goto('http://192.168.2.178:6215/product.html');await page.getByRole('button',{name:'新建反馈',exact:true}).waitFor();await click('展开 Inspection');await click('React / Runtime Inspection');await click('浏览页面结构');await dump();
+ await button('ProductFrame').click();await visible('.dv-studio-source, .dv-studio-reader').first().waitFor();await click('保存与引用');await button('保存上下文').click();await visible('[aria-label="上下文读取地址"]').waitFor({timeout:30000});const contextLocation=await visible('[aria-label="上下文读取地址"]').inputValue();await writeFile(out+'/context-location.txt',contextLocation);await button('添加已保存引用到反馈').click();await page.keyboard.press('Escape');
+ await click('截图并预览');await visible('img[alt="当前对象截图"]').waitFor({timeout:30000});await click('页面');await visible('img[alt="页面截图"]').waitFor({timeout:30000});await click('加入反馈');await visible('textarea[aria-label="想法正文"]').fill('新Workbench UI 集成验收：当前Document的 ProductFrame、真实Context与页面图片。请保留反馈、材料和原请求返回的连续阅读路径。');
+ await dump();const pending=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/feedback-service/submit'));await click('提交反馈');const receipt=await(await pending).json();await writeFile(out+'/capture-receipt.json',JSON.stringify(receipt,null,2));await writeFile(out+'/capture.json',JSON.stringify({url:page.url(),contextLocation,errors,posts},null,2));console.log('Original capture receipt saved:',receipt.state);
+}catch(e){await dump().catch(()=>{});await page.screenshot({path:out+'/capture-failure.png'}).catch(()=>{});throw e;}finally{await browser.close();}

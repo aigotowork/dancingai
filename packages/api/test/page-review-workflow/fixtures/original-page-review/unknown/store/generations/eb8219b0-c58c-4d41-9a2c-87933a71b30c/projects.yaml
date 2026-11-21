@@ -1,0 +1,21 @@
+"schemaVersion": 1
+"items":
+  - "key": "page-project"
+    "value":
+      "projectId": "page-project"
+      "name": "Page review"
+      "members":
+        - "actor":
+            "actorId": "reviewer"
+            "kind": "user"
+            "displayName": "Review user"
+          "role": "owner"
+      "sourceIds":
+        - "inspection-archive"
+      "resourceIds":
+        - "a304aa37-88b4-4cff-a024-29f10647bdfa"
+      "createdBy":
+        "actorId": "reviewer"
+        "kind": "user"
+        "displayName": "Review user"
+      "createdAt": "2026-10-10T17:41:11.238Z"

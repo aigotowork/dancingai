@@ -1,0 +1,815 @@
+{
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "pixels": {
+    "shift": 4,
+    "tolerance": 24
+  },
+  "screen": {
+    "geometry": 2,
+    "pixelRatio": 0.2
+  },
+  "data": {
+    "reference": "workbench-feedback-native-v1",
+    "candidate": "workbench-feedback-native-v1",
+    "contract": "workbench/src/service-feedback/feedback/feedback-view.contract.ts",
+    "mock": "workbench/src/service-feedback/feedback/feedback-mock.ts"
+  },
+  "pages": [
+    {
+      "id": "wide-annotation",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6212/reference?scenario=default&collection=annotations&draft=%E5%AF%B9%E7%85%A7%E8%8D%89%E7%A8%BF%EF%BC%9A%E4%BF%9D%E7%95%99%E5%8E%9F%E4%BC%9A%E8%AF%9D%E3%80%81%E8%AF%84%E8%AE%BA%E5%92%8C%E6%9D%90%E6%96%99%E4%BE%A7%E9%9D%A2%E3%80%82",
+        "ready": "[data-reference-ready=\"true\"]"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6212/candidate?scenario=default&collection=annotations&draft=%E5%AF%B9%E7%85%A7%E8%8D%89%E7%A8%BF%EF%BC%9A%E4%BF%9D%E7%95%99%E5%8E%9F%E4%BC%9A%E8%AF%9D%E3%80%81%E8%AF%84%E8%AE%BA%E5%92%8C%E6%9D%90%E6%96%99%E4%BE%A7%E9%9D%A2%E3%80%82",
+        "ready": "[data-ui-block=\"feedback-reading\"][aria-busy=\"false\"]"
+      },
+      "regions": [
+        {
+          "id": "feedback-filters",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-filters\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceFilters"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-filters\"]",
+            "component": "workbench/src/service-feedback/FeedbackList.tsx#FeedbackFilters"
+          },
+          "parent": "feedback-workspace"
+        },
+        {
+          "id": "feedback-queue",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-queue\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceQueue"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-queue\"]",
+            "component": "workbench/src/service-feedback/FeedbackList.tsx#FeedbackList"
+          },
+          "parent": "feedback-workspace"
+        },
+        {
+          "id": "feedback-subject",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-subject\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceDetail"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-subject\"]",
+            "component": "workbench/src/service-feedback/feedback/FeedbackSubject.tsx#FeedbackSubject"
+          },
+          "parent": "feedback-workspace"
+        },
+        {
+          "id": "feedback-reading",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-reading\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceDetail"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-reading\"]",
+            "component": "workbench/src/service-feedback/feedback/FeedbackSubject.tsx#FeedbackReading"
+          },
+          "parent": "feedback-workspace"
+        },
+        {
+          "id": "feedback-reply",
+          "kind": "block",
+          "parent": "feedback-workspace",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-reply\"]",
+            "component": "workbench/src/service-feedback/feedback/FeedbackEditor.tsx#FeedbackComposer"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-reply\"]",
+            "component": "workbench/src/service-feedback/feedback/FeedbackEditor.tsx#FeedbackComposer"
+          }
+        },
+        {
+          "id": "feedback-workspace",
+          "kind": "layout",
+          "reference": {
+            "selector": "[data-ui-layout=\"feedback-workspace\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceLayout"
+          },
+          "candidate": {
+            "selector": "[data-ui-layout=\"feedback-workspace\"]",
+            "component": "workbench/src/service-feedback/layouts/FeedbackLayout.tsx#FeedbackLayout"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wide-conversation",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6212/reference?scenario=default&collection=conversations&draft=%E5%AF%B9%E7%85%A7%E8%8D%89%E7%A8%BF%EF%BC%9A%E4%BF%9D%E7%95%99%E5%8E%9F%E4%BC%9A%E8%AF%9D%E3%80%81%E8%AF%84%E8%AE%BA%E5%92%8C%E6%9D%90%E6%96%99%E4%BE%A7%E9%9D%A2%E3%80%82",
+        "ready": "[data-reference-ready=\"true\"]"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6212/candidate?scenario=default&collection=conversations&draft=%E5%AF%B9%E7%85%A7%E8%8D%89%E7%A8%BF%EF%BC%9A%E4%BF%9D%E7%95%99%E5%8E%9F%E4%BC%9A%E8%AF%9D%E3%80%81%E8%AF%84%E8%AE%BA%E5%92%8C%E6%9D%90%E6%96%99%E4%BE%A7%E9%9D%A2%E3%80%82",
+        "ready": "[data-ui-block=\"feedback-reading\"][aria-busy=\"false\"]"
+      },
+      "regions": [
+        {
+          "id": "feedback-filters",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-filters\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceFilters"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-filters\"]",
+            "component": "workbench/src/service-feedback/FeedbackList.tsx#FeedbackFilters"
+          },
+          "parent": "feedback-workspace"
+        },
+        {
+          "id": "feedback-queue",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-queue\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceQueue"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-queue\"]",
+            "component": "workbench/src/service-feedback/FeedbackList.tsx#FeedbackList"
+          },
+          "parent": "feedback-workspace"
+        },
+        {
+          "id": "feedback-subject",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-subject\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceDetail"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-subject\"]",
+            "component": "workbench/src/service-feedback/feedback/FeedbackSubject.tsx#FeedbackSubject"
+          },
+          "parent": "feedback-workspace"
+        },
+        {
+          "id": "feedback-reading",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-reading\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceDetail"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-reading\"]",
+            "component": "workbench/src/service-feedback/feedback/FeedbackSubject.tsx#FeedbackReading"
+          },
+          "parent": "feedback-workspace"
+        },
+        {
+          "id": "feedback-conversation",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-conversation\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceConversationHeader"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-conversation\"]",
+            "component": "workbench/src/service-feedback/conversations/ConversationWorkspace.tsx#ConversationHeader"
+          },
+          "parent": "feedback-workspace"
+        },
+        {
+          "id": "feedback-reply",
+          "kind": "block",
+          "parent": "feedback-workspace",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-reply\"]",
+            "component": "workbench/src/service-feedback/feedback/FeedbackEditor.tsx#FeedbackComposer"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-reply\"]",
+            "component": "workbench/src/service-feedback/feedback/FeedbackEditor.tsx#FeedbackComposer"
+          }
+        },
+        {
+          "id": "feedback-workspace",
+          "kind": "layout",
+          "reference": {
+            "selector": "[data-ui-layout=\"feedback-workspace\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceLayout"
+          },
+          "candidate": {
+            "selector": "[data-ui-layout=\"feedback-workspace\"]",
+            "component": "workbench/src/service-feedback/layouts/FeedbackLayout.tsx#FeedbackLayout"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wide-readonly",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6212/reference?scenario=readonly&collection=annotations&draft=%E5%AF%B9%E7%85%A7%E8%8D%89%E7%A8%BF%EF%BC%9A%E4%BF%9D%E7%95%99%E5%8E%9F%E4%BC%9A%E8%AF%9D%E3%80%81%E8%AF%84%E8%AE%BA%E5%92%8C%E6%9D%90%E6%96%99%E4%BE%A7%E9%9D%A2%E3%80%82",
+        "ready": "[data-reference-ready=\"true\"]"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6212/candidate?scenario=readonly&collection=annotations&draft=%E5%AF%B9%E7%85%A7%E8%8D%89%E7%A8%BF%EF%BC%9A%E4%BF%9D%E7%95%99%E5%8E%9F%E4%BC%9A%E8%AF%9D%E3%80%81%E8%AF%84%E8%AE%BA%E5%92%8C%E6%9D%90%E6%96%99%E4%BE%A7%E9%9D%A2%E3%80%82",
+        "ready": "[data-ui-block=\"feedback-reading\"][aria-busy=\"false\"]"
+      },
+      "regions": [
+        {
+          "id": "feedback-filters",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-filters\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceFilters"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-filters\"]",
+            "component": "workbench/src/service-feedback/FeedbackList.tsx#FeedbackFilters"
+          },
+          "parent": "feedback-workspace"
+        },
+        {
+          "id": "feedback-queue",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-queue\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceQueue"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-queue\"]",
+            "component": "workbench/src/service-feedback/FeedbackList.tsx#FeedbackList"
+          },
+          "parent": "feedback-workspace"
+        },
+        {
+          "id": "feedback-subject",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-subject\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceDetail"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-subject\"]",
+            "component": "workbench/src/service-feedback/feedback/FeedbackSubject.tsx#FeedbackSubject"
+          },
+          "parent": "feedback-workspace"
+        },
+        {
+          "id": "feedback-reading",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-reading\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceDetail"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-reading\"]",
+            "component": "workbench/src/service-feedback/feedback/FeedbackSubject.tsx#FeedbackReading"
+          },
+          "parent": "feedback-workspace"
+        },
+        {
+          "id": "feedback-reply",
+          "kind": "block",
+          "parent": "feedback-workspace",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-reply\"]",
+            "component": "workbench/src/service-feedback/feedback/FeedbackEditor.tsx#FeedbackComposer"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-reply\"]",
+            "component": "workbench/src/service-feedback/feedback/FeedbackEditor.tsx#FeedbackComposer"
+          }
+        },
+        {
+          "id": "feedback-workspace",
+          "kind": "layout",
+          "reference": {
+            "selector": "[data-ui-layout=\"feedback-workspace\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceLayout"
+          },
+          "candidate": {
+            "selector": "[data-ui-layout=\"feedback-workspace\"]",
+            "component": "workbench/src/service-feedback/layouts/FeedbackLayout.tsx#FeedbackLayout"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wide-missing-materials",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6212/reference?scenario=missing&collection=annotations&draft=%E5%AF%B9%E7%85%A7%E8%8D%89%E7%A8%BF%EF%BC%9A%E4%BF%9D%E7%95%99%E5%8E%9F%E4%BC%9A%E8%AF%9D%E3%80%81%E8%AF%84%E8%AE%BA%E5%92%8C%E6%9D%90%E6%96%99%E4%BE%A7%E9%9D%A2%E3%80%82",
+        "ready": "[data-reference-ready=\"true\"]"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6212/candidate?scenario=missing&collection=annotations&draft=%E5%AF%B9%E7%85%A7%E8%8D%89%E7%A8%BF%EF%BC%9A%E4%BF%9D%E7%95%99%E5%8E%9F%E4%BC%9A%E8%AF%9D%E3%80%81%E8%AF%84%E8%AE%BA%E5%92%8C%E6%9D%90%E6%96%99%E4%BE%A7%E9%9D%A2%E3%80%82",
+        "ready": "[data-ui-block=\"feedback-reading\"][aria-busy=\"false\"]"
+      },
+      "regions": [
+        {
+          "id": "feedback-filters",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-filters\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceFilters"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-filters\"]",
+            "component": "workbench/src/service-feedback/FeedbackList.tsx#FeedbackFilters"
+          },
+          "parent": "feedback-workspace"
+        },
+        {
+          "id": "feedback-queue",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-queue\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceQueue"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-queue\"]",
+            "component": "workbench/src/service-feedback/FeedbackList.tsx#FeedbackList"
+          },
+          "parent": "feedback-workspace"
+        },
+        {
+          "id": "feedback-subject",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-subject\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceDetail"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-subject\"]",
+            "component": "workbench/src/service-feedback/feedback/FeedbackSubject.tsx#FeedbackSubject"
+          },
+          "parent": "feedback-workspace"
+        },
+        {
+          "id": "feedback-reading",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-reading\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceDetail"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-reading\"]",
+            "component": "workbench/src/service-feedback/feedback/FeedbackSubject.tsx#FeedbackReading"
+          },
+          "parent": "feedback-workspace"
+        },
+        {
+          "id": "feedback-reply",
+          "kind": "block",
+          "parent": "feedback-workspace",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-reply\"]",
+            "component": "workbench/src/service-feedback/feedback/FeedbackEditor.tsx#FeedbackComposer"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-reply\"]",
+            "component": "workbench/src/service-feedback/feedback/FeedbackEditor.tsx#FeedbackComposer"
+          }
+        },
+        {
+          "id": "feedback-workspace",
+          "kind": "layout",
+          "reference": {
+            "selector": "[data-ui-layout=\"feedback-workspace\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceLayout"
+          },
+          "candidate": {
+            "selector": "[data-ui-layout=\"feedback-workspace\"]",
+            "component": "workbench/src/service-feedback/layouts/FeedbackLayout.tsx#FeedbackLayout"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wide-handling",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6212/reference?scenario=default&collection=conversations&draft=%E5%AF%B9%E7%85%A7%E8%8D%89%E7%A8%BF%EF%BC%9A%E4%BF%9D%E7%95%99%E5%8E%9F%E4%BC%9A%E8%AF%9D%E3%80%81%E8%AF%84%E8%AE%BA%E5%92%8C%E6%9D%90%E6%96%99%E4%BE%A7%E9%9D%A2%E3%80%82&disclosure=handling",
+        "ready": "[data-ui-block=\"feedback-handling-dialog\"] .service-handling"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6212/candidate?scenario=default&collection=conversations&draft=%E5%AF%B9%E7%85%A7%E8%8D%89%E7%A8%BF%EF%BC%9A%E4%BF%9D%E7%95%99%E5%8E%9F%E4%BC%9A%E8%AF%9D%E3%80%81%E8%AF%84%E8%AE%BA%E5%92%8C%E6%9D%90%E6%96%99%E4%BE%A7%E9%9D%A2%E3%80%82&disclosure=handling",
+        "ready": "[data-ui-block=\"feedback-handling-dialog\"] .service-handling"
+      },
+      "regions": [
+        {
+          "id": "feedback-handling-dialog",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-handling-dialog\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceDetail"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-handling-dialog\"]",
+            "component": "workbench/src/service-feedback/FeedbackDetail.tsx#FeedbackDetail"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wide-more",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6212/reference?scenario=default&collection=annotations&draft=%E5%AF%B9%E7%85%A7%E8%8D%89%E7%A8%BF%EF%BC%9A%E4%BF%9D%E7%95%99%E5%8E%9F%E4%BC%9A%E8%AF%9D%E3%80%81%E8%AF%84%E8%AE%BA%E5%92%8C%E6%9D%90%E6%96%99%E4%BE%A7%E9%9D%A2%E3%80%82&disclosure=more",
+        "ready": "[data-ui-block=\"feedback-more-dialog\"] .feedback-status-operation"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6212/candidate?scenario=default&collection=annotations&draft=%E5%AF%B9%E7%85%A7%E8%8D%89%E7%A8%BF%EF%BC%9A%E4%BF%9D%E7%95%99%E5%8E%9F%E4%BC%9A%E8%AF%9D%E3%80%81%E8%AF%84%E8%AE%BA%E5%92%8C%E6%9D%90%E6%96%99%E4%BE%A7%E9%9D%A2%E3%80%82&disclosure=more",
+        "ready": "[data-ui-block=\"feedback-more-dialog\"] .feedback-status-operation"
+      },
+      "regions": [
+        {
+          "id": "feedback-more-dialog",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-more-dialog\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceDetail"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-more-dialog\"]",
+            "component": "workbench/src/service-feedback/FeedbackDetail.tsx#FeedbackDetail"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wide-create",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6212/reference?scenario=default&collection=conversations&draft=%E5%AF%B9%E7%85%A7%E8%8D%89%E7%A8%BF%EF%BC%9A%E4%BF%9D%E7%95%99%E5%8E%9F%E4%BC%9A%E8%AF%9D%E3%80%81%E8%AF%84%E8%AE%BA%E5%92%8C%E6%9D%90%E6%96%99%E4%BE%A7%E9%9D%A2%E3%80%82&disclosure=create",
+        "ready": "[data-ui-block=\"feedback-create-dialog\"] .product-create-feedback"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6212/candidate?scenario=default&collection=conversations&draft=%E5%AF%B9%E7%85%A7%E8%8D%89%E7%A8%BF%EF%BC%9A%E4%BF%9D%E7%95%99%E5%8E%9F%E4%BC%9A%E8%AF%9D%E3%80%81%E8%AF%84%E8%AE%BA%E5%92%8C%E6%9D%90%E6%96%99%E4%BE%A7%E9%9D%A2%E3%80%82&disclosure=create",
+        "ready": "[data-ui-block=\"feedback-create-dialog\"] .product-create-feedback"
+      },
+      "regions": [
+        {
+          "id": "feedback-create-dialog",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-create-dialog\"]",
+            "component": "workbench/src/service-feedback/FeedbackCreate.tsx#AdmittedCreate"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-create-dialog\"]",
+            "component": "workbench/src/service-feedback/FeedbackCreate.tsx#AdmittedCreate"
+          }
+        }
+      ]
+    },
+    {
+      "id": "narrow-annotation",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6212/reference?scenario=default&collection=annotations&draft=%E5%AF%B9%E7%85%A7%E8%8D%89%E7%A8%BF%EF%BC%9A%E4%BF%9D%E7%95%99%E5%8E%9F%E4%BC%9A%E8%AF%9D%E3%80%81%E8%AF%84%E8%AE%BA%E5%92%8C%E6%9D%90%E6%96%99%E4%BE%A7%E9%9D%A2%E3%80%82",
+        "ready": "[data-reference-ready=\"true\"]"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6212/candidate?scenario=default&collection=annotations&draft=%E5%AF%B9%E7%85%A7%E8%8D%89%E7%A8%BF%EF%BC%9A%E4%BF%9D%E7%95%99%E5%8E%9F%E4%BC%9A%E8%AF%9D%E3%80%81%E8%AF%84%E8%AE%BA%E5%92%8C%E6%9D%90%E6%96%99%E4%BE%A7%E9%9D%A2%E3%80%82",
+        "ready": "[data-ui-block=\"feedback-reading\"][aria-busy=\"false\"]"
+      },
+      "regions": [
+        {
+          "id": "feedback-filters",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-filters\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceFilters"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-filters\"]",
+            "component": "workbench/src/service-feedback/FeedbackList.tsx#FeedbackFilters"
+          },
+          "parent": "feedback-workspace"
+        },
+        {
+          "id": "feedback-queue",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-queue\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceQueue"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-queue\"]",
+            "component": "workbench/src/service-feedback/FeedbackList.tsx#FeedbackList"
+          },
+          "parent": "feedback-workspace"
+        },
+        {
+          "id": "feedback-subject",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-subject\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceDetail"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-subject\"]",
+            "component": "workbench/src/service-feedback/feedback/FeedbackSubject.tsx#FeedbackSubject"
+          },
+          "parent": "feedback-workspace"
+        },
+        {
+          "id": "feedback-reading",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-reading\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceDetail"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-reading\"]",
+            "component": "workbench/src/service-feedback/feedback/FeedbackSubject.tsx#FeedbackReading"
+          },
+          "parent": "feedback-workspace"
+        },
+        {
+          "id": "feedback-reply",
+          "kind": "block",
+          "parent": "feedback-workspace",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-reply\"]",
+            "component": "workbench/src/service-feedback/feedback/FeedbackEditor.tsx#FeedbackComposer"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-reply\"]",
+            "component": "workbench/src/service-feedback/feedback/FeedbackEditor.tsx#FeedbackComposer"
+          }
+        },
+        {
+          "id": "feedback-workspace",
+          "kind": "layout",
+          "reference": {
+            "selector": "[data-ui-layout=\"feedback-workspace\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceLayout"
+          },
+          "candidate": {
+            "selector": "[data-ui-layout=\"feedback-workspace\"]",
+            "component": "workbench/src/service-feedback/layouts/FeedbackLayout.tsx#FeedbackLayout"
+          }
+        }
+      ]
+    },
+    {
+      "id": "narrow-conversation",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6212/reference?scenario=default&collection=conversations&draft=%E5%AF%B9%E7%85%A7%E8%8D%89%E7%A8%BF%EF%BC%9A%E4%BF%9D%E7%95%99%E5%8E%9F%E4%BC%9A%E8%AF%9D%E3%80%81%E8%AF%84%E8%AE%BA%E5%92%8C%E6%9D%90%E6%96%99%E4%BE%A7%E9%9D%A2%E3%80%82",
+        "ready": "[data-reference-ready=\"true\"]"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6212/candidate?scenario=default&collection=conversations&draft=%E5%AF%B9%E7%85%A7%E8%8D%89%E7%A8%BF%EF%BC%9A%E4%BF%9D%E7%95%99%E5%8E%9F%E4%BC%9A%E8%AF%9D%E3%80%81%E8%AF%84%E8%AE%BA%E5%92%8C%E6%9D%90%E6%96%99%E4%BE%A7%E9%9D%A2%E3%80%82",
+        "ready": "[data-ui-block=\"feedback-reading\"][aria-busy=\"false\"]"
+      },
+      "regions": [
+        {
+          "id": "feedback-filters",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-filters\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceFilters"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-filters\"]",
+            "component": "workbench/src/service-feedback/FeedbackList.tsx#FeedbackFilters"
+          },
+          "parent": "feedback-workspace"
+        },
+        {
+          "id": "feedback-queue",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-queue\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceQueue"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-queue\"]",
+            "component": "workbench/src/service-feedback/FeedbackList.tsx#FeedbackList"
+          },
+          "parent": "feedback-workspace"
+        },
+        {
+          "id": "feedback-subject",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-subject\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceDetail"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-subject\"]",
+            "component": "workbench/src/service-feedback/feedback/FeedbackSubject.tsx#FeedbackSubject"
+          },
+          "parent": "feedback-workspace"
+        },
+        {
+          "id": "feedback-reading",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-reading\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceDetail"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-reading\"]",
+            "component": "workbench/src/service-feedback/feedback/FeedbackSubject.tsx#FeedbackReading"
+          },
+          "parent": "feedback-workspace"
+        },
+        {
+          "id": "feedback-conversation",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-conversation\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceConversationHeader"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-conversation\"]",
+            "component": "workbench/src/service-feedback/conversations/ConversationWorkspace.tsx#ConversationHeader"
+          },
+          "parent": "feedback-workspace"
+        },
+        {
+          "id": "feedback-reply",
+          "kind": "block",
+          "parent": "feedback-workspace",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-reply\"]",
+            "component": "workbench/src/service-feedback/feedback/FeedbackEditor.tsx#FeedbackComposer"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-reply\"]",
+            "component": "workbench/src/service-feedback/feedback/FeedbackEditor.tsx#FeedbackComposer"
+          }
+        },
+        {
+          "id": "feedback-workspace",
+          "kind": "layout",
+          "reference": {
+            "selector": "[data-ui-layout=\"feedback-workspace\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceLayout"
+          },
+          "candidate": {
+            "selector": "[data-ui-layout=\"feedback-workspace\"]",
+            "component": "workbench/src/service-feedback/layouts/FeedbackLayout.tsx#FeedbackLayout"
+          }
+        }
+      ]
+    },
+    {
+      "id": "narrow-evidence",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6212/reference?scenario=default&collection=conversations&draft=%E5%AF%B9%E7%85%A7%E8%8D%89%E7%A8%BF%EF%BC%9A%E4%BF%9D%E7%95%99%E5%8E%9F%E4%BC%9A%E8%AF%9D%E3%80%81%E8%AF%84%E8%AE%BA%E5%92%8C%E6%9D%90%E6%96%99%E4%BE%A7%E9%9D%A2%E3%80%82&disclosure=evidence",
+        "ready": "[data-ui-block=\"context-reading\"][data-context-state=\"available\"]"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6212/candidate?scenario=default&collection=conversations&draft=%E5%AF%B9%E7%85%A7%E8%8D%89%E7%A8%BF%EF%BC%9A%E4%BF%9D%E7%95%99%E5%8E%9F%E4%BC%9A%E8%AF%9D%E3%80%81%E8%AF%84%E8%AE%BA%E5%92%8C%E6%9D%90%E6%96%99%E4%BE%A7%E9%9D%A2%E3%80%82&disclosure=evidence",
+        "ready": "[data-ui-block=\"context-reading\"][data-context-state=\"available\"]"
+      },
+      "regions": [
+        {
+          "id": "feedback-evidence",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-evidence\"]",
+            "component": "workbench/src/service-feedback/feedback/FeedbackEvidence.tsx#FeedbackEvidence"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-evidence\"]",
+            "component": "workbench/src/service-feedback/feedback/FeedbackEvidence.tsx#FeedbackEvidence"
+          }
+        }
+      ]
+    },
+    {
+      "id": "narrow-handling",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6212/reference?scenario=default&collection=conversations&draft=%E5%AF%B9%E7%85%A7%E8%8D%89%E7%A8%BF%EF%BC%9A%E4%BF%9D%E7%95%99%E5%8E%9F%E4%BC%9A%E8%AF%9D%E3%80%81%E8%AF%84%E8%AE%BA%E5%92%8C%E6%9D%90%E6%96%99%E4%BE%A7%E9%9D%A2%E3%80%82&disclosure=handling",
+        "ready": "[data-ui-block=\"feedback-handling-dialog\"] .service-handling"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6212/candidate?scenario=default&collection=conversations&draft=%E5%AF%B9%E7%85%A7%E8%8D%89%E7%A8%BF%EF%BC%9A%E4%BF%9D%E7%95%99%E5%8E%9F%E4%BC%9A%E8%AF%9D%E3%80%81%E8%AF%84%E8%AE%BA%E5%92%8C%E6%9D%90%E6%96%99%E4%BE%A7%E9%9D%A2%E3%80%82&disclosure=handling",
+        "ready": "[data-ui-block=\"feedback-handling-dialog\"] .service-handling"
+      },
+      "regions": [
+        {
+          "id": "feedback-handling-dialog",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-handling-dialog\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceDetail"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-handling-dialog\"]",
+            "component": "workbench/src/service-feedback/FeedbackDetail.tsx#FeedbackDetail"
+          }
+        }
+      ]
+    },
+    {
+      "id": "narrow-more",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6212/reference?scenario=default&collection=annotations&draft=%E5%AF%B9%E7%85%A7%E8%8D%89%E7%A8%BF%EF%BC%9A%E4%BF%9D%E7%95%99%E5%8E%9F%E4%BC%9A%E8%AF%9D%E3%80%81%E8%AF%84%E8%AE%BA%E5%92%8C%E6%9D%90%E6%96%99%E4%BE%A7%E9%9D%A2%E3%80%82&disclosure=more",
+        "ready": "[data-ui-block=\"feedback-more-dialog\"] .feedback-status-operation"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6212/candidate?scenario=default&collection=annotations&draft=%E5%AF%B9%E7%85%A7%E8%8D%89%E7%A8%BF%EF%BC%9A%E4%BF%9D%E7%95%99%E5%8E%9F%E4%BC%9A%E8%AF%9D%E3%80%81%E8%AF%84%E8%AE%BA%E5%92%8C%E6%9D%90%E6%96%99%E4%BE%A7%E9%9D%A2%E3%80%82&disclosure=more",
+        "ready": "[data-ui-block=\"feedback-more-dialog\"] .feedback-status-operation"
+      },
+      "regions": [
+        {
+          "id": "feedback-more-dialog",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-more-dialog\"]",
+            "component": "workbench/feedback-preview/FeedbackReference.tsx#ReferenceDetail"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-more-dialog\"]",
+            "component": "workbench/src/service-feedback/FeedbackDetail.tsx#FeedbackDetail"
+          }
+        }
+      ]
+    },
+    {
+      "id": "narrow-create",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6212/reference?scenario=default&collection=conversations&draft=%E5%AF%B9%E7%85%A7%E8%8D%89%E7%A8%BF%EF%BC%9A%E4%BF%9D%E7%95%99%E5%8E%9F%E4%BC%9A%E8%AF%9D%E3%80%81%E8%AF%84%E8%AE%BA%E5%92%8C%E6%9D%90%E6%96%99%E4%BE%A7%E9%9D%A2%E3%80%82&disclosure=create",
+        "ready": "[data-ui-block=\"feedback-create-dialog\"] .product-create-feedback"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6212/candidate?scenario=default&collection=conversations&draft=%E5%AF%B9%E7%85%A7%E8%8D%89%E7%A8%BF%EF%BC%9A%E4%BF%9D%E7%95%99%E5%8E%9F%E4%BC%9A%E8%AF%9D%E3%80%81%E8%AF%84%E8%AE%BA%E5%92%8C%E6%9D%90%E6%96%99%E4%BE%A7%E9%9D%A2%E3%80%82&disclosure=create",
+        "ready": "[data-ui-block=\"feedback-create-dialog\"] .product-create-feedback"
+      },
+      "regions": [
+        {
+          "id": "feedback-create-dialog",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"feedback-create-dialog\"]",
+            "component": "workbench/src/service-feedback/FeedbackCreate.tsx#AdmittedCreate"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"feedback-create-dialog\"]",
+            "component": "workbench/src/service-feedback/FeedbackCreate.tsx#AdmittedCreate"
+          }
+        }
+      ]
+    }
+  ]
+}

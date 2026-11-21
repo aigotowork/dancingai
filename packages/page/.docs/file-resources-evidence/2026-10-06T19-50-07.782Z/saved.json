@@ -1,0 +1,770 @@
+{
+  "address": ".icomments/comments.yaml#comments/c100",
+  "command": "icomment file get --workspace '/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/apps/inspection-page/test/.native-page-fFVJeh/data' --format text -- '.icomments/comments.yaml#comments/c100'",
+  "saved": {
+    "document": {
+      "documentId": "ec86087d-45a4-4b53-a8b6-1b4b32961d99",
+      "url": "http://127.0.0.1:51534/?dai-p=review"
+    },
+    "observation": {
+      "capturedAt": "2026-10-06T19:50:12.718Z",
+      "facts": {
+        "referenceImages": [
+          {
+            "byteLength": 7841,
+            "height": 187,
+            "id": "ref-cb395d06-bc39-4c40-9dc2-790e4b9f2c8b",
+            "mediaType": "image/png",
+            "name": "reference.png",
+            "role": "user-reference",
+            "width": 330
+          }
+        ],
+        "screenshots": [
+          {
+            "capturedAt": 1791316212720,
+            "height": 186,
+            "mimeType": "image/png",
+            "role": "component",
+            "sampling": {
+              "componentRect": {
+                "height": 185.8125,
+                "width": 330,
+                "x": 44,
+                "y": 169.875
+              },
+              "kind": "component-viewport-intersection",
+              "rect": {
+                "height": 185.8125,
+                "width": 330,
+                "x": 44,
+                "y": 169.875
+              },
+              "viewport": {
+                "deviceScaleFactor": 1,
+                "height": 1000,
+                "width": 1440
+              }
+            },
+            "sourceComponentId": "component_11dbcbc758834909a46df8fc9dd23db7",
+            "status": "captured",
+            "width": 330
+          },
+          {
+            "capturedAt": 1791316213149,
+            "height": 992,
+            "mimeType": "image/png",
+            "role": "parent",
+            "sampling": {
+              "componentRect": {
+                "height": 1072,
+                "width": 1424,
+                "x": 8,
+                "y": 8
+              },
+              "kind": "component-viewport-intersection",
+              "rect": {
+                "height": 992,
+                "width": 1424,
+                "x": 8,
+                "y": 8
+              },
+              "viewport": {
+                "deviceScaleFactor": 1,
+                "height": 1000,
+                "width": 1440
+              }
+            },
+            "sourceComponentId": "component_c3f45aaf1eb54804a791d846e037340e",
+            "status": "captured",
+            "width": 1424
+          },
+          {
+            "capturedAt": 1791316213566,
+            "height": 1000,
+            "mimeType": "image/png",
+            "role": "page",
+            "status": "captured",
+            "width": 1440
+          }
+        ],
+        "severity": "bug",
+        "state": {
+          "capturedAt": 1791316212719,
+          "status": "captured",
+          "value": {
+            "capturedAt": 1791316212719,
+            "componentId": "component_11dbcbc758834909a46df8fc9dd23db7",
+            "hooks": [
+              {
+                "index": 0,
+                "kind": "useState",
+                "name": "count",
+                "source": {
+                  "column": 76,
+                  "file": "src/App.tsx",
+                  "line": 1
+                },
+                "value": 0
+              }
+            ]
+          }
+        },
+        "timeline": {
+          "capturedAt": 1791316212718,
+          "status": "captured",
+          "value": [
+            {
+              "componentId": "component_11dbcbc758834909a46df8fc9dd23db7",
+              "id": "interaction_5",
+              "payload": {
+                "componentId": "component_11dbcbc758834909a46df8fc9dd23db7",
+                "id": "interaction_5",
+                "pointerButton": 0,
+                "target": {
+                  "tagName": "button"
+                },
+                "timestamp": 1791316212385,
+                "type": "pointer-down"
+              },
+              "timestamp": 1791316212385,
+              "type": "interaction"
+            },
+            {
+              "componentId": "component_11dbcbc758834909a46df8fc9dd23db7",
+              "id": "interaction_6",
+              "payload": {
+                "componentId": "component_11dbcbc758834909a46df8fc9dd23db7",
+                "id": "interaction_6",
+                "pointerButton": 0,
+                "target": {
+                  "tagName": "button"
+                },
+                "timestamp": 1791316212385,
+                "type": "click"
+              },
+              "timestamp": 1791316212385,
+              "type": "interaction"
+            }
+          ]
+        },
+        "visual": {
+          "capturedAt": 1791316212720,
+          "status": "captured",
+          "value": {
+            "capturedAt": 1791316212720,
+            "childBoxes": [
+              {
+                "height": 33,
+                "id": "root:child:child:0:0",
+                "label": "今日订单",
+                "visible": true,
+                "width": 280,
+                "x": 69,
+                "y": 214.78125
+              },
+              {
+                "height": 22,
+                "id": "root:child:child:0:1",
+                "label": "金额与订单编号需要对齐",
+                "visible": true,
+                "width": 280,
+                "x": 69,
+                "y": 267.6875
+              },
+              {
+                "height": 25,
+                "id": "root:child:child:0:2",
+                "label": "处理订单 0",
+                "visible": true,
+                "width": 80.453125,
+                "x": 69,
+                "y": 305.6875
+              }
+            ],
+            "componentBox": {
+              "height": 185.8125,
+              "id": "component_11dbcbc758834909a46df8fc9dd23db7",
+              "visible": true,
+              "width": 330,
+              "x": 44,
+              "y": 169.875
+            },
+            "componentId": "component_11dbcbc758834909a46df8fc9dd23db7",
+            "computedStyle": {
+              "align-items": "normal",
+              "box-sizing": "content-box",
+              "clip-path": "none",
+              "display": "block",
+              "flex-direction": "row",
+              "flex-wrap": "nowrap",
+              "gap": "normal",
+              "grid-template-columns": "none",
+              "grid-template-rows": "none",
+              "height": "135.812px",
+              "justify-content": "normal",
+              "margin-bottom": "0px",
+              "margin-left": "0px",
+              "margin-right": "0px",
+              "margin-top": "0px",
+              "max-height": "none",
+              "max-width": "none",
+              "min-height": "0px",
+              "min-width": "0px",
+              "opacity": "1",
+              "overflow": "visible",
+              "overflow-x": "visible",
+              "overflow-y": "visible",
+              "padding-bottom": "24px",
+              "padding-left": "24px",
+              "padding-right": "24px",
+              "padding-top": "24px",
+              "pointer-events": "auto",
+              "position": "static",
+              "visibility": "visible",
+              "width": "280px",
+              "z-index": "auto"
+            },
+            "domBoxes": [
+              {
+                "height": 185.8125,
+                "id": "root:dom:dom:0",
+                "label": "今日订单金额与订单编号需要对齐处理订单 0",
+                "visible": true,
+                "width": 330,
+                "x": 44,
+                "y": 169.875
+              },
+              {
+                "height": 33,
+                "id": "root:dom:dom:0.0",
+                "label": "今日订单",
+                "visible": true,
+                "width": 280,
+                "x": 69,
+                "y": 214.78125
+              },
+              {
+                "height": 22,
+                "id": "root:dom:dom:0.1",
+                "label": "金额与订单编号需要对齐",
+                "visible": true,
+                "width": 280,
+                "x": 69,
+                "y": 267.6875
+              },
+              {
+                "height": 25,
+                "id": "root:dom:dom:0.2",
+                "label": "处理订单 0",
+                "visible": true,
+                "width": 80.453125,
+                "x": 69,
+                "y": 305.6875
+              }
+            ],
+            "kind": "context",
+            "viewport": {
+              "deviceScaleFactor": 1,
+              "height": 1000,
+              "width": 1440
+            }
+          }
+        }
+      },
+      "runtime": {
+        "previewId": "preview_dd1798d2144d4ec98e78bea51356ab26",
+        "projectId": "native-page-runtime",
+        "route": "/",
+        "sessionId": "session_71b66935160c42c4b5747f44b7c02678",
+        "url": "http://127.0.0.1:51534/?dai-p=review"
+      },
+      "selection": {
+        "selectedAt": 1791316212386,
+        "selectionId": "selection_fb0d2ced293d4d03911b90419b0a3b92",
+        "target": {
+          "componentId": "component_11dbcbc758834909a46df8fc9dd23db7",
+          "type": "component"
+        }
+      }
+    },
+    "gaps": []
+  },
+  "attachments": {
+    "ok": true,
+    "value": {
+      "owner": ".icomments/comments.yaml#comments/c100",
+      "field": "resources",
+      "items": [
+        {
+          "ref": "./page-e1409ca1-8bf9-48a8-a715-089b1f49e7a8.yaml",
+          "address": ".icomments/page-e1409ca1-8bf9-48a8-a715-089b1f49e7a8.yaml",
+          "resource": {
+            "address": ".icomments/page-e1409ca1-8bf9-48a8-a715-089b1f49e7a8.yaml",
+            "record": {
+              "address": ".icomments/page-e1409ca1-8bf9-48a8-a715-089b1f49e7a8.yaml",
+              "metadata": {
+                "schema": "feedback-resource",
+                "location": {
+                  "uri": "http://127.0.0.1:51534/?dai-p=review"
+                },
+                "description": "Original page selection",
+                "pageDocument": {
+                  "documentId": "ec86087d-45a4-4b53-a8b6-1b4b32961d99",
+                  "url": "http://127.0.0.1:51534/?dai-p=review"
+                },
+                "observation": {
+                  "capturedAt": "2026-10-06T19:50:12.718Z",
+                  "selection": {
+                    "selectionId": "selection_fb0d2ced293d4d03911b90419b0a3b92",
+                    "target": {
+                      "type": "component",
+                      "componentId": "component_11dbcbc758834909a46df8fc9dd23db7"
+                    },
+                    "selectedAt": 1791316212386
+                  },
+                  "runtime": {
+                    "projectId": "native-page-runtime",
+                    "sessionId": "session_71b66935160c42c4b5747f44b7c02678",
+                    "route": "/",
+                    "url": "http://127.0.0.1:51534/?dai-p=review",
+                    "previewId": "preview_dd1798d2144d4ec98e78bea51356ab26"
+                  },
+                  "facts": {
+                    "severity": "bug",
+                    "referenceImages": [
+                      {
+                        "id": "ref-cb395d06-bc39-4c40-9dc2-790e4b9f2c8b",
+                        "role": "user-reference",
+                        "name": "reference.png",
+                        "mediaType": "image/png",
+                        "byteLength": 7841,
+                        "width": 330,
+                        "height": 187
+                      }
+                    ],
+                    "state": {
+                      "status": "captured",
+                      "capturedAt": 1791316212719,
+                      "value": {
+                        "componentId": "component_11dbcbc758834909a46df8fc9dd23db7",
+                        "hooks": [
+                          {
+                            "index": 0,
+                            "name": "count",
+                            "kind": "useState",
+                            "value": 0,
+                            "source": {
+                              "file": "src/App.tsx",
+                              "line": 1,
+                              "column": 76
+                            }
+                          }
+                        ],
+                        "capturedAt": 1791316212719
+                      }
+                    },
+                    "visual": {
+                      "status": "captured",
+                      "capturedAt": 1791316212720,
+                      "value": {
+                        "kind": "context",
+                        "componentId": "component_11dbcbc758834909a46df8fc9dd23db7",
+                        "viewport": {
+                          "width": 1440,
+                          "height": 1000,
+                          "deviceScaleFactor": 1
+                        },
+                        "componentBox": {
+                          "id": "component_11dbcbc758834909a46df8fc9dd23db7",
+                          "visible": true,
+                          "x": 44,
+                          "y": 169.875,
+                          "width": 330,
+                          "height": 185.8125
+                        },
+                        "capturedAt": 1791316212720,
+                        "childBoxes": [
+                          {
+                            "id": "root:child:child:0:0",
+                            "label": "今日订单",
+                            "visible": true,
+                            "x": 69,
+                            "y": 214.78125,
+                            "width": 280,
+                            "height": 33
+                          },
+                          {
+                            "id": "root:child:child:0:1",
+                            "label": "金额与订单编号需要对齐",
+                            "visible": true,
+                            "x": 69,
+                            "y": 267.6875,
+                            "width": 280,
+                            "height": 22
+                          },
+                          {
+                            "id": "root:child:child:0:2",
+                            "label": "处理订单 0",
+                            "visible": true,
+                            "x": 69,
+                            "y": 305.6875,
+                            "width": 80.453125,
+                            "height": 25
+                          }
+                        ],
+                        "domBoxes": [
+                          {
+                            "id": "root:dom:dom:0",
+                            "label": "今日订单金额与订单编号需要对齐处理订单 0",
+                            "visible": true,
+                            "x": 44,
+                            "y": 169.875,
+                            "width": 330,
+                            "height": 185.8125
+                          },
+                          {
+                            "id": "root:dom:dom:0.0",
+                            "label": "今日订单",
+                            "visible": true,
+                            "x": 69,
+                            "y": 214.78125,
+                            "width": 280,
+                            "height": 33
+                          },
+                          {
+                            "id": "root:dom:dom:0.1",
+                            "label": "金额与订单编号需要对齐",
+                            "visible": true,
+                            "x": 69,
+                            "y": 267.6875,
+                            "width": 280,
+                            "height": 22
+                          },
+                          {
+                            "id": "root:dom:dom:0.2",
+                            "label": "处理订单 0",
+                            "visible": true,
+                            "x": 69,
+                            "y": 305.6875,
+                            "width": 80.453125,
+                            "height": 25
+                          }
+                        ],
+                        "computedStyle": {
+                          "align-items": "normal",
+                          "box-sizing": "content-box",
+                          "clip-path": "none",
+                          "display": "block",
+                          "flex-direction": "row",
+                          "flex-wrap": "nowrap",
+                          "gap": "normal",
+                          "grid-template-columns": "none",
+                          "grid-template-rows": "none",
+                          "height": "135.812px",
+                          "justify-content": "normal",
+                          "margin-bottom": "0px",
+                          "margin-left": "0px",
+                          "margin-right": "0px",
+                          "margin-top": "0px",
+                          "max-height": "none",
+                          "max-width": "none",
+                          "min-height": "0px",
+                          "min-width": "0px",
+                          "opacity": "1",
+                          "overflow": "visible",
+                          "overflow-x": "visible",
+                          "overflow-y": "visible",
+                          "padding-bottom": "24px",
+                          "padding-left": "24px",
+                          "padding-right": "24px",
+                          "padding-top": "24px",
+                          "pointer-events": "auto",
+                          "position": "static",
+                          "visibility": "visible",
+                          "width": "280px",
+                          "z-index": "auto"
+                        }
+                      }
+                    },
+                    "timeline": {
+                      "status": "captured",
+                      "capturedAt": 1791316212718,
+                      "value": [
+                        {
+                          "id": "interaction_5",
+                          "type": "interaction",
+                          "componentId": "component_11dbcbc758834909a46df8fc9dd23db7",
+                          "timestamp": 1791316212385,
+                          "payload": {
+                            "componentId": "component_11dbcbc758834909a46df8fc9dd23db7",
+                            "id": "interaction_5",
+                            "pointerButton": 0,
+                            "target": {
+                              "tagName": "button"
+                            },
+                            "timestamp": 1791316212385,
+                            "type": "pointer-down"
+                          }
+                        },
+                        {
+                          "id": "interaction_6",
+                          "type": "interaction",
+                          "componentId": "component_11dbcbc758834909a46df8fc9dd23db7",
+                          "timestamp": 1791316212385,
+                          "payload": {
+                            "componentId": "component_11dbcbc758834909a46df8fc9dd23db7",
+                            "id": "interaction_6",
+                            "pointerButton": 0,
+                            "target": {
+                              "tagName": "button"
+                            },
+                            "timestamp": 1791316212385,
+                            "type": "click"
+                          }
+                        }
+                      ]
+                    },
+                    "screenshots": [
+                      {
+                        "role": "component",
+                        "status": "captured",
+                        "mimeType": "image/png",
+                        "width": 330,
+                        "height": 186,
+                        "sampling": {
+                          "kind": "component-viewport-intersection",
+                          "componentRect": {
+                            "x": 44,
+                            "y": 169.875,
+                            "width": 330,
+                            "height": 185.8125
+                          },
+                          "rect": {
+                            "x": 44,
+                            "y": 169.875,
+                            "width": 330,
+                            "height": 185.8125
+                          },
+                          "viewport": {
+                            "width": 1440,
+                            "height": 1000,
+                            "deviceScaleFactor": 1
+                          }
+                        },
+                        "capturedAt": 1791316212720,
+                        "sourceComponentId": "component_11dbcbc758834909a46df8fc9dd23db7"
+                      },
+                      {
+                        "role": "parent",
+                        "status": "captured",
+                        "mimeType": "image/png",
+                        "width": 1424,
+                        "height": 992,
+                        "sampling": {
+                          "kind": "component-viewport-intersection",
+                          "componentRect": {
+                            "x": 8,
+                            "y": 8,
+                            "width": 1424,
+                            "height": 1072
+                          },
+                          "rect": {
+                            "x": 8,
+                            "y": 8,
+                            "width": 1424,
+                            "height": 992
+                          },
+                          "viewport": {
+                            "width": 1440,
+                            "height": 1000,
+                            "deviceScaleFactor": 1
+                          }
+                        },
+                        "capturedAt": 1791316213149,
+                        "sourceComponentId": "component_c3f45aaf1eb54804a791d846e037340e"
+                      },
+                      {
+                        "role": "page",
+                        "status": "captured",
+                        "mimeType": "image/png",
+                        "width": 1440,
+                        "height": 1000,
+                        "capturedAt": 1791316213566
+                      }
+                    ]
+                  }
+                },
+                "created_at": "2026-10-06T19:50:14.053Z"
+              },
+              "content": "Page target and original observation; current discussion belongs to the Annotation."
+            },
+            "location": {
+              "kind": "uri",
+              "uri": "http://127.0.0.1:51534/?dai-p=review"
+            }
+          }
+        },
+        {
+          "ref": "./resources/e960c8475022.yaml",
+          "address": ".icomments/resources/e960c8475022.yaml",
+          "resource": {
+            "address": ".icomments/resources/e960c8475022.yaml",
+            "record": {
+              "address": ".icomments/resources/e960c8475022.yaml",
+              "metadata": {
+                "schema": "feedback-resource",
+                "name": "observation",
+                "mediaType": "application/json",
+                "byteLength": 7807,
+                "digest": "sha256:4024d1018390db0589390d5301b48e33f89f66f7c4f1a5ebb95e20a118b06b2f",
+                "location": {
+                  "file": "../attachments/e960c8475022-observation"
+                },
+                "created_at": "2026-10-06T19:50:14.022Z",
+                "source": {
+                  "kind": "page-material",
+                  "purpose": "evidence"
+                }
+              },
+              "content": ""
+            },
+            "location": {
+              "kind": "file",
+              "file": ".icomments/attachments/e960c8475022-observation"
+            }
+          }
+        },
+        {
+          "ref": "./resources/8a6edf5cdb3a.yaml",
+          "address": ".icomments/resources/8a6edf5cdb3a.yaml",
+          "resource": {
+            "address": ".icomments/resources/8a6edf5cdb3a.yaml",
+            "record": {
+              "address": ".icomments/resources/8a6edf5cdb3a.yaml",
+              "metadata": {
+                "schema": "feedback-resource",
+                "name": "reference.png",
+                "mediaType": "image/png",
+                "byteLength": 7841,
+                "digest": "sha256:211d2d8e532eccd96af9eed119f67956bf8a0ebfb130fac000e2fa22b3d4b99a",
+                "location": {
+                  "file": "../attachments/8a6edf5cdb3a-reference.png"
+                },
+                "created_at": "2026-10-06T19:50:14.034Z",
+                "source": {
+                  "kind": "page-material",
+                  "purpose": "content"
+                }
+              },
+              "content": ""
+            },
+            "location": {
+              "kind": "file",
+              "file": ".icomments/attachments/8a6edf5cdb3a-reference.png"
+            }
+          }
+        },
+        {
+          "ref": "./resources/dd7dbbb77909.yaml",
+          "address": ".icomments/resources/dd7dbbb77909.yaml",
+          "resource": {
+            "address": ".icomments/resources/dd7dbbb77909.yaml",
+            "record": {
+              "address": ".icomments/resources/dd7dbbb77909.yaml",
+              "metadata": {
+                "schema": "feedback-resource",
+                "name": "screenshot-component",
+                "mediaType": "image/png",
+                "byteLength": 11577,
+                "digest": "sha256:3fe19d9c16f8ced108753c1d8948e7db05be6bc1f2a28f2326feb683a49c64f8",
+                "location": {
+                  "file": "../attachments/dd7dbbb77909-screenshot-component"
+                },
+                "created_at": "2026-10-06T19:50:14.038Z",
+                "source": {
+                  "kind": "page-material",
+                  "purpose": "evidence"
+                }
+              },
+              "content": ""
+            },
+            "location": {
+              "kind": "file",
+              "file": ".icomments/attachments/dd7dbbb77909-screenshot-component"
+            }
+          }
+        },
+        {
+          "ref": "./resources/bf798a530a15.yaml",
+          "address": ".icomments/resources/bf798a530a15.yaml",
+          "resource": {
+            "address": ".icomments/resources/bf798a530a15.yaml",
+            "record": {
+              "address": ".icomments/resources/bf798a530a15.yaml",
+              "metadata": {
+                "schema": "feedback-resource",
+                "name": "screenshot-parent",
+                "mediaType": "image/png",
+                "byteLength": 49983,
+                "digest": "sha256:4572ddb9785e4f2e273b8a74b61d56d72ec951eeb055540479ec81b1060f8574",
+                "location": {
+                  "file": "../attachments/bf798a530a15-screenshot-parent"
+                },
+                "created_at": "2026-10-06T19:50:14.043Z",
+                "source": {
+                  "kind": "page-material",
+                  "purpose": "evidence"
+                }
+              },
+              "content": ""
+            },
+            "location": {
+              "kind": "file",
+              "file": ".icomments/attachments/bf798a530a15-screenshot-parent"
+            }
+          }
+        },
+        {
+          "ref": "./resources/ebbadb39bbb5.yaml",
+          "address": ".icomments/resources/ebbadb39bbb5.yaml",
+          "resource": {
+            "address": ".icomments/resources/ebbadb39bbb5.yaml",
+            "record": {
+              "address": ".icomments/resources/ebbadb39bbb5.yaml",
+              "metadata": {
+                "schema": "feedback-resource",
+                "name": "screenshot-page",
+                "mediaType": "image/png",
+                "byteLength": 50542,
+                "digest": "sha256:e7e136a29c88de32f0a774254fbe8f2adc42f5bb6c9be77e4fb9bccd7feb5744",
+                "location": {
+                  "file": "../attachments/ebbadb39bbb5-screenshot-page"
+                },
+                "created_at": "2026-10-06T19:50:14.050Z",
+                "source": {
+                  "kind": "page-material",
+                  "purpose": "evidence"
+                }
+              },
+              "content": ""
+            },
+            "location": {
+              "kind": "file",
+              "file": ".icomments/attachments/ebbadb39bbb5-screenshot-page"
+            }
+          }
+        }
+      ],
+      "complete": true
+    }
+  },
+  "issues": {
+    "projectId": "native-page-runtime",
+    "sessionId": "session_71b66935160c42c4b5747f44b7c02678",
+    "status": "empty",
+    "limit": 100,
+    "issues": [],
+    "truncated": false
+  }
+}

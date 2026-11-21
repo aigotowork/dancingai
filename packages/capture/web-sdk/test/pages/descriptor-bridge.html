@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>WS-C02 real DOM publication witness</title>
+<body>
+<h1>WS-C02 descriptor publication</h1>
+<pre id="result">Running real DOM checks…</pre>
+<script type="module">
+import { register, decodeWebIdentitySnapshot, WEB_IDENTITY_ROOT_ATTRIBUTE as ROOT, WEB_IDENTITY_NODE_ATTRIBUTE as NODE } from '/sdk/index.js';
+import { createWebIdentityPublisher } from '/publisher.js';
+
+const cases = [], errors = [];
+const policy = { maxRootBytes: 2048, maxNodeBytes: 2048, maxCandidates: 8, maxTotalBytes: 8192 };
+const assert = (condition, message) => { if (!condition) throw new Error(message); };
+const ok = result => { assert(result.ok, result.error?.message ?? 'Expected success.'); return result.value; };
+const fails = (result, code) => { assert(!result.ok, 'Expected failure.'); if (code) assert(result.error.code === code, `Expected ${code}, got ${result.error.code}`); };
+const rootText = () => document.documentElement.getAttribute(ROOT);
+const rootValue = () => JSON.parse(rootText());
+const read = (elements, before = rootText()) => decodeWebIdentitySnapshot({ rootBefore: before, nodes: elements.map(element => element.getAttribute(NODE)), rootAfter: rootText() }, policy);
+const registration = () => ok(register(document, { buildId: 'web-build-1', projectKey: 'page-hint-only' }));
+const identity = (reg, element, patch = {}) => ok(reg.identifyElement(element, {
+  stableId: 'purchase', component: 'PurchaseButton', sourceRef: { buildId: reg.buildId, path: 'app/PurchaseButton.tsx', line: 8 }, ...patch,
+}));
+class IdentityReaction extends HTMLElement {
+  static observedAttributes = [NODE];
+  attributeChangedCallback(_name, _before, value) { if (value !== null) this.onIdentity?.(); }
+}
+customElements.define('identity-reaction', IdentityReaction);
+
+async function run(name, body) {
+  const container = document.createElement('section');
+  container.dataset.fixture = name;
+  document.body.append(container);
+  const registrations = [], publishers = [];
+  const context = {
+    container,
+    reg: () => { const value = registration(); registrations.push(value); return value; },
+    publisher: (reg, limits = policy) => { const value = ok(createWebIdentityPublisher(reg, limits)); publishers.push(value); return value; },
+    element: (label = '购买', tag = 'button') => { const value = document.createElement(tag); value.textContent = label; value.setAttribute('data-app-owned', 'preserve'); container.append(value); return value; },
+  };
+  try { await body(context); cases.push(name); }
+  catch (error) { errors.push({ name, message: String(error.stack ?? error) }); }
+  finally {
+    for (const publisher of publishers.reverse()) { try { publisher.dispose(); } catch (error) { errors.push({ name, cleanup: String(error) }); } }
+    for (const reg of registrations.reverse()) { try { reg.dispose(); } catch (error) { errors.push({ name, cleanup: String(error) }); } }
+    assert(rootText() === null, `${name}: root publication leaked`);
+    assert(!container.querySelector(`[${NODE}]`), `${name}: node publication leaked`);
+    container.remove();
+  }
+}
+
+try {
+  await run('normal selected Pro, duplicate stable IDs, updating bracket and revision', ({ reg, publisher, element }) => {
+    const r = reg(), p = publisher(r), basic = element('Basic', 'identity-reaction'), pro = element('Pro', 'identity-reaction');
+    const a = identity(r, basic), b = identity(r, pro);
+    const states = [];
+    basic.onIdentity = pro.onIdentity = () => states.push(rootValue().state);
+    ok(p.publish([a, b]));
+    const result = read([basic, pro]);
+    assert(result.status === 'available' && result.nodes.length === 2 && result.completeness === 'complete', 'Expected complete two-node snapshot.');
+    assert(result.nodes[1].instanceKey === b.identity.instanceKey && result.nodes[0].instanceKey !== result.nodes[1].instanceKey, 'Pro selection/duplicates lost.');
+    assert(states.every(state => state === 'updating'), 'Nodes were written outside updating bracket.');
+    assert(result.nodes[1].sourceRef.buildId === r.buildId, 'Captured source build changed.');
+    const revision = rootValue().publicationRevision;
+    ok(p.publish([b, a]));
+    assert(rootValue().publicationRevision === revision + 1, 'Revision failed to advance.');
+    fails(createWebIdentityPublisher(r, policy), 'invalid-input');
+    assert(pro.getAttribute('data-app-owned') === 'preserve' && pro.textContent === 'Pro', 'Ordinary page capture changed.');
+  });
+
+  await run('replacement set and child disposal update remaining publication', ({ reg, publisher, element }) => {
+    const r = reg(), p = publisher(r), a = element('Basic'), b = element('Pro');
+    const ha = identity(r, a), hb = identity(r, b);
+    ok(p.publish([ha, hb]));
+    ok(p.publish([hb]));
+    assert(!a.hasAttribute(NODE) && b.hasAttribute(NODE), 'Removed node retained publication.');
+    ok(p.publish([ha, hb]));
+    const before = rootValue().publicationRevision;
+    ha.dispose();
+    assert(!a.hasAttribute(NODE) && read([b]).status === 'available' && rootValue().publicationRevision === before + 1, 'Child cleanup did not update snapshot.');
+    hb.dispose();
+    assert(!b.hasAttribute(NODE) && rootValue().state === 'ready', 'Last-child cleanup leaked.');
+  });
+
+  await run('missing and unsupported page identity preserve ordinary text', ({ reg, publisher, element }) => {
+    const node = element('ordinary capture'), before = node.textContent;
+    assert(read([node]).reason === 'missing-sdk', 'No-SDK fallback missing.');
+    const r = reg(), p = publisher(r);
+    ok(p.publish([identity(r, node)]));
+    const owned = rootText();
+    document.documentElement.setAttribute(ROOT, JSON.stringify({ ...rootValue(), schemaVersion: 2 }));
+    assert(read([node]).reason === 'unsupported-protocol' && node.textContent === before, 'Unsupported SDK changed capture.');
+    document.documentElement.setAttribute(ROOT, owned);
+  });
+
+  await run('candidate, root, node and aggregate budgets fail before DOM publication', ({ reg, publisher, element }) => {
+    const r = reg(), nodes = [element('A'), element('B')], handles = nodes.map(node => identity(r, node));
+    for (const limits of [{ ...policy, maxCandidates: 1 }, { ...policy, maxRootBytes: 50 }, { ...policy, maxNodeBytes: 50 }, { ...policy, maxTotalBytes: 100 }]) {
+      const p = publisher(r, limits);
+      fails(p.publish(handles), 'invalid-input');
+      assert(rootText() === null && nodes.every(node => !node.hasAttribute(NODE)), 'Budget failure changed DOM.');
+      p.dispose();
+    }
+    fails(createWebIdentityPublisher(r, { ...policy, maxCandidates: 0 }), 'invalid-input');
+    const p = publisher(r);
+    ok(p.publish(handles));
+    const exactReadyBytes = new TextEncoder().encode(rootText()).length;
+    p.dispose();
+    const tight = publisher(r, { ...policy, maxRootBytes: exactReadyBytes });
+    fails(tight.publish(handles), 'invalid-input');
+    assert(rootText() === null, 'Updating root exceeded its budget.');
+  });
+
+  await run('actual root reads reject an intervening publication and an updating read', ({ reg, publisher, element }) => {
+    const r = reg(), p = publisher(r), node = element('race', 'identity-reaction'), handle = identity(r, node);
+    ok(p.publish([handle]));
+    const before = rootText();
+    let during;
+    node.onIdentity = () => { during = read([node]); };
+    ok(p.publish([handle]));
+    assert(during.reason === 'context-changed' && read([node], before).reason === 'context-changed', 'Mixed publication became usable.');
+  });
+
+  await run('foreign attribute values survive creation refusal and cleanup', ({ reg, publisher, element }) => {
+    const r = reg(), node = element(), handle = identity(r, node);
+    document.documentElement.setAttribute(ROOT, 'page-owned-root');
+    fails(createWebIdentityPublisher(r, policy), 'invalid-input');
+    document.documentElement.removeAttribute(ROOT);
+    const p = publisher(r);
+    node.setAttribute(NODE, 'page-owned-node');
+    fails(p.publish([handle]), 'invalid-input');
+    node.removeAttribute(NODE);
+    ok(p.publish([handle]));
+    document.documentElement.setAttribute(ROOT, 'replacement-root');
+    node.setAttribute(NODE, 'replacement-node');
+    p.dispose();
+    assert(rootText() === 'replacement-root' && node.getAttribute(NODE) === 'replacement-node', 'Cleanup removed foreign replacements.');
+    document.documentElement.removeAttribute(ROOT);
+    node.removeAttribute(NODE);
+  });
+
+  await run('foreign document and shadow-root handles are refused', async ({ reg, publisher, element, container }) => {
+    const r = reg(), p = publisher(r), host = element('shadow', 'div');
+    const shadowNode = document.createElement('button');
+    host.attachShadow({ mode: 'open' }).append(shadowNode);
+    fails(p.publish([identity(r, shadowNode)]), 'invalid-input');
+    const frame = document.createElement('iframe');
+    frame.srcdoc = '<button>foreign</button>';
+    const loaded = new Promise(resolve => frame.onload = resolve);
+    container.append(frame);
+    await loaded;
+    const foreignReg = ok(register(frame.contentDocument, { buildId: 'foreign' }));
+    try {
+      const foreign = ok(foreignReg.identifyElement(frame.contentDocument.querySelector('button'), { stableId: 'foreign', component: 'Foreign' }));
+      fails(p.publish([foreign]), 'invalid-input');
+      assert(rootText() === null && !shadowNode.hasAttribute(NODE), 'Foreign scope published.');
+    } finally { foreignReg.dispose(); frame.remove(); }
+  });
+
+  await run('registration generation and delayed old callback cannot alter replacement', async ({ reg, publisher, element }) => {
+    const r = reg(), p = publisher(r), node = element(), old = identity(r, node);
+    ok(p.publish([old]));
+    r.dispose();
+    assert(rootText() === null && !node.hasAttribute(NODE), 'Registration cleanup leaked.');
+    const next = reg(), replacement = publisher(next), fresh = identity(next, node);
+    assert(next.generation > r.generation, 'Generation did not advance.');
+    ok(replacement.publish([fresh]));
+    const root = rootText(), descriptor = node.getAttribute(NODE);
+    await Promise.resolve().then(() => { fails(p.publish([old]), 'context-changed'); p.dispose(); old.dispose(); r.dispose(); });
+    assert(rootText() === root && node.getAttribute(NODE) === descriptor, 'Old callback removed replacement.');
+  });
+
+  await run('publisher-only disposal releases ownership while real registration remains live', ({ reg, publisher, element }) => {
+    const r = reg(), p = publisher(r), node = element(), handle = identity(r, node);
+    let external = 0;
+    handle.onDispose(() => { external++; });
+    ok(p.publish([handle]));
+    p.dispose();
+    assert(r.isCurrent() && handle.isCurrent() && rootText() === null && !node.hasAttribute(NODE), 'Publisher disposed a foreign lifetime.');
+    const next = publisher(r);
+    ok(next.publish([handle]));
+    const captured = rootText();
+    p.dispose();
+    assert(rootText() === captured, 'Old publisher cleanup touched new owner.');
+    handle.dispose();
+    assert(external === 1 && !node.hasAttribute(NODE), 'External listener or active publisher cleanup failed.');
+  });
+
+  await run('real custom-element disposal and re-registration defeat late old publication', ({ reg, publisher, element }) => {
+    const r = reg(), p = publisher(r), node = element('reentrant', 'identity-reaction'), old = identity(r, node);
+    let replacement, fresh, r2;
+    node.onIdentity = () => {
+      node.onIdentity = undefined;
+      r.dispose();
+      r2 = reg(); replacement = publisher(r2); fresh = identity(r2, node);
+      ok(replacement.publish([fresh]));
+    };
+    fails(p.publish([old]), 'context-changed');
+    const result = read([node]);
+    assert(result.status === 'available' && result.root.generation === r2.generation && result.nodes[0].instanceKey === fresh.identity.instanceKey, 'Old in-flight publication damaged replacement.');
+  });
+
+  await run('real child disposal during node write cancels the incomplete publication', ({ reg, publisher, element }) => {
+    const r = reg(), p = publisher(r), node = element('child cleanup', 'identity-reaction'), handle = identity(r, node);
+    node.onIdentity = () => { node.onIdentity = undefined; handle.dispose(); };
+    fails(p.publish([handle]), 'context-changed');
+    assert(rootText() === null && !node.hasAttribute(NODE) && r.isCurrent(), 'Disposed child left a readable snapshot.');
+  });
+
+  await run('disconnect or tamper of an earlier node during a later write cannot become ready', ({ reg, publisher, element, container }) => {
+    const r = reg(), a = element('earlier'), b = element('later', 'identity-reaction'), ha = identity(r, a), hb = identity(r, b);
+    const p = publisher(r);
+    b.onIdentity = () => { a.remove(); assert(!ha.isCurrent(), 'Disconnected handle stayed current.'); container.append(a); };
+    fails(p.publish([ha, hb]), 'context-changed');
+    assert(rootText() === null && !a.hasAttribute(NODE) && !b.hasAttribute(NODE), 'Reconnected stale node was published.');
+    b.onIdentity = undefined;
+  });
+
+  await run('real DOM source context stays build-bound and forged optional context is omitted', ({ reg, publisher, element }) => {
+    const r = reg(), p = publisher(r), node = element('source context');
+    fails(r.identifyElement(node, { stableId: 'bad', component: 'Bad', sourceRef: { buildId: r.buildId, path: '/Users/private/file.ts' } }), 'invalid-input');
+    const handle = identity(r, node);
+    ok(p.publish([handle]));
+    const owned = node.getAttribute(NODE), wire = JSON.parse(owned);
+    node.setAttribute(NODE, JSON.stringify({ ...wire, sourceRef: { buildId: 'wrong-build', path: '/private/file.ts' } }));
+    const result = read([node]);
+    assert(result.status === 'available' && !result.nodes[0].sourceRef && result.warnings.some(w => w.code === 'source-ref-omitted'), 'Forged context escaped.');
+    node.setAttribute(NODE, owned);
+  });
+
+  await run('throwing application disposal callback cannot prevent publication cleanup', ({ reg, publisher, element }) => {
+    const r = reg(), p = publisher(r), node = element(), handle = identity(r, node);
+    ok(p.publish([handle]));
+    r.onDispose(() => { throw new Error('application cleanup failed'); });
+    let caught;
+    try { r.dispose(); } catch (error) { caught = error; }
+    assert(caught instanceof AggregateError && rootText() === null && !node.hasAttribute(NODE), 'Publisher cleanup was skipped.');
+  });
+
+  await run('actual iframe navigation invalidates even an empty old publication', async ({ container }) => {
+    const frame = document.createElement('iframe');
+    const navigate = async html => {
+      const loaded = new Promise(resolve => frame.onload = resolve);
+      frame.srcdoc = html;
+      if (!frame.isConnected) container.append(frame);
+      await loaded;
+    };
+    await navigate('<button>old document</button>');
+    const oldDocument = frame.contentDocument, oldRoot = oldDocument.documentElement;
+    const oldRegistration = ok(register(oldDocument, { buildId: 'old-frame' }));
+    const oldPublisher = ok(createWebIdentityPublisher(oldRegistration, policy));
+    let nextRegistration, nextPublisher;
+    try {
+      ok(oldPublisher.publish([]));
+      assert(oldRoot.hasAttribute(ROOT), 'Initial empty registration did not publish.');
+      await navigate('<button>new document</button>');
+      fails(oldPublisher.publish([]), 'context-changed');
+      assert(!oldRoot.hasAttribute(ROOT), 'Navigated document retained publication.');
+      nextRegistration = ok(register(frame.contentDocument, { buildId: 'new-frame' }));
+      nextPublisher = ok(createWebIdentityPublisher(nextRegistration, policy));
+      const node = frame.contentDocument.querySelector('button');
+      const handle = ok(nextRegistration.identifyElement(node, { stableId: 'new', component: 'NewFrame' }));
+      ok(nextPublisher.publish([handle]));
+      const captured = frame.contentDocument.documentElement.getAttribute(ROOT);
+      oldPublisher.dispose(); oldRegistration.dispose();
+      assert(frame.contentDocument.documentElement.getAttribute(ROOT) === captured && node.hasAttribute(NODE), 'Old frame cleanup damaged replacement.');
+    } finally {
+      nextPublisher?.dispose(); nextRegistration?.dispose();
+      oldPublisher.dispose(); oldRegistration.dispose(); frame.remove();
+    }
+  });
+} catch (error) { errors.push({ harness: String(error.stack ?? error) }); }
+
+const result = {
+  status: errors.length ? 'failed' : 'passed', cases, errors, userAgent: navigator.userAgent,
+  cleanup: {
+    fixtureNodes: document.querySelectorAll('[data-fixture]').length,
+    frames: document.querySelectorAll('iframe').length,
+    ownedRootAttribute: document.documentElement.hasAttribute(ROOT),
+    ownedNodeAttributes: document.querySelectorAll(`[${NODE}]`).length,
+  },
+};
+document.querySelector('#result').textContent = JSON.stringify(result, null, 2);
+await fetch('/result', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(result) });
+</script>
+</body>
+</html>

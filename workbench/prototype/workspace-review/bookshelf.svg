@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 436" role="img" aria-labelledby="title">
+  <title id="title">Reading Room 书架筛选的重建示意</title>
+  <rect width="680" height="436" rx="12" fill="#f7f5ef"/>
+  <path d="M0 53h680" stroke="#e1dfd5"/>
+  <g font-family="system-ui,sans-serif" fill="#3b4c42">
+    <text x="40" y="34" font-weight="650" font-size="15">Reading Room</text>
+    <text x="40" y="107" font-weight="700" font-size="32">My bookshelf</text>
+    <text x="40" y="135" font-size="14" fill="#657269">A quiet place to keep track of your reading.</text>
+    <rect x="36" y="156" width="303" height="52" rx="12" fill="none" stroke="#7251c6" stroke-width="2" stroke-dasharray="5 4"/>
+    <rect x="44" y="164" width="68" height="36" rx="8" fill="#eeece4"/>
+    <rect x="120" y="164" width="90" height="36" rx="8" fill="#d9e4d5"/>
+    <rect x="218" y="164" width="113" height="36" rx="8" fill="#eeece4"/>
+    <text x="69" y="187" font-size="14">All</text><text x="138" y="187" font-size="14" font-weight="650">To read</text><text x="242" y="187" font-size="14">Finished</text>
+    <path d="M347 182h33l17-19h73" fill="none" stroke="#7251c6" stroke-width="2"/>
+    <rect x="469" y="148" width="137" height="30" rx="5" fill="#6748b4"/><text x="480" y="168" font-size="12" fill="#fff">01 · Filter controls</text>
+    <rect x="40" y="231" width="183" height="131" rx="8" fill="#d9e3d3"/><rect x="248" y="231" width="183" height="131" rx="8" fill="#e9ddd0"/><rect x="456" y="231" width="183" height="131" rx="8" fill="#e4d7dc"/>
+    <g stroke-width="2" fill="none"><path d="M81 330q35-67 92-73M81 330q39-32 101-30" stroke="#6b856c"/><path d="M293 327l45-67 44 67zm22 0 24-36 23 36" stroke="#9f7759"/><circle cx="547" cy="297" r="32" stroke="#976d84"/><circle cx="547" cy="297" r="18" stroke="#976d84"/></g>
+    <text x="40" y="391" font-size="14" font-weight="650">The Quiet Garden</text><text x="248" y="391" font-size="14" font-weight="650">Along the Ridge</text><text x="456" y="391" font-size="14" font-weight="650">Field Notes</text>
+  </g>
+</svg>

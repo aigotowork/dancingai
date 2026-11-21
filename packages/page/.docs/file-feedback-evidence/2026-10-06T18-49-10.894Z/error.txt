@@ -1,0 +1,180 @@
+Error: CLI get exited 2: ource"
+  },
+  "resources": [
+    "./page-517278a6-41be-44a2-b0d7-afa1ea286721.yaml",
+    "./material-517278a6-41be-44a2-b0d7-afa1ea286721-0.yaml",
+    "./material-517278a6-41be-44a2-b0d7-afa1ea286721-1.yaml",
+    "./material-517278a6-41be-44a2-b0d7-afa1ea286721-2.yaml",
+    "./material-517278a6-41be-44a2-b0d7-afa1ea286721-3.yaml"
+  ],
+  "status": "open",
+  "target": {
+    "kind": "resource",
+    "ref": "./page-517278a6-41be-44a2-b0d7-afa1ea286721.yaml"
+  },
+  "schema": "feedback-annotation"
+}
+订单金额的对齐不一致，请保留现场并核对。
+
+Observation:
+{
+  "coverage": {
+    "scope": {
+      "include": [
+        "."
+      ],
+      "exclude": [],
+      "ignore": "standard"
+    },
+    "complete": false,
+    "truncated": false,
+    "observation": "per-file",
+    "formats": [
+      "metadata:yaml-1.2-json",
+      "markdown:commonmark-0.31.2",
+      "anchors:github-slugger-2.0.0",
+      "text:utf-8"
+    ],
+    "omissions": [
+      {
+        "reason": "unsupported_format",
+        "subject": {
+          "path": ".icomments/evidence/517278a6-41be-44a2-b0d7-afa1ea286721/1.png"
+        }
+      },
+      {
+        "reason": "unsupported_format",
+        "subject": {
+          "path": ".icomments/evidence/517278a6-41be-44a2-b0d7-afa1ea286721/2.png"
+        }
+      },
+      {
+        "reason": "unsupported_format",
+        "subject": {
+          "path": ".icomments/evidence/517278a6-41be-44a2-b0d7-afa1ea286721/3.png"
+        }
+      }
+    ],
+    "ignore": {
+      "policy": "standard",
+      "sources": []
+    },
+    "freshness": "content-verified",
+    "change_detection": "filesystem"
+  },
+  "diagnostics": [
+    {
+      "code": "unsupported_format",
+      "message": "File is not valid UTF-8 text.",
+      "subject": {
+        "path": ".icomments/evidence/517278a6-41be-44a2-b0d7-afa1ea286721/1.png"
+      }
+    },
+    {
+      "code": "unsupported_format",
+      "message": "File is not valid UTF-8 text.",
+      "subject": {
+        "path": ".icomments/evidence/517278a6-41be-44a2-b0d7-afa1ea286721/2.png"
+      }
+    },
+    {
+      "code": "unsupported_format",
+      "message": "File is not valid UTF-8 text.",
+      "subject": {
+        "path": ".icomments/evidence/517278a6-41be-44a2-b0d7-afa1ea286721/3.png"
+      }
+    }
+  ],
+  "provenance": {
+    "kind": "query-inputs",
+    "tables": [
+      "resources"
+    ],
+    "sources": [
+      {
+        "subject": {
+          "path": "."
+        }
+      },
+      {
+        "subject": {
+          "path": ".icomments"
+        }
+      },
+      {
+        "subject": {
+          "path": ".icomments/comments.yaml"
+        },
+        "fingerprint": "sha256:383b6309e4f8ec93ed3c688de4b8c123b21335ea88006c2d2d5107c5f17078db"
+      },
+      {
+        "subject": {
+          "path": ".icomments/evidence"
+        }
+      },
+      {
+        "subject": {
+          "path": ".icomments/evidence/517278a6-41be-44a2-b0d7-afa1ea286721"
+        }
+      },
+      {
+        "subject": {
+          "path": ".icomments/evidence/517278a6-41be-44a2-b0d7-afa1ea286721/0.json"
+        },
+        "fingerprint": "sha256:f864d827e3c344d25e03352966ec0023fbdfd190fb10ef1fe89feb6fd4d15b0d"
+      },
+      {
+        "subject": {
+          "path": ".icomments/evidence/517278a6-41be-44a2-b0d7-afa1ea286721/1.png"
+        },
+        "fingerprint": "sha256:3fe19d9c16f8ced108753c1d8948e7db05be6bc1f2a28f2326feb683a49c64f8"
+      },
+      {
+        "subject": {
+          "path": ".icomments/evidence/517278a6-41be-44a2-b0d7-afa1ea286721/2.png"
+        },
+        "fingerprint": "sha256:4572ddb9785e4f2e273b8a74b61d56d72ec951eeb055540479ec81b1060f8574"
+      },
+      {
+        "subject": {
+          "path": ".icomments/evidence/517278a6-41be-44a2-b0d7-afa1ea286721/3.png"
+        },
+        "fingerprint": "sha256:e7e136a29c88de32f0a774254fbe8f2adc42f5bb6c9be77e4fb9bccd7feb5744"
+      },
+      {
+        "subject": {
+          "path": ".icomments/material-517278a6-41be-44a2-b0d7-afa1ea286721-0.yaml"
+        },
+        "fingerprint": "sha256:213941b5437e7ca87300432e5fb5c2639e039b05722e3b79586de38fa6540bf3"
+      },
+      {
+        "subject": {
+          "path": ".icomments/material-517278a6-41be-44a2-b0d7-afa1ea286721-1.yaml"
+        },
+        "fingerprint": "sha256:7eba6c8088ff12adcaee1e6bf52ee5bec594ef18b3522b2b47ed2bbd450332e1"
+      },
+      {
+        "subject": {
+          "path": ".icomments/material-517278a6-41be-44a2-b0d7-afa1ea286721-2.yaml"
+        },
+        "fingerprint": "sha256:87ccded47929d43bcfd1e9489ad90be64bb14f953c99290c38618226ccb12cbc"
+      },
+      {
+        "subject": {
+          "path": ".icomments/material-517278a6-41be-44a2-b0d7-afa1ea286721-3.yaml"
+        },
+        "fingerprint": "sha256:724fcf79bc7c208c01bd620442f1f8582592d58edbc909214d168e9bec7ca1aa"
+      },
+      {
+        "subject": {
+          "path": ".icomments/page-517278a6-41be-44a2-b0d7-afa1ea286721.yaml"
+        },
+        "fingerprint": "sha256:5923c754ea851a5f29ab1727a066436902b4a7c7e2967b173e85934201633c79"
+      }
+    ]
+  },
+  "relations": {
+    "validity": "incomplete"
+  }
+}
+ 

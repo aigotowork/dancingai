@@ -1,0 +1,17 @@
+"schemaVersion": 1
+"items":
+  - "projectId": "page-project"
+    "kind": "evidence"
+    "id": "9b898019-49f4-4b9c-8dd3-a3d426f931d8"
+    "version": 1
+    "value":
+      "evidenceId": "9b898019-49f4-4b9c-8dd3-a3d426f931d8"
+      "revisionId": "fbf33d43-10b1-4715-94e3-3162e16bc061"
+      "role": "primary"
+      "mediaType": "application/json"
+      "capturedAt": "2026-10-10T17:41:11.777Z"
+      "completeness": "complete"
+      "content":
+        "kind": "inline-text"
+        "text": "{\"format\":\"inspection-issue-trace/1\",\"identity\":{\"authorityId\":\"local-inspection\",\"issueId\":\"issue_681a7834c28a41068c0da9c1f17f8983\",\"projectId\":\"page-project\",\"revision\":1,\"sessionId\":\"session_0d47273539a142ce875c8f038349e356\"},\"trace\":{\"events\":[],\"issue\":{\"annotation\":{\"author\":\"Historical observer\",\"content\":\"A real runtime observation\",\"severity\":\"bug\"},\"createdAt\":1791654071754,\"evidence\":{\"anomaly\":{\"reason\":\"not-available\",\"status\":\"unavailable\"},\"browser\":{\"capturedAt\":1791654071754,\"limitations\":[{\"code\":\"browser-no-correlated-records\",\"message\":\"No browser records matched this page in the capture window. This does not prove no browser activity occurred.\"},{\"code\":\"browser-limitation-1\",\"message\":\"timeline-page-scope\"}],\"partial\":false,\"references\":[],\"status\":\"captured\",\"truncated\":false},\"diff\":{\"reason\":\"not-available\",\"status\":\"unavailable\"},\"limitations\":[{\"code\":\"visual-unavailable\",\"message\":\"component-not-selected\"},{\"code\":\"screenshot-unavailable\",\"message\":\"provider-not-registered\"}],\"operation\":{\"status\":\"not-requested\"},\"screenshot\":{\"reason\":\"provider-not-registered\",\"status\":\"unavailable\"},\"state\":{\"status\":\"not-requested\"},\"timeline\":{\"capturedAt\":1791654071754,\"limitations\":[{\"code\":\"timeline-limitation-1\",\"message\":\"timeline-page-scope\"}],\"partial\":false,\"references\":[],\"status\":\"captured\",\"truncated\":false},\"visual\":{\"reason\":\"component-not-found\",\"status\":\"unavailable\"}},\"id\":\"issue_681a7834c28a41068c0da9c1f17f8983\",\"resolution\":{\"status\":\"open\"},\"revision\":1,\"scope\":{\"projectId\":\"page-project\",\"route\":\"/review\",\"sessionId\":\"session_0d47273539a142ce875c8f038349e356\",\"url\":\"http://example.test/review\"},\"target\":{\"rect\":{\"height\":200,\"width\":320,\"x\":0,\"y\":0},\"type\":\"region\"},\"type\":\"manual_review\"},\"limitations\":[],\"partial\":false,\"truncated\":false}}"
+      "digest": "sha256:cff8c9d5b48d52bf17c52777b1caeb0d75d83bdaca38aff98b0e5aff3d4563fc"

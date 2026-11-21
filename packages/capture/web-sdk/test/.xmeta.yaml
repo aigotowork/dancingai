@@ -1,0 +1,9 @@
+schema: package
+description: Pure page-identity boundary checks and explicitly configured real-page/extension lifecycle witnesses.
+artifacts:
+  - {kind: test, path: ../../../../apps/browser/test/feedback/web-identity-host.test.mjs, description: Actual published Browser extension and page SDK joint candidate selection/fallback/lifetime witness.}
+  - {kind: test, path: ./descriptor.test.mjs, description: Pure bounded descriptor JSON validation with incomplete/unknown-version fallback cases.}
+  - {kind: test, path: ./identity-host.test.mjs, description: Installed Chrome page registration/remount/disposal checks with owned resource cleanup.}
+  - {kind: test, path: ./identity.test.mjs, description: Controlled document-local registration and independent element generations through HMR and disposal.}
+  - {kind: test, path: ./page-bridge-host.test.mjs, description: Actual Chrome public registry/publisher descriptor updates and DOM ownership cleanup.}
+  - {kind: fixture, path: ./pages, description: Explicit HTML witnesses for identity lifecycle, descriptor publication and Browser/SDK joint navigation.}

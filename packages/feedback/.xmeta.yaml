@@ -1,0 +1,11 @@
+schema: package
+description: 当前文件反馈、独立原历史与意图只读，以及保留HTTP查询。
+artifacts:
+  - {kind: design, path: ".docs/.archive/composition.md", description: 已归档的原Project公共能力、provider装配与写意图恢复；当前服务与独立reader见README。}
+  - {kind: design, path: ./.docs/current-file-reading.md, description: 两层读取改造：已知地址和目录直接读，未知位置与反向关系查询 xschema。}
+  - {kind: guidance, path: ./AGENTS.md, description: 服务与宿主的职责、生命周期和校验规则。}
+  - {kind: usage, path: ./README.md, description: 公开入口、数据权威、协议和真实消费方式。}
+  - {kind: directory, path: ./src, description: 当前与内嵌业务、历史/意图只读、纯目标和原HTTP reader。}
+  - {kind: configuration, path: ./package.json, description: 公开包入口与构建检查命令。}
+  - {kind: configuration, path: ./tsconfig.json, description: 独立严格 TypeScript 编译配置。}
+  - {kind: test, path: ./test, description: 当前文件业务、闭合原字节历史读取与公开边界测试。}

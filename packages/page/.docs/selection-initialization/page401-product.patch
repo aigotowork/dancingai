@@ -1,0 +1,107 @@
+--- a/apps/inspection-page/src/v2/component-layout.ts
++++ b/apps/inspection-page/src/v2/component-layout.ts
+@@ -6,11 +6,15 @@
+ import type { PageV2Scope } from "./contracts.js";
+ 
+ /** No inventory, observer or surface exists until the user enables layout. */
+-export function useComponentLayout(scope: PageV2Scope | null, document: Document, selecting: boolean, callbacks: {onFocus?(id: string | undefined): void; onSelect?(id: string): void; onLocate?(id: string): void; onReference?(id: string): void} = {}, container?: RefObject<HTMLDivElement | null>, presentation: {compact?: boolean; compactContainer?: RefObject<HTMLDivElement | null>} = {}) {
++export function useComponentLayout(scope: PageV2Scope | null, document: Document, selecting: boolean, callbacks: {onFocus?(id: string | undefined): void; onSelect?(id: string): void; onLocate?(id: string): void; onReference?(id: string): void} = {}, container?: RefObject<HTMLDivElement | null>, presentation: {compact?: boolean; compactContainer?: RefObject<HTMLDivElement | null>; selectedId?: string | undefined} = {}) {
+   const latest = useRef(callbacks);
+   latest.current = callbacks;
+   const [requestedScope, setRequestedScope] = useState<string | null>(null);
+   const surface = useRef<ReturnType<typeof createBrowserComponentExploration> | null>(null);
++  const desiredSelection = useRef(presentation.selectedId);
++  desiredSelection.current = presentation.selectedId;
++  const deliveredSelection = useRef<{surface: NonNullable<typeof surface.current>; id: string | undefined} | null>(null);
++  const selectedId = presentation.selectedId;
+   const available = !!scope?.isCurrent() && scope.capabilities.includes("component-exploration");
+   const mounted = available && requestedScope === scope?.key;
+   const enabled = mounted && !selecting;
+@@ -18,6 +22,7 @@
+     // Explicit disposal; temporary picker/hidden states disable the same surface below.
+     surface.current?.dispose();
+     surface.current = null;
++    deliveredSelection.current = null;
+     setRequestedScope(null);
+   }, []);
+   useEffect(() => {
+@@ -32,8 +37,10 @@
+       if (!active || !scope!.isCurrent()) throw new Error("页面布局已关闭");
+       return result;
+     }
++    const initialSelectedId = desiredSelection.current;
+     const exploration = createBrowserComponentExploration({
+       document,
++      ...(initialSelectedId === undefined ? {} : {selectedId: initialSelectedId}),
+       ...(container?.current ? {container: container.current} : {}),
+       ...(presentation.compactContainer?.current ? {compactContainer: presentation.compactContainer.current} : {}),
+       initialTechnical: false,
+@@ -66,14 +73,28 @@
+       },
+     });
+     surface.current = exploration;
++    deliveredSelection.current = {surface: exploration, id: initialSelectedId};
+ 
+     return () => {
+       active = false;
+       exploration.dispose();
+       if (surface.current === exploration) surface.current = null;
++      if (deliveredSelection.current?.surface === exploration) deliveredSelection.current = null;
+     };
+   }, [mounted, scope, document, stop]);
+-  useEffect(() => {surface.current?.setEnabled(enabled);}, [enabled]);
++  // Selection is surface input before enabling, not a second post-enable action.
++  // Genuine enabled changes still use Overlay's original epoch/refresh guards.
++  useEffect(() => {
++    const exploration = surface.current;
++    if (!exploration) return;
++    if (!enabled) exploration.setEnabled(false);
++    const delivered = deliveredSelection.current;
++    if (!delivered || delivered.surface !== exploration || delivered.id !== selectedId) {
++      exploration.setSelected(selectedId);
++      deliveredSelection.current = {surface: exploration, id: selectedId};
++    }
++    if (enabled) exploration.setEnabled(true);
++  }, [enabled, mounted, scope, document, selectedId]);
+   useEffect(() => {surface.current?.setCompact(presentation.compact ?? false);}, [mounted, presentation.compact]);
+-  return {enabled, available, stop, focus: (id: string | undefined) => surface.current?.focus(id), setSelected: (id: string | undefined) => surface.current?.setSelected(id), open: () => setRequestedScope(scope?.key ?? null), toggle: () => mounted ? stop() : setRequestedScope(scope?.key ?? null)};
++  return {enabled, available, stop, focus: (id: string | undefined) => surface.current?.focus(id), open: () => setRequestedScope(scope?.key ?? null), toggle: () => mounted ? stop() : setRequestedScope(scope?.key ?? null)};
+ }
+--- a/apps/inspection-page/src/context-workspace/inspection-panel.tsx
++++ b/apps/inspection-page/src/context-workspace/inspection-panel.tsx
+@@ -48,13 +48,12 @@
+     },
+     onLocate: id => {void locate(id);},
+     onReference: id => addReference(id),
+-  }, container, {compact, compactContainer});
++  }, container, {compact, compactContainer, selectedId});
+ 
+   useEffect(() => {
+     if (!open) return;
+     if (scope?.isCurrent() && scope.capabilities.includes('component-exploration')) layout.open();
+   }, [open, scope]);
+-  useEffect(() => {layout.setSelected(selectedId);}, [selectedId, layout.enabled]);
+   useEffect(() => {if (selectedId && referenceRequested.current === selectedId && actions.current?.nodeId === selectedId) {referenceRequested.current = undefined; void actions.current.addLocal();}}, [selectedId]);
+   useEffect(() => {
+     if (!open || picking || !selectedId || !scope?.isCurrent()) return;
+--- a/apps/inspection-page/.docs/context-workspace.md
++++ b/apps/inspection-page/.docs/context-workspace.md
+@@ -17,7 +17,17 @@
+ 
+ `context-workspace/inspection-panel.tsx` owns native picker adaptation and selected
+ details. Tree names request the original controller inspect selection; confirmed
+-componentId drives Explorer setSelected. Explorer focus only changes browsing scope.
++componentId is controlled input to `useComponentLayout`. Each new surface receives
++that ID through the public factory option before its first read. The hook disables
++first when needed, delivers a changed ID, then enables; a retained disabled surface
++also receives its latest ID before resuming. Same-value renders do not repeat
++`setSelected`, and selectedId is not a factory recreation dependency. A genuine
++later change while enabled still uses Overlay's original busy/unknown-ID epoch and
++refresh guards. A summary confirmed only after a read begins may legitimately
++invalidate that read and require a bounded successor. Dataset/technical changes,
++scope withdrawal and close retain the original invalidation/late-reply guarantees.
++No previous-generation geometry or expired ticket is accepted to avoid a read.
++Explorer focus only changes browsing scope.
+ The shared Feedback draft remains independent of that controller selection. `provider.ts` implements InspectionProvider with
+ scope fences and bounded validated RPCs. Default depth is one; explicit full bounded
+ capture uses depth 2000 against Protocol's maximum 1000 inventory nodes. Summary/source,

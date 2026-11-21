@@ -1,0 +1,45 @@
+{
+  "name": "@dancingai/feedback-native",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Configured browser native messaging application with original Feedback recovery",
+  "engines": {
+    "node": ">=24.21.0 <25"
+  },
+  "exports": {
+    "./recovery/stdio": {
+      "types": "./dist/recovery/main.d.ts",
+      "import": "./dist/recovery/main.js"
+    },
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/browser.js"
+    },
+    "./node": {
+      "types": "./dist/native/index.d.ts",
+      "import": "./dist/native/index.js"
+    },
+    "./stdio": {
+      "types": "./dist/current/main.d.ts",
+      "import": "./dist/current/main.js"
+    },
+    "./current/stdio": {
+      "types": "./dist/current/main.d.ts",
+      "import": "./dist/current/main.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "docs"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/build-browser.mjs",
+    "test": "node --test test/current/*.test.mjs"
+  },
+  "dependencies": {
+    "@dancingai/feedback": "workspace:*"
+  },
+  "devDependencies": {}
+}

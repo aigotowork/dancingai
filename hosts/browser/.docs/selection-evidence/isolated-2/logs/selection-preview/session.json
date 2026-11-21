@@ -1,0 +1,59 @@
+{
+  "schema": "examples-session/2",
+  "node": "v24.21.0",
+  "runId": "selection-preview",
+  "status": "stopped",
+  "startedAt": "2026-10-06T05:03:05.802Z",
+  "supervisor": {
+    "pid": 81581,
+    "fingerprint": "Tue Oct  6 13:03:05 2026     /Volumes/xdisk/MacMiniStorage/home/nvm/versions/node/v24.21.0/bin/node /Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/harness/supervisor.mjs /private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/bpu-examples-WqAh5S/host selection-preview /Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/harness/dist/selection-preview-candidate"
+  },
+  "children": [
+    {
+      "name": "server",
+      "pid": 81589,
+      "fingerprint": "Tue Oct  6 13:03:05 2026     /Volumes/xdisk/MacMiniStorage/home/nvm/versions/node/v24.21.0/bin/node /Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/harness/dist/selection-preview-candidate/server.mjs --config /private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/bpu-examples-WqAh5S/host/server.json",
+      "logPath": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/bpu-examples-WqAh5S/host/logs/selection-preview/server.log"
+    },
+    {
+      "name": "admin",
+      "pid": 81597,
+      "fingerprint": "Tue Oct  6 13:03:05 2026     /Volumes/xdisk/MacMiniStorage/home/nvm/versions/node/v24.21.0/bin/node /Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/admin/node_modules/.pnpm/vite@8.0.8_@types+node@25.6.0_esbuild@0.27.1_jiti@2.6.1_tsx@4.20.3_yaml@2.8.3/node_modules/vite/bin/vite.js --host 127.0.0.1 --port 53232 --strictPort",
+      "logPath": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/bpu-examples-WqAh5S/host/logs/selection-preview/admin.log"
+    },
+    {
+      "name": "reading-room",
+      "pid": 81605,
+      "fingerprint": "Tue Oct  6 13:03:05 2026     /Volumes/xdisk/MacMiniStorage/home/nvm/versions/node/v24.21.0/bin/node /Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/reading-room/node_modules/.pnpm/vite@8.0.8/node_modules/vite/bin/vite.js --host 127.0.0.1 --port 53233 --strictPort",
+      "logPath": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/bpu-examples-WqAh5S/host/logs/selection-preview/reading-room.log"
+    }
+  ],
+  "serverOrigin": "http://127.0.0.1:53231",
+  "projects": [
+    {
+      "key": "admin",
+      "name": "Shadcn Admin 本地开发",
+      "port": 53232,
+      "projectId": "cb0b53be-5f33-4e4b-ae9e-23724566d4b0",
+      "projectRoot": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/bpu-examples-WqAh5S/admin",
+      "descriptorPath": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/bpu-examples-WqAh5S/admin/.local/project.json",
+      "website": "http://127.0.0.1:53232"
+    },
+    {
+      "key": "reading-room",
+      "name": "Reading Room",
+      "port": 53233,
+      "projectId": "045436f9-ac43-4dc7-8b10-78a9e86af981",
+      "projectRoot": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/bpu-examples-WqAh5S/reading-room",
+      "descriptorPath": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/bpu-examples-WqAh5S/reading-room/.local/project.json",
+      "website": "http://127.0.0.1:53233"
+    }
+  ],
+  "configPath": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/bpu-examples-WqAh5S/host/server.json",
+  "logs": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/bpu-examples-WqAh5S/host/logs/selection-preview",
+  "buildId": "sha256:6a6bb78377dacd15f6f3d4c6c4503b857a81deb166fd1895c99405c195b18dd5",
+  "candidateDirectory": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/examples/harness/dist/selection-preview-candidate",
+  "readyAt": "2026-10-06T05:03:07.186Z",
+  "reason": "explicit stop",
+  "stoppedAt": "2026-10-06T05:03:55.433Z"
+}

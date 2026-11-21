@@ -1,0 +1,200 @@
+{
+  "document": {
+    "documentId": "cbbeb5d8-0cea-4382-a5a4-e2a068fd2b0e",
+    "url": "http://127.0.0.1:53251/?dai-p=review"
+  },
+  "capturedAt": "2026-10-06T19:52:12.029Z",
+  "selection": {
+    "selectionId": "selection_c3ebd0a3f52547129639be5c746f94d3",
+    "target": {
+      "type": "region",
+      "rect": {
+        "x": 50,
+        "y": 140,
+        "width": 310,
+        "height": 190
+      },
+      "componentId": "component_5025768c4a624696b180d3c03782cc45"
+    },
+    "selectedAt": 1791316331943
+  },
+  "runtime": {
+    "projectId": "native-page-runtime",
+    "sessionId": "session_a263bb36ba234765ad8715fcac790139",
+    "route": "/",
+    "url": "http://127.0.0.1:53251/?dai-p=review",
+    "previewId": "preview_2f29a60a70214a3b9b35ea86997c2b38"
+  },
+  "facts": {
+    "severity": "bug",
+    "referenceImages": [],
+    "state": {
+      "status": "captured",
+      "capturedAt": 1791316332029,
+      "value": {
+        "componentId": "component_5025768c4a624696b180d3c03782cc45",
+        "hooks": [
+          {
+            "index": 0,
+            "name": "count",
+            "kind": "useState",
+            "value": 0,
+            "source": {
+              "file": "src/App.tsx",
+              "line": 1,
+              "column": 76
+            }
+          }
+        ],
+        "capturedAt": 1791316332029
+      }
+    },
+    "visual": {
+      "status": "captured",
+      "capturedAt": 1791316332030,
+      "value": {
+        "kind": "context",
+        "componentId": "component_5025768c4a624696b180d3c03782cc45",
+        "viewport": {
+          "width": 1440,
+          "height": 1000,
+          "deviceScaleFactor": 1
+        },
+        "componentBox": {
+          "id": "component_5025768c4a624696b180d3c03782cc45",
+          "visible": true,
+          "x": 44,
+          "y": 169.875,
+          "width": 330,
+          "height": 185.8125
+        },
+        "capturedAt": 1791316332030,
+        "childBoxes": [
+          {
+            "id": "root:child:child:0:0",
+            "label": "今日订单",
+            "visible": true,
+            "x": 69,
+            "y": 214.78125,
+            "width": 280,
+            "height": 33
+          },
+          {
+            "id": "root:child:child:0:1",
+            "label": "金额与订单编号需要对齐",
+            "visible": true,
+            "x": 69,
+            "y": 267.6875,
+            "width": 280,
+            "height": 22
+          },
+          {
+            "id": "root:child:child:0:2",
+            "label": "处理订单 0",
+            "visible": true,
+            "x": 69,
+            "y": 305.6875,
+            "width": 80.453125,
+            "height": 25
+          }
+        ],
+        "domBoxes": [
+          {
+            "id": "root:dom:dom:0",
+            "label": "今日订单金额与订单编号需要对齐处理订单 0",
+            "visible": true,
+            "x": 44,
+            "y": 169.875,
+            "width": 330,
+            "height": 185.8125
+          },
+          {
+            "id": "root:dom:dom:0.0",
+            "label": "今日订单",
+            "visible": true,
+            "x": 69,
+            "y": 214.78125,
+            "width": 280,
+            "height": 33
+          },
+          {
+            "id": "root:dom:dom:0.1",
+            "label": "金额与订单编号需要对齐",
+            "visible": true,
+            "x": 69,
+            "y": 267.6875,
+            "width": 280,
+            "height": 22
+          },
+          {
+            "id": "root:dom:dom:0.2",
+            "label": "处理订单 0",
+            "visible": true,
+            "x": 69,
+            "y": 305.6875,
+            "width": 80.453125,
+            "height": 25
+          }
+        ],
+        "computedStyle": {
+          "align-items": "normal",
+          "box-sizing": "content-box",
+          "clip-path": "none",
+          "display": "block",
+          "flex-direction": "row",
+          "flex-wrap": "nowrap",
+          "gap": "normal",
+          "grid-template-columns": "none",
+          "grid-template-rows": "none",
+          "height": "135.812px",
+          "justify-content": "normal",
+          "margin-bottom": "0px",
+          "margin-left": "0px",
+          "margin-right": "0px",
+          "margin-top": "0px",
+          "max-height": "none",
+          "max-width": "none",
+          "min-height": "0px",
+          "min-width": "0px",
+          "opacity": "1",
+          "overflow": "visible",
+          "overflow-x": "visible",
+          "overflow-y": "visible",
+          "padding-bottom": "24px",
+          "padding-left": "24px",
+          "padding-right": "24px",
+          "padding-top": "24px",
+          "pointer-events": "auto",
+          "position": "static",
+          "visibility": "visible",
+          "width": "280px",
+          "z-index": "auto"
+        }
+      }
+    },
+    "timeline": {
+      "status": "captured",
+      "capturedAt": 1791316332029,
+      "value": []
+    },
+    "screenshots": [
+      {
+        "role": "component",
+        "status": "captured",
+        "mimeType": "image/png",
+        "width": 310,
+        "height": 190,
+        "capturedAt": 1791316332030,
+        "sourceComponentId": "component_5025768c4a624696b180d3c03782cc45"
+      },
+      {
+        "role": "page",
+        "status": "captured",
+        "mimeType": "image/png",
+        "width": 1440,
+        "height": 1000,
+        "capturedAt": 1791316332442
+      }
+    ]
+  }
+}

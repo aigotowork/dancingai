@@ -1,0 +1,239 @@
+{
+  "status": "fail",
+  "candidate": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/apps/browser/dist-v2",
+  "hashes": {
+    "assets/index-CbpLo5Bn.css": "fa6344f828fb630c1bab6ce5d217f10d12585b0adf10b70f71e2cd146324af1f",
+    "assets/panel-CwymIDK3.css": "c69feccd5178e072e89bb0ca57673e947fcd7e2f367aeb09622efde9785297f6",
+    "assets/sidepanel-DTtMyjAC.css": "efc8ba698f7810565e27c22022f01b23778fa8fa76ebad40a1334b6aefbfafd8",
+    "chunks/contracts-CzkDDrYH.js": "4a98178cc513eeba5b27847b41c97fe356f803a4f1137fde015dde01c9b3751d",
+    "chunks/contracts-DeHc1rEM.js": "942298372bf668a60c7a314613fb9ead7e9189f087ee86018c43ee384ae85e6c",
+    "chunks/index-CxU7XbN7.js": "d25684254247a078a19b7470a3cb1beca577f4b4565d9c9de69028f5e65a93db",
+    "chunks/index-D-St1Ds0.js": "a0c6012800e2df3eb8bf547ae803680640ffe068d90ac8becd1e285032d7a5ad",
+    "chunks/panel-0jaUGD_o.js": "5cff8cc294f4ff18ac8b97a112b338a1acf445d1c122c2f512104889d89e1e15",
+    "content.js": "e58b7c8725b009a6398c88d13ef9d23780a0d6ffb5be95d23926165154574d31",
+    "feedback-capture.js": "08d973ed5d5a063b5544c7c987e40b3e52a91a2b12d13d9c5fdebeadc5f4b2e7",
+    "manifest.json": "f7a867915572654e9aceb5d0708711c2552132e148f397278dbd6e1741e668e7",
+    "service-worker.js": "cac576dcfdf820ff5c0408569daee0a4e8b26490e24081e86fc9d20c953a125d",
+    "sidepanel/index.html": "2f058aa9f8c6d65c591acc36b6ae8c57ffe9614f7a68b1df2869a93d7aa48c51",
+    "sidepanel.js": "a1f1b755798efd16ea60b9d8ffb7fb5bc06a9f6c2baa0cc5d9cbd6971d8557be"
+  },
+  "checks": [
+    "Actual MV3 sidepanel connects disposable project and shows the original Runtime, v2 three-tab workspace and independent tray.",
+    "Opinion scope/status/type navigation remains inside a 320px viewport; project history available separately from Runtime.",
+    "Real Feedback preview, original text/viewport evidence, draft survives tab switches and appears in tray; double click sends exactly one canonical save.",
+    "Saved ordinary feedback is read back from project history through the real Browser API.",
+    "Real component branch and named state read; before/after visual snapshots and canonical comparison report changes or explicit incompatibility without inventing a diff."
+  ],
+  "errors": [],
+  "error": "Error: Sidepanel wait failed: runtime capture plan and consent ready; 选择项目\n订单项目\n已连接\n127.0.0.1:65131/\nRuntime 在线\n反馈\n意见\n检查\n反馈对象\n组件\n区域\n整页\n文字\n1 · 反馈对象\nInspectionChild\n已固定 · 选于 11:02:26\n2 · 你的意见\n问题\n建议\n疑问\n描述\n3 · 参考图\n粘贴图片或\n添加参考图\n\n保存时请求当前可见页面截图，可能包含表单、文字与图片。参考图可粘贴或添加；证据是否采集成功以保存结果为准。\n\n4 · 现场证据\n\n这是保存前的采集计划。保存时实际可用性可能变化。\n\n核对于 11:02:26\n组件状态\n保存时尝试采集\nvisual\n保存时尝试采集\n页面截图\n保存时尝试采集\n操作\n保存时尝试采集\nbrowser\n保存时尝试采集\nanomaly\n当前不可取得 · not-available\ndiff\n当前不可取得 · not-available\ntimeline\n保存时尝试采集\n核对采集计划\n我了解部分证据不可取得，仍保存这条意见。\n保存意见\n复制正文\n丢弃草稿\n读取当前页面\n意见与讨论\n当前页面的已存检查意见与标记\n草稿 / 待核对\n1 项待处理",
+  "state": {
+    "ok": true,
+    "state": {
+      "workerInstanceId": "9fef341b-53af-4907-8857-a4336a72c1cc",
+      "revision": 10,
+      "preferences": {
+        "version": 1,
+        "origin": "http://127.0.0.1:65130",
+        "projectId": "8e72a466-eb45-4c7a-9b17-c0b24e884816",
+        "reconnect": true
+      },
+      "status": "ready",
+      "directory": {
+        "schemaVersion": "harness.projects/1",
+        "profile": "loopback-multi-project",
+        "instanceId": "f454b67b-f79e-4b62-ab0c-9207f5c6e1e0",
+        "projects": [
+          {
+            "projectId": "8e72a466-eb45-4c7a-9b17-c0b24e884816",
+            "name": "订单项目",
+            "status": "ready",
+            "instanceId": "60857393-0e78-4b59-811a-5d54573edfc9",
+            "httpPath": "/projects/8e72a466-eb45-4c7a-9b17-c0b24e884816/60857393-0e78-4b59-811a-5d54573edfc9",
+            "runtimePath": "/projects/8e72a466-eb45-4c7a-9b17-c0b24e884816/60857393-0e78-4b59-811a-5d54573edfc9/runtime",
+            "clientPath": "/projects/8e72a466-eb45-4c7a-9b17-c0b24e884816/60857393-0e78-4b59-811a-5d54573edfc9/client",
+            "session": {
+              "schemaVersion": "harness.api/1",
+              "profile": "loopback-single-project",
+              "projectId": "8e72a466-eb45-4c7a-9b17-c0b24e884816",
+              "instanceId": "60857393-0e78-4b59-811a-5d54573edfc9",
+              "feedback": {
+                "sessionPath": "/workbench/session"
+              },
+              "inspection": {
+                "sessionsPath": "/api/v1/inspection/sessions",
+                "runtimePath": "/runtime",
+                "clientPath": "/client"
+              },
+              "pageReview": {
+                "sessionPath": "/api/v1/page-review/session"
+              }
+            },
+            "sessions": [
+              {
+                "id": "session_0f5b5b984fea45a698de65fea71eedcf",
+                "projectId": "8e72a466-eb45-4c7a-9b17-c0b24e884816",
+                "appName": "订单项目",
+                "connectedAt": 1791255744966,
+                "route": "/",
+                "url": "http://127.0.0.1:65131/"
+              }
+            ],
+            "pages": [
+              {
+                "session": {
+                  "id": "session_0f5b5b984fea45a698de65fea71eedcf",
+                  "projectId": "8e72a466-eb45-4c7a-9b17-c0b24e884816",
+                  "appName": "订单项目",
+                  "connectedAt": 1791255744966,
+                  "route": "/",
+                  "url": "http://127.0.0.1:65131/"
+                },
+                "presence": {
+                  "route": "/",
+                  "url": "http://127.0.0.1:65131/",
+                  "title": "Browser Inspection fixture",
+                  "capabilities": [
+                    "runtime-info",
+                    "component-index",
+                    "adapters",
+                    "bounded-interaction-control",
+                    "component-at-point",
+                    "component-exploration",
+                    "component-operations",
+                    "detect_review_anomalies",
+                    "get_audit_run",
+                    "get_review_context",
+                    "hook-state",
+                    "interaction-control",
+                    "issue-screenshot",
+                    "overlay-inspect",
+                    "promote_issue",
+                    "prove_runtime_document",
+                    "review-issue-capture-plan",
+                    "review-issues",
+                    "run_component_audit",
+                    "run_page_audit",
+                    "style-attribution",
+                    "timeline",
+                    "visual-anomalies",
+                    "visual-comparison",
+                    "visual-context"
+                  ],
+                  "componentReadiness": "ready"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "project": {
+        "projectId": "8e72a466-eb45-4c7a-9b17-c0b24e884816",
+        "name": "订单项目",
+        "status": "ready",
+        "instanceId": "60857393-0e78-4b59-811a-5d54573edfc9",
+        "httpPath": "/projects/8e72a466-eb45-4c7a-9b17-c0b24e884816/60857393-0e78-4b59-811a-5d54573edfc9",
+        "runtimePath": "/projects/8e72a466-eb45-4c7a-9b17-c0b24e884816/60857393-0e78-4b59-811a-5d54573edfc9/runtime",
+        "clientPath": "/projects/8e72a466-eb45-4c7a-9b17-c0b24e884816/60857393-0e78-4b59-811a-5d54573edfc9/client",
+        "session": {
+          "schemaVersion": "harness.api/1",
+          "profile": "loopback-single-project",
+          "projectId": "8e72a466-eb45-4c7a-9b17-c0b24e884816",
+          "instanceId": "60857393-0e78-4b59-811a-5d54573edfc9",
+          "feedback": {
+            "sessionPath": "/workbench/session"
+          },
+          "inspection": {
+            "sessionsPath": "/api/v1/inspection/sessions",
+            "runtimePath": "/runtime",
+            "clientPath": "/client"
+          },
+          "pageReview": {
+            "sessionPath": "/api/v1/page-review/session"
+          }
+        },
+        "sessions": [
+          {
+            "id": "session_0f5b5b984fea45a698de65fea71eedcf",
+            "projectId": "8e72a466-eb45-4c7a-9b17-c0b24e884816",
+            "appName": "订单项目",
+            "connectedAt": 1791255744966,
+            "route": "/",
+            "url": "http://127.0.0.1:65131/"
+          }
+        ],
+        "pages": [
+          {
+            "session": {
+              "id": "session_0f5b5b984fea45a698de65fea71eedcf",
+              "projectId": "8e72a466-eb45-4c7a-9b17-c0b24e884816",
+              "appName": "订单项目",
+              "connectedAt": 1791255744966,
+              "route": "/",
+              "url": "http://127.0.0.1:65131/"
+            },
+            "presence": {
+              "route": "/",
+              "url": "http://127.0.0.1:65131/",
+              "title": "Browser Inspection fixture",
+              "capabilities": [
+                "runtime-info",
+                "component-index",
+                "adapters",
+                "bounded-interaction-control",
+                "component-at-point",
+                "component-exploration",
+                "component-operations",
+                "detect_review_anomalies",
+                "get_audit_run",
+                "get_review_context",
+                "hook-state",
+                "interaction-control",
+                "issue-screenshot",
+                "overlay-inspect",
+                "promote_issue",
+                "prove_runtime_document",
+                "review-issue-capture-plan",
+                "review-issues",
+                "run_component_audit",
+                "run_page_audit",
+                "style-attribution",
+                "timeline",
+                "visual-anomalies",
+                "visual-comparison",
+                "visual-context"
+              ],
+              "componentReadiness": "ready"
+            }
+          }
+        ]
+      },
+      "page": {
+        "ref": {
+          "workerInstanceId": "9e781a79-3f76-4ce6-aa98-6ba64414135e",
+          "targetId": "8d491faa-f8c4-4042-a77c-5fc66461a9b6:1",
+          "targetRevision": 2,
+          "selectionRevision": 1
+        },
+        "tabId": 952662205,
+        "windowId": 952662203,
+        "origin": "http://127.0.0.1:65131",
+        "binding": {
+          "contentDocumentId": "cbc149aa-ed70-496d-a7a0-33efbc951083",
+          "contentGeneration": 1,
+          "chromeDocumentId": "78E0E676E7C9B9E8DAB46A2C34563EF2",
+          "runtimeSessionId": "session_0f5b5b984fea45a698de65fea71eedcf",
+          "projectId": "8e72a466-eb45-4c7a-9b17-c0b24e884816"
+        }
+      },
+      "pageStatus": "ready",
+      "notice": null,
+      "failure": null,
+      "pageFailure": null
+    }
+  },
+  "panel": "选择项目\n订单项目\n已连接\n127.0.0.1:65131/\nRuntime 在线\n反馈\n意见\n检查\n反馈对象\n组件\n区域\n整页\n文字\n1 · 反馈对象\nInspectionChild\n已固定 · 选于 11:02:26\n2 · 你的意见\n问题\n建议\n疑问\n描述\n3 · 参考图\n粘贴图片或\n添加参考图\n\n保存时请求当前可见页面截图，可能包含表单、文字与图片。参考图可粘贴或添加；证据是否采集成功以保存结果为准。\n\n4 · 现场证据\n\n这是保存前的采集计划。保存时实际可用性可能变化。\n\n核对于 11:02:26\n组件状态\n保存时尝试采集\nvisual\n保存时尝试采集\n页面截图\n保存时尝试采集\n操作\n保存时尝试采集\nbrowser\n保存时尝试采集\nanomaly\n当前不可取得 · not-available\ndiff\n当前不可取得 · not-available\ntimeline\n保存时尝试采集\n核对采集计划\n我了解部分证据不可取得，仍保存这条意见。\n保存意见\n复制正文\n丢弃草稿\n读取当前页面\n意见与讨论\n当前页面的已存检查意见与标记\n草稿 / 待核对\n1 项待处理",
+  "cleanup": {
+    "closed": true,
+    "removed": true
+  }
+}

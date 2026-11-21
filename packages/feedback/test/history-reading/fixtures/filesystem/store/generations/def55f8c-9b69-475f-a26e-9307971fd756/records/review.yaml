@@ -1,0 +1,71 @@
+"schemaVersion": 1
+"items":
+  - "projectId": "fixture-project"
+    "kind": "review"
+    "id": "review-p3"
+    "version": 1
+    "value":
+      "reviewId": "review-p3"
+      "projectId": "fixture-project"
+      "title": "P3 review"
+      "status": "draft"
+      "annotationIds": []
+      "createdBy":
+        "actorId": "fixture-user"
+        "kind": "user"
+        "displayName": "Fixture author"
+      "createdAt": "2026-09-22T01:00:00.000Z"
+      "version": 1
+  - "projectId": "fixture-project"
+    "kind": "review"
+    "id": "review-p3"
+    "version": 2
+    "value":
+      "reviewId": "review-p3"
+      "projectId": "fixture-project"
+      "title": "P3 review"
+      "status": "draft"
+      "annotationIds":
+        - "annotation-p3-0"
+        - "annotation-p3-1"
+        - "annotation-p3-2"
+      "createdBy":
+        "actorId": "fixture-user"
+        "kind": "user"
+        "displayName": "Fixture author"
+      "createdAt": "2026-09-22T01:00:00.000Z"
+      "version": 2
+  - "projectId": "fixture-project"
+    "kind": "review"
+    "id": "review-p3"
+    "version": 3
+    "value":
+      "reviewId": "review-p3"
+      "projectId": "fixture-project"
+      "title": "P3 review"
+      "status": "submitted"
+      "annotationIds":
+        - "annotation-p3-0"
+        - "annotation-p3-1"
+        - "annotation-p3-2"
+      "createdBy":
+        "actorId": "fixture-user"
+        "kind": "user"
+        "displayName": "Fixture author"
+      "createdAt": "2026-09-22T01:00:00.000Z"
+      "version": 3
+      "submittedAt": "2026-10-10T17:28:41.149Z"
+      "submittedBy":
+        "actorId": "fixture-user"
+        "kind": "user"
+        "displayName": "Fixture author"
+      "submittedSnapshot":
+        - "annotationId": "annotation-p3-0"
+          "version": 2
+          "targetRevisionId": "revision-buffer-v2"
+        - "annotationId": "annotation-p3-1"
+          "version": 2
+          "targetRevisionId": "revision-buffer-v2"
+        - "annotationId": "annotation-p3-2"
+          "version": 2
+          "targetRevisionId": "revision-buffer-v2"

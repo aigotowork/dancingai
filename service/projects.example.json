@@ -1,0 +1,17 @@
+{
+  "publicOrigin": "https://feedback.example.com",
+  "server": {"id": "feedback", "name": "Team Feedback"},
+  "projects": [
+    {
+      "id": "acme",
+      "name": "Acme",
+      "allowedOrigins": ["https://app.example.com"],
+      "credentials": {"submit": "ACME_SUBMIT_TOKEN", "manage": "ACME_MANAGE_TOKEN", "publish": "ACME_PUBLISH_TOKEN"}
+    },
+    {
+      "id": "docs",
+      "name": "Documentation",
+      "credentials": {"submit": "DOCS_SUBMIT_TOKEN", "manage": "DOCS_MANAGE_TOKEN"}
+    }
+  ]
+}

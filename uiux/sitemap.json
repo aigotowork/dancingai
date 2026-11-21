@@ -1,0 +1,2897 @@
+{
+  "kind": "sitemap",
+  "version": 1,
+  "name": "dancingai-workbench",
+  "title": "DancingAI Workbench",
+  "description": "Workbench当前服务工作区及兼容设计身份；主导航按范围与能力提供反馈、现场材料、项目源码、源码版本及认证历史。原生路径与profile差异见sitemap.design.md。",
+  "pages": [
+    {
+      "id": "overview",
+      "title": "工作总览",
+      "description": "service兼容入口，当前显示反馈处理；旧总览组合保留为本机及历史设计映射，不作为服务首页承诺。",
+      "path": "/overview",
+      "layout": "workbench-shell",
+      "children": [
+        {
+          "block": "overview-metrics"
+        },
+        {
+          "block": "overview-attention"
+        },
+        {
+          "block": "overview-connection"
+        },
+        {
+          "block": "overview-work-path"
+        },
+        {
+          "block": "overview-retained"
+        }
+      ],
+      "composition": {
+        "id": "overview-shell-instance",
+        "kind": "layout",
+        "template": "sidebar",
+        "slots": {
+          "navigation": [
+            {
+              "id": "overview-workbench-navigation-instance",
+              "kind": "component",
+              "definition": "workbench-navigation"
+            },
+            {
+              "id": "overview-workbench-mobile-navigation-instance",
+              "kind": "component",
+              "definition": "workbench-mobile-navigation",
+              "hidden": true
+            }
+          ],
+          "content": [
+            {
+              "id": "overview-scope-and-task-instance",
+              "kind": "layout",
+              "template": "vertical",
+              "slots": {
+                "header": [
+                  {
+                    "id": "overview-workbench-scope-instance",
+                    "kind": "component",
+                    "definition": "workbench-scope"
+                  },
+                  {
+                    "id": "overview-workbench-quick-navigation-instance",
+                    "kind": "component",
+                    "definition": "workbench-quick-navigation",
+                    "hidden": true
+                  }
+                ],
+                "content": [
+                  {
+                    "id": "overview-task-instance",
+                    "kind": "layout",
+                    "template": "vertical",
+                    "slots": {
+                      "header": [
+                        {
+                          "id": "overview-workbench-page-heading-instance",
+                          "kind": "component",
+                          "definition": "workbench-page-heading"
+                        }
+                      ],
+                      "content": [
+                        {
+                          "id": "overview-body-instance",
+                          "kind": "layout",
+                          "template": "vertical",
+                          "slots": {
+                            "header": [
+                              {
+                                "id": "overview-overview-metrics-instance",
+                                "kind": "block",
+                                "definition": "overview-metrics"
+                              }
+                            ],
+                            "content": [
+                              {
+                                "id": "overview-attention-and-context-instance",
+                                "kind": "layout",
+                                "template": "sidebar",
+                                "slots": {
+                                  "navigation": [
+                                    {
+                                      "id": "overview-overview-attention-instance",
+                                      "kind": "block",
+                                      "definition": "overview-attention"
+                                    },
+                                    {
+                                      "id": "overview-overview-work-path-instance",
+                                      "kind": "block",
+                                      "definition": "overview-work-path"
+                                    }
+                                  ],
+                                  "content": [
+                                    {
+                                      "id": "overview-overview-connection-instance",
+                                      "kind": "block",
+                                      "definition": "overview-connection"
+                                    },
+                                    {
+                                      "id": "overview-overview-retained-instance",
+                                      "kind": "block",
+                                      "definition": "overview-retained"
+                                    }
+                                  ]
+                                }
+                              }
+                            ],
+                            "footer": []
+                          },
+                          "definition": "overview-workspace"
+                        }
+                      ],
+                      "footer": []
+                    },
+                    "definition": "task-page"
+                  }
+                ],
+                "footer": []
+              },
+              "title": "当前范围与任务内容"
+            }
+          ]
+        },
+        "definition": "workbench-shell"
+      }
+    },
+    {
+      "id": "feedback",
+      "title": "反馈处理",
+      "description": "默认工作区；紧凑队列、单一反馈主体、固定回复和就近材料，普通状态与人工核对分开，原请求unknown就地续行。",
+      "path": "/feedback",
+      "layout": "workbench-shell",
+      "children": [
+        {
+          "block": "feedback-filters"
+        },
+        {
+          "block": "feedback-queue"
+        },
+        {
+          "block": "feedback-conversation"
+        },
+        {
+          "block": "feedback-subject"
+        },
+        {
+          "block": "feedback-reading"
+        },
+        {
+          "block": "feedback-reply"
+        },
+        {
+          "block": "feedback-evidence"
+        },
+        {
+          "block": "feedback-evidence-dialog",
+          "hidden": true
+        },
+        {
+          "block": "feedback-handling-dialog",
+          "hidden": true
+        },
+        {
+          "block": "feedback-more-dialog",
+          "hidden": true
+        },
+        {
+          "block": "feedback-create-dialog",
+          "hidden": true
+        },
+        {
+          "block": "feedback-queue-actions-dialog",
+          "hidden": true
+        },
+        {
+          "block": "feedback-sharing-dialog",
+          "hidden": true
+        }
+      ],
+      "composition": {
+        "id": "feedback-shell-instance",
+        "kind": "layout",
+        "template": "sidebar",
+        "slots": {
+          "navigation": [
+            {
+              "id": "feedback-workbench-navigation-instance",
+              "kind": "component",
+              "definition": "workbench-navigation"
+            },
+            {
+              "id": "feedback-workbench-mobile-navigation-instance",
+              "kind": "component",
+              "definition": "workbench-mobile-navigation",
+              "hidden": true
+            }
+          ],
+          "content": [
+            {
+              "id": "feedback-scope-and-task-instance",
+              "kind": "layout",
+              "template": "vertical",
+              "slots": {
+                "header": [
+                  {
+                    "id": "feedback-workbench-scope-instance",
+                    "kind": "component",
+                    "definition": "workbench-scope"
+                  },
+                  {
+                    "id": "feedback-workbench-quick-navigation-instance",
+                    "kind": "component",
+                    "definition": "workbench-quick-navigation",
+                    "hidden": true
+                  }
+                ],
+                "content": [
+                  {
+                    "id": "feedback-task-instance",
+                    "kind": "layout",
+                    "template": "vertical",
+                    "slots": {
+                      "header": [
+                        {
+                          "id": "feedback-workbench-page-heading-instance",
+                          "kind": "component",
+                          "definition": "workbench-page-heading"
+                        }
+                      ],
+                      "content": [
+                        {
+                          "id": "feedback-body-instance",
+                          "kind": "layout",
+                          "template": "vertical",
+                          "slots": {
+                            "header": [
+                              {
+                                "id": "feedback-feedback-filters-instance",
+                                "kind": "block",
+                                "definition": "feedback-filters"
+                              }
+                            ],
+                            "content": [
+                              {
+                                "id": "feedback-queue-and-subject-instance",
+                                "kind": "layout",
+                                "template": "sidebar",
+                                "slots": {
+                                  "navigation": [
+                                    {
+                                      "id": "feedback-feedback-queue-instance",
+                                      "kind": "block",
+                                      "definition": "feedback-queue"
+                                    }
+                                  ],
+                                  "content": [
+                                    {
+                                      "id": "feedback-subject-and-evidence-instance",
+                                      "kind": "layout",
+                                      "template": "sidebar",
+                                      "slots": {
+                                        "navigation": [
+                                          {
+                                            "id": "feedback-subject-slots-instance",
+                                            "kind": "layout",
+                                            "template": "vertical",
+                                            "slots": {
+                                              "header": [
+                                                {
+                                                  "id": "feedback-feedback-conversation-instance",
+                                                  "kind": "block",
+                                                  "definition": "feedback-conversation"
+                                                },
+                                                {
+                                                  "id": "feedback-feedback-subject-instance",
+                                                  "kind": "block",
+                                                  "definition": "feedback-subject"
+                                                }
+                                              ],
+                                              "content": [
+                                                {
+                                                  "id": "feedback-feedback-reading-instance",
+                                                  "kind": "block",
+                                                  "definition": "feedback-reading"
+                                                }
+                                              ],
+                                              "footer": [
+                                                {
+                                                  "id": "feedback-feedback-reply-instance",
+                                                  "kind": "block",
+                                                  "definition": "feedback-reply"
+                                                }
+                                              ]
+                                            },
+                                            "title": "主体身份、局部阅读与固定回复"
+                                          }
+                                        ],
+                                        "content": [
+                                          {
+                                            "id": "feedback-feedback-evidence-instance",
+                                            "kind": "block",
+                                            "definition": "feedback-evidence"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ],
+                            "footer": [
+                              {
+                                "id": "feedback-feedback-evidence-dialog-instance",
+                                "kind": "block",
+                                "definition": "feedback-evidence-dialog",
+                                "hidden": true
+                              },
+                              {
+                                "id": "feedback-feedback-handling-dialog-instance",
+                                "kind": "block",
+                                "definition": "feedback-handling-dialog",
+                                "hidden": true
+                              },
+                              {
+                                "id": "feedback-feedback-more-dialog-instance",
+                                "kind": "block",
+                                "definition": "feedback-more-dialog",
+                                "hidden": true
+                              },
+                              {
+                                "id": "feedback-feedback-create-dialog-instance",
+                                "kind": "block",
+                                "definition": "feedback-create-dialog",
+                                "hidden": true
+                              },
+                              {
+                                "id": "feedback-feedback-queue-actions-dialog-instance",
+                                "kind": "block",
+                                "definition": "feedback-queue-actions-dialog",
+                                "hidden": true
+                              },
+                              {
+                                "id": "feedback-feedback-sharing-dialog-instance",
+                                "kind": "block",
+                                "definition": "feedback-sharing-dialog",
+                                "hidden": true
+                              }
+                            ]
+                          },
+                          "definition": "feedback-workspace"
+                        }
+                      ],
+                      "footer": []
+                    },
+                    "definition": "task-page"
+                  }
+                ],
+                "footer": []
+              },
+              "title": "当前范围与任务内容"
+            }
+          ]
+        },
+        "definition": "workbench-shell"
+      }
+    },
+    {
+      "id": "contexts",
+      "title": "现场材料",
+      "description": "精确原现场及目录兼容入口；显式关联可在反馈材料中打开，失效关联保留同一原件读者，不进入常用主导航。",
+      "path": "/contexts",
+      "layout": "workbench-shell",
+      "children": [
+        {
+          "block": "context-directory"
+        },
+        {
+          "block": "context-reader"
+        }
+      ],
+      "composition": {
+        "id": "contexts-shell-instance",
+        "kind": "layout",
+        "template": "sidebar",
+        "slots": {
+          "navigation": [
+            {
+              "id": "contexts-workbench-navigation-instance",
+              "kind": "component",
+              "definition": "workbench-navigation"
+            },
+            {
+              "id": "contexts-workbench-mobile-navigation-instance",
+              "kind": "component",
+              "definition": "workbench-mobile-navigation",
+              "hidden": true
+            }
+          ],
+          "content": [
+            {
+              "id": "contexts-scope-and-task-instance",
+              "kind": "layout",
+              "template": "vertical",
+              "slots": {
+                "header": [
+                  {
+                    "id": "contexts-workbench-scope-instance",
+                    "kind": "component",
+                    "definition": "workbench-scope"
+                  },
+                  {
+                    "id": "contexts-workbench-quick-navigation-instance",
+                    "kind": "component",
+                    "definition": "workbench-quick-navigation",
+                    "hidden": true
+                  }
+                ],
+                "content": [
+                  {
+                    "id": "contexts-task-instance",
+                    "kind": "layout",
+                    "template": "vertical",
+                    "slots": {
+                      "header": [
+                        {
+                          "id": "contexts-workbench-page-heading-instance",
+                          "kind": "component",
+                          "definition": "workbench-page-heading"
+                        }
+                      ],
+                      "content": [
+                        {
+                          "id": "contexts-body-instance",
+                          "kind": "layout",
+                          "template": "sidebar",
+                          "slots": {
+                            "navigation": [
+                              {
+                                "id": "contexts-context-directory-instance",
+                                "kind": "block",
+                                "definition": "context-directory"
+                              }
+                            ],
+                            "content": [
+                              {
+                                "id": "contexts-context-reader-instance",
+                                "kind": "block",
+                                "definition": "context-reader"
+                              }
+                            ]
+                          },
+                          "definition": "contexts-workspace"
+                        },
+                        {
+                          "id": "contexts-profile-capability-boundary-instance",
+                          "kind": "component",
+                          "definition": "profile-capability-boundary",
+                          "hidden": true
+                        }
+                      ],
+                      "footer": []
+                    },
+                    "definition": "task-page"
+                  }
+                ],
+                "footer": []
+              },
+              "title": "当前范围与任务内容"
+            }
+          ]
+        },
+        "definition": "workbench-shell"
+      }
+    },
+    {
+      "id": "files",
+      "title": "项目源码",
+      "description": "项目源码；同源Source发现成功才进入主导航，按需读取目录和文件，以当前读取快照发起反馈。保存/固定评审仍为本机profile能力。",
+      "path": "/files",
+      "layout": "workbench-shell",
+      "children": [
+        {
+          "block": "file-directory"
+        },
+        {
+          "block": "file-editor"
+        },
+        {
+          "block": "file-save-actions"
+        },
+        {
+          "block": "file-review-context"
+        },
+        {
+          "block": "file-review-dialog",
+          "hidden": true
+        },
+        {
+          "block": "file-handoff-dialog",
+          "hidden": true
+        }
+      ],
+      "composition": {
+        "id": "files-shell-instance",
+        "kind": "layout",
+        "template": "sidebar",
+        "slots": {
+          "navigation": [
+            {
+              "id": "files-workbench-navigation-instance",
+              "kind": "component",
+              "definition": "workbench-navigation"
+            },
+            {
+              "id": "files-workbench-mobile-navigation-instance",
+              "kind": "component",
+              "definition": "workbench-mobile-navigation",
+              "hidden": true
+            }
+          ],
+          "content": [
+            {
+              "id": "files-scope-and-task-instance",
+              "kind": "layout",
+              "template": "vertical",
+              "slots": {
+                "header": [
+                  {
+                    "id": "files-workbench-scope-instance",
+                    "kind": "component",
+                    "definition": "workbench-scope"
+                  },
+                  {
+                    "id": "files-workbench-quick-navigation-instance",
+                    "kind": "component",
+                    "definition": "workbench-quick-navigation",
+                    "hidden": true
+                  }
+                ],
+                "content": [
+                  {
+                    "id": "files-task-instance",
+                    "kind": "layout",
+                    "template": "vertical",
+                    "slots": {
+                      "header": [
+                        {
+                          "id": "files-workbench-page-heading-instance",
+                          "kind": "component",
+                          "definition": "workbench-page-heading"
+                        }
+                      ],
+                      "content": [
+                        {
+                          "id": "files-body-instance",
+                          "kind": "layout",
+                          "template": "sidebar",
+                          "slots": {
+                            "navigation": [
+                              {
+                                "id": "files-file-directory-instance",
+                                "kind": "block",
+                                "definition": "file-directory"
+                              }
+                            ],
+                            "content": [
+                              {
+                                "id": "files-editor-and-review-instance",
+                                "kind": "layout",
+                                "template": "sidebar",
+                                "slots": {
+                                  "navigation": [
+                                    {
+                                      "id": "files-editor-slots-instance",
+                                      "kind": "layout",
+                                      "template": "vertical",
+                                      "slots": {
+                                        "header": [],
+                                        "content": [
+                                          {
+                                            "id": "files-file-editor-instance",
+                                            "kind": "block",
+                                            "definition": "file-editor"
+                                          }
+                                        ],
+                                        "footer": [
+                                          {
+                                            "id": "files-file-save-actions-instance",
+                                            "kind": "block",
+                                            "definition": "file-save-actions"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "content": [
+                                    {
+                                      "id": "files-file-review-context-instance",
+                                      "kind": "block",
+                                      "definition": "file-review-context"
+                                    },
+                                    {
+                                      "id": "files-file-review-dialog-instance",
+                                      "kind": "block",
+                                      "definition": "file-review-dialog",
+                                      "hidden": true
+                                    },
+                                    {
+                                      "id": "files-file-handoff-dialog-instance",
+                                      "kind": "block",
+                                      "definition": "file-handoff-dialog",
+                                      "hidden": true
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          },
+                          "definition": "files-workspace"
+                        },
+                        {
+                          "id": "files-profile-capability-boundary-instance",
+                          "kind": "component",
+                          "definition": "profile-capability-boundary",
+                          "hidden": true
+                        }
+                      ],
+                      "footer": []
+                    },
+                    "definition": "task-page"
+                  }
+                ],
+                "footer": []
+              },
+              "title": "当前范围与任务内容"
+            }
+          ]
+        },
+        "definition": "workbench-shell"
+      }
+    },
+    {
+      "id": "source-builds",
+      "title": "源码版本",
+      "description": "服务版查看所选工作范围的 Source Map 发布摘要，以及指定构建是否上传。",
+      "path": "/source-builds",
+      "layout": "workbench-shell",
+      "children": [
+        {
+          "block": "source-build-catalogue"
+        }
+      ],
+      "composition": {
+        "id": "source-builds-shell-instance",
+        "kind": "layout",
+        "template": "sidebar",
+        "slots": {
+          "navigation": [
+            {
+              "id": "source-builds-workbench-navigation-instance",
+              "kind": "component",
+              "definition": "workbench-navigation"
+            },
+            {
+              "id": "source-builds-workbench-mobile-navigation-instance",
+              "kind": "component",
+              "definition": "workbench-mobile-navigation",
+              "hidden": true
+            }
+          ],
+          "content": [
+            {
+              "id": "source-builds-scope-and-task-instance",
+              "kind": "layout",
+              "template": "vertical",
+              "slots": {
+                "header": [
+                  {
+                    "id": "source-builds-workbench-scope-instance",
+                    "kind": "component",
+                    "definition": "workbench-scope"
+                  },
+                  {
+                    "id": "source-builds-workbench-quick-navigation-instance",
+                    "kind": "component",
+                    "definition": "workbench-quick-navigation",
+                    "hidden": true
+                  }
+                ],
+                "content": [
+                  {
+                    "id": "source-builds-task-instance",
+                    "kind": "layout",
+                    "template": "vertical",
+                    "slots": {
+                      "header": [
+                        {
+                          "id": "source-builds-workbench-page-heading-instance",
+                          "kind": "component",
+                          "definition": "workbench-page-heading"
+                        }
+                      ],
+                      "content": [
+                        {
+                          "id": "source-builds-catalogue-instance",
+                          "kind": "block",
+                          "definition": "source-build-catalogue"
+                        }
+                      ],
+                      "footer": []
+                    },
+                    "definition": "task-page"
+                  }
+                ],
+                "footer": []
+              },
+              "title": "当前范围与任务内容"
+            }
+          ]
+        },
+        "definition": "workbench-shell"
+      }
+    },
+    {
+      "id": "history",
+      "title": "历史记录",
+      "description": "有唯一显式Project绑定和认证历史提供时显示；本机保留关闭副本的精确读取，不依赖在线Runtime。",
+      "path": "/history",
+      "layout": "workbench-shell",
+      "children": [
+        {
+          "block": "history-directory"
+        },
+        {
+          "block": "history-reader"
+        }
+      ],
+      "composition": {
+        "id": "history-shell-instance",
+        "kind": "layout",
+        "template": "sidebar",
+        "slots": {
+          "navigation": [
+            {
+              "id": "history-workbench-navigation-instance",
+              "kind": "component",
+              "definition": "workbench-navigation"
+            },
+            {
+              "id": "history-workbench-mobile-navigation-instance",
+              "kind": "component",
+              "definition": "workbench-mobile-navigation",
+              "hidden": true
+            }
+          ],
+          "content": [
+            {
+              "id": "history-scope-and-task-instance",
+              "kind": "layout",
+              "template": "vertical",
+              "slots": {
+                "header": [
+                  {
+                    "id": "history-workbench-scope-instance",
+                    "kind": "component",
+                    "definition": "workbench-scope"
+                  },
+                  {
+                    "id": "history-workbench-quick-navigation-instance",
+                    "kind": "component",
+                    "definition": "workbench-quick-navigation",
+                    "hidden": true
+                  }
+                ],
+                "content": [
+                  {
+                    "id": "history-task-instance",
+                    "kind": "layout",
+                    "template": "vertical",
+                    "slots": {
+                      "header": [
+                        {
+                          "id": "history-workbench-page-heading-instance",
+                          "kind": "component",
+                          "definition": "workbench-page-heading"
+                        }
+                      ],
+                      "content": [
+                        {
+                          "id": "history-body-instance",
+                          "kind": "layout",
+                          "template": "sidebar",
+                          "slots": {
+                            "navigation": [
+                              {
+                                "id": "history-history-directory-instance",
+                                "kind": "block",
+                                "definition": "history-directory"
+                              }
+                            ],
+                            "content": [
+                              {
+                                "id": "history-history-reader-instance",
+                                "kind": "block",
+                                "definition": "history-reader"
+                              }
+                            ]
+                          },
+                          "definition": "history-workspace"
+                        },
+                        {
+                          "id": "history-profile-capability-boundary-instance",
+                          "kind": "component",
+                          "definition": "profile-capability-boundary",
+                          "hidden": true
+                        }
+                      ],
+                      "footer": []
+                    },
+                    "definition": "task-page"
+                  }
+                ],
+                "footer": []
+              },
+              "title": "当前范围与任务内容"
+            }
+          ]
+        },
+        "definition": "workbench-shell"
+      }
+    },
+    {
+      "id": "recovery",
+      "title": "操作恢复",
+      "description": "原请求兼容入口；常规核对在原反馈就地完成，本窗口索引放连接设置。not-found不等于无效果，不自动重发。",
+      "path": "/recovery",
+      "layout": "workbench-shell",
+      "children": [
+        {
+          "block": "recovery-directory"
+        },
+        {
+          "block": "recovery-original-request"
+        },
+        {
+          "block": "recovery-receipt"
+        },
+        {
+          "block": "recovery-source-saves",
+          "hidden": true
+        },
+        {
+          "block": "recovery-browser-inputs",
+          "hidden": true
+        }
+      ],
+      "composition": {
+        "id": "recovery-shell-instance",
+        "kind": "layout",
+        "template": "sidebar",
+        "slots": {
+          "navigation": [
+            {
+              "id": "recovery-workbench-navigation-instance",
+              "kind": "component",
+              "definition": "workbench-navigation"
+            },
+            {
+              "id": "recovery-workbench-mobile-navigation-instance",
+              "kind": "component",
+              "definition": "workbench-mobile-navigation",
+              "hidden": true
+            }
+          ],
+          "content": [
+            {
+              "id": "recovery-scope-and-task-instance",
+              "kind": "layout",
+              "template": "vertical",
+              "slots": {
+                "header": [
+                  {
+                    "id": "recovery-workbench-scope-instance",
+                    "kind": "component",
+                    "definition": "workbench-scope"
+                  },
+                  {
+                    "id": "recovery-workbench-quick-navigation-instance",
+                    "kind": "component",
+                    "definition": "workbench-quick-navigation",
+                    "hidden": true
+                  }
+                ],
+                "content": [
+                  {
+                    "id": "recovery-task-instance",
+                    "kind": "layout",
+                    "template": "vertical",
+                    "slots": {
+                      "header": [
+                        {
+                          "id": "recovery-workbench-page-heading-instance",
+                          "kind": "component",
+                          "definition": "workbench-page-heading"
+                        }
+                      ],
+                      "content": [
+                        {
+                          "id": "recovery-body-instance",
+                          "kind": "layout",
+                          "template": "sidebar",
+                          "slots": {
+                            "navigation": [
+                              {
+                                "id": "recovery-recovery-directory-instance",
+                                "kind": "block",
+                                "definition": "recovery-directory"
+                              }
+                            ],
+                            "content": [
+                              {
+                                "id": "recovery-recovery-original-request-instance",
+                                "kind": "block",
+                                "definition": "recovery-original-request"
+                              },
+                              {
+                                "id": "recovery-recovery-receipt-instance",
+                                "kind": "block",
+                                "definition": "recovery-receipt"
+                              },
+                              {
+                                "id": "recovery-recovery-source-saves-instance",
+                                "kind": "block",
+                                "definition": "recovery-source-saves",
+                                "hidden": true
+                              },
+                              {
+                                "id": "recovery-recovery-browser-inputs-instance",
+                                "kind": "block",
+                                "definition": "recovery-browser-inputs",
+                                "hidden": true
+                              }
+                            ]
+                          },
+                          "definition": "recovery-workspace"
+                        }
+                      ],
+                      "footer": []
+                    },
+                    "definition": "task-page"
+                  }
+                ],
+                "footer": []
+              },
+              "title": "当前范围与任务内容"
+            }
+          ]
+        },
+        "definition": "workbench-shell"
+      }
+    },
+    {
+      "id": "resources",
+      "title": "资源与能力",
+      "description": "兼容入口，服务版转实际挂载文档及连接设置；不再将方法清单作为空的常用工作区。",
+      "path": "/resources",
+      "layout": "workbench-shell",
+      "children": [
+        {
+          "block": "resource-relations"
+        },
+        {
+          "block": "resource-directory"
+        },
+        {
+          "block": "resource-reader"
+        }
+      ],
+      "composition": {
+        "id": "resources-shell-instance",
+        "kind": "layout",
+        "template": "sidebar",
+        "slots": {
+          "navigation": [
+            {
+              "id": "resources-workbench-navigation-instance",
+              "kind": "component",
+              "definition": "workbench-navigation"
+            },
+            {
+              "id": "resources-workbench-mobile-navigation-instance",
+              "kind": "component",
+              "definition": "workbench-mobile-navigation",
+              "hidden": true
+            }
+          ],
+          "content": [
+            {
+              "id": "resources-scope-and-task-instance",
+              "kind": "layout",
+              "template": "vertical",
+              "slots": {
+                "header": [
+                  {
+                    "id": "resources-workbench-scope-instance",
+                    "kind": "component",
+                    "definition": "workbench-scope"
+                  },
+                  {
+                    "id": "resources-workbench-quick-navigation-instance",
+                    "kind": "component",
+                    "definition": "workbench-quick-navigation",
+                    "hidden": true
+                  }
+                ],
+                "content": [
+                  {
+                    "id": "resources-task-instance",
+                    "kind": "layout",
+                    "template": "vertical",
+                    "slots": {
+                      "header": [
+                        {
+                          "id": "resources-workbench-page-heading-instance",
+                          "kind": "component",
+                          "definition": "workbench-page-heading"
+                        }
+                      ],
+                      "content": [
+                        {
+                          "id": "resources-body-instance",
+                          "kind": "layout",
+                          "template": "vertical",
+                          "slots": {
+                            "header": [
+                              {
+                                "id": "resources-resource-relations-instance",
+                                "kind": "block",
+                                "definition": "resource-relations"
+                              }
+                            ],
+                            "content": [
+                              {
+                                "id": "resources-catalogue-and-reader-instance",
+                                "kind": "layout",
+                                "template": "sidebar",
+                                "slots": {
+                                  "navigation": [
+                                    {
+                                      "id": "resources-resource-directory-instance",
+                                      "kind": "block",
+                                      "definition": "resource-directory"
+                                    }
+                                  ],
+                                  "content": [
+                                    {
+                                      "id": "resources-resource-reader-instance",
+                                      "kind": "block",
+                                      "definition": "resource-reader"
+                                    }
+                                  ]
+                                }
+                              }
+                            ],
+                            "footer": []
+                          },
+                          "definition": "resource-workspace"
+                        }
+                      ],
+                      "footer": []
+                    },
+                    "definition": "task-page"
+                  }
+                ],
+                "footer": []
+              },
+              "title": "当前范围与任务内容"
+            }
+          ]
+        },
+        "definition": "workbench-shell"
+      }
+    },
+    {
+      "id": "connections",
+      "title": "连接与权限",
+      "description": "顶部连接设置对话框；原地址仍可打开。显示实际服务身份、Space权限、Source与Native配置，不提供虚构账号管理。",
+      "path": "/connections",
+      "layout": "workbench-shell",
+      "children": [
+        {
+          "block": "connection-http-identity"
+        },
+        {
+          "block": "connection-space-grants"
+        },
+        {
+          "block": "connection-native-admission"
+        },
+        {
+          "block": "connection-local-host"
+        },
+        {
+          "block": "connection-source-permissions"
+        },
+        {
+          "block": "connection-profile-boundary"
+        },
+        {
+          "block": "service-connection-dialog",
+          "hidden": true
+        }
+      ],
+      "composition": {
+        "id": "connections-shell-instance",
+        "kind": "layout",
+        "template": "sidebar",
+        "slots": {
+          "navigation": [
+            {
+              "id": "connections-workbench-navigation-instance",
+              "kind": "component",
+              "definition": "workbench-navigation"
+            },
+            {
+              "id": "connections-workbench-mobile-navigation-instance",
+              "kind": "component",
+              "definition": "workbench-mobile-navigation",
+              "hidden": true
+            }
+          ],
+          "content": [
+            {
+              "id": "connections-scope-and-task-instance",
+              "kind": "layout",
+              "template": "vertical",
+              "slots": {
+                "header": [
+                  {
+                    "id": "connections-workbench-scope-instance",
+                    "kind": "component",
+                    "definition": "workbench-scope"
+                  },
+                  {
+                    "id": "connections-workbench-quick-navigation-instance",
+                    "kind": "component",
+                    "definition": "workbench-quick-navigation",
+                    "hidden": true
+                  }
+                ],
+                "content": [
+                  {
+                    "id": "connections-task-instance",
+                    "kind": "layout",
+                    "template": "vertical",
+                    "slots": {
+                      "header": [
+                        {
+                          "id": "connections-workbench-page-heading-instance",
+                          "kind": "component",
+                          "definition": "workbench-page-heading"
+                        }
+                      ],
+                      "content": [
+                        {
+                          "id": "connections-body-instance",
+                          "kind": "layout",
+                          "template": "stack",
+                          "slots": {
+                            "content": [
+                              {
+                                "id": "connections-connection-http-identity-instance",
+                                "kind": "block",
+                                "definition": "connection-http-identity"
+                              },
+                              {
+                                "id": "connections-connection-space-grants-instance",
+                                "kind": "block",
+                                "definition": "connection-space-grants"
+                              },
+                              {
+                                "id": "connections-connection-native-admission-instance",
+                                "kind": "block",
+                                "definition": "connection-native-admission"
+                              },
+                              {
+                                "id": "connections-connection-local-host-instance",
+                                "kind": "block",
+                                "definition": "connection-local-host"
+                              },
+                              {
+                                "id": "connections-connection-source-permissions-instance",
+                                "kind": "block",
+                                "definition": "connection-source-permissions"
+                              },
+                              {
+                                "id": "connections-connection-profile-boundary-instance",
+                                "kind": "block",
+                                "definition": "connection-profile-boundary"
+                              },
+                              {
+                                "id": "connections-service-connection-dialog-instance",
+                                "kind": "block",
+                                "definition": "service-connection-dialog",
+                                "hidden": true
+                              }
+                            ]
+                          },
+                          "definition": "connections-workspace",
+                          "title": "当前profile的独立身份事实；service/local供给为条件变体"
+                        }
+                      ],
+                      "footer": []
+                    },
+                    "definition": "task-page"
+                  }
+                ],
+                "footer": []
+              },
+              "title": "当前范围与任务内容"
+            }
+          ]
+        },
+        "definition": "workbench-shell"
+      }
+    }
+  ],
+  "layouts": [
+    {
+      "id": "workbench-shell",
+      "title": "公共Workbench壳",
+      "description": "新UI呈现来源：workbench/src/product/presentation/frame.tsx#ProductFrame；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：workbench/prototype/src/main.tsx#WorkbenchFrame，.workbench-frame；workbench/src/experience/WorkbenchFrame.tsx#WorkbenchFrame → canonical WorkbenchShell；navigation/header/content/footer、skip link、profile",
+      "children": [
+        {
+          "slot": "content"
+        }
+      ]
+    },
+    {
+      "id": "task-page",
+      "title": "标题与剩余任务空间",
+      "description": "新UI呈现来源：workbench/src/product/presentation/ui.tsx#PageHeading；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：.area-page或反馈page；canonical TaskPage；heading与剩余高度content，见ProductPage/ServiceWorkbench/FocusedWorkbench实际调用",
+      "children": [
+        {
+          "slot": "content"
+        }
+      ]
+    },
+    {
+      "id": "overview-workspace",
+      "title": "总览主辅区域",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：Overview.tsx#OverviewLayout；原型Overview整体；stat-grid、main、side；ProductPanel",
+      "children": [
+        {
+          "slot": "content"
+        }
+      ]
+    },
+    {
+      "id": "feedback-workspace",
+      "title": "队列、主体、固定回复与材料",
+      "description": "新UI呈现来源：workbench/src/product/presentation/feedback.tsx#FeedbackLayout；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：service FeedbackLayout / ResourceLayout；local Directory的layout回调；toolbar/queue/subject/evidence；WorkspaceLayout，主体SubjectLayout有header/reading/editor",
+      "children": [
+        {
+          "slot": "content"
+        }
+      ]
+    },
+    {
+      "id": "contexts-workspace",
+      "title": "材料目录与持久读者",
+      "description": "新UI呈现来源：workbench/src/product/presentation/contexts.tsx#ContextLayout；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：ContextBrowser.tsx#ContextCatalogueLayout → ListDetail variant=\"panels\"；directory/reader两持久槽；pane list/detail；宽290px目录与16px gap沿已接受调整",
+      "children": [
+        {
+          "slot": "content"
+        }
+      ]
+    },
+    {
+      "id": "files-workspace",
+      "title": "Source目录、文本与评审",
+      "description": "service ProductServiceFiles：目录与只读原文两列，窄屏分层，反馈此文件以sourceSnapshotAttachment进入统一提交。本机SourceTextWorkspace另保留保存、评审与交接能力。",
+      "children": [
+        {
+          "slot": "content"
+        }
+      ]
+    },
+    {
+      "id": "legacy-files-workspace",
+      "title": "显式旧深链文件工作区",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：FilesWorkspace.tsx#FilesWorkspace → workbench/local/ui/src/files/App.tsx#App / composition/SourceWorkspace.tsx#SourceWorkspace；仅既有旧hash path；保持原来源、选择与原文件应用，不强行映射成主SourceTextWorkspace",
+      "children": [
+        {
+          "slot": "content"
+        }
+      ]
+    },
+    {
+      "id": "history-workspace",
+      "title": "原目录、版本与证据阅读",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：local History.tsx#HistoryPresentation → ListDetail；service public packages/page/src/inspection-ui/workspace/react/authenticated-history/workspace.tsx#ReviewHistoryWorkspace；local source/snapshot/kind/id/version导航与reader；service native history目录/详情；各自滚动/窄屏返回",
+      "children": [
+        {
+          "slot": "content"
+        }
+      ]
+    },
+    {
+      "id": "recovery-workspace",
+      "title": "原请求与回执核对",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：service ServiceRecovery.tsx#ServiceRecovery → ListDetail；local Recovery.tsx#Recovery → Tabs + journal ListDetail；原目录/reader，local另有saves/browser来源tab；两profile分别供数据",
+      "children": [
+        {
+          "slot": "content"
+        }
+      ]
+    },
+    {
+      "id": "resource-workspace",
+      "title": "资源关系、目录与方法阅读",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：ResourceCatalogue的product-catalogue-workspace → ResourceRelations + ListDetail panels；关系/目录/reader，不把七类压成导航卡",
+      "children": [
+        {
+          "slot": "content"
+        }
+      ]
+    },
+    {
+      "id": "connections-workspace",
+      "title": "独立身份与能力事实分区",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：service ServiceConnections product-panels/product-connections；local LocalPages product-panels（各为现有内联Layout区域）；事实面板grid，窄屏页面局部滚动、长地址换行",
+      "children": [
+        {
+          "slot": "content"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "overview-metrics",
+      "title": "范围与待办摘要",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：service ServiceOverview.tsx#ScopedOverview的metrics；local LocalOverview的metrics；原型stat cards；K overview-metric：ProductPanel + value + RelationLink + icon；service载入数与本窗口未知数，local配置能力数",
+      "page": "overview",
+      "children": [
+        {
+          "component": "overview-metric"
+        }
+      ]
+    },
+    {
+      "id": "overview-attention",
+      "title": "需要关注的工作",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：service ScopedOverview attention；local LocalOverview attention；原型“需要关注”Panel；K overview-attention-row：RelationLink + feedback title/status，或Source label/writable；空/错/正在读取",
+      "page": "overview",
+      "children": [
+        {
+          "component": "overview-attention-row"
+        }
+      ]
+    },
+    {
+      "id": "overview-connection",
+      "title": "当前连接与身份",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：ServiceOverviewConnection / LocalOverviewConnection；原型“连接状态”Panel；K overview-connection-facts：Fact/StatusIndicator/RelationLink；HTTP/actor/Space/Native与本地主机/Source不互换",
+      "page": "overview",
+      "children": [
+        {
+          "component": "overview-connection-facts"
+        }
+      ]
+    },
+    {
+      "id": "overview-work-path",
+      "title": "继续工作路径",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：Overview.tsx#WorkPath；原型“工作路径”Panel；K overview-work-step：ordered index + RelationLink + next-task description；local文件链与service反馈链分别供给",
+      "page": "overview",
+      "children": [
+        {
+          "component": "overview-work-step"
+        }
+      ]
+    },
+    {
+      "id": "overview-retained",
+      "title": "最近留存",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：ServiceOverviewRetained / LocalOverviewRetained；原型“最近留存”Panel；K overview-retained-row：RelationLink/Notice/StatusIndicator；service按已载入Context排序，local尚未读取原历史不得伪造最新项",
+      "page": "overview",
+      "children": [
+        {
+          "component": "overview-retained-row"
+        }
+      ]
+    },
+    {
+      "id": "feedback-filters",
+      "title": "队列搜索与筛选",
+      "description": "新UI呈现来源：workbench/src/product/presentation/feedback.tsx#FeedbackToolbar；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：service FeedbackList.tsx#FeedbackFilters；local Directory toolbar；K feedback-search：SearchField；K feedback-collection-mode：service会话/独立评论Select；K feedback-state-filter：状态Select；创建/刷新/分页",
+      "page": "feedback",
+      "children": [
+        {
+          "component": "feedback-search"
+        },
+        {
+          "component": "feedback-collection-mode"
+        },
+        {
+          "component": "feedback-state-filter"
+        }
+      ]
+    },
+    {
+      "id": "feedback-queue",
+      "title": "反馈队列",
+      "description": "新UI呈现来源：workbench/src/product/presentation/feedback.tsx#FeedbackQueue；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：service AnnotationList或conversations/ConversationList.tsx#ConversationList；local Directory queue；K feedback-queue-row：QueueItem（local/annotation）或Conversation列表实现；原身份、title/preview/time/status、Coverage与空/错",
+      "page": "feedback",
+      "children": [
+        {
+          "component": "feedback-queue-row"
+        }
+      ]
+    },
+    {
+      "id": "feedback-subject",
+      "title": "当前反馈身份与动作",
+      "description": "新UI呈现来源：workbench/src/product/presentation/native-blocks.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：service feedback/FeedbackSubject.tsx#FeedbackSubject；local LocalSubject的renderHeader；K feedback-subject-header：h2 focus、status/target、返回、处理/材料/更多/refresh；Badge/Button/StatusIndicator",
+      "page": "feedback",
+      "children": [
+        {
+          "component": "feedback-subject-header"
+        }
+      ]
+    },
+    {
+      "id": "feedback-reading",
+      "title": "原要求与讨论",
+      "description": "新UI呈现来源：workbench/src/product/presentation/feedback.tsx#FeedbackBody；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：service FeedbackReading → FeedbackDiscussion；local FileDiscussion的body/notices/footer；K feedback-original-requirement：public RecordContent；K feedback-discussion：reply attribution/body/handling facts、Coverage",
+      "page": "feedback",
+      "children": [
+        {
+          "component": "feedback-original-requirement"
+        },
+        {
+          "component": "feedback-discussion"
+        },
+        {
+          "block": "feedback-response-materials",
+          "hidden": true
+        },
+        {
+          "block": "feedback-reading-coverage",
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "feedback-reply",
+      "title": "固定回复编辑",
+      "description": "新UI呈现来源：workbench/src/product/presentation/feedback.tsx#FeedbackComposer；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：service feedback/FeedbackEditor.tsx#FeedbackComposer；local FileDiscussion editor；K feedback-reply-composer：canonical ReplyComposer，local沿public当前文件editor；draft、pending/readonly、unknown冻结、原回执入口",
+      "page": "feedback",
+      "children": [
+        {
+          "component": "feedback-operation-results"
+        },
+        {
+          "component": "feedback-reply-composer"
+        }
+      ]
+    },
+    {
+      "id": "feedback-evidence",
+      "title": "关联材料与附件",
+      "description": "新UI呈现来源：workbench/src/product/presentation/feedback.tsx#FeedbackEvidence；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：service feedback/FeedbackEvidence.tsx#FeedbackEvidence；local FileDiscussion materials；K feedback-evidence-type：Context/附件切换；K feedback-context-selector：Field/Select + rail ContextReading；K feedback-attachment：Attachment原字节、读取/下载/图像/缺项",
+      "page": "feedback",
+      "children": [
+        {
+          "component": "feedback-evidence-type"
+        },
+        {
+          "component": "feedback-context-selector"
+        },
+        {
+          "component": "feedback-attachment"
+        }
+      ]
+    },
+    {
+      "id": "feedback-conversation",
+      "title": "当前会话与有序评论",
+      "description": "新UI呈现来源：workbench/src/product/presentation/actions.tsx#ConversationContext；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：service conversations/ConversationWorkspace.tsx#ConversationHeader；位于SubjectLayout header中、原Annotation对象头之前；native Review身份、成员进度、按position有序选择及明确追加；选中原Annotation仍由FeedbackDetail独立读取，local不虚构service会话API。",
+      "page": "feedback",
+      "children": []
+    },
+    {
+      "id": "context-directory",
+      "title": "保存的材料目录",
+      "description": "新UI呈现来源：workbench/src/product/presentation/contexts.tsx#ContextDirectory；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：ContextBrowser.tsx#ContextDirectory；K context-search：SearchField；K context-material-row：CollectionRow + Layers + label/page/time/selected；refresh/count/completeness/empty/error",
+      "page": "contexts",
+      "children": [
+        {
+          "component": "context-search"
+        },
+        {
+          "component": "context-material-row"
+        }
+      ]
+    },
+    {
+      "id": "context-reader",
+      "title": "选中材料读者",
+      "description": "新UI呈现来源：workbench/src/product/presentation/contexts.tsx#ContextReader；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：ContextBrowser.tsx#ContextReader；K context-object-header：ObjectHeader variant=\"panel\" + headingRef + status；原resource/basis/time；K context-directory-return：窄屏目录返回；K context-feedback-return：显式fromFeedback返回",
+      "page": "contexts",
+      "children": [
+        {
+          "component": "context-object-header"
+        },
+        {
+          "component": "context-directory-return"
+        },
+        {
+          "component": "context-feedback-return"
+        },
+        {
+          "block": "context-reading"
+        }
+      ]
+    },
+    {
+      "id": "context-reading",
+      "title": "原采集六侧面阅读",
+      "description": "新UI呈现来源：workbench/src/product/presentation/contexts.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：contexts/ContextReading.tsx#ContextReading → ContextReadingView；K context-lane-tabs：canonical Tabs/TabsList/TabsTrigger/TabsContent；ReaderSurface、refresh、各侧面状态；六侧面为visual/structure/state/source/snapshot/summary",
+      "page": "contexts",
+      "children": [
+        {
+          "component": "context-lane-tabs"
+        },
+        {
+          "component": "context-visual"
+        },
+        {
+          "component": "context-structured-content"
+        },
+        {
+          "component": "context-summary"
+        },
+        {
+          "block": "context-image-dialog",
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "context-image-dialog",
+      "title": "放大原图",
+      "description": "新UI呈现来源：workbench/src/product/presentation/contexts.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：ContextReadingView中放大trigger → WorkspaceDialog；同一原图、可关闭/Escape、归还放大trigger；K context-enlarged-image；不是新Context或新路由",
+      "page": "contexts",
+      "children": [
+        {
+          "component": "context-enlarged-image"
+        }
+      ]
+    },
+    {
+      "id": "file-directory",
+      "title": "Source文件目录",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：SourceTextWorkspace queue；K file-source-select：Field/Select；K file-directory-row：directory/file rows与上级返回，path保留；读错/无配置",
+      "page": "files",
+      "children": [
+        {
+          "component": "file-source-select"
+        },
+        {
+          "component": "file-directory-row"
+        }
+      ]
+    },
+    {
+      "id": "file-editor",
+      "title": "原文本与当前草稿",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：SourceTextWorkspace.tsx#SourceEditor；K file-object-header：path/status/版本核对；K file-text-input：Textarea原文/draft/readonly；原版本与冲突提示",
+      "page": "files",
+      "children": [
+        {
+          "component": "file-object-header"
+        },
+        {
+          "component": "file-text-input"
+        }
+      ]
+    },
+    {
+      "id": "file-save-actions",
+      "title": "条件保存与回执",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：SourceEditor的SubjectLayout editor槽；K file-save-control：save/pending/unknown冻结/核对原回执；冲突时明确放弃草稿再读最新，不能自动覆盖",
+      "page": "files",
+      "children": [
+        {
+          "component": "file-save-control"
+        }
+      ]
+    },
+    {
+      "id": "file-review-context",
+      "title": "当前文件评审入口",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：SourceTextWorkspace evidence槽；RelationLink“查看此文件反馈与评审”、Source writable/status、说明；实际FileDiscussion在反馈页沿显式Source/path返回",
+      "page": "files",
+      "children": []
+    },
+    {
+      "id": "file-review-dialog",
+      "title": "窄屏文件评审披露",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：窄屏文件反馈trigger → canonical WorkspaceLayout evidence；原source/path保留，关闭/Escape回trigger；正式评审与交接由feedback-sharing-dialog读原Review/Share",
+      "page": "files",
+      "children": []
+    },
+    {
+      "id": "file-handoff-dialog",
+      "title": "原型固定交接样本",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：原型FilesWorkspace handoff Dialog；source/file/fixed time/export样本；正式对应是public FeedbackSharingWorkspace → ShareComposer，并非本地文件编辑器同名Dialog",
+      "page": "files",
+      "children": []
+    },
+    {
+      "id": "history-directory",
+      "title": "原来源与版本目录",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：local FeedbackHistoryWorkspace的collection/navigation，由HistoryPresentation承接；service ReviewHistoryWorkspace目录；K history-source-version-navigation：显式原来源/副本/版本；K history-record-row：local CollectionRow/service public历史列表",
+      "page": "history",
+      "children": [
+        {
+          "component": "history-source-version-navigation"
+        },
+        {
+          "component": "history-record-row"
+        }
+      ]
+    },
+    {
+      "id": "history-reader",
+      "title": "原版本记录读者",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：local History.tsx#HistoryRecordBlock；service authenticated-history resource.tsx与workspace的当前资源读者；K history-object-header：原记录title/version/只读；K history-record-content：public HistoryContent / native review/issue内容；不读当前文件替代原版",
+      "page": "history",
+      "children": [
+        {
+          "component": "history-object-header"
+        },
+        {
+          "component": "history-record-content"
+        },
+        {
+          "component": "history-directory-return"
+        },
+        {
+          "block": "history-material"
+        },
+        {
+          "block": "history-provenance",
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "history-material",
+      "title": "历史原证据",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：local History renderMaterial → ProductPanel；service public历史material detail；K history-original-evidence：原字节或明确缺项；固定成员与原证据分别呈现",
+      "page": "history",
+      "children": [
+        {
+          "component": "history-original-evidence"
+        }
+      ]
+    },
+    {
+      "id": "history-provenance",
+      "title": "完整原身份与来源",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：local HistoryPresentation的来源与副本details、HistoryRecordBlock完整原记录details；K history-original-identity：source/snapshot/address/version；service按其原Native identity，不能伪造相同fields",
+      "page": "history",
+      "children": [
+        {
+          "component": "history-original-identity"
+        }
+      ]
+    },
+    {
+      "id": "recovery-directory",
+      "title": "原请求与来源目录",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：service entries list；local Recovery sources/records list；K recovery-request-row：CollectionRow、requestId或source/reference/digest、state/dispatch；空/错保持原义",
+      "page": "recovery",
+      "children": [
+        {
+          "component": "recovery-request-row"
+        }
+      ]
+    },
+    {
+      "id": "recovery-original-request",
+      "title": "冻结的原输入",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：local Recovery.tsx#OriginalJournal（已有marker）；service ServiceRecovery reader的冻结输入区（内联）；K recovery-frozen-input：原scope/actor/input；Fact/CodeBlock/Disclosure，输入保持冻结",
+      "page": "recovery",
+      "children": [
+        {
+          "component": "recovery-frozen-input"
+        },
+        {
+          "block": "recovery-technical-record",
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "recovery-receipt",
+      "title": "原结果与独立回执",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：local OriginalJournal原结果与回执观察Panel；service ServiceRecovery原结果区；K recovery-original-result：state/steps/local outcome；K recovery-receipt-lookup：只查原request；local刷新只读副本观察与service lookup不能混称效果",
+      "page": "recovery",
+      "children": [
+        {
+          "component": "recovery-original-result"
+        },
+        {
+          "component": "recovery-receipt-lookup"
+        },
+        {
+          "component": "recovery-origin-return"
+        }
+      ]
+    },
+    {
+      "id": "recovery-technical-record",
+      "title": "完整技术原件",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：local OriginalJournal三个Disclosure：完整输入、独立回执、完整原件；service原输入/result CodeBlock主视图；原来源/reference/digest/完整原字节，明确展示层次差异；不把技术原件压过输入/回执主层",
+      "page": "recovery",
+      "children": []
+    },
+    {
+      "id": "recovery-source-saves",
+      "title": "本窗口Source保存请求",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：SourceTextWorkspace.tsx#SourceSaveRecovery；K recovery-source-save-row：原Source/path/requestId + lookup + 冻结原输入details；仅本实例本窗口",
+      "page": "recovery",
+      "children": [
+        {
+          "component": "recovery-source-save-row"
+        }
+      ]
+    },
+    {
+      "id": "recovery-browser-inputs",
+      "title": "浏览器保留原输入",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：BrowserHistory.tsx#BrowserHistory；仅浏览器保留原input/history；不能以保留草稿证明服务保存",
+      "page": "recovery",
+      "children": []
+    },
+    {
+      "id": "resource-relations",
+      "title": "资源之间的显式关系",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：ResourceCatalogue.tsx#ResourceRelations；K resource-relation-link：canonical Button显式选目录；Feedback→Context、Request→Receipt、Source/File→Review/Handoff；短可见名保全称aria",
+      "page": "resources",
+      "children": [
+        {
+          "component": "resource-relation-link"
+        }
+      ]
+    },
+    {
+      "id": "resource-directory",
+      "title": "资源类型目录",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：ResourceCatalogue list槽（内联）；K resource-search：SearchField；K resource-type-row：CollectionRow + Shapes + name/count/selected；empty清除",
+      "page": "resources",
+      "children": [
+        {
+          "component": "resource-search"
+        },
+        {
+          "component": "resource-type-row"
+        }
+      ]
+    },
+    {
+      "id": "resource-reader",
+      "title": "资源身份与职责",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：ResourceCatalogue detail槽（内联）；K resource-object-header：ObjectHeader panel + 工作区RelationLink；ReaderSurface、identity/relationship Fact、boundary footer",
+      "page": "resources",
+      "children": [
+        {
+          "component": "resource-object-header"
+        },
+        {
+          "component": "resource-directory-return"
+        },
+        {
+          "block": "resource-methods"
+        }
+      ]
+    },
+    {
+      "id": "resource-methods",
+      "title": "实际可用方法",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：ResourceCatalogue product-method-list（内联）；K resource-method-row：index/label/detail/StatusIndicator；具体方法状态归profile/native投影，不在设计资源中造CRUD",
+      "page": "resources",
+      "children": [
+        {
+          "component": "resource-method-row"
+        }
+      ]
+    },
+    {
+      "id": "connection-http-identity",
+      "title": "HTTP服务与当前身份",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：service ServiceConnections“反馈服务”Panel；K connection-service-identity：server/actor/access/endpoint Fact + StatusIndicator；ServiceConnection设置入口",
+      "page": "connections",
+      "children": [
+        {
+          "component": "connection-service-identity"
+        }
+      ]
+    },
+    {
+      "id": "connection-space-grants",
+      "title": "Space范围与能力",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：service ServiceConnections“反馈范围与能力”Panel；K connection-space-capability：每Space id/name与各native grants，普通状态/处理/观察独立",
+      "page": "connections",
+      "children": [
+        {
+          "component": "connection-space-capability"
+        }
+      ]
+    },
+    {
+      "id": "connection-native-admission",
+      "title": "独立Native项目准入",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：service ServiceConnections“在线项目”Panel；native mode/配置事实 + inspection RelationLink；独立认证入口为native-connection-dialog",
+      "page": "connections",
+      "children": []
+    },
+    {
+      "id": "connection-local-host",
+      "title": "本地主机与配置",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：local LocalPages“本地主机”Panel；instanceId/origin/current/history/recovery配置事实；K connection-host-identity",
+      "page": "connections",
+      "children": [
+        {
+          "component": "connection-host-identity"
+        }
+      ]
+    },
+    {
+      "id": "connection-source-permissions",
+      "title": "Source与条件写权限",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：local LocalPages每个Source Panel；service“本地来源与辅助检查”只说明未提供；K connection-source-permission：sourceId/directory/writable/条件保存边界 + 原Source文件链接；service没有可枚举Source",
+      "page": "connections",
+      "children": [
+        {
+          "component": "connection-source-permission"
+        }
+      ]
+    },
+    {
+      "id": "connection-profile-boundary",
+      "title": "各profile能力边界",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：local独立能力边界Panel；service本地来源说明与SelfInspectionControl；不互借HTTP/Native/Source身份；真实可继续入口；辅助检查沿当前public Page功能",
+      "page": "connections",
+      "children": []
+    },
+    {
+      "id": "service-connection-dialog",
+      "title": "服务地址与凭据设置",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：service admission.tsx#ServiceConnection → WorkspaceDialog；endpoint/token/连接状态与撤回规则由原owner持有；K connection-credential-form；关闭/Escape回设置trigger",
+      "page": "connections",
+      "children": [
+        {
+          "component": "connection-credential-form"
+        }
+      ]
+    },
+    {
+      "id": "feedback-evidence-dialog",
+      "title": "就近材料披露",
+      "description": "新UI呈现来源：workbench/src/product/presentation/actions.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：材料trigger → canonical WorkspaceLayout evidence presentation；原型EvidenceDisclosure；同一个evidence reader宽窄变更不重建；modal关闭/Escape回trigger，原草稿仍在",
+      "page": "feedback",
+      "children": []
+    },
+    {
+      "id": "feedback-handling-dialog",
+      "title": "处理与独立复核",
+      "description": "新UI呈现来源：workbench/src/product/presentation/actions.tsx#HandlingDialog；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：“处理与复核” → service FeedbackDetail.tsx#FeedbackDetail的WorkspaceDialog → handling/HandlingPanel.tsx#HandlingPanel；local LocalSubject → public FeedbackDecisionPanel；K feedback-basis-comparison：service BasisComparison，原依据/变化/材料digest；说明、独立确认勾选、report/confirm/reopen、partial/unknown；关闭不伪造处理完成",
+      "page": "feedback",
+      "children": [
+        {
+          "component": "feedback-basis-comparison"
+        }
+      ]
+    },
+    {
+      "id": "feedback-more-dialog",
+      "title": "更多与普通状态",
+      "description": "新UI呈现来源：workbench/src/product/presentation/actions.tsx#MoreFeedbackDialog；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：service“更多” → FeedbackDetail Dialog → FeedbackMoreActions；原型FeedbackDetail的more Dialog；K feedback-status-editor：普通状态Field/Select/Button；原身份与操作历史details，普通状态不替代人工确认",
+      "page": "feedback",
+      "children": [
+        {
+          "component": "feedback-status-editor"
+        }
+      ]
+    },
+    {
+      "id": "feedback-create-dialog",
+      "title": "创建反馈",
+      "description": "新UI呈现来源：workbench/src/product/presentation/actions.tsx#CreateFeedbackDialog；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：service FeedbackCreate.tsx#AdmittedCreate；local Directory的compose Dialog；service会话/独立评论/材料批次；local目标文件 + public FeedbackComposer；关闭保draft、结果供原owner处理",
+      "page": "feedback",
+      "children": []
+    },
+    {
+      "id": "feedback-queue-actions-dialog",
+      "title": "窄屏队列操作",
+      "description": "新UI呈现来源：workbench/src/product/presentation/actions.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：local窄屏“队列操作” → Directory；创建/refresh/评审等原queueActions，关闭回trigger",
+      "page": "feedback",
+      "children": []
+    },
+    {
+      "id": "feedback-sharing-dialog",
+      "title": "评审与固定交接",
+      "description": "新UI呈现来源：workbench/src/product/presentation/actions.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：local“评审与固定交接” → Directory → public FeedbackSharingWorkspace；既有ReviewEditor/ShareComposer/FixedReader；K feedback-review-members、K feedback-fixed-reader；原型文件Handoff模拟不冒充此生产合同",
+      "page": "feedback",
+      "children": [
+        {
+          "component": "feedback-review-members"
+        },
+        {
+          "component": "feedback-fixed-reader"
+        }
+      ]
+    },
+    {
+      "id": "feedback-response-materials",
+      "title": "回复原材料",
+      "description": "新UI呈现来源：workbench/src/product/presentation/feedback.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：service FeedbackSubject.tsx#ResponseMaterials details → ResponseEvidence；回复原材料独立读取，返回主体仍为原Annotation；展开/收起不授予别的记录权限",
+      "page": "feedback",
+      "children": []
+    },
+    {
+      "id": "feedback-reading-coverage",
+      "title": "本次讨论读取范围",
+      "description": "新UI呈现来源：workbench/src/product/presentation/feedback.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：service FeedbackDiscussion details、local Directory Coverage；本次读取范围/不完整项；不把未载入当无回复",
+      "page": "feedback",
+      "children": []
+    },
+    {
+      "id": "source-build-catalogue",
+      "title": "源码版本目录",
+      "description": "ProductSourceBuilds 读取当前项目的发布记录；区分未配置、未上传、读取失败和已发布。",
+      "page": "source-builds",
+      "children": [
+        {
+          "component": "source-build-search"
+        },
+        {
+          "component": "source-build-table"
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "workbench-navigation",
+      "title": "工作区主导航",
+      "description": "ProductFrame由App.workspaceAreas传入同一导航投影；只列当前service实际提供且可准入的工作区。旧九入口ID保持兼容，不等于全部主导航。"
+    },
+    {
+      "id": "workbench-scope",
+      "title": "当前工作范围",
+      "description": "新UI呈现来源：workbench/src/product/presentation/frame.tsx#ProductFrame；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：原型workspace-switch，仅演示；service ServiceWorkbench.tsx#ServiceScope，Field/Select来自已准入spaces；local header为configuration label，无Space selector"
+    },
+    {
+      "id": "workbench-page-heading",
+      "title": "页面标题与主动作",
+      "description": "新UI呈现来源：workbench/src/product/presentation/ui.tsx#PageHeading；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：workbench/prototype/src/ui.tsx#PageHeading；workbench/src/experience/ProductPage.tsx#ProductPage → TaskPage heading；service主任务由ServiceWorkbench直接供heading；title/actions/description"
+    },
+    {
+      "id": "workbench-quick-navigation",
+      "title": "快速导航对话框",
+      "description": "ProductFrame由App.workspaceAreas传入同一导航投影；只列当前service实际提供且可准入的工作区。旧九入口ID保持兼容，不等于全部主导航。"
+    },
+    {
+      "id": "workbench-mobile-navigation",
+      "title": "窄屏主导航",
+      "description": "新UI呈现来源：workbench/src/product/presentation/frame.tsx#ProductFrame；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：main.tsx#WorkbenchFrame的mobileNav/sidebar/scrim；canonical packages/ui/src/patterns/workbench-layout.tsx#WorkbenchShell内navigation Dialog；关闭/Escape归还菜单trigger"
+    },
+    {
+      "id": "profile-capability-boundary",
+      "title": "当前profile能力边界",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：原型均有模拟能力，无对应真实供给；ProductPage.tsx#CapabilityBoundary；ProductPanel/Empty/StatusIndicator/RelationLink。未提供能力保留当前profile、原因和可继续入口，不能填入另一profile的数据"
+    },
+    {
+      "id": "overview-metric",
+      "title": "有范围的摘要值",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K overview-metric：ProductPanel + value + RelationLink + icon；service载入数与本窗口未知数，local配置能力数",
+      "page": "overview"
+    },
+    {
+      "id": "overview-attention-row",
+      "title": "待办对象入口",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K overview-attention-row：RelationLink + feedback title/status，或Source label/writable；空/错/正在读取",
+      "page": "overview"
+    },
+    {
+      "id": "overview-connection-facts",
+      "title": "连接事实",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K overview-connection-facts：Fact/StatusIndicator/RelationLink；HTTP/actor/Space/Native与本地主机/Source不互换",
+      "page": "overview"
+    },
+    {
+      "id": "overview-work-step",
+      "title": "继续工作步骤",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K overview-work-step：ordered index + RelationLink + next-task description；local文件链与service反馈链分别供给",
+      "page": "overview"
+    },
+    {
+      "id": "overview-retained-row",
+      "title": "原留存入口",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K overview-retained-row：RelationLink/Notice/StatusIndicator；service按已载入Context排序，local尚未读取原历史不得伪造最新项",
+      "page": "overview"
+    },
+    {
+      "id": "feedback-search",
+      "title": "搜索已载入反馈",
+      "description": "新UI呈现来源：workbench/src/product/presentation/feedback.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K feedback-search：SearchField；K feedback-collection-mode：service会话/独立评论Select；K feedback-state-filter：状态Select；创建/刷新/分页",
+      "page": "feedback"
+    },
+    {
+      "id": "feedback-collection-mode",
+      "title": "会话与独立评论模式",
+      "description": "新UI呈现来源：workbench/src/product/presentation/feedback.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K feedback-search：SearchField；K feedback-collection-mode：service会话/独立评论Select；K feedback-state-filter：状态Select；创建/刷新/分页",
+      "page": "feedback"
+    },
+    {
+      "id": "feedback-state-filter",
+      "title": "普通状态筛选",
+      "description": "新UI呈现来源：workbench/src/product/presentation/feedback.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K feedback-search：SearchField；K feedback-collection-mode：service会话/独立评论Select；K feedback-state-filter：状态Select；创建/刷新/分页",
+      "page": "feedback"
+    },
+    {
+      "id": "feedback-queue-row",
+      "title": "反馈摘要行",
+      "description": "新UI呈现来源：workbench/src/product/presentation/feedback.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K feedback-queue-row：QueueItem（local/annotation）或Conversation列表实现；原身份、title/preview/time/status、Coverage与空/错",
+      "page": "feedback"
+    },
+    {
+      "id": "feedback-subject-header",
+      "title": "原反馈对象头",
+      "description": "新UI呈现来源：workbench/src/product/presentation/feedback.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K feedback-subject-header：h2 focus、status/target、返回、处理/材料/更多/refresh；Badge/Button/StatusIndicator",
+      "page": "feedback"
+    },
+    {
+      "id": "feedback-original-requirement",
+      "title": "完整原要求",
+      "description": "新UI呈现来源：workbench/src/product/presentation/feedback.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K feedback-original-requirement：public RecordContent；K feedback-discussion：reply attribution/body/handling facts、Coverage",
+      "page": "feedback"
+    },
+    {
+      "id": "feedback-discussion",
+      "title": "回复与处理事实",
+      "description": "新UI呈现来源：workbench/src/product/presentation/feedback.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K feedback-original-requirement：public RecordContent；K feedback-discussion：reply attribution/body/handling facts、Coverage",
+      "page": "feedback"
+    },
+    {
+      "id": "feedback-operation-results",
+      "title": "原回复与状态操作结果",
+      "description": "新UI呈现来源：workbench/src/product/presentation/actions.tsx#ReplyResult；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：feedback/FeedbackEditor.tsx#FeedbackComposer / OriginalResult；feedback-reply的原操作状态parts，呈现原reply/status回执、unknown冻结与lookup；与固定编辑共同位于SubjectLayout editor，保持原请求身份，不拥有第二业务状态机。",
+      "page": "feedback"
+    },
+    {
+      "id": "feedback-reply-composer",
+      "title": "受控回复草稿",
+      "description": "新UI呈现来源：workbench/src/product/presentation/feedback.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K feedback-reply-composer：canonical ReplyComposer，local沿public当前文件editor；draft、pending/readonly、unknown冻结、原回执入口",
+      "page": "feedback"
+    },
+    {
+      "id": "feedback-evidence-type",
+      "title": "材料类型切换",
+      "description": "新UI呈现来源：workbench/src/product/presentation/feedback.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K feedback-evidence-type：Context/附件切换；K feedback-context-selector：Field/Select + rail ContextReading；K feedback-attachment：Attachment原字节、读取/下载/图像/缺项",
+      "page": "feedback"
+    },
+    {
+      "id": "feedback-context-selector",
+      "title": "显式Context选择",
+      "description": "新UI呈现来源：workbench/src/product/presentation/feedback.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K feedback-evidence-type：Context/附件切换；K feedback-context-selector：Field/Select + rail ContextReading；K feedback-attachment：Attachment原字节、读取/下载/图像/缺项",
+      "page": "feedback"
+    },
+    {
+      "id": "feedback-attachment",
+      "title": "原附件与下载",
+      "description": "新UI呈现来源：workbench/src/product/presentation/feedback.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K feedback-evidence-type：Context/附件切换；K feedback-context-selector：Field/Select + rail ContextReading；K feedback-attachment：Attachment原字节、读取/下载/图像/缺项",
+      "page": "feedback"
+    },
+    {
+      "id": "context-search",
+      "title": "搜索保存的材料",
+      "description": "新UI呈现来源：workbench/src/product/presentation/contexts.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K context-search：SearchField；K context-material-row：CollectionRow + Layers + label/page/time/selected；refresh/count/completeness/empty/error",
+      "page": "contexts"
+    },
+    {
+      "id": "context-material-row",
+      "title": "材料目录行",
+      "description": "新UI呈现来源：workbench/src/product/presentation/contexts.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K context-search：SearchField；K context-material-row：CollectionRow + Layers + label/page/time/selected；refresh/count/completeness/empty/error",
+      "page": "contexts"
+    },
+    {
+      "id": "context-object-header",
+      "title": "材料对象头",
+      "description": "新UI呈现来源：workbench/src/product/presentation/contexts.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K context-object-header：ObjectHeader variant=\"panel\" + headingRef + status；原resource/basis/time；K context-directory-return：窄屏目录返回；K context-feedback-return：显式fromFeedback返回",
+      "page": "contexts"
+    },
+    {
+      "id": "context-directory-return",
+      "title": "返回材料目录",
+      "description": "新UI呈现来源：workbench/src/product/presentation/contexts.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K context-object-header：ObjectHeader variant=\"panel\" + headingRef + status；原resource/basis/time；K context-directory-return：窄屏目录返回；K context-feedback-return：显式fromFeedback返回",
+      "page": "contexts"
+    },
+    {
+      "id": "context-feedback-return",
+      "title": "返回原反馈",
+      "description": "新UI呈现来源：workbench/src/product/presentation/contexts.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K context-object-header：ObjectHeader variant=\"panel\" + headingRef + status；原resource/basis/time；K context-directory-return：窄屏目录返回；K context-feedback-return：显式fromFeedback返回",
+      "page": "contexts"
+    },
+    {
+      "id": "context-lane-tabs",
+      "title": "原材料六侧面页签",
+      "description": "新UI呈现来源：workbench/src/product/presentation/contexts.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K context-lane-tabs：canonical Tabs/TabsList/TabsTrigger/TabsContent；ReaderSurface、refresh、各侧面状态；六侧面为visual/structure/state/source/snapshot/summary",
+      "page": "contexts"
+    },
+    {
+      "id": "context-visual",
+      "title": "保存的图像",
+      "description": "新UI呈现来源：workbench/src/product/presentation/contexts.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：ContextReadingView visual分支；MediaFrame + 原PNG/JPEG/WebP + caption/放大/下载；无图明确不可用",
+      "page": "contexts"
+    },
+    {
+      "id": "context-structured-content",
+      "title": "保存的结构化内容",
+      "description": "新UI呈现来源：workbench/src/product/presentation/contexts.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：ContextReadingView structure/state/source/snapshot分支；CodeBlock，只读native值；source是位置，不编造可信源码正文；element无组件state应显示native缺项",
+      "page": "contexts"
+    },
+    {
+      "id": "context-summary",
+      "title": "采集摘要事实",
+      "description": "新UI呈现来源：workbench/src/product/presentation/contexts.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：ContextReadingView summary分支；Fact：label/page/basis/capturedAt/url/lanes；缺项与空值由native区分",
+      "page": "contexts"
+    },
+    {
+      "id": "context-enlarged-image",
+      "title": "放大的原图",
+      "description": "新UI呈现来源：workbench/src/product/presentation/contexts.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：同一原图、可关闭/Escape、归还放大trigger；K context-enlarged-image；不是新Context或新路由",
+      "page": "contexts"
+    },
+    {
+      "id": "file-source-select",
+      "title": "选择明确Source",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K file-source-select：Field/Select；K file-directory-row：directory/file rows与上级返回，path保留；读错/无配置",
+      "page": "files"
+    },
+    {
+      "id": "file-directory-row",
+      "title": "目录与文件行",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K file-source-select：Field/Select；K file-directory-row：directory/file rows与上级返回，path保留；读错/无配置",
+      "page": "files"
+    },
+    {
+      "id": "file-object-header",
+      "title": "文件身份与原版本",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K file-object-header：path/status/版本核对；K file-text-input：Textarea原文/draft/readonly；原版本与冲突提示",
+      "page": "files"
+    },
+    {
+      "id": "file-text-input",
+      "title": "原文与未保存草稿",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K file-object-header：path/status/版本核对；K file-text-input：Textarea原文/draft/readonly；原版本与冲突提示",
+      "page": "files"
+    },
+    {
+      "id": "file-save-control",
+      "title": "条件保存与原请求核对",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K file-save-control：save/pending/unknown冻结/核对原回执；冲突时明确放弃草稿再读最新，不能自动覆盖",
+      "page": "files"
+    },
+    {
+      "id": "history-source-version-navigation",
+      "title": "原来源与明确版本选择",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K history-source-version-navigation：显式原来源/副本/版本；K history-record-row：local CollectionRow/service public历史列表",
+      "page": "history"
+    },
+    {
+      "id": "history-record-row",
+      "title": "历史记录摘要行",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K history-source-version-navigation：显式原来源/副本/版本；K history-record-row：local CollectionRow/service public历史列表",
+      "page": "history"
+    },
+    {
+      "id": "history-object-header",
+      "title": "原版本对象头",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K history-object-header：原记录title/version/只读；K history-record-content：public HistoryContent / native review/issue内容；不读当前文件替代原版",
+      "page": "history"
+    },
+    {
+      "id": "history-record-content",
+      "title": "历史原记录内容",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K history-object-header：原记录title/version/只读；K history-record-content：public HistoryContent / native review/issue内容；不读当前文件替代原版",
+      "page": "history"
+    },
+    {
+      "id": "history-original-evidence",
+      "title": "原版本证据读者",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K history-original-evidence：原字节或明确缺项；固定成员与原证据分别呈现",
+      "page": "history"
+    },
+    {
+      "id": "history-original-identity",
+      "title": "完整历史身份",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K history-original-identity：source/snapshot/address/version；service按其原Native identity，不能伪造相同fields",
+      "page": "history"
+    },
+    {
+      "id": "history-directory-return",
+      "title": "返回原历史目录",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：local HistoryPresentation/HistoryRecordBlock返回；service public workspace返回；保留原source/snapshot/filter，焦点回目录；历史读取不重放执行",
+      "page": "history"
+    },
+    {
+      "id": "recovery-request-row",
+      "title": "原请求摘要行",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K recovery-request-row：CollectionRow、requestId或source/reference/digest、state/dispatch；空/错保持原义",
+      "page": "recovery"
+    },
+    {
+      "id": "recovery-frozen-input",
+      "title": "原scope与冻结输入",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K recovery-frozen-input：原scope/actor/input；Fact/CodeBlock/Disclosure，输入保持冻结",
+      "page": "recovery"
+    },
+    {
+      "id": "recovery-original-result",
+      "title": "原效果与分步结果",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K recovery-original-result：state/steps/local outcome；K recovery-receipt-lookup：只查原request；local刷新只读副本观察与service lookup不能混称效果",
+      "page": "recovery"
+    },
+    {
+      "id": "recovery-receipt-lookup",
+      "title": "核对原回执",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K recovery-original-result：state/steps/local outcome；K recovery-receipt-lookup：只查原request；local刷新只读副本观察与service lookup不能混称效果",
+      "page": "recovery"
+    },
+    {
+      "id": "recovery-source-save-row",
+      "title": "本窗口保存原请求",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K recovery-source-save-row：原Source/path/requestId + lookup + 冻结原输入details；仅本实例本窗口",
+      "page": "recovery"
+    },
+    {
+      "id": "recovery-origin-return",
+      "title": "返回原反馈或文件",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：service原feedback/conversation链接；local SourceSaveRecovery原file链接及journal目录返回；原身份/选择保留，pending/partial/unknown不出现替代提交",
+      "page": "recovery"
+    },
+    {
+      "id": "resource-relation-link",
+      "title": "选择显式关联资源",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K resource-relation-link：canonical Button显式选目录；Feedback→Context、Request→Receipt、Source/File→Review/Handoff；短可见名保全称aria",
+      "page": "resources"
+    },
+    {
+      "id": "resource-search",
+      "title": "搜索资源与方法",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K resource-search：SearchField；K resource-type-row：CollectionRow + Shapes + name/count/selected；empty清除",
+      "page": "resources"
+    },
+    {
+      "id": "resource-type-row",
+      "title": "资源类型摘要行",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K resource-search：SearchField；K resource-type-row：CollectionRow + Shapes + name/count/selected；empty清除",
+      "page": "resources"
+    },
+    {
+      "id": "resource-object-header",
+      "title": "资源身份与工作区入口",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K resource-object-header：ObjectHeader panel + 工作区RelationLink；ReaderSurface、identity/relationship Fact、boundary footer",
+      "page": "resources"
+    },
+    {
+      "id": "resource-method-row",
+      "title": "方法与真实可用性",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K resource-method-row：index/label/detail/StatusIndicator；具体方法状态归profile/native投影，不在设计资源中造CRUD",
+      "page": "resources"
+    },
+    {
+      "id": "resource-directory-return",
+      "title": "返回资源类型目录",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：ResourceCatalogue back；narrow返回当前目录、保selection并聚焦aria-pressed行；reader内首末方法可局部滚入",
+      "page": "resources"
+    },
+    {
+      "id": "connection-service-identity",
+      "title": "服务端点与actor身份",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K connection-service-identity：server/actor/access/endpoint Fact + StatusIndicator；ServiceConnection设置入口",
+      "page": "connections"
+    },
+    {
+      "id": "connection-space-capability",
+      "title": "Space独立能力事实",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K connection-space-capability：每Space id/name与各native grants，普通状态/处理/观察独立",
+      "page": "connections"
+    },
+    {
+      "id": "connection-host-identity",
+      "title": "本地主机实例身份",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：instanceId/origin/current/history/recovery配置事实；K connection-host-identity",
+      "page": "connections"
+    },
+    {
+      "id": "connection-source-permission",
+      "title": "原Source权限事实",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K connection-source-permission：sourceId/directory/writable/条件保存边界 + 原Source文件链接；service没有可枚举Source",
+      "page": "connections"
+    },
+    {
+      "id": "connection-credential-form",
+      "title": "服务地址与凭据表单",
+      "description": "新UI呈现来源：workbench/src/product/presentation/pages.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：endpoint/token/连接状态与撤回规则由原owner持有；K connection-credential-form；关闭/Escape回设置trigger",
+      "page": "connections"
+    },
+    {
+      "id": "feedback-basis-comparison",
+      "title": "原依据与变化比较",
+      "description": "新UI呈现来源：workbench/src/product/presentation/actions.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K feedback-basis-comparison：service BasisComparison，原依据/变化/材料digest；说明、独立确认勾选、report/confirm/reopen、partial/unknown；关闭不伪造处理完成",
+      "page": "feedback"
+    },
+    {
+      "id": "feedback-status-editor",
+      "title": "普通状态编辑",
+      "description": "新UI呈现来源：workbench/src/product/presentation/actions.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：K feedback-status-editor：普通状态Field/Select/Button；原身份与操作历史details，普通状态不替代人工确认",
+      "page": "feedback"
+    },
+    {
+      "id": "feedback-review-members",
+      "title": "评审顺序成员",
+      "description": "新UI呈现来源：workbench/src/product/presentation/actions.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：既有ReviewEditor/ShareComposer/FixedReader；K feedback-review-members、K feedback-fixed-reader；原型文件Handoff模拟不冒充此生产合同",
+      "page": "feedback"
+    },
+    {
+      "id": "feedback-fixed-reader",
+      "title": "固定交接读者",
+      "description": "新UI呈现来源：workbench/src/product/presentation/feedback.tsx；模块/slot映射，实际应用装配与效果按prototype-ui交付验证。既有映射依据：既有ReviewEditor/ShareComposer/FixedReader；K feedback-review-members、K feedback-fixed-reader；原型文件Handoff模拟不冒充此生产合同",
+      "page": "feedback"
+    },
+    {
+      "id": "source-build-search",
+      "title": "精确版本查询"
+    },
+    {
+      "id": "source-build-table",
+      "title": "已发布版本表"
+    }
+  ],
+  "links": [
+    {
+      "id": "navigate-overview-to-feedback",
+      "from": "overview-workbench-navigation-instance",
+      "to": "feedback",
+      "label": "反馈处理"
+    },
+    {
+      "id": "navigate-overview-to-contexts",
+      "from": "overview-workbench-navigation-instance",
+      "to": "contexts",
+      "label": "现场材料"
+    },
+    {
+      "id": "navigate-overview-to-files",
+      "from": "overview-workbench-navigation-instance",
+      "to": "files",
+      "label": "项目源码"
+    },
+    {
+      "id": "navigate-overview-to-history",
+      "from": "overview-workbench-navigation-instance",
+      "to": "history",
+      "label": "历史记录"
+    },
+    {
+      "id": "navigate-overview-to-recovery",
+      "from": "overview-workbench-navigation-instance",
+      "to": "recovery",
+      "label": "操作恢复"
+    },
+    {
+      "id": "navigate-overview-to-resources",
+      "from": "overview-workbench-navigation-instance",
+      "to": "resources",
+      "label": "资源与能力"
+    },
+    {
+      "id": "navigate-overview-to-connections",
+      "from": "overview-workbench-navigation-instance",
+      "to": "connections",
+      "label": "连接与权限"
+    },
+    {
+      "id": "navigate-feedback-to-overview",
+      "from": "feedback-workbench-navigation-instance",
+      "to": "overview",
+      "label": "工作总览"
+    },
+    {
+      "id": "navigate-feedback-to-contexts",
+      "from": "feedback-workbench-navigation-instance",
+      "to": "contexts",
+      "label": "现场材料"
+    },
+    {
+      "id": "navigate-feedback-to-files",
+      "from": "feedback-workbench-navigation-instance",
+      "to": "files",
+      "label": "项目源码"
+    },
+    {
+      "id": "navigate-feedback-to-history",
+      "from": "feedback-workbench-navigation-instance",
+      "to": "history",
+      "label": "历史记录"
+    },
+    {
+      "id": "navigate-feedback-to-recovery",
+      "from": "feedback-workbench-navigation-instance",
+      "to": "recovery",
+      "label": "操作恢复"
+    },
+    {
+      "id": "navigate-feedback-to-resources",
+      "from": "feedback-workbench-navigation-instance",
+      "to": "resources",
+      "label": "资源与能力"
+    },
+    {
+      "id": "navigate-feedback-to-connections",
+      "from": "feedback-workbench-navigation-instance",
+      "to": "connections",
+      "label": "连接与权限"
+    },
+    {
+      "id": "navigate-contexts-to-overview",
+      "from": "contexts-workbench-navigation-instance",
+      "to": "overview",
+      "label": "工作总览"
+    },
+    {
+      "id": "navigate-contexts-to-feedback",
+      "from": "contexts-workbench-navigation-instance",
+      "to": "feedback",
+      "label": "反馈处理"
+    },
+    {
+      "id": "navigate-contexts-to-files",
+      "from": "contexts-workbench-navigation-instance",
+      "to": "files",
+      "label": "项目源码"
+    },
+    {
+      "id": "navigate-contexts-to-history",
+      "from": "contexts-workbench-navigation-instance",
+      "to": "history",
+      "label": "历史记录"
+    },
+    {
+      "id": "navigate-contexts-to-recovery",
+      "from": "contexts-workbench-navigation-instance",
+      "to": "recovery",
+      "label": "操作恢复"
+    },
+    {
+      "id": "navigate-contexts-to-resources",
+      "from": "contexts-workbench-navigation-instance",
+      "to": "resources",
+      "label": "资源与能力"
+    },
+    {
+      "id": "navigate-contexts-to-connections",
+      "from": "contexts-workbench-navigation-instance",
+      "to": "connections",
+      "label": "连接与权限"
+    },
+    {
+      "id": "navigate-files-to-overview",
+      "from": "files-workbench-navigation-instance",
+      "to": "overview",
+      "label": "工作总览"
+    },
+    {
+      "id": "navigate-files-to-feedback",
+      "from": "files-workbench-navigation-instance",
+      "to": "feedback",
+      "label": "反馈处理"
+    },
+    {
+      "id": "navigate-files-to-contexts",
+      "from": "files-workbench-navigation-instance",
+      "to": "contexts",
+      "label": "现场材料"
+    },
+    {
+      "id": "navigate-files-to-history",
+      "from": "files-workbench-navigation-instance",
+      "to": "history",
+      "label": "历史记录"
+    },
+    {
+      "id": "navigate-files-to-recovery",
+      "from": "files-workbench-navigation-instance",
+      "to": "recovery",
+      "label": "操作恢复"
+    },
+    {
+      "id": "navigate-files-to-resources",
+      "from": "files-workbench-navigation-instance",
+      "to": "resources",
+      "label": "资源与能力"
+    },
+    {
+      "id": "navigate-files-to-connections",
+      "from": "files-workbench-navigation-instance",
+      "to": "connections",
+      "label": "连接与权限"
+    },
+    {
+      "id": "navigate-history-to-overview",
+      "from": "history-workbench-navigation-instance",
+      "to": "overview",
+      "label": "工作总览"
+    },
+    {
+      "id": "navigate-history-to-feedback",
+      "from": "history-workbench-navigation-instance",
+      "to": "feedback",
+      "label": "反馈处理"
+    },
+    {
+      "id": "navigate-history-to-contexts",
+      "from": "history-workbench-navigation-instance",
+      "to": "contexts",
+      "label": "现场材料"
+    },
+    {
+      "id": "navigate-history-to-files",
+      "from": "history-workbench-navigation-instance",
+      "to": "files",
+      "label": "项目源码"
+    },
+    {
+      "id": "navigate-history-to-recovery",
+      "from": "history-workbench-navigation-instance",
+      "to": "recovery",
+      "label": "操作恢复"
+    },
+    {
+      "id": "navigate-history-to-resources",
+      "from": "history-workbench-navigation-instance",
+      "to": "resources",
+      "label": "资源与能力"
+    },
+    {
+      "id": "navigate-history-to-connections",
+      "from": "history-workbench-navigation-instance",
+      "to": "connections",
+      "label": "连接与权限"
+    },
+    {
+      "id": "navigate-recovery-to-overview",
+      "from": "recovery-workbench-navigation-instance",
+      "to": "overview",
+      "label": "工作总览"
+    },
+    {
+      "id": "navigate-recovery-to-feedback",
+      "from": "recovery-workbench-navigation-instance",
+      "to": "feedback",
+      "label": "反馈处理"
+    },
+    {
+      "id": "navigate-recovery-to-contexts",
+      "from": "recovery-workbench-navigation-instance",
+      "to": "contexts",
+      "label": "现场材料"
+    },
+    {
+      "id": "navigate-recovery-to-files",
+      "from": "recovery-workbench-navigation-instance",
+      "to": "files",
+      "label": "项目源码"
+    },
+    {
+      "id": "navigate-recovery-to-history",
+      "from": "recovery-workbench-navigation-instance",
+      "to": "history",
+      "label": "历史记录"
+    },
+    {
+      "id": "navigate-recovery-to-resources",
+      "from": "recovery-workbench-navigation-instance",
+      "to": "resources",
+      "label": "资源与能力"
+    },
+    {
+      "id": "navigate-recovery-to-connections",
+      "from": "recovery-workbench-navigation-instance",
+      "to": "connections",
+      "label": "连接与权限"
+    },
+    {
+      "id": "navigate-resources-to-overview",
+      "from": "resources-workbench-navigation-instance",
+      "to": "overview",
+      "label": "工作总览"
+    },
+    {
+      "id": "navigate-resources-to-feedback",
+      "from": "resources-workbench-navigation-instance",
+      "to": "feedback",
+      "label": "反馈处理"
+    },
+    {
+      "id": "navigate-resources-to-contexts",
+      "from": "resources-workbench-navigation-instance",
+      "to": "contexts",
+      "label": "现场材料"
+    },
+    {
+      "id": "navigate-resources-to-files",
+      "from": "resources-workbench-navigation-instance",
+      "to": "files",
+      "label": "项目源码"
+    },
+    {
+      "id": "navigate-resources-to-history",
+      "from": "resources-workbench-navigation-instance",
+      "to": "history",
+      "label": "历史记录"
+    },
+    {
+      "id": "navigate-resources-to-recovery",
+      "from": "resources-workbench-navigation-instance",
+      "to": "recovery",
+      "label": "操作恢复"
+    },
+    {
+      "id": "navigate-resources-to-connections",
+      "from": "resources-workbench-navigation-instance",
+      "to": "connections",
+      "label": "连接与权限"
+    },
+    {
+      "id": "navigate-connections-to-overview",
+      "from": "connections-workbench-navigation-instance",
+      "to": "overview",
+      "label": "工作总览"
+    },
+    {
+      "id": "navigate-connections-to-feedback",
+      "from": "connections-workbench-navigation-instance",
+      "to": "feedback",
+      "label": "反馈处理"
+    },
+    {
+      "id": "navigate-connections-to-contexts",
+      "from": "connections-workbench-navigation-instance",
+      "to": "contexts",
+      "label": "现场材料"
+    },
+    {
+      "id": "navigate-connections-to-files",
+      "from": "connections-workbench-navigation-instance",
+      "to": "files",
+      "label": "项目源码"
+    },
+    {
+      "id": "navigate-connections-to-history",
+      "from": "connections-workbench-navigation-instance",
+      "to": "history",
+      "label": "历史记录"
+    },
+    {
+      "id": "navigate-connections-to-recovery",
+      "from": "connections-workbench-navigation-instance",
+      "to": "recovery",
+      "label": "操作恢复"
+    },
+    {
+      "id": "navigate-connections-to-resources",
+      "from": "connections-workbench-navigation-instance",
+      "to": "resources",
+      "label": "资源与能力"
+    },
+    {
+      "id": "overview-attention-to-feedback",
+      "from": "overview-overview-attention-instance",
+      "to": "feedback",
+      "label": "继续处理原反馈"
+    },
+    {
+      "id": "overview-connection-to-connections",
+      "from": "overview-overview-connection-instance",
+      "to": "connections",
+      "label": "核对当前连接"
+    },
+    {
+      "id": "overview-retained-to-contexts",
+      "from": "overview-overview-retained-instance",
+      "to": "contexts",
+      "label": "读取已载入保存现场"
+    },
+    {
+      "id": "overview-retained-to-history",
+      "from": "overview-overview-retained-instance",
+      "to": "history",
+      "label": "local选择原历史来源"
+    },
+    {
+      "id": "overview-work-path-to-files",
+      "from": "overview-overview-work-path-instance",
+      "to": "files",
+      "label": "项目源码"
+    },
+    {
+      "id": "feedback-evidence-to-contexts",
+      "from": "feedback-feedback-evidence-instance",
+      "to": "contexts",
+      "label": "沿显式Context打开现场材料"
+    },
+    {
+      "id": "context-feedback-return-to-feedback",
+      "from": "contexts-context-reader-instance",
+      "to": "feedback",
+      "label": "返回显式关联的原反馈"
+    },
+    {
+      "id": "feedback-reply-to-recovery",
+      "from": "feedback-feedback-reply-instance",
+      "to": "recovery",
+      "label": "核对原请求结果"
+    },
+    {
+      "id": "file-review-context-to-feedback",
+      "from": "files-file-review-context-instance",
+      "to": "feedback",
+      "label": "按原Source与path进入文件反馈"
+    },
+    {
+      "id": "recovery-origin-return-to-feedback",
+      "from": "recovery-recovery-receipt-instance",
+      "to": "feedback",
+      "label": "service返回原反馈或会话"
+    },
+    {
+      "id": "recovery-origin-return-to-files",
+      "from": "recovery-recovery-receipt-instance",
+      "to": "files",
+      "label": "项目源码"
+    },
+    {
+      "id": "connection-source-permissions-to-files",
+      "from": "connections-connection-source-permissions-instance",
+      "to": "files",
+      "label": "项目源码"
+    },
+    {
+      "id": "connection-profile-boundary-to-resources",
+      "from": "connections-connection-profile-boundary-instance",
+      "to": "resources",
+      "label": "核对当前profile资源边界"
+    },
+    {
+      "id": "resource-object-header-to-feedback",
+      "from": "resources-resource-reader-instance",
+      "to": "feedback",
+      "label": "按选中资源进入反馈处理"
+    },
+    {
+      "id": "resource-object-header-to-contexts",
+      "from": "resources-resource-reader-instance",
+      "to": "contexts",
+      "label": "按选中资源进入现场材料"
+    },
+    {
+      "id": "resource-object-header-to-files",
+      "from": "resources-resource-reader-instance",
+      "to": "files",
+      "label": "项目源码"
+    },
+    {
+      "id": "resource-object-header-to-history",
+      "from": "resources-resource-reader-instance",
+      "to": "history",
+      "label": "按选中资源进入历史记录"
+    },
+    {
+      "id": "resource-object-header-to-recovery",
+      "from": "resources-resource-reader-instance",
+      "to": "recovery",
+      "label": "按选中资源进入操作恢复"
+    },
+    {
+      "id": "resource-object-header-to-connections",
+      "from": "resources-resource-reader-instance",
+      "to": "connections",
+      "label": "按选中资源进入连接与权限"
+    },
+    {
+      "id": "navigate-overview-to-source-builds",
+      "from": "overview-workbench-navigation-instance",
+      "to": "source-builds",
+      "label": "源码版本"
+    },
+    {
+      "id": "navigate-feedback-to-source-builds",
+      "from": "feedback-workbench-navigation-instance",
+      "to": "source-builds",
+      "label": "源码版本"
+    },
+    {
+      "id": "navigate-contexts-to-source-builds",
+      "from": "contexts-workbench-navigation-instance",
+      "to": "source-builds",
+      "label": "源码版本"
+    },
+    {
+      "id": "navigate-files-to-source-builds",
+      "from": "files-workbench-navigation-instance",
+      "to": "source-builds",
+      "label": "源码版本"
+    },
+    {
+      "id": "navigate-source-builds-to-feedback",
+      "from": "source-builds-workbench-navigation-instance",
+      "to": "feedback",
+      "label": "反馈处理"
+    },
+    {
+      "id": "navigate-source-builds-to-files",
+      "from": "source-builds-workbench-navigation-instance",
+      "to": "files",
+      "label": "项目源码"
+    },
+    {
+      "id": "navigate-source-builds-to-history",
+      "from": "source-builds-workbench-navigation-instance",
+      "to": "history",
+      "label": "历史记录"
+    },
+    {
+      "id": "navigate-history-to-source-builds",
+      "from": "history-workbench-navigation-instance",
+      "to": "source-builds",
+      "label": "源码版本"
+    },
+    {
+      "id": "navigate-recovery-to-source-builds",
+      "from": "recovery-workbench-navigation-instance",
+      "to": "source-builds",
+      "label": "源码版本"
+    },
+    {
+      "id": "navigate-resources-to-source-builds",
+      "from": "resources-workbench-navigation-instance",
+      "to": "source-builds",
+      "label": "源码版本"
+    },
+    {
+      "id": "navigate-connections-to-source-builds",
+      "from": "connections-workbench-navigation-instance",
+      "to": "source-builds",
+      "label": "源码版本"
+    }
+  ]
+}

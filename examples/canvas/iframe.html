@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Canvas iframe 检查</title>
+  <style>
+    :root{--frame-page-space:20px;--frame-page-height:1400px;--frame-page-background:#f8f9fb;--frame-page-text:#292b35;--frame-page-line:#e7e8ed;--frame-page-title:20px;--frame-page-body:14px}
+    body{margin:var(--frame-page-space);background:var(--frame-page-background);color:var(--frame-page-text);font:var(--frame-page-body)/1.5 system-ui,sans-serif}h1{font-size:var(--frame-page-title)}.canvas-frame{display:block;width:100%;height:var(--frame-page-height);box-sizing:border-box;border:1px solid var(--frame-page-line)}
+  </style>
+</head>
+<body>
+  <h1>Canvas iframe 检查</h1>
+  <p>展开工具，在左下角选择 Canvas 子页面，再进入 Runtime 选择画布。</p>
+  <iframe class="canvas-frame" title="Canvas 子页面" src="./"></iframe>
+  <script type="module">
+    import {mount} from '@dancingai/inspection-page/browser';
+    mount({service:false});
+  </script>
+</body>
+</html>

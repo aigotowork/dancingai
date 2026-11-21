@@ -1,0 +1,21 @@
+"schemaVersion": 1
+"items":
+  - "key": "fixture-project"
+    "value":
+      "projectId": "fixture-project"
+      "name": "Gate A synthetic project"
+      "members":
+        - "actor":
+            "actorId": "fixture-user"
+            "kind": "user"
+            "displayName": "Fixture author"
+          "role": "member"
+      "sourceIds":
+        - "fixture-editor"
+      "resourceIds":
+        - "fixture-unsaved-file"
+      "createdBy":
+        "actorId": "fixture-user"
+        "kind": "user"
+        "displayName": "Fixture author"
+      "createdAt": "2026-09-22T01:00:00.000Z"

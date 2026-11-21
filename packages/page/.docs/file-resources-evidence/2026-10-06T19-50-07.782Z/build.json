@@ -1,0 +1,26 @@
+[
+  {
+    "path": "apps/inspection-page/dist/index.js",
+    "sha256": "40651db832ef6caf4e2b6a34587a76c98d82d1f54fab9fbf61bb6adaae8dbbb6"
+  },
+  {
+    "path": "apps/inspection-page/dist/index.d.ts",
+    "sha256": "50349e6f8e8f270c0ed5dce83b99605a0c0676f6ccda896763537498c674d466"
+  },
+  {
+    "path": "apps/api/dist/local-feedback/client.js",
+    "sha256": "702b1b9c015b07c7b3deac432f5e2dfef37217540c70472165bb173ba42bbcd1"
+  },
+  {
+    "path": "apps/api/dist/local-feedback/binding.js",
+    "sha256": "95a8003047cd88be131aa011c5147ae7528f35629c093296e06d22fe170e761a"
+  },
+  {
+    "path": "apps/feedback-cli/dist/local/cli.js",
+    "sha256": "e82330a5114c3f90c29e414b45bfff3f6f4e162934142c03526c1761931443dc"
+  },
+  {
+    "path": "capabilities/inspection/client/dist/index.js",
+    "sha256": "0b2fe1f9fa36631dde95fc9c1c12a5c152725931a7ed8f2dcb428828e431ffe7"
+  }
+]

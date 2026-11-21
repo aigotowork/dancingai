@@ -1,0 +1,23 @@
+:root {
+  color-scheme: light;
+  --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans CJK SC", "PingFang SC", sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, monospace;
+  --ink: #302b3c; --muted: #6d6575; --subtle: #716978;
+  --accent: #6b57c7; --accent-hover: #5946b0; --accent-soft: #eeebf8; --accent-line: #dcd4f2;
+  --border: #e7e3eb; --page: #f7f6f3; --surface: #ffffff; --soft: #f4f2f7;
+  --sidebar: #efede9; --canvas: #eeece8; --canvas-dot: #d9d4de;
+  --sage: #eaf0e8; --sage-ink: #4d6c55; --peach: #f8eee6; --peach-ink: #895435; --blue-soft: #eaf0f8; --blue-ink: #5b739b;
+  --error: #b04b53; --error-soft: #fcf0ed; --success: #40755f; --success-soft: #eaf3ec;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-7: 28px; --space-8: 32px; --space-9: 36px; --space-10: 40px; --space-12: 48px;
+  --radius: 16px; --radius-small: 9px; --radius-tiny: 5px; --radius-pill: 999px;
+  --text-micro: 10px; --text-caption: 11px; --text-small: 12px; --text-body: 13px; --text-title: 26px; --text-section: 15px; --text-display: 29px;
+  --weight-medium: 550; --weight-strong: 650; --line-height: 1.65; --tracking-label: .14em; --tracking-heading: -.045em;
+  --control-height: 38px; --side-width: 300px; --workspace-max: 1680px; --min-panel: 280px;
+  --hairline: 1px; --outline-width: 2px; --header-height: 64px; --icon-size: 17px; --icon-small: 14px;
+  --error-action-gap: 16px; --flow-node-width: 130px; --field-min: 0px;
+  --shadow-card: 0 4px 24px #34254206, 0 1px 3px #34254205;
+  --shadow-button: 0 3px 9px #6b57c724; --shadow-focus: 0 0 0 3px #6b57c716;
+  --shadow-art: 0 8px 20px #49376e12; --opacity-disabled: .55;
+  --motion-fast: 160ms; --spinner-duration: 1s;
+  --app-accent: var(--accent); --app-radius: var(--radius);
+}

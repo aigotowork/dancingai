@@ -1,0 +1,12 @@
+schema: module
+description: 组合普通网页反馈和开发检查的单一 Chrome 宿主
+artifacts:
+  - {kind: guidance, path: ./AGENTS.md, description: 平台权限、生命周期、精确身份与能力调用规则}
+  - {kind: usage, path: ./README.md, description: 统一入口和精简/原生发行构建方式}
+  - {kind: implementation, path: ./src, description: MV3 根、反馈功能、检查目标和单一侧栏}
+  - {kind: implementation, path: ./feedback-host, description: 迁出的临时和原生 Chrome 终端叶子}
+  - {kind: implementation, path: ./profiles, description: 显式原生消息发行装配}
+  - {kind: implementation, path: ./scripts, description: 明确的发行构建}
+  - {kind: test, path: ./test, description: 真实 Chrome 和保留宿主接受检查}
+  - {kind: documentation, path: ./docs, description: 检查连接合同与历史使用说明}
+  - {kind: evidence, path: ./.docs/evidence, description: 独立 Chrome 的实际捕获、恢复、Runtime 读取和精简 profile 证据}

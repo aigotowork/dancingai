@@ -1,0 +1,32 @@
+{
+  "scope": {
+    "projectId": "history-project",
+    "actor": {
+      "actorId": "human",
+      "kind": "user",
+      "displayName": "Original User"
+    }
+  },
+  "location": {
+    "backend": "sqlite",
+    "dataDir": "/original-provider",
+    "sourceRootDirectory": "/original-source"
+  },
+  "target": {
+    "projectId": "history-project",
+    "actor": {
+      "actorId": "human",
+      "kind": "user",
+      "displayName": "Original User"
+    },
+    "backend": "sqlite",
+    "dataDir": "/original-provider"
+  },
+  "limits": {
+    "maxEntries": 64,
+    "maxFileBytes": 1048576,
+    "maxTotalBytes": 4194304
+  },
+  "producer": "node --test capabilities/feedback/application/test/intent-history/plans.test.mjs",
+  "node": "v24.21.0"
+}

@@ -1,0 +1,9 @@
+schema: package
+description: focused当前反馈、独立原历史与原操作只读组合，有限当前公共feature开发预览。
+artifacts:
+  - {kind: directory, path: ./app/focused, description: 当前目录/原历史/原操作的默认宿主组合与原深链适配。}
+  - {kind: source, path: ./app/main.tsx, description: 正常focused挂载，明确DEV参数才加载current-preview。}
+  - {kind: directory, path: ./current-preview, description: 当前公共Feedback与共享UI的明确模拟展示、六故事及独立有限Chrome验证。}
+  - {kind: test, path: ./preview/preview-boundary.test.mjs, description: 实际生产bundle必须包含focused并排除旧/新preview实现与样例。}
+  - {kind: test, path: ./boundaries.test.mjs, description: 按当前tsconfig检查静态/动态导入、公共边界与文件无环。}
+  - {kind: test, path: ./test-module.mjs, description: 当前locator测试所用的临时esbuild模块加载，运行后清理。}

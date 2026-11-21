@@ -1,0 +1,209 @@
+/** @aiPurpose Save one page draft through canonical preview and file APIs, preserving unknown outcomes without replay. */
+import {createBrowserId} from '@dancingai/ui/dom';
+import {formatPromptConversation, validatePromptContent, type PromptContent, type CompositionSubmitResult} from "../feedback-ui/context-composer/index.js";
+import {isCaptureReviewPreviewResult, type ReferenceImageDraft} from "@dancingai/inspection-contracts/protocol";
+import type {PageInspectionController, PageInspectionSnapshot} from "../inspection-ui/control/index.js";
+import {localFeedbackConversationIntent, localFeedbackSaveIntent} from "@dancingai/api/local-feedback";
+import type {LocalFeedbackMaterialInput, LocalFeedbackObservation, LocalFeedbackSaveResult, LocalFeedbackConversationIntent, LocalFeedbackConversationResult} from "@dancingai/api/local-feedback";
+import type {PageV2Scope} from "../v2/contracts.js";
+import type {PageFileFeedbackOptions, PagePreparedSubmission} from "./contracts.js";
+import {createFileAttemptJournal} from "./attempt.js";
+import {LocalFileConversationAdapter} from "./conversations.js";
+
+/** @aiPurpose Admit explicit user content only after the public controller confirms a current prepared review. */
+export function canSubmitPageFileFeedback(snapshot: PageInspectionSnapshot, referenceCount: number): boolean {
+	return snapshot.task === "review-draft" && snapshot.selection != null && !snapshot.busy &&
+		(snapshot.canSubmit || (snapshot.canStartReview && referenceCount > 0));
+}
+
+export type PageFileFeedbackState = {
+	phase: "idle" | "preparing" | "saving" | "saved" | "partial" | "unknown" | "refused";
+	message: string;
+  originalContent?: string;
+	address?: string;
+	result?: LocalFeedbackSaveResult;
+  submission?: CompositionSubmitResult;
+  conversationReceipt?: LocalFeedbackConversationResult;
+  conversationIds?: string[];
+	storageAvailable: boolean;
+	current: boolean;
+};
+
+/** @aiPurpose Own one file submission and its cancellation boundary. @aiUsage The page owns/disposes this controller; host options and Runtime scope remain borrowed. */
+export function createPageFileFeedbackController(options: PageFileFeedbackOptions, document: Document, draft: PageInspectionController) {
+	if ("context" in options || "prepareContext" in options) throw new TypeError("File feedback context/prepareContext were removed; prepareSubmission only supplies materials");
+	const journal = createFileAttemptJournal(document, `${options.root.workspace}/${options.client.binding.directory}`);
+	const retained = journal.read();
+  const adapter = new LocalFileConversationAdapter(options);
+	let state: PageFileFeedbackState = {phase: retained?.state === "saved" ? "saved" : retained?.state === "partial" ? "partial" : retained ? "unknown" : "idle", message: retained ? "读取原目录核对已保存内容；不会重复发送。" : "", ...(retained?.address && !(retained.intent && "conversations" in retained.intent) ? {address: retained.address} : {}), ...(retained?.originalContent ? {originalContent: retained.originalContent} : retained?.intent && "content" in retained.intent ? {originalContent: retained.intent.content} : {}), ...(retained?.receipt ? {conversationReceipt: retained.receipt} : {}), storageAvailable: journal.available(), current: options.isCurrent()};
+	let disposed = false, generation = 0;
+	let preparation: AbortController | undefined;
+	const listeners = new Set<() => void>();
+	const valid = () => !disposed && options.isCurrent();
+	function publish(next: PageFileFeedbackState) {state = {...next, storageAvailable: journal.available(), current: valid()}; listeners.forEach(listener => listener());}
+	function cancel() {
+		generation++;
+		preparation?.abort();
+		if (state.phase === "saving") {journal.unknown(); publish({...state, phase: "unknown", message: "已停止等待，保存结果未知。请到原目录核对，不会重新提交。"});}
+		else if (state.phase === "preparing") publish({...state, phase: "idle", message: "已取消采集，正文保留，尚未提交。"});
+	}
+	const unsubscribe = options.subscribe?.(() => {if (!options.isCurrent()) {cancel(); publish({...state, current: false});}});
+  async function dispatch(input: Parameters<typeof options.client.save>[0] | Parameters<typeof options.client.submitFeedback>[0], current: () => boolean, ticket: number) {
+    const requestId = input.requestId;
+
+    const intent = await localFeedbackSaveIntent(input);
+    if (!current()) return;
+		if (!journal.begin(requestId, intent)) {publish({...state, phase: "unknown", message: "原目录已有待核对请求，尚未发送本次意见。"}); return;}
+		if (!journal.available()) {journal.clear(); publish({...state, phase: "refused", message: "无法在本标签页保留保存尝试，尚未发送。请先复制正文并恢复标签页存储。"}); return;}
+		publish({...state, phase: "saving", originalContent: input.content, message: "正在保存文件意见…"});
+		let result: LocalFeedbackSaveResult;
+		try {result = await ('observation' in input ? options.client.save(input) : options.client.submitFeedback(input));}
+		catch {result = {state: "unknown", originalRequest: intent, materials: [], gaps: ["保存响应不可用"]};}
+		if (!current()) {if (ticket === generation) {journal.unknown(); publish({...state, phase: "unknown", message: "原页面或目录已失效，请核对原目录。"});} return;}
+		if (result.state === "saved") {
+			journal.saved(result.address);
+			if ("observation" in input) {draft.updateAnnotation(""); draft.setReferenceImages([]);}
+			publish({...state, phase: "saved", result, address: result.address, message: "反馈已保存"});
+		} else if (result.state === "refused") {
+			journal.clear();
+			publish({...state, phase: "refused", result, message: result.message});
+		} else {journal.unknown(); publish({...state, phase: "unknown", result, ...(result.address ? {address: result.address} : {}), message: "保存结果未知。请核对原目录，不会重新发送。"});}
+  }
+
+  function adoptConversation(result: CompositionSubmitResult, receipt: LocalFeedbackConversationResult) {
+    if (result.state === 'saved' && 'conversationIds' in result) {
+      journal.saved(result.conversationIds[0]!, receipt);
+      publish({...state, phase: 'saved', submission: result, conversationReceipt: receipt, conversationIds: result.conversationIds, message: '反馈会话已保存'});
+    } else if (result.state === 'partial') {
+      journal.partial(receipt);
+      publish({...state, phase: 'partial', submission: result, conversationReceipt: receipt, message: result.message});
+    } else if (result.state === 'failed') {
+      journal.clear();
+      publish({...state, phase: 'refused', submission: result, conversationReceipt: receipt, message: result.message});
+    } else {
+      journal.unknown(receipt);
+      publish({...state, phase: 'unknown', submission: result, conversationReceipt: receipt, message: '原提交结果尚未确认，不会重新发送。'});
+    }
+  }
+  async function submitCompositions(contents: readonly PromptContent[], attachments: readonly ReferenceImageDraft[] = draft.getReferenceImageDrafts()): Promise<CompositionSubmitResult> {
+    if (!valid() || !options.root.writable || !options.client.binding.writable || !['idle', 'refused'].includes(state.phase)) return state.submission ?? {state: state.phase === 'partial' || state.phase === 'unknown' ? 'unknown' : 'failed', message: state.message || '当前目录不可提交。'};
+    const frozen = structuredClone(contents), images = structuredClone(attachments);
+    const ticket = ++generation;
+    preparation = new AbortController();
+    const signal = preparation.signal, current = () => valid() && ticket === generation;
+    publish({...state, phase: 'preparing', message: '正在准备反馈材料…'});
+    let intent: LocalFeedbackConversationIntent | undefined;
+    try {
+      frozen.forEach(validatePromptContent);
+      const prepared = options.prepareSubmission ? structuredClone(await options.prepareSubmission({signal})) : {};
+      if (!current()) return {state: 'failed', message: '已取消材料准备，尚未发送。'};
+      const original = adapter.prepare(createBrowserId(), frozen, images, prepared);
+      intent = await localFeedbackConversationIntent(original);
+      if (!current()) return {state: 'failed', message: '原目录已失效，尚未发送。'};
+      const originalContent = frozen.map(content => formatPromptConversation(content)).join('\n\n');
+      if (!journal.begin(original.requestId, intent, originalContent, frozen)) {
+        if (!journal.available()) {
+          publish({...state, phase: 'refused', message: '无法在本标签页保留原请求，尚未发送；请先复制或导出原稿。'});
+          return {state: 'failed', message: state.message};
+        }
+        publish({...state, phase: 'unknown', message: '原目录已有待核对请求或标签页存储不可用，尚未发送本次意见。'});
+        return {state: 'unknown', message: state.message};
+      }
+      publish({...state, phase: 'saving', originalContent, message: '正在保存反馈会话…'});
+      let receipt: LocalFeedbackConversationResult;
+      try {receipt = await options.client.submitConversations(original);}
+      catch {receipt = {state: 'unknown', scope: structuredClone(options.client.binding), originalRequest: intent};}
+      const result = adapter.project(receipt, intent);
+      if (!current()) return {state: 'unknown', message: '已停止等待，请核对原目录。', receipt};
+      adoptConversation(result, receipt);
+      return result;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '材料准备失败，尚未发送。';
+      if (current() && state.phase === 'preparing') publish({...state, phase: 'refused', message});
+      return {state: 'failed', message};
+    }
+  }
+
+	return {
+		options,
+		getSnapshot: () => state,
+		subscribe(listener: () => void) {listeners.add(listener); return () => {listeners.delete(listener);};},
+		cancel,
+		async submit(scope: PageV2Scope) {
+			if (!valid() || !options.root.writable || !options.client.binding.writable || !scope.isCurrent() || !["idle", "refused"].includes(state.phase)) return;
+			const snapshot = draft.getSnapshot();
+			if (!snapshot.selection || !canSubmitPageFileFeedback(snapshot, draft.getReferenceImageDrafts().length)) return;
+			const params = structuredClone({selection: snapshot.selection, includeScreenshot: snapshot.includeScreenshot === true});
+			const content = snapshot.annotation;
+			const references = structuredClone(draft.getReferenceImageDrafts());
+			const ticket = ++generation;
+			preparation = new AbortController();
+			const signal = preparation.signal;
+			const current = () => valid() && scope.isCurrent() && ticket === generation;
+			const cancelledBeforeSave = () => {
+				if (current()) return false;
+				if (!disposed && ticket === generation) publish({...state, phase: "idle", message: "原页面已变化，采集结果已丢弃；正文保留，尚未提交。"});
+				return true;
+			};
+			publish({phase: "preparing", message: "正在采集当前对象的现场…", storageAvailable: journal.available(), current: true});
+			const materials: LocalFeedbackMaterialInput[] = references.map(image => ({name: image.name, purpose: "content", state: "available", mediaType: image.mediaType, base64: image.base64}));
+			let observation: LocalFeedbackObservation = {capturedAt: new Date().toISOString(), selection: json(params.selection), runtime: {sessionId: scope.session.id}, facts: {severity: snapshot.severity, referenceImages: json(references.map(({base64: _bytes, ...metadata}) => metadata))}};
+			try {
+				const value = await scope.transport.request({method: "capture_review_preview", sessionId: scope.session.id, params});
+				if (cancelledBeforeSave()) return;
+				if (!isCaptureReviewPreviewResult(value, params, {projectId: scope.session.projectId, sessionId: scope.session.id})) throw new Error("现场响应与当前对象不匹配");
+				if (value.status === "captured") {
+					const preview = value.preview;
+					observation = {...observation, capturedAt: new Date(preview.capturedAt).toISOString(), facts: {...observation.facts, ...json(preview.facts), screenshots: json(preview.screenshots.map(image => image.status === "captured" ? {...image, base64: undefined} : image))}, runtime: {...json(preview.scope), previewId: preview.id}};
+					for (const image of preview.screenshots) materials.push(image.status === "captured" ? {name: `screenshot-${image.role}`, state: "available", mediaType: image.mimeType, base64: image.base64} : {name: `screenshot-${image.role}`, state: "unavailable", reason: image.reason});
+					for (const [name, fact] of Object.entries(preview.facts)) if (fact.status === "unavailable" && fact.reason !== "not-requested") materials.push({name: `fact-${name}`, state: "unavailable", reason: fact.reason});
+				} else materials.push({name: "runtime-preview", state: "unavailable", reason: value.reason});
+			} catch (error) {
+				if (cancelledBeforeSave()) return;
+				materials.push({name: "runtime-preview", state: "unavailable", reason: error instanceof Error ? error.message : "现场采集不可用"});
+			}
+			if (cancelledBeforeSave()) return;
+			const requestId = createBrowserId();
+			let prepared: PagePreparedSubmission = {};
+			try {
+				if (options.prepareSubmission) prepared = structuredClone(await options.prepareSubmission({signal}));
+				if ("context" in prepared) throw new TypeError("prepareSubmission.context was removed; supply materials only.");
+				// Keep the existing API's twelve-material admission limit across all suppliers.
+				if (materials.length + (prepared.materials?.length ?? 0) > 12) throw new Error("现场、引用图片与准备材料合计不能超过 12 项。");
+			} catch (error) {
+				if (cancelledBeforeSave()) return;
+				publish({...state, phase: "refused", message: `准备材料尚未确认，意见尚未发送。${error instanceof Error ? error.message : "请核对原材料准备结果。"}`});
+				return;
+			}
+			if (cancelledBeforeSave()) return;
+			materials.push(...prepared.materials ?? []);
+      await dispatch({requestId, content, observation, materials, ...(options.author ? {author: options.author} : {})}, current, ticket);
+		},
+    submitComposition(content: PromptContent, attachments: readonly ReferenceImageDraft[] = draft.getReferenceImageDrafts()) {
+      return submitCompositions([content], attachments);
+    },
+    submitCompositions,
+    readOriginal() {
+      const original = journal.read();
+      if (!original?.contents?.length) return undefined;
+      return structuredClone({content: original.contents[0]!, contents: original.contents, ...(state.submission ? {result: state.submission} : original.receipt && original.intent && 'conversations' in original.intent ? {result: adapter.project(original.receipt, original.intent)} : {result: {state: 'unknown' as const, message: state.message}})});
+    },
+    async recoverComposition(): Promise<CompositionSubmitResult> {
+      const original = journal.read()?.intent;
+      if (!valid() || !original || !('conversations' in original)) return {state: 'unknown', message: state.message || '请在原目录核对旧请求，不会重新发送。'};
+      try {
+        const receipt = await options.client.lookupSubmission({requestId: original.requestId});
+        if (!valid() || !receipt) return {state: 'unknown', message: '尚未找到原请求，继续保留原结果；不会重新发送。'};
+        const result = adapter.project(receipt, original);
+        // A failed read or rejected lookup never clears uncertainty already retained.
+        if (result.state === 'saved' || result.state === 'partial') adoptConversation(result, receipt);
+        return result.state === 'failed' ? {state: 'unknown', message: '原请求仍待核对。', receipt} : result;
+      } catch {return {state: 'unknown', message: '原请求暂不可读，继续保留原结果；不会重新发送。'};}
+    },
+		newDraft() {if (["preparing", "saving", "partial", "unknown"].includes(state.phase)) return; generation++; journal.clear(); publish({phase: "idle", message: "", current: valid(), storageAvailable: journal.available()});},
+		dispose() {cancel(); disposed = true; unsubscribe?.(); listeners.clear();},
+	};
+}
+export type PageFileFeedbackController = ReturnType<typeof createPageFileFeedbackController>;
+function json(value: unknown): LocalFeedbackObservation["selection"] {return JSON.parse(JSON.stringify(value));}
+

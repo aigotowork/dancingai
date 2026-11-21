@@ -1,0 +1,23 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "browser",
+    "outDir": "dist/browser",
+    "target": "ES2022",
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "module": "ES2022",
+    "moduleResolution": "Bundler",
+    "moduleDetection": "legacy",
+    "types": [],
+    "paths": {},
+    "declaration": true,
+    "strict": true,
+    "noEmitOnError": true
+  },
+  "include": [
+    "browser/src/**/*.ts"
+  ]
+}

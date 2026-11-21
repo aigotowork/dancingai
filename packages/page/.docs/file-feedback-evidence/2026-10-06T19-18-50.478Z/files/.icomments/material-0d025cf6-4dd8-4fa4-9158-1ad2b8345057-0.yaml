@@ -1,0 +1,9 @@
+schema: feedback-resource
+location:
+  file: ./evidence/0d025cf6-4dd8-4fa4-9158-1ad2b8345057/0.json
+description: observation
+digest: sha256:bf802f0d9f5aa951952b637507a4b4751e10dc7095866ea674bc390c00241d0b
+mediaType: application/json
+byteLength: 7807
+created_at: 2026-10-06T19:18:56.153Z
+content: ""

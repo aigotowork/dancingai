@@ -1,0 +1,204 @@
+--- a/capabilities/inspection/protocol/docs/wire-contracts.md
++++ b/capabilities/inspection/protocol/docs/wire-contracts.md
+@@ -377,3 +377,54 @@
+ The [producer usage](../../runtime-browser/docs/usage.md#显式采集请求与响应正文) owns configuration,
+ format/byte/time limits, local content handling and sampling coverage. `partial=false` describes the
+ retained page, not body completeness; inspect each direction's state/reason independently.
++
++## Caller-scoped inventory cancellation
++
++Two additive Server-owned methods opt a read into `scoped-v1` cancellation. They
++use the existing Protocol envelope/version, required canonical `sessionId` and
++`runtime:inspect` permission. They introduce no Runtime capability, producer or
++generic caller control event. Schema/catalog membership does not upgrade a host.
++
++| Method | Exact params | Success |
++| --- | --- | --- |
++| `get_cancellable_component_inventory` | `{requestKey, technical?}` | Unchanged strict `get_component_exploration` inventory result |
++| `cancel_component_inventory` | `{requestId, requestKey}` | `{requestId, requestKey, status: "requested" | "not-pending"}` |
++
++`requestKey` is 1–128 ASCII letters/digits/`._:-`, starting with a letter or digit.
++The caller creates a fresh key per read and never reuses it; it is correlation,
++not authority. `requestId` is the original caller ID, canonical and 1–256 characters
++without NUL. `technical`, when present, is boolean. Params/results reject extra
++keys, explicit undefined, accessors and non-data values. Required session input
++retains the native 1–256 canonical-character contract. Original inventory bounds,
++box/component correlation and result guards remain authoritative.
++
++Server authorizes the original target, translates only this read to the existing
++`get_component_exploration {kind: "inventory", technical?}`, and preserves the
++caller's response ID. The key stays in Server's pending mapping and never reaches
++the Runtime. Cancellation must match that same caller socket, session, original ID
++and key. It cannot address another caller, another session, a legacy unsignalled
++request or a mutation. Reused caller IDs with a different key get distinct forward
++IDs; a late old key/result cannot affect the replacement. Duplicate live IDs/keys
++on that caller are refused. Reusing the entire ID/key/session tuple deliberately
++identifies the same scope and is prohibited by the public transport contract.
++
++`requested` means Server matched pending work and requested cancellation through
++its existing `runtime.cancel_request {requestId: forwardId}` path. It does not
++prove delivery, handler settlement, an empty queue or rollback. `not-pending` means
++no matching owned pending work and reveals no other caller's work; it is not proof
++that an earlier operation had no effect. Settled/unknown IDs create no tombstones.
++Existing credential, project, target and connection checks run on both methods.
++
++Client-origin Runtime control remains forbidden. Runtime's existing executor
++aborts cooperatively, drops queued cancelled work, suppresses late success, and
++retains its single active slot until the actual handler Promise settles. An abort
++ignoring handler and synchronous traversal cannot be preempted. Local Promise
++rejection, cancellation intent and remote handler settlement are distinct.
++
++Older Servers may refuse the new read as an unknown/unauthorized method. They must
++not be treated as cancellable by falling back to the old method. A caller can
++continue making its original unsignalled reads explicitly, without claiming
++cancellation support. No host is upgraded automatically; select a compatible
++Server/Protocol/transport closure before opting in. The browser port's exact
++[signal contract](../../client-transport/README.md#scoped-inventory-cancellation)
++expresses support by that port, not by the remote Server.
+--- a/capabilities/inspection/protocol/docs/executable-contract.md
++++ b/capabilities/inspection/protocol/docs/executable-contract.md
+@@ -1,6 +1,6 @@
+ # Executable Inspection contract
+ 
+-`@dancingai/protocol` 的 `inspectionContract` 是现行 75 个公开 RPC 的可执行契约。它包含所有 Runtime 查询、操作、视觉、Review、Issue、Network、持久历史以及认证/管理/资产操作；不是单个 snapshot 示例。`src/schema/` 原生 Zod 定义值，`src/contract/wire.ts` 定义原生 JSON/预算/错误/请求/响应/事件 envelope，原公开类型从 schema 推导；`RpcMethodContractMap`、`RpcMethodParams<M>`、`RpcMethodResult<M>` 和官方 `InspectionClient` 从 router 推导。
++`@dancingai/protocol` 的 `inspectionContract` 是现行公开 RPC 的可执行契约。它包含所有 Runtime 查询、操作、视觉、Review、Issue、Network、持久历史以及认证/管理/资产操作；不是单个 snapshot 示例。`src/schema/` 原生 Zod 定义值，`src/contract/wire.ts` 定义原生 JSON/预算/错误/请求/响应/事件 envelope，原公开类型从 schema 推导；`RpcMethodContractMap`、`RpcMethodParams<M>`、`RpcMethodResult<M>` 和官方 `InspectionClient` 从 router 推导。
+ 
+ `RPC_METHODS` 保留唯一 wire identity 与公共属性名；契约使用这些身份作为计算键。`INSPECTION_CONTRACT_METHODS` 从 router 得出已实现集合。`get_global_state`、`get_layout_relations` 是原有保留身份，列于 `INSPECTION_RESERVED_METHODS`；catalog 收录不代表实现、授权或 Runtime advertisement。
+ 
+@@ -37,3 +37,15 @@
+ 共享 `@dancingai/service-contract` 从 router 派生操作/JSON Schema/CLI/MCP。Runtime 既有 info/snapshot/search/state/operations/traces/invoke 命令名与 session/component 位置参数直接写在操作 metadata；跨 authenticated/loopback profile 的 `runtime sessions` 数组投影由 API 的 `portable.runtime.listSessions` 保留，两个 native session list 操作保持其原 envelope 和默认命令；`inputField: params` 保留既有 flat JSON 输入。Native literal-dot 键是完整 path segment，如 `['inspection', 'server.list_sessions']`，不能再以 `.` 拆分。握手/注册操作的 CLI/MCP 暴露显式关闭；其契约仍存在。
+ 
+ 固定历史资料与原服务 wire 没有换身份。本次契约升级不改变 protocol version，不增加并行旧/新写运行时。集中执行证据与待执行回归归[实施 Task](../../../../products/.controller/inspection-contract-upgrade/tasks/inspection.md)，不以静态通过代替真实运行验证。
++
++## Scoped inventory reads
++
++`get_cancellable_component_inventory` and `cancel_component_inventory` are
++Server-owned read operations with required target session and `runtime:inspect`
++permission. They are additive; they do not replace an existing method or advertise
++a Runtime capability. The [wire contract](wire-contracts.md#caller-scoped-inventory-cancellation)
++owns exact bounds, same-caller correlation, mixed-version refusal and the
++intent/settlement distinction. Consumers may call these native operations directly
++with their own never-reused request key; the official browser port instead accepts
++`DevtoolsRequestOptions.signal` on an original strict inventory request and owns
++that correlation. Automatic retries, fallback and operation cancellation are absent.
+--- a/capabilities/inspection/client-transport/README.md
++++ b/capabilities/inspection/client-transport/README.md
+@@ -23,3 +23,65 @@
+ `createInspectionClient(transport, options?)` 返回 `@dancingai/protocol` 派生的 `InspectionClient`，复用此 transport 的 WS、票据/会话授权、request IDs 和关闭语义。`createInspectionCaller(provider, options?)` 以同一契约绑定同进程的已授权请求端口。二者借用底层生命周期；宿主自行 connect/disconnect/stop/drain。
+ 
+ `InspectionCallerOptions.resultContext(request)` 在派发前提供可信 project/binding/已授权资产描述。Authenticated wrapper 优先使用实际 connection authority；绝不从 response 获得授权。所有操作都检查 schema 与 request correlation；有副作用的未知结果保留原请求为 `OUTCOME_UNKNOWN`，不自动重放。`subscribeInspectionEvents(transport, listener)` 只交付 native event schema 接受的四种事件。完整操作与输入形态见 [Protocol executable contract](../protocol/docs/executable-contract.md)。
++
++## Scoped inventory cancellation
++
++`DevtoolsRequestOptions` adds an optional `signal` to `transport.request(request,
++options?)`. Only the original strict `get_component_exploration` request with
++`params: {kind: "inventory", technical?}` and a canonical nonempty session accepts
++it. Other reads, detail, effects and mutations reject signal before sending.
++Pre-aborted inventory sends nothing. Unsignalled calls retain their old wire path.
++
++```ts
++import { DevtoolsTransportError } from "@dancingai/inspection-client-transport";
++import { isComponentExplorationResult, RPC_METHODS } from "@dancingai/protocol";
++
++// Check the actual borrowed port; old structural hosts may ignore a second argument.
++if (transport.inventoryCancellation === "scoped-v1") {
++  const controller = new AbortController();
++  // The owning surface may call controller.abort() when this inventory is obsolete.
++  try {
++    const value = await transport.request({
++      method: RPC_METHODS.getComponentExploration,
++      sessionId,
++      params: { kind: "inventory" },
++    }, { signal: controller.signal });
++    if (!isComponentExplorationResult(value, { kind: "inventory" })) {
++      throw new Error("Invalid inventory result");
++    }
++    // Publish only while the original surface/session is still current.
++  } catch (error) {
++    if (!(error instanceof DevtoolsTransportError) || error.stage !== "cancel") throw error;
++    // Local read withdrawn; remote work may still be completing. Do not report drained.
++  }
++}
++```
++
++`inventoryCancellation: "scoped-v1"` promises this port implements the option and
++explicit wire extension. It does not negotiate or prove remote Server support.
++Wrappers may copy it only when forwarding the original options and scope fences.
++A MessagePort/iframe adapter cannot clone `AbortSignal`; an adapter lacking this
++path omits the marker and explicitly rejects supplied signals. With no marker,
++retain the original unsignalled wait; do not assume a second argument worked.
++
++With signal, this transport sends the explicit Server-owned
++`get_cancellable_component_inventory` and a fresh cryptographic request key. Abort
++rejects locally with `DevtoolsTransportError` (`REQUEST_TIMEOUT`, provenance
++`transport`, stage `cancel`) and attempts one `cancel_component_inventory` carrying
++only that connection generation's session, original ID and key. Its acknowledgement
++is not exposed as handler completion. Late replies are ignored; settled,
++disconnected and disposed calls remove abort listeners. Other calls/socket owners
++are unaffected. Abort does not close/reset the shared connection or grant operation
++cancellation. No automatic retry or fallback occurs.
++
++Select the matching Server/Protocol extension in the host's public dependency
++closure. An old Server's unknown-method or permission refusal is returned as an
++ordinary remote rejection; the transport never silently sends an uncancellable
++read instead. A local marker alone must not be presented as Server support, and
++local rejection must not be presented as proof the Runtime stopped. Server's
++`requested` status is cancellation intent only; its original Runtime executor keeps
++the active slot until the actual handler settles, including when it ignores abort.
++The existing inventory checks stop cooperatively at their next checkpoint and
++cannot preempt synchronous work or undo earlier work. This may shorten remaining
++obsolete inventory occupancy; it does not reduce fresh proof requirements or
++promise a latency budget. See the [canonical wire contract](../protocol/docs/wire-contracts.md#caller-scoped-inventory-cancellation).
+--- a/capabilities/inspection/client-transport/docs/authentication.md
++++ b/capabilities/inspection/client-transport/docs/authentication.md
+@@ -77,3 +77,21 @@
+ The [gateway Response](../../../../apps/inspection-console/.controller/requests/RESP-20260914-003-saas-client-gateways.md) and [task report](../../../../apps/inspection-console/.controller/reports/server-saas.devtools-auth-001.md) own completed source/package checks, final provenance and outstanding external integration gates.
+ 
+ Cross-host handshake results may lead the local clock by at most Protocol's `AUTHENTICATION_CLOCK_SKEW_MS` (1,000 ms). They must still authenticate within the original ticket redemption window, match the exact independent Client binding, and have an unexpired `expiresAt`; no timestamp or expiry is rewritten. Future/expired ticket bootstrap remains strictly rejected. The Node remote helper waits out small future ticket issuance before delivery, separately from this response check.
++
++## Inventory withdrawal on a borrowed connection
++
++The [scoped inventory port](../README.md#scoped-inventory-cancellation) retains the
++same ticket-derived authority and connection generation. A per-call signal is
++limited to strict inventory with the originally admitted session. It does not
++replace disconnect/dispose, cancel other owners or supply a Runtime forward ID.
++Server rechecks current credentials/target before matching the exact owned pending
++read. Signal opt-in uses explicit additive Server methods; a mixed-version refusal
++is returned without fallback. The local support marker is not Server negotiation.
++
++Local abort ends only this pending Promise and removes its listener/timer. The
++transport attempts one scoped cancel on the captured live socket; no delivery or
++handler-settlement proof is inferred from that attempt or its acknowledgement.
++Disconnect, replacement, timeout, success/refusal and dispose remove old listeners,
++so later abort cannot send onto a replacement connection. Late responses do not
++republish withdrawn results. Existing unknown/effect recovery and no-replay rules
++are unchanged; cancelling a read does not roll back any already executed work.
+--- a/capabilities/inspection/server/README.md
++++ b/capabilities/inspection/server/README.md
+@@ -98,3 +98,26 @@
+ partial-asset policy. The authenticated service's `IssueBundle.screenshots` accepts the same
+ validated original bytes. FileStorage restart and failure coverage lives in
+ [`capture-preview-retention.test.ts`](test/capture-preview-retention.test.ts).
++
++## Caller-owned inventory cancellation
++
++The additive `get_cancellable_component_inventory` and
++`cancel_component_inventory` methods use the existing `runtime:inspect` target
++permission and exact current project/session/credential checks. They change no
++tickets, profiles, prefixes, storage or Runtime registration/capabilities. The
++[Protocol contract](../protocol/docs/wire-contracts.md#caller-scoped-inventory-cancellation)
++owns exact params, finite guards and acknowledgements.
++
++Only explicit opted-in inventory gets a pending request key. Server normalizes it
++to the original Runtime inventory method and maps cancellation by caller socket,
++session, original ID and key to that pending forward ID. Other callers, targets,
++keys, legacy reads and mutations cannot be cancelled this way. Duplicate live
++caller IDs/keys are rejected. Disconnect cleanup and late-result fencing remain
++on the original relay path. New callers must never reuse a request key.
++
++`requested` confirms a matched cancellation intent, not delivery, Runtime drain or
++rollback. The old Runtime control event bypasses admission, but the Runtime keeps
++its single active slot until its handler really settles. A local Promise rejection
++cannot be used to grant concurrent execution. Missing/settled scopes return
++`not-pending` without revealing another owner. Old Server refusal is not permission
++to fall back silently; the host must select the matching public package closure.

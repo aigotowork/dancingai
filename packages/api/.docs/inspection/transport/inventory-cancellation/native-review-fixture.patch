@@ -1,0 +1,20 @@
+--- a/capabilities/inspection/protocol/test/review/review-methods.test.ts
++++ b/capabilities/inspection/protocol/test/review/review-methods.test.ts
+@@ -31,7 +31,7 @@
+ const componentId = "component:form";
+ const issueId = "issue:one";
+ const runId = "run:one";
+-const finding: AuditFinding = {
++const finding = {
+   id: "finding:one",
+   runId,
+   scope,
+@@ -42,7 +42,7 @@
+   description: "Low contrast",
+   status: "open",
+   observedAt: 2,
+-};
++} satisfies AuditFinding;
+ const context: ReviewContextProjection = {
+   version: 1,
+   scope,

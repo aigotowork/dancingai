@@ -1,0 +1,3 @@
+name: feedback-current-required-queries
+description: Feedback views for explicitly selected required-facts maintained contexts only.
+views: [current-sources.required.view.yaml, current-data.view.yaml, current-endpoints.view.yaml, current-summary-data.view.yaml, current-annotation-summaries.view.yaml, current-edges.required.view.yaml, current-records.view.yaml, current-annotations.view.yaml, current-members.view.yaml, current-responses.view.yaml, current-relations.view.yaml, observation/current-work.view.yaml]

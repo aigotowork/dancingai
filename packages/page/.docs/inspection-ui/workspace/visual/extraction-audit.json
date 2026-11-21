@@ -1,0 +1,73 @@
+{
+  "originalHashes": "source-provenance.json",
+  "publicImplementation": [
+    {
+      "source": "capabilities/inspection/workspace/src/visual/state.ts",
+      "sha256": "2e59bb8d6e1778abe45fa463bb04ad212f957331fc32f32529f176c9ca28eab4"
+    },
+    {
+      "source": "capabilities/inspection/workspace/src/visual/commands.ts",
+      "sha256": "3f94744fb7c67794463d4774e0e4a7caca0c0c8eaa34825c59eec4e120670a39"
+    },
+    {
+      "source": "capabilities/inspection/workspace/src/visual/workspace.ts",
+      "sha256": "fac6b9c7b1f741c15b9da24b3d8560c32c6d2fccfe716eb728bdb962c6d25e2f"
+    },
+    {
+      "source": "capabilities/inspection/workspace/src/visual/contracts.ts",
+      "sha256": "510e676f7cc96bbb8ffa0925f1d73a5c4a50ca5cae88fdeadc550a16bfc55a4a"
+    },
+    {
+      "source": "capabilities/inspection/workspace/src/visual/model.ts",
+      "sha256": "2cb9b7e170244005357e075fd817fc42e9dfff3038144c836b5a3bc030df7e15"
+    },
+    {
+      "source": "capabilities/inspection/workspace/src/visual/index.ts",
+      "sha256": "30baca551b560eba956d635ab88a3bcb5aa7b9a6d086eeb50369371156954440"
+    },
+    {
+      "source": "capabilities/inspection/workspace/src/react/visual/styles.ts",
+      "sha256": "395ed168a14180960b1e3c23129657a6290de27e24d9560ee0cea960ec417d6b"
+    },
+    {
+      "source": "capabilities/inspection/workspace/src/react/visual/panels.tsx",
+      "sha256": "9e6d361b7a6d6e067c0c9844202b644414ec6994b94f095d1b8b1a36c4ecf110"
+    }
+  ],
+  "sourceAudit": {
+    "publicPrivateImports": [],
+    "originalEightVisualRpcBodiesRemoved": true,
+    "originalThreePanelBodiesRemoved": true,
+    "originalVisualReducerCasesRemoved": true,
+    "originalVisualOnlyTableStylesRemoved": true
+  },
+  "retainedConsoleResponsibilities": [
+    "session-wide Adapter health command/reducer/panel",
+    "connection and current target authority",
+    "broad invalidation and URL/navigation",
+    "bounded Visual/Anomalies tab first-load",
+    "resource reference projection and host-wide capability availability"
+  ],
+  "mapping": [
+    {
+      "original": "application/features/visual.ts",
+      "owner": "src/visual/commands.ts"
+    },
+    {
+      "original": "state/model.ts and state/reset.ts visual slices",
+      "owner": "src/visual/model.ts"
+    },
+    {
+      "original": "state/features/visual.ts visual action cases",
+      "owner": "src/visual/state.ts"
+    },
+    {
+      "original": "ui/react/standalone-visual.tsx visual/anomaly/comparison panels",
+      "owner": "src/react/visual/panels.tsx"
+    },
+    {
+      "original": "ui/react/standalone-styles.ts visual evidence/list/table selectors",
+      "owner": "src/react/visual/styles.ts"
+    }
+  ]
+}

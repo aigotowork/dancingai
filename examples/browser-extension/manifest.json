@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "DancingAI injection example",
+  "version": "0.1.0",
+  "permissions": ["activeTab", "scripting"],
+  "action": {"default_title": "打开 DancingAI"},
+  "background": {"service_worker": "background.js"}
+}

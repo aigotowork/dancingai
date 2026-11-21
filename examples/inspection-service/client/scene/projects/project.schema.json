@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema", "title": "Project", "type": "object",
+  "required": ["id", "name", "owner", "status"],
+  "properties": {
+    "id": { "type": "string", "description": "本地演示生成的项目标识" },
+    "name": { "type": "string", "minLength": 2, "maxLength": 60, "description": "去除首尾空白后的项目名称" },
+    "owner": { "type": "string", "description": "负责人" },
+    "status": { "type": "string", "enum": ["draft", "active"], "description": "项目状态" }
+  }
+}

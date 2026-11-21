@@ -1,0 +1,48 @@
+--- a/browser-native.mjs
++++ b/browser-native.mjs
+@@ -19,7 +19,7 @@
+ const {createLocalInspectionBinding} = await import('/home/long/works/longwork/my-harness/apps/inspection-page/.artifacts/runs/agentation-lightweight/server.mjs');
+ const {debugToolsPlugin} = await import('/home/long/works/longwork/.design-workbench-inspection/capabilities/inspection/vite-plugin/dist/index.js');
+ const {inspectionCandidate} = await import('./inspection-candidate.ts');
+-const {verifyVisibleCommentMovement} = await import('/home/long/.cache/inspection-integration/fila-20261112-eLosWt/candidate/page-native-editor-2050/runtime/apps/inspection-page/test/lightweight/comment-movement.mjs');
++import {runNativeCommentJourney} from './native-comment-journey.mjs';
+ const candidate = resolve(process.env.LIGHTWEIGHT_CANDIDATE ?? join(app, '.artifacts/runs/agentation-lightweight'));
+ const evidence = resolve(process.env.LIGHTWEIGHT_EVIDENCE ?? join(app, '.controller/agentation-lightweight/evidence/runs', 'browser-' + Date.now()));
+ await mkdir(evidence, {recursive: true});
+@@ -93,29 +93,14 @@
+   await expect.poll(()=>native.editor.isVisible()).toBe(true);
+   await expect(feedback).toBeVisible();await expect(body()).toHaveValue(/\[#1\]/);await expect(body()).toBeEnabled();
+   assert(await body().evaluate((node,original)=>node===original,native.editor),'The local owner editor must be visibly presented in the full movable comment, not replaced');
+-  await body().fill('让评论移开，保留原对象与材料 [#1]');await body().evaluate(el=>{window.__originalCommentEditor=el;});
+-  await feedback.getByRole('button',{name:'编辑想法标题',exact:true}).click();
+-  await feedback.getByRole('textbox',{name:'想法标题',exact:true}).fill('原评论标题与移动守恒');
+-  async function originalEditor(){assert(await body().evaluate(el=>el===window.__originalCommentEditor),'Original editor replaced');await expect(body()).toHaveValue(/\[#1\]/);}
+   let bundleNumber=0;
+-  async function readInvariant(){
+-    const more=feedback.locator('.composer-more');const wasOpen=await more.getAttribute('open')!==null;
+-    if(!wasOpen)await more.locator(':scope > summary').click();
+-    const downloaded=page.waitForEvent('download');await feedback.getByRole('button',{name:'下载上下文 JSON',exact:true}).click();const download=await downloaded;const file=join(evidence,'bundle-'+(++bundleNumber)+'.json');await download.saveAs(file);const bundle=JSON.parse(await readFile(file,'utf8'));
+-    if(!wasOpen)await more.locator(':scope > summary').click();
+-    await originalEditor();const sessions=[...new Set(wire.filter(w=>w.direction==='sent'&&typeof w.sessionId==='string').map(w=>w.sessionId))].sort();assert(sessions.length>0,'No passive original WS session');
+-    return {bundle,sessions};
+-  }
+-  step='lightweight-movement';const initial=await readInvariant();assert(JSON.stringify(initial.bundle).includes('[#1]'));checks.push({name:step,...await verifyVisibleCommentMovement({page,comment:feedback,expect,readInvariant})});const lightPosition=await feedback.boundingBox();await checkpoint('01-lightweight');
+-  step='standard-movement';await launcher.getByRole('button',{name:'切换标准模式',exact:true}).click();await expect(tools).toHaveAttribute('data-mode','standard');assert.deepEqual(await readInvariant(),initial);checks.push({name:step,...await verifyVisibleCommentMovement({page,comment:feedback,expect,readInvariant})});const standardPosition=await feedback.boundingBox();await checkpoint('02-standard');
+-  step='close-reopen';await feedback.getByRole('button',{name:'关闭想法',exact:true}).click();await expect(feedback).toBeHidden();await launcher.getByRole('button',{name:'想法',exact:true}).click();await feedback.getByRole('tab',{name:'查看想法',exact:true}).click();await feedback.locator('.ideas-row-open').first().click();await originalEditor();assert.deepEqual(await readInvariant(),initial);assert.deepEqual(await feedback.boundingBox(),standardPosition);checks.push({name:step,sameEditor:true,sameBundleSession:true,samePosition:true});
+-  step='mode-position-return';await launcher.getByRole('button',{name:'切换精简模式',exact:true}).click();await expect(tools).toHaveAttribute('data-mode','lightweight');assert.deepEqual(await feedback.boundingBox(),lightPosition);assert.deepEqual(await readInvariant(),initial);await originalEditor();checks.push({name:step,sameEditor:true,sameBundleSession:true});
+-  step='390-viewport';await page.setViewportSize({width:390,height:844});await expect(body()).toBeVisible();checks.push({name:step,...await verifyVisibleCommentMovement({page,comment:feedback,expect,readInvariant})});
+-  step='touch-movement';const grip=feedback.getByRole('button',{name:'移动评论',exact:true});const before=await feedback.boundingBox(),g=await grip.boundingBox();assert(g&&before);const cdp=await context.newCDPSession(page);const x=g.x+g.width/2,y=g.y+g.height/2,dy=y>=60?-36:36;
+-  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y+dy,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await expect.poll(async()=>(await feedback.boundingBox())?.y).toBe(before.y+dy);assert.deepEqual(await readInvariant(),initial);
+-  const touchEnd=await feedback.boundingBox();const g2=await grip.boundingBox();await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:g2.x+g2.width/2,y:g2.y+g2.height/2,id:2}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});assert.deepEqual(await feedback.boundingBox(),touchEnd);checks.push({name:step,emulatedTouch:true,realDevice:false,bundleSessionPreserved:true,cancelStable:true});
+-  step='viewport-content-reachable';await page.setViewportSize({width:390,height:500});const reachable=await grip.boundingBox();assert(reachable&&reachable.x>=0&&reachable.y>=0&&reachable.x+reachable.width<=390&&reachable.y+reachable.height<=500);await originalEditor();assert.deepEqual(await readInvariant(),initial);await checkpoint('03-narrow-touch');checks.push({name:step,moveReachable:true,sameBundleSession:true});
+-  step='new-target-manual-placement';await page.setViewportSize({width:1440,height:1000});await launcher.getByRole('button',{name:'选择组件',exact:true}).click();await expect(tools).toHaveAttribute('data-picking','true');const second=await page.locator('h1').boundingBox();assert(second);await page.mouse.click(second.x+10,second.y+10);await expect(body()).toHaveValue(/\[#2\]/);await originalEditor();const updated=await readInvariant();assert.deepEqual(updated.sessions,initial.sessions);assert(updated.bundle.references?.length>=2||JSON.stringify(updated.bundle).includes('[#2]'));checks.push({name:step,sameEditorSession:true,realNewReference:true});
++  await runNativeCommentJourney({page,context,native,comment:feedback,expect,wire,
++    async saveBundle(download){
++      const file=join(evidence,'bundle-'+(++bundleNumber)+'.json');
++      await download.saveAs(file);return JSON.parse(await readFile(file,'utf8'));
++    },
++    stage(name){step=name;},record(value){checks.push(value);},checkpoint,
++  });
+   assert.deepEqual(errors,[]);await Promise.allSettled([...pending]);await writeFile(join(evidence,'result.json'),JSON.stringify({status:'passed',url,step,checks,errors,diagnostics,wire,modules,limitations:['Touch via Chrome input emulation, not real device or software keyboard','No Feedback/Context/Issue service save; local native comment remains unsubmitted','No performance capture or List diagnosis']},null,2));console.log(JSON.stringify({status:'passed',evidence,checks:checks.map(c=>c.name)}));
+ } catch(error){const nativeEntry=page?await readNativeCommentEntry(page).catch(()=>null):null;await writeFile(join(evidence,'failure.json'),JSON.stringify({step,error:String(error),stack:error.stack,checks,errors,diagnostics,requests,wire,modules,nativeEntry},null,2));if(page){await page.screenshot({path:join(evidence,'failure.png')}).catch(()=>{});await writeFile(join(evidence,'failure-dom.txt'),await page.locator('light=.dv-tools').evaluate(el=>el.innerText).catch(()=>''));}throw error;
+ } finally {await browser?.close();await browserServer?.close();await vite?.close();await new Promise(resolve=>http.listening?http.close(resolve):resolve());await binding.close?.();xvfb?.kill();await Promise.allSettled([...pending]);await writeFile(join(evidence,'cleanup.json'),JSON.stringify({at:new Date().toISOString(),runner:await identity(process.pid),browser:browserServer?await identity(browserServer.process().pid):null,portsClosed:{http:!http.listening,vite:!vite?.httpServer?.listening}},null,2));await rm(fixture,{recursive:true,force:true});}

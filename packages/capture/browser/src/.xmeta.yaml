@@ -1,0 +1,21 @@
+schema: package
+description: Browser capture and retained navigation facts, with a separate trusted project host and original-intent recovery.
+artifacts:
+  - {kind: implementation, path: ./capture.ts, description: Converts synchronously frozen permitted DOM samples into bounded public capture facts.}
+  - {kind: implementation, path: ./coordinates.ts, description: Validates measured viewport geometry and maps CSS rectangles to actual image pixels.}
+  - {kind: implementation, path: ./history.ts, description: Freezes local or supplied authorized history and owns its readonly views and object URLs.}
+  - {kind: contract, path: ./index.ts, description: Public Browser adapter factory/descriptor and capture/navigation capability exports.}
+  - {kind: implementation, path: ./open.ts, description: Rechecks retained observed or canonical candidate identity and lifetime before navigation.}
+  - {kind: implementation, path: ./pending-intent.ts, description: Atomically retains finite capture metadata and exact acquired bytes in IndexedDB before dispatch.}
+  - {kind: implementation, path: ./project-association.ts, description: Compares complete project targets and validates explicitly selected Browser source connections.}
+  - {kind: contract, path: ./project-contract.ts, description: Browser-owned acquisition/session/action ports for Product injection without private Product imports.}
+  - {kind: contract, path: ./project-entry.ts, description: Public trusted project runtime subpath separated from project-free page capture.}
+  - {kind: implementation, path: ./project-history.ts, description: Reads exact scoped annotation history and context-owned evidence into the existing presenter.}
+  - {kind: implementation, path: ./project-host.ts, description: Coordinates trusted project selection and frozen approval with retained capture delivery.}
+  - {kind: implementation, path: ./regions.ts, description: Temporary input overlay for explicit viewport region and redaction rectangle selection.}
+  - {kind: implementation, path: ./resolve.ts, description: Bounded complete candidate discovery and Browser-held observation invalidation.}
+  - {kind: implementation, path: ./screenshots.ts, description: Acquires and redacts permitted screenshot evidence while rejecting geometry and lifetime races.}
+  - {kind: implementation, path: ./session.ts, description: Owns top-document handles and synchronous sampling with cancellation and mutation invalidation.}
+  - {kind: implementation, path: ./submission.ts, description: Adapts the unchanged Browser persisted schema to the shared capture coordinator.}
+  - {kind: implementation, path: ./web-identity.ts, description: Reads bounded optional Web SDK hints with independent Browser document and permission checks.}
+  - {kind: implementation, path: ./chrome, description: Explicitly installed Chrome screenshot broker and permitted Document capture/navigation with owned wire bytes.}

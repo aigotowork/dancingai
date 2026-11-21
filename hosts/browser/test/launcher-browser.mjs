@@ -1,0 +1,80 @@
+/** Exercise the delivered popup under real MV3 activeTab authority; no installed profile or user service writes. */
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {mkdtemp,mkdir,rm,writeFile,readFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {chromium,expect} from '@playwright/test';
+const artifact=resolve(new URL('../dist/',import.meta.url).pathname), evidence=resolve(process.env.BROWSER_LAUNCHER_EVIDENCE??'.local/browser-launcher-'+Date.now());
+await mkdir(evidence,{recursive:true});
+const profile=await mkdtemp(join(tmpdir(),'dancingai-launcher-'));
+const manifest=JSON.parse(await readFile(join(artifact,'manifest.json'),'utf8'));
+assert.deepEqual(manifest.permissions,['activeTab','scripting','storage']);assert(!manifest.side_panel);assert(!manifest.action.default_popup);assert.equal(manifest.background.service_worker,'background.js');assert(!manifest.content_scripts);
+const html='<!doctype html><meta charset="utf-8"><title>Launcher consumer</title><h1>Ordinary HTML page</h1><button id="business" onclick="this.textContent=\'ACTIVATED\'">Choose me</button>';
+const server=createServer((req,res)=>{res.setHeader('Content-Type',req.url==='/dancingai/service.json'?'application/json':'text/html');res.end(req.url==='/dancingai/service.json'?'{}':html);});
+await new Promise(done=>server.listen(0,'127.0.0.1',done));
+let context,cdp,xvfb;
+const checks=[];
+try{
+ xvfb=spawn('Xvfb',['-displayfd','3','-screen','0','1440x1000x24','-nolisten','tcp'],{stdio:['ignore','ignore','pipe','pipe']});
+ const display=String((await once(xvfb.stdio[3],'data'))[0]).trim();
+ context=await chromium.launchPersistentContext(profile,{executablePath:process.env.PLAYWRIGHT_CHROME_EXECUTABLE??'/usr/bin/google-chrome',headless:false,env:{...process.env,DISPLAY:':'+display},viewport:{width:1280,height:900},args:['--no-sandbox','--enable-unsafe-extension-debugging'],ignoreDefaultArgs:['--disable-extensions']});
+ cdp=await context.browser().newBrowserCDPSession();
+ const {id}=await cdp.send('Extensions.loadUnpacked',{path:artifact});
+ const worker=context.serviceWorkers()[0]??await context.waitForEvent('serviceworker');
+ await worker.evaluate(()=>new Promise(resolve=>setTimeout(resolve,100)));
+ context.setDefaultTimeout(10000);
+ const page=await context.newPage();await page.goto(`http://127.0.0.1:${server.address().port}/`);
+ // Only the test observes closed roots; production retains their original mode.
+ await page.evaluate(()=>{const attach=Element.prototype.attachShadow;Element.prototype.attachShadow=function(options){return attach.call(this,{...options,mode:'open'});};});
+ const {targetInfos}=await cdp.send('Target.getTargets',{filter:[{type:'tab',exclude:false},{exclude:true}]});
+ const target=targetInfos.find(t=>t.url===page.url());assert(target);
+ async function activate(){await page.bringToFront();await cdp.send('Extensions.triggerAction',{id,targetId:target.targetId});
+ await expect.poll(()=>page.locator('[data-dancingai-page-tools]').count()).toBe(1);}
+ async function configure(address){
+  const options=await context.newPage();await options.goto(`chrome-extension://${id}/options/index.html`);
+  await expect(options.getByRole('button',{name:'保存',exact:true})).toBeEnabled();
+  await options.getByLabel('服务地址').fill(address);await options.getByRole('button',{name:'保存',exact:true}).click();
+  await expect(options.locator('#status')).toContainText('已保存');
+  await options.locator('body').screenshot({path:join(evidence,'settings.png')});await options.close();
+ }
+ const serviceRequests=[];
+ page.on('request',request=>{if(request.url().includes('/dancingai/'))serviceRequests.push(request.url());});
+ await activate();
+ const nav=page.getByRole('navigation',{name:'页面工具'});
+ await expect(nav).toBeVisible();
+ await nav.getByRole('button',{name:'想法',exact:true}).click();
+ await expect(page.getByRole('textbox',{name:'想法正文',exact:true})).toBeVisible();
+ assert.deepEqual(serviceRequests,[]);
+ checks.push('extension action directly injects local-only Page and opens Ideas without popup or service discovery');
+ await page.screenshot({path:join(evidence,'local-only.png')});
+ await page.reload();
+ await page.evaluate(()=>{const attach=Element.prototype.attachShadow;Element.prototype.attachShadow=function(options){return attach.call(this,{...options,mode:'open'});};});
+ const endpoint=`http://127.0.0.1:${server.address().port}/dancingai/`;
+ await configure(endpoint);await activate();
+ await expect(nav).toBeVisible();await expect(nav.getByRole('button',{name:'选择 HTML 元素',exact:true})).toBeVisible();
+ await expect(nav.getByRole('button',{name:'关闭页面工具',exact:true})).toHaveCount(0);await expect(nav.getByRole('button',{name:'Open Sidebar',exact:true})).toHaveCount(0);
+ await nav.getByRole('button',{name:'选择 HTML 元素',exact:true}).click();
+ await expect(page.locator('[data-surface=html]')).toHaveClass(/dv-tool-panel-picking/);
+ await page.locator('#business').click();
+ await expect(page.getByRole('textbox',{name:'想法正文',exact:true})).toHaveValue(/\[#1\]/);
+ await expect(page.locator('#business')).toHaveText('Choose me');
+ await expect(page.locator('[data-harness-page-context][data-presentation=standard]')).not.toHaveCount(0);
+ checks.push('native extension options save endpoint; action injects shared Page; HTML pick prevents business effect');
+ await nav.getByRole('button',{name:'收起 Inspection',exact:true}).click();
+ await expect(nav.getByRole('button')).toHaveCount(1);
+ await configure('');await activate();
+ await expect(page.locator('[data-dancingai-page-tools]')).toHaveCount(1);
+ await expect(nav.getByRole('button',{name:'选择 HTML 元素',exact:true})).toBeVisible();
+ checks.push('clearing settings persists local-only preference; action reuses existing Page without replacing service');
+ await page.reload();
+ await page.evaluate(()=>{const attach=Element.prototype.attachShadow;Element.prototype.attachShadow=function(options){return attach.call(this,{...options,mode:'open'});};});
+ await activate();await expect(nav).toBeVisible();
+ await nav.getByRole('button',{name:'想法',exact:true}).click();
+ await expect(page.getByRole('textbox',{name:'想法正文',exact:true})).toBeVisible();
+ checks.push('cleared endpoint applies to a fresh Document');
+ await writeFile(join(evidence,'result.json'),JSON.stringify({artifact,checks,limitations:['Service availability is displayed by Page; fixture deliberately returns an invalid descriptor and does not submit feedback.','Desktop Chrome on Xvfb is not a real mobile or installed user-profile check.']},null,2));
+ console.log(JSON.stringify({evidence,checks}));
+}finally{await cdp?.detach();await context?.close();await new Promise(done=>server.close(done));await rm(profile,{recursive:true,force:true});xvfb?.kill();}

@@ -1,0 +1,19 @@
+{
+  "status": "fail",
+  "checks": [
+    "F5 ordinary page: actual text and PNG save one native c100; root switch retains draft and disables save; double click yields one record."
+  ],
+  "errors": [],
+  "error": "Error: {\"exceptionId\":1,\"text\":\"Uncaught (in promise)\",\"lineNumber\":0,\"columnNumber\":0,\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"DOMException\",\"description\":\"SyntaxError: Failed to execute 'querySelector' on 'Document': '[aria-label=Agent 读取命令]' is not a valid selector.\\n    at check (<anonymous>:1:84)\\n    at <anonymous>:1:211\\n    at new Promise (<anonymous>)\\n    at <anonymous>:1:1\",\"objectId\":\"-122018572399343463.1.1\",\"preview\":{\"type\":\"object\",\"subtype\":\"error\",\"description\":\"SyntaxError: Failed to execute 'querySelector' on 'Document': '[aria-label=Agent 读取命令]' is not a valid selector.\\n    at check (<anonymous>:1:84)\\n    at <anonymous>:1:211\\n    at new Promise (<anonymous>)\\n    at <anonymous>:1:1\",\"overflow\":false,\"properties\":[{\"name\":\"stack\",\"type\":\"string\",\"value\":\"SyntaxError: Failed to execute 'querySelector' on … new Promise (<anonymous>)\\n    at <anonymous>:1:1\"},{\"name\":\"code\",\"type\":\"number\",\"value\":\"12\"},{\"name\":\"name\",\"type\":\"string\",\"value\":\"SyntaxError\"},{\"name\":\"message\",\"type\":\"string\",\"value\":\"Failed to execute 'querySelector' on 'Document': '[aria-label=Agent 读取命令]' is not a valid selector.\"}]}}}",
+  "panel": "文件反馈\n已连接\n127.0.0.1:49583/\n网页资料\n保存到本地目录\n选择保存根目录\nWorkspace · /private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-u1GshS/workspace\nOther · /private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-u1GshS/other\n应用目录\n/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-u1GshS/workspace/.\n反馈\n意见\n检查\n反馈对象\n组件\n元素\n区域\n整页\n文字\n连接当前页 Runtime\n意见已保存到文件\n.icomments/comments.yaml#comments/c100\n\n普通页面文件意见：按钮反馈不明确。\n\n查看意见与讨论复制给 Agent再提一条\n原页面截图\n查看大图\n实际采集的原页面截图\nPNG · 814 × 1271 px\n\n可手动选择并复制读取命令\n\n草稿 / 待核对\n0 项",
+  "cleanup": {
+    "profileAndStageRemoved": true,
+    "chromeClosed": true,
+    "host": {
+      "drained": true,
+      "transportClosed": true,
+      "providersClosed": true,
+      "errors": []
+    }
+  }
+}

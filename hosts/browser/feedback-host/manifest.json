@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "iComment Temporary Review",
+  "description": "Explicit text, element or permitted viewport/region screenshot with a temporary preview.",
+  "version": "0.1.0",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "action": {
+    "default_title": "开始临时审阅"
+  },
+  "background": {
+    "service_worker": "extension/background.js",
+    "type": "module"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y",
+        "mac": "Command+Shift+Y"
+      }
+    }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "extension/review-view.js",
+        "src/*.js",
+        "public/core/*.js",
+        "public/sources/*.js",
+        "public/web-sdk/*.js",
+        "extension/project-capture.js",
+        "public/clients/*.js"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.declaration.json",
+  "compilerOptions": {
+    "exactOptionalPropertyTypes": true
+  }
+}

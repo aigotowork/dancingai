@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "system": "product",
+  "id": "product/controls",
+  "kind": "component",
+  "title": "紧凑任务控件",
+  "summary": "消费 @dancingai/ui 同一正式实现，业务数据与效果由应用提供。",
+  "maturity": "stable",
+  "source": [
+    "./product.web.ts"
+  ],
+  "design": "./controls.design.md",
+  "useWhen": [
+    "组合紧凑任务工作区与局部披露"
+  ],
+  "avoidWhen": [
+    "不要把场景夹具或状态颜色当作业务权限与持久化结果"
+  ],
+  "dependencies": [
+    "product/theme"
+  ],
+  "events": [
+    {
+      "name": "press",
+      "description": "接受一个本地点击意图"
+    },
+    {
+      "name": "submit-intent",
+      "description": "本地提交意图；不代表远端保存"
+    },
+    {
+      "name": "receipt-intent",
+      "description": "查询原回执意图；不授权重发"
+    }
+  ],
+  "states": [
+    {
+      "id": "ready",
+      "title": "可操作",
+      "description": "可操作",
+      "scene": "states"
+    },
+    {
+      "id": "unavailable",
+      "title": "不可写与进行中",
+      "description": "不可写与进行中",
+      "scene": "states"
+    },
+    {
+      "id": "uncertain",
+      "title": "失败/部分/未知",
+      "description": "失败/部分/未知",
+      "scene": "states"
+    }
+  ],
+  "interactions": [],
+  "scenes": [
+    {
+      "id": "states",
+      "title": "控件与结果状态",
+      "description": "可用、进行中、不可写、输入错误、部分与未知结果。",
+      "kind": "interaction"
+    }
+  ],
+  "usage": {
+    "entry": "./product.web.ts",
+    "symbols": [
+      "Button",
+      "Panel",
+      "QueueItem",
+      "StatusIndicator",
+      "RelationLink",
+      "SearchField",
+      "Fact",
+      "ReplyComposer",
+      "NavigationItem",
+      "NavigationGroup",
+      "TooltipSurface",
+      "Tooltip",
+      "PageHeading",
+      "IconLink",
+      "Preview",
+      "Popover",
+      "ChoiceGroup",
+      "NumberStepper",
+      "TreeRow",
+      "DetailDisclosure",
+      "MediaReader",
+      "ImagePreview",
+      "FieldGroup",
+      "FieldFrame",
+      "FieldLabel",
+      "FieldDescription",
+      "FieldMessage",
+      "Separator",
+      "Spinner",
+      "NoticeSurface",
+      "NoticeTitle",
+      "NoticeDescription",
+      "EmptySurface",
+      "EmptyTitle"
+    ]
+  }
+}

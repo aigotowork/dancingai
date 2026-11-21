@@ -1,0 +1,11 @@
+schema: package
+description: 与领域和路由独立的局部查询状态、固定分页与读取反馈。
+artifacts:
+  - {kind: source, path: index.ts, description: "公开真实消费者所需的查询状态、hooks、分页校验与反馈。"}
+  - {kind: source, path: state.ts, description: "声明当前输入身份关联的 QueryState 与保留错误语义的值投影。"}
+  - {kind: source, path: use-query.ts, description: "管理局部异步代次、取消等待、同键刷新和旧结果丢弃。"}
+  - {kind: source, path: use-catalogue.ts, description: "保持固定查询快照、显式条目 key 与分页连续性，支持禁用作用域和重建快照。"}
+  - {kind: source, path: catalogue.ts, description: "纯函数校验分页快照、cursor、到期值及条目重复。"}
+  - {kind: source, path: errors.ts, description: "保留 canonical 查询错误的代码和说明。"}
+  - {kind: source, path: ReadFailure.tsx, description: "使用设计系统呈现显式失败、原请求重试和列表快照重建。"}
+  - {kind: test, path: catalogue.test.mjs, description: "检查显式领域 key 与快照、cursor 和重复项校验。"}

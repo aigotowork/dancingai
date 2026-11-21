@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN" data-design-project="checkout-demo" data-design-revision="preview-1" data-design-document="checkout-document" data-design-page="checkout">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>独立订单 Document</title>
+<style>
+:root{--business-paper:#fbfaf6;--business-ink:#242824;--business-accent:#244ae0;--business-line:#d9dad0;--business-space:20px;--business-small:8px;--business-border:1px solid var(--business-line);--business-control:40px;--business-font:14px/1.6 system-ui,sans-serif;--business-title:28px;--business-full:100%;--business-zero:0}
+*{box-sizing:border-box}body{margin:var(--business-zero);padding:var(--business-space);background:var(--business-paper);color:var(--business-ink);font:var(--business-font)}header{border-bottom:var(--business-border);padding-bottom:var(--business-space);font-size:var(--business-title)}section{padding-block:var(--business-space);border-bottom:var(--business-border)}label{display:block;margin-block:var(--business-small)}button,input,select{font:inherit;min-height:var(--business-control);padding:var(--business-small);border:var(--business-border)}button{background:var(--business-ink);color:var(--business-paper);cursor:pointer;width:var(--business-full)}button:hover{background:var(--business-accent)}output{font-weight:bold}h1{font-size:var(--business-title)}
+</style></head>
+<body><header>FIELD / Objects for everyday</header><main>
+<h1>确认本地订单</h1><p>拱形台灯 · ¥128 / 件</p>
+<section data-design-region="payment"><label>数量 <input id="quantity" type="number" min="1" max="10" value="1"></label><label>付款方式 <select id="payment"><option value="card">银行卡</option><option value="wallet">电子钱包</option></select></label><p>合计 ¥<output id="total">128</output></p><button id="confirm-top" data-design-instance="confirm-top">确认订单</button></section>
+<section><p>第二处入口使用同一个组件设计。</p><button id="confirm-bottom" data-design-instance="confirm-bottom">确认订单</button></section>
+<p>本页确认次数：<output id="confirmation-count">0</output></p><p id="receipt" role="status">等待确认</p><aside id="unbound">配送说明尚未绑定设计资料。</aside>
+</main><script>
+const quantity=document.getElementById('quantity');
+quantity.addEventListener('input',()=>{document.getElementById('total').value=String(Number(quantity.value)*128)});
+let confirmations=0;
+document.addEventListener('click',event=>{if(event.target.closest('[data-design-instance]')){document.getElementById('confirmation-count').value=String(++confirmations);document.getElementById('receipt').textContent='已在本页确认 '+quantity.value+' 件商品 / '+document.getElementById('payment').value}});
+</script></body></html>

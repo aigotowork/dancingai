@@ -1,0 +1,12 @@
+schema: package
+description: "验证 Core 公共领域规则、初始化与来源登记合同；运行时测试和仅编译消费样例分别提供证据。"
+links: [../.xmeta.yaml]
+artifacts:
+  - { kind: test, path: ./core.test.mjs, description: "通过公共入口验证捕获图、状态流转、mutation、Review/Packet、历史与定位不变量。" }
+  - { kind: test, path: ./integrity.test.mjs, description: "复算公开字节向量并检查摘要格式、证据表示和 manifest 关系。" }
+  - { kind: test, path: ./bootstrap.test.mjs, description: "验证完整初始化计划、初态与作用域，确认纯校验不产生提供方效果。" }
+  - { kind: test, path: ./source-registration.test.mjs, description: "验证来源登记请求、既有成员和外部身份关系，并保留独立版本语义。" }
+  - { kind: typecheck, path: ./contracts.typecheck.ts, description: "仅编译的领域声明正反例，验证公共类型消费约束。" }
+  - { kind: typecheck, path: ./application.typecheck.ts, description: "仅编译的应用端口消费，区分精确历史 absent 与提供方失败。" }
+  - { kind: typecheck, path: ./bootstrap.typecheck.ts, description: "仅编译的初始化端口调用与原收据恢复示例。" }
+  - { kind: typecheck, path: ./source-registration.typecheck.ts, description: "仅编译的来源登记事务与公共类型消费，不提供存储实现。" }

@@ -1,0 +1,30 @@
+schema: "module"
+description: "读取本地文件生成导入计划，经确认提交并支持从原计划恢复。"
+artifacts:
+  - {kind: implementation, path: ./src, description: 文件输入、固定导入计划/恢复及 Packet 离线导出/核验的实现地图。}
+  - {kind: example, path: ./examples, description: Native 文件输入与版本化 Packet bundle 示例；导航在局部地图，字节受限例外在 v1 地图。}
+  - { kind: usage, path: ./README.md, description: CLI Source 的导出入口及与 Product 可执行程序的分工。 }
+  - { kind: guidance, path: ./AGENTS.md, description: "CLI 宿主适配的职责与共享 SDK 消费规则。" }
+  - { kind: contract, path: ./src/index.ts, description: 文件来源工厂与预览、准备、提交、恢复的命令 runner。 }
+  - { kind: documentation, path: .docs, description: 文件输入格式、本地预览与导入计划提交/恢复用法。 }
+  - { kind: task, path: .controller, description: 本地预览、导入提交与恢复的任务和验收证据。 }
+  - { kind: exploration, path: .sketches, description: CLI 导入导出的场景推演、静态样本与检查脚本。 }
+  - { kind: test, path: ./test, description: 验证文件预览、固定计划提交/恢复及 Product 注入类型。 }
+  - { kind: usage, path: .docs/local-preview-usage.md, description: 用 dry-run/inspect 预览文件输入，不写入项目。 }
+  - { kind: contract, path: .docs/native-input.md, description: 文件输入 manifest、文本表示与 Product 捕获请求的映射。 }
+  - { kind: usage, path: .docs/apply-and-resume-usage.md, description: 生成固定导入计划，以摘要确认提交，并从原计划恢复。 }
+  - { kind: design, path: .docs/cli-scenario-design.md, description: CLI 来源场景：可预览导入、可核对导出与离线恢复。 }
+  - { kind: example, path: ./examples/native/manifest.json, description: 本地文件导入的 manifest 示例。 }
+  - { kind: test, path: ./test/import-consumer.typecheck.ts, description: Product 注入与导入的公共类型消费例。 }
+  - { kind: task, path: .controller/local-preview.md, description: CLI-C01：真实来源 descriptor、原生文件输入和无项目写入的本地预览。 }
+  - { kind: task, path: .controller/apply-and-resume.md, description: CLI-C02：固定导入计划、显式批准、交付日志与安全恢复。 }
+  - { kind: task, path: .controller/scenario.md, description: CLI 场景的导入导出、离线恢复与静态 fixture 设计交付。 }
+  - { kind: exploration, path: .sketches/cli-fixtures.md, description: CLI 早期场景与 fixture 探索。 }
+  - {kind: task, path: .controller/next-stage-planning.md, description: 本轮规划授权、公共接线议题与后继场景负责人恢复集。}
+  - {kind: task, path: .controller/fixed-packet-bundle.md, description: CLI-C03：固定 Packet 便携包、离线核验与创建式发布的实现和交付证据。}
+
+  - {kind: contract, path: ./src/packet-bundle.ts, description: bundle-v1 格式与不依赖 Client 的离线核验入口。}
+  - {kind: contract, path: ./src/packet-export.ts, description: 公开 Packet/evidence 只读遍历和创建式本机发布。}
+  - {kind: usage, path: .docs/packet-bundle-usage.md, description: 导出与离线核验 helper 的参数、结果与恢复。}
+  - {kind: design, path: .docs/packet-bundle-v1.md, description: 固定 read-view 的格式边界、完整性和宿主限制。}
+  - {kind: example, path: ./examples/packet, description: bundle-v1 正常、缺口和故意损坏的合成样本。}

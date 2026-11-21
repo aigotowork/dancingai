@@ -1,0 +1,437 @@
+/* Canonical tokens; no React/domain dependency or global reset. */
+.hui-root {
+  color-scheme: light;
+  --hui-canvas: #f5f5f8;
+  --hui-surface: #ffffff;
+  --hui-raised: #ffffff;
+  --hui-text: #262633;
+  --hui-muted: #626273;
+  --hui-border: #dcdce5;
+  --hui-input-border: #8a8a9b;
+  --hui-hover: #f0eff6;
+  --hui-accent: #5844bd;
+  --hui-accent-hover: #48369f;
+  --hui-on-accent: #ffffff;
+  --hui-selected: #efebff;
+  --hui-focus: #6d50ce;
+  --hui-success: #256144;
+  --hui-success-surface: #ebf6ef;
+  --hui-warning: #7c510b;
+  --hui-warning-surface: #fff6df;
+  --hui-danger: #a12d43;
+  --hui-danger-surface: #fff0f2;
+  --hui-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --hui-mono: "SFMono-Regular", Consolas, monospace;
+  --hui-radius: 6px;
+  --hui-control-height: 36px;
+  --hui-space: 12px;
+  --hui-panel-space: 20px;
+  --hui-shadow: 0 14px 48px #14142626;
+  --hui-toolbar-padding: 4px;
+  --hui-toolbar-gap: 4px;
+  --hui-toolbar-border: 1px;
+  --hui-toolbar-font-size: 13px;
+}
+.hui-root[data-hui-density="compact"] {
+  --hui-control-height: 32px;
+  --hui-space: 8px;
+  --hui-panel-space: 12px;
+}
+.hui-root[data-hui-palette="sage"][data-hui-theme="light"] {
+  --hui-canvas: #f6f8f2;
+  --hui-surface: #ffffff;
+  --hui-text: #304b39;
+  --hui-muted: #67785f;
+  --hui-border: #e1e8da;
+  --hui-input-border: #a0af94;
+  --hui-hover: #f0f5e9;
+  --hui-accent: #54754c;
+  --hui-accent-hover: #42613b;
+  --hui-selected: #edf3e7;
+  --hui-focus: #628253;
+  --hui-radius: 10px;
+  --hui-shadow: 0 10px 36px #29433124;
+}
+/* Workspace roles extend the canonical system; old Surface consumers keep their defaults. */
+.hui-root {
+  --hui-hairline: 1px;
+  --hui-focus-width: 2px;
+  --hui-focus-offset: 3px;
+  --hui-space-tight: 4px;
+  --hui-space-small: 8px;
+  --hui-space-medium: 12px;
+  --hui-space-large: 16px;
+  --hui-space-section: 24px;
+  --hui-font-caption: 11px;
+  --hui-font-tooltip: var(--hui-font-caption);
+  --hui-tooltip-line-height: 1.4;
+  --hui-tooltip-weight: 400;
+  --hui-tooltip-background: var(--hui-text);
+  --hui-tooltip-foreground: var(--hui-surface);
+  --hui-tooltip-max-width: 180px;
+  --hui-tooltip-offset: 7px;
+  --hui-tooltip-delay: 500ms;
+  --hui-tooltip-long-press-delay: 480ms;
+  --hui-tooltip-padding-block: var(--hui-space-tight);
+  --hui-tooltip-padding-inline: var(--hui-space-small);
+  --hui-tooltip-radius: var(--hui-radius);
+  --hui-tooltip-shadow: 0 2px 8px #22233620;
+  --hui-tooltip-layer: 2147483647;
+  --hui-tooltip-arrow-width: 8px;
+  --hui-tooltip-arrow-height: 4px;
+  --hui-font-meta: 12px;
+  --hui-font-control: 13px;
+  --hui-font-body: 14px;
+  --hui-font-heading: 24px;
+  --hui-font-subject: 16px;
+  --hui-weight-semibold: 600;
+  --hui-line-reading: 1.7;
+  --hui-icon-size: 16px;
+  --hui-status-size: 6px;
+  --hui-radius-pill: 999px;
+  --hui-sidebar: var(--hui-canvas);
+  --hui-workspace-radius: 10px;
+  --hui-shell-sidebar-width: 216px;
+  --hui-shell-header-height: 58px;
+  --hui-shell-footer-height: 30px;
+  --hui-shell-breakpoint: 980px;
+  --hui-page-padding: 28px;
+  --hui-queue-width: 290px;
+  --hui-filter-gap: var(--hui-space-section);
+  --hui-subject-heading-padding: var(--hui-space-large) var(--hui-space-section);
+  --hui-evidence-width: 286px;
+  --hui-evidence-breakpoint: 1000px;
+  --hui-queue-breakpoint: 580px;
+  --hui-queue-chip-width: 210px;
+  --hui-search-min-width: 96px;
+  --hui-composer-height: 64px;
+  --hui-composer-max-height: 160px;
+  --hui-subject-scroll-breakpoint: 500px;
+  --hui-modal-width: 580px;
+  --hui-dialog-inset: 16px;
+  --hui-catalog-width: 290px;
+  --hui-list-detail-breakpoint: 760px;
+  --hui-panel-grid-min: 340px;
+  --hui-reader-code-min-height: 180px;
+}
+.hui-root:where([data-hui-variant="workbench"]) {
+  --hui-radius: 6px;
+}
+.hui-root[data-hui-variant="workbench"]:where(:not([data-hui-theme="dark"])) {
+  --hui-canvas: #f7f8fb;
+  --hui-sidebar: #f9fafc;
+  --hui-text: #252a37;
+  --hui-muted: #687080;
+  --hui-border: #e8eaf0;
+  --hui-hover: #f5f5fa;
+  --hui-selected: #f1effd;
+}
+/* Semantic metrics: values live here; components consume roles rather than literal sizes. */
+.hui-root {
+  --hui-spinner-duration: 900ms;
+  --hui-compact-control-height: 28px;
+  --hui-space-micro: 2px;
+  --hui-space-fine: 3px;
+  --hui-space-dense: 6px;
+  --hui-space-control: 10px;
+  --hui-space-flow: 14px;
+  --hui-space-relaxed: 18px;
+  --hui-space-content: 20px;
+  --hui-space-page: 28px;
+  --hui-space-major: 32px;
+  --hui-space-spacious: 36px;
+  --hui-space-block: 40px;
+  --hui-space-region: 48px;
+  --hui-space-wide: 56px;
+  --hui-space-composer: 64px;
+  --hui-space-hero: 80px;
+  --hui-space-display: 96px;
+  --hui-line-body: 1.55;
+  --hui-line-control: 1.4;
+  --hui-line-input: 1.5;
+  --hui-weight-control: 550;
+  --hui-weight-normal: 400;
+  --hui-disabled-opacity: .55;
+  --hui-pending-opacity: .8;
+  --hui-radius-small: 4px;
+  --hui-button-padding-block: 6px;
+  --hui-button-padding-inline: var(--hui-space-medium);
+  --hui-button-gap: var(--hui-space-small);
+  --hui-input-padding-block: 7px;
+  --hui-input-padding-inline: var(--hui-space-control);
+  --hui-textarea-min-height: 104px;
+  --hui-field-gap: var(--hui-space-dense);
+  --hui-badge-padding-block: var(--hui-space-micro);
+  --hui-badge-padding-inline: 7px;
+  --hui-notice-gap: var(--hui-space-dense);
+  --hui-notice-padding: var(--hui-space-medium);
+  --hui-empty-gap: var(--hui-space-control);
+  --hui-empty-padding: var(--hui-space-section);
+  --hui-skeleton-height: var(--hui-icon-size);
+  --hui-disclosure-padding: var(--hui-space-control);
+  --hui-tabs-padding: var(--hui-space-fine);
+  --hui-dialog-width: 560px;
+  --hui-dialog-backdrop: #15152680;
+  --hui-font-dialog-title: 18px;
+  --hui-font-object-title: 20px;
+  --hui-object-heading-min-width: 180px;
+  --hui-list-min-width: 240px;
+  --hui-evidence-min-width: 220px;
+  --hui-popover-padding: var(--hui-space-dense);
+  --hui-menu-min-width: 112px;
+  --hui-notice-max-width: 320px;
+  --hui-preview-width: 320px;
+  --hui-preview-padding: var(--hui-space-medium);
+  --hui-preview-delay: 300ms;
+  --hui-tree-indent: var(--hui-space-large);
+  --hui-tree-row-height: var(--hui-control-height);
+  --hui-stepper-input-width: 42px;
+  --hui-resize-corner: 18px;
+  --hui-floating-min-height: 160px;
+  --hui-media-preview-height: 340px;
+}
+.hui-root:where([data-hui-variant="workbench"]) {
+  --hui-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --hui-shadow: 0 16px 60px #252a3726;
+  --hui-focus-offset: 2px;
+  --hui-dialog-backdrop: #252a375c;
+  --hui-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --hui-button-gap: var(--hui-space-dense);
+  --hui-font-page-description: var(--hui-font-control);
+  --hui-product-evidence-breakpoint: 1270px;
+  --hui-product-heading-height: 108px;
+}
+.hui-root[data-hui-variant="studio"] {
+  --hui-tree-indent: var(--hui-studio-tree-indent);
+  --hui-tree-row-height: var(--hui-studio-control);
+  --hui-stepper-input-width: var(--hui-studio-depth-input);
+}
+
+/* Accepted Workbench visual roles, shared by the public variant and actual product. */
+.hui-root {
+  --hui-font-card-title: 15px;
+  --hui-font-overline: 10px;
+  --hui-font-brand-caption: 9px;
+  --hui-line-prose: 1.65;
+  --hui-line-compact: 1.45;
+  --hui-weight-emphasis: 650;
+  --hui-transition-control: 160ms ease;
+  --hui-layer-overlay: 20;
+  --hui-layer-notice: 100;
+  --hui-tracking-eyebrow: 0.11em;
+  --hui-workbench-muted: #7c8291;
+  --hui-workbench-subtle: #a3a8b3;
+  --hui-workbench-divider: #f0f1f5;
+  --hui-workbench-success: #368469;
+  --hui-workbench-success-surface: #edf7f2;
+  --hui-workbench-warning: #b27b24;
+  --hui-workbench-warning-surface: #fff8e9;
+  --hui-workbench-danger: #b95763;
+  --hui-workbench-panel-shadow: 0 4px 20px #242b4007;
+  --hui-workbench-focus-shadow: 0 0 0 3px #5844bd25;
+  --hui-workbench-control-shadow: #252a3704;
+  --hui-workbench-queue-selected: #f7f5ff;
+  --hui-workbench-evidence-surface: #fdfdfe;
+  --hui-workbench-navigation-text: #646b7a;
+  --hui-workbench-body-text: #515866;
+  --hui-workbench-discussion-text: #646b78;
+  --hui-workbench-boundary-text: #917747;
+  --hui-workbench-code-text: #56647e;
+  --hui-workbench-editor-text: #596476;
+  --hui-workbench-warning-border: #eee4cf;
+  --hui-workbench-avatar-accent: #eeeafb;
+  --hui-workbench-avatar-success: #e9f1eb;
+  --hui-workbench-avatar-warm: #f5eee3;
+  --hui-workbench-avatar-warm-text: #9a7a46;
+  --hui-workbench-sidebar-shadow: 2px 0 20px #252a3710;
+  --hui-panel-heading-min-height: 56px;
+  --hui-status-icon-size: 12px;
+  --hui-search-height: 32px;
+  --hui-search-icon-size: 14px;
+  --hui-fact-min-width: 80px;
+  --hui-relation-icon-size: 28px;
+  --hui-relation-chevron-size: 12px;
+}
+
+/* Studio roles: one source for React, DOM and ShadowRoot consumers. */
+.hui-root {
+  --hui-studio-control: 26px;
+  --hui-studio-panel-header: 34px;
+  --hui-studio-action-height: 38px;
+  --hui-studio-launcher-size: 38px;
+  --hui-studio-grip-height: 0px;
+  --hui-studio-float-radius: var(--hui-workspace-radius);
+  --hui-studio-float-height: 700px;
+  --hui-studio-float-width: 380px;
+  --hui-studio-min-width: 320px;
+  --hui-studio-min-height: 300px;
+  --hui-studio-icon: 14px;
+  --hui-studio-font-xs: var(--hui-font-caption);
+  --hui-studio-font-sm: var(--hui-font-meta);
+  --hui-studio-font-control: var(--hui-font-meta);
+  --hui-studio-font-body: var(--hui-font-body);
+  --hui-studio-tiny: 2px;
+  --hui-studio-xs: var(--hui-space-tight);
+  --hui-studio-sm: var(--hui-space-small);
+  --hui-studio-md: var(--hui-space-medium);
+  --hui-studio-lg: var(--hui-space-large);
+  --hui-studio-dense-pad: 10px;
+  --hui-studio-dense-gap: 6px;
+  --hui-studio-dense-tab: 28px;
+  --hui-studio-radius: var(--hui-radius);
+  --hui-studio-code-leading: 1.55;
+  --hui-studio-float-shadow: var(--hui-shadow);
+  --hui-studio-header: var(--hui-studio-panel-header);
+  --hui-studio-chip: 24px;
+  --hui-studio-pad: var(--hui-studio-dense-pad);
+  --hui-studio-gap: var(--hui-studio-dense-gap);
+  --hui-studio-input-pad-end: var(--hui-space-small);
+  --hui-studio-font: var(--hui-font-meta);
+  --hui-studio-meta: var(--hui-font-caption);
+  --hui-studio-line: var(--hui-border);
+  --hui-studio-ink: var(--hui-text);
+  --hui-studio-muted: var(--hui-muted);
+  --hui-studio-white: var(--hui-surface);
+  --hui-studio-soft: var(--hui-canvas);
+  --hui-studio-accent: var(--hui-accent);
+  --hui-studio-selected: var(--hui-selected);
+  --hui-studio-shadow: var(--hui-shadow);
+  --hui-studio-hairline: var(--hui-hairline);
+  --hui-studio-layer: 2147483646;
+  --hui-studio-width: 374px;
+  --hui-studio-inset: 16px;
+  --hui-studio-height: 340px;
+  --hui-studio-popup: 240px;
+  --hui-studio-chip-max: 180px;
+  --hui-studio-overlay-layer: 5;
+  --hui-studio-popup-layer: 2;
+  --hui-studio-dialog: 560px;
+  --hui-studio-focus: var(--hui-focus-width);
+  --hui-studio-leading: 1.55;
+  --hui-studio-send-icon: 18px;
+  --hui-studio-detail-image: 320px;
+  --hui-studio-float-offset: 12px;
+  --hui-studio-viewport-inset: 16px;
+  --hui-studio-viewport-block-inset: 76px;
+  --hui-studio-embedded-block-inset: 64px;
+  --hui-studio-fact-label: 40px;
+  --hui-studio-tree-indent: 16px;
+  --hui-studio-depth-input: 30px;
+  --hui-studio-depth-button: 22px;
+  --hui-studio-navigation-width: 270px;
+  --hui-studio-navigation-height: 430px;
+  --hui-studio-capture-width: 480px;
+  --hui-studio-capture-height: 340px;
+  --hui-studio-source-width: 270px;
+  --hui-studio-empty-height: 90px;
+  --hui-studio-error-height: 60px;
+  --hui-studio-coarse-control: 32px;
+  --hui-studio-coarse-header: 38px;
+  --hui-studio-coarse-action: 40px;
+  --hui-studio-split-height: 6px;
+  --hui-studio-split-handle: 32px;
+  --hui-studio-value-string: var(--hui-success);
+  --hui-studio-value-number: var(--hui-warning);
+  --hui-studio-material-image-surface: var(--hui-success-surface);
+  --hui-studio-material-image-border: var(--hui-border);
+  --hui-studio-material-file-ink: var(--hui-muted);
+  --hui-studio-preview-surface: var(--hui-selected);
+  --hui-studio-preview-border: var(--hui-accent);
+  --hui-studio-weight: 650;
+  --hui-studio-source-line: 1.5;
+  --hui-studio-tag-line: 1.6;
+  --hui-studio-tag-pad-inline: 7px;
+  --hui-studio-meta-small: 9px;
+  --hui-studio-history-footer: 180px;
+  --hui-studio-scope-width: 160px;
+  --hui-studio-scope-min-width: 70px;
+  --hui-studio-search-height: 20px;
+  --hui-studio-unit-min-width: 54px;
+  --hui-studio-unit-max-width: 90px;
+  --hui-studio-swatch: 20px;
+  --hui-studio-color-swatch: 24px;
+  --hui-studio-glyph-width: 32px;
+  --hui-studio-layout-control-width: 40px;
+  --hui-studio-provenance-height: 140px;
+}
+.hui-root[data-hui-variant="studio"] {
+  --hui-control-height: var(--hui-studio-control);
+  --hui-icon-size: var(--hui-studio-icon);
+  --hui-font-control: var(--hui-studio-font-control);
+}
+.hui-root:where([data-hui-variant="studio"]):not([data-hui-theme="dark"]) {
+  --hui-text: #292b35;
+  --hui-muted: #777b86;
+  --hui-border: #e7e8ed;
+  --hui-input-border: var(--hui-border);
+  --hui-canvas: #f8f9fb;
+  --hui-accent: #6552cb;
+  --hui-accent-hover: #5140ad;
+  --hui-selected: #f0edfc;
+  --hui-hover: var(--hui-canvas);
+  --hui-focus: #8271dc;
+}
+@media (pointer: coarse) {
+  .hui-root[data-hui-variant="studio"] {
+    --hui-studio-control: var(--hui-studio-coarse-control);
+    --hui-studio-panel-header: var(--hui-studio-coarse-header);
+    --hui-studio-action-height: var(--hui-studio-coarse-action);
+  }
+}
+.hui-root[data-hui-theme="dark"] {
+  color-scheme: dark;
+  --hui-canvas: #1b1b23;
+  --hui-surface: #24242e;
+  --hui-raised: #2c2c38;
+  --hui-text: #eeeef5;
+  --hui-muted: #b5b5c6;
+  --hui-border: #454553;
+  --hui-input-border: #87879b;
+  --hui-hover: #343440;
+  --hui-accent: #b2a0ff;
+  --hui-accent-hover: #c4b6ff;
+  --hui-on-accent: #23183f;
+  --hui-selected: #393052;
+  --hui-focus: #c4b6ff;
+  --hui-success: #8dd5ad;
+  --hui-success-surface: #233b30;
+  --hui-warning: #edc579;
+  --hui-warning-surface: #3e3421;
+  --hui-danger: #ffa6b3;
+  --hui-danger-surface: #452932;
+  --hui-shadow: 0 14px 48px #00000066;
+}
+/* Equal specificity keeps system-dark and explicit dark coherent for the opt-in variant. */
+.hui-root[data-hui-variant="workbench"][data-hui-theme="dark"] {
+  --hui-canvas: #1b1b23;
+  --hui-sidebar: var(--hui-canvas);
+  --hui-text: #eeeef5;
+  --hui-muted: #b5b5c6;
+  --hui-border: #454553;
+  --hui-hover: #343440;
+  --hui-selected: #393052;
+}
+
+.hui-root[data-hui-theme="dark"] {
+  --hui-workbench-muted: var(--hui-muted);
+  --hui-workbench-subtle: var(--hui-muted);
+  --hui-workbench-divider: var(--hui-border);
+  --hui-workbench-success: var(--hui-success);
+  --hui-workbench-success-surface: var(--hui-success-surface);
+  --hui-workbench-warning: var(--hui-warning);
+  --hui-workbench-warning-surface: var(--hui-warning-surface);
+  --hui-workbench-danger: var(--hui-danger);
+  --hui-workbench-queue-selected: var(--hui-selected);
+  --hui-workbench-evidence-surface: var(--hui-surface);
+  --hui-workbench-navigation-text: var(--hui-muted);
+  --hui-workbench-body-text: var(--hui-text);
+  --hui-workbench-discussion-text: var(--hui-muted);
+  --hui-workbench-boundary-text: var(--hui-warning);
+  --hui-workbench-code-text: var(--hui-text);
+  --hui-workbench-editor-text: var(--hui-text);
+  --hui-workbench-warning-border: var(--hui-warning);
+  --hui-workbench-avatar-accent: var(--hui-selected);
+  --hui-workbench-avatar-success: var(--hui-success-surface);
+  --hui-workbench-avatar-warm: var(--hui-warning-surface);
+  --hui-workbench-avatar-warm-text: var(--hui-warning);
+}

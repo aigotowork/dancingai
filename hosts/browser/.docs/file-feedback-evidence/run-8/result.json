@@ -1,0 +1,2873 @@
+{
+  "status": "fail",
+  "checks": [
+    "F5 ordinary page: actual text and PNG save one native c100; root switch retains draft and disables save; double click yields one record.",
+    "F6 closed page: official CLI reads original text and replies/changes status in native file; actual Browser refresh reads same discussion and retained PNG.",
+    "F8 manual edit visible; renamed carrier is missing at original address, with no identity guessing.",
+    "F6 restarted host: explicit fresh root selection reads original comment/discussion without live page."
+  ],
+  "errors": [],
+  "error": "LocalFeedbackTransportError: Original local-file operation reply is unavailable",
+  "panel": "文件反馈\n已连接\n在目标网页点击扩展图标\n网页资料\n保存到本地目录\n选择保存根目录\nWorkspace · /private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-edwLYG/workspace\nOther · /private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-edwLYG/other\n应用目录\n/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-edwLYG/workspace/.\n反馈\n意见\n检查\n直属目录\n目录子树\n刷新列表\nc100 · addressed\n\n手工编辑后的原意见\n\n.icomments/comments.yaml#comments/c100\n读取范围与诊断\n原文件与当前讨论\n.icomments/comments.yaml#comments/c100\n刷新讨论\n\n手工编辑后的原意见\n\n· addressed\n读取范围与诊断\n\nAgent 已离线修复，保留原截图。\n\n读取范围与诊断\n读取原资料与图片\n回复\n发送回复\n标记已处理\n重新打开\n复制给 Agent\n草稿 / 待核对\n0 项",
+  "wire": [
+    {
+      "operation": "connect"
+    },
+    {
+      "operation": "select"
+    },
+    {
+      "operation": "capture"
+    },
+    {
+      "operation": "select"
+    },
+    {
+      "operation": "select"
+    },
+    {
+      "operation": "capture"
+    },
+    {
+      "operation": "save",
+      "result": {
+        "state": "saved",
+        "address": ".icomments/comments.yaml#comments/c100",
+        "target": ".icomments/page-c6f21e42-35b9-4406-900e-a6a0165d18cf.yaml",
+        "materials": [
+          {
+            "name": "observation",
+            "state": "saved",
+            "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/0.json",
+            "mediaType": "application/json",
+            "digest": "sha256:4bc05dd7ed81f4258ae93b78b25500e6212d7e1344e69fe867891a22115482b4",
+            "byteLength": 4719,
+            "resource": ".icomments/material-c6f21e42-35b9-4406-900e-a6a0165d18cf-0.yaml"
+          },
+          {
+            "name": "feedback-screenshot.png",
+            "state": "saved",
+            "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png",
+            "mediaType": "image/png",
+            "digest": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9",
+            "byteLength": 44212,
+            "resource": ".icomments/material-c6f21e42-35b9-4406-900e-a6a0165d18cf-1.yaml"
+          }
+        ],
+        "gaps": [],
+        "recipe": {
+          "address": ".icomments/comments.yaml#comments/c100",
+          "workspace": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-edwLYG/workspace",
+          "executable": "icomment",
+          "argv": [
+            "file",
+            "get",
+            "--workspace",
+            "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-edwLYG/workspace",
+            "--format",
+            "text",
+            "--",
+            ".icomments/comments.yaml#comments/c100"
+          ],
+          "command": "icomment file get --workspace '/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-edwLYG/workspace' --format text -- '.icomments/comments.yaml#comments/c100'"
+        }
+      }
+    },
+    {
+      "operation": "list",
+      "result": {
+        "items": [
+          {
+            "state": "valid",
+            "record": {
+              "address": ".icomments/comments.yaml#comments/c100",
+              "metadata": {
+                "target": {
+                  "kind": "resource",
+                  "ref": "./page-c6f21e42-35b9-4406-900e-a6a0165d18cf.yaml"
+                },
+                "status": "addressed",
+                "resources": [
+                  "./page-c6f21e42-35b9-4406-900e-a6a0165d18cf.yaml",
+                  "./material-c6f21e42-35b9-4406-900e-a6a0165d18cf-0.yaml",
+                  "./material-c6f21e42-35b9-4406-900e-a6a0165d18cf-1.yaml"
+                ],
+                "pageFeedback": {
+                  "document": {
+                    "documentId": "8F2105BE5DD82904A7430DEF381378F6",
+                    "url": "http://127.0.0.1:59921/"
+                  },
+                  "observation": {
+                    "capturedAt": "2026-10-06T18:55:03.564Z",
+                    "selection": {
+                      "kind": "text",
+                      "revisionKey": "page",
+                      "selectors": [
+                        {
+                          "css": "html:nth-of-type(1) > body:nth-of-type(1) > h1:nth-of-type(1)",
+                          "type": "dom"
+                        },
+                        {
+                          "exact": "普通网页原始文本",
+                          "type": "text-quote"
+                        },
+                        {
+                          "coordinate": "viewport-css-px",
+                          "height": 56,
+                          "type": "rect",
+                          "width": 320,
+                          "x": 68,
+                          "y": 94.796875
+                        }
+                      ],
+                      "sourceCapabilities": [
+                        "text",
+                        "element",
+                        "dom",
+                        "text-quote",
+                        "rect",
+                        "inline-text"
+                      ]
+                    },
+                    "facts": {
+                      "resource": {
+                        "addresses": [
+                          {
+                            "kind": "url",
+                            "redactions": [],
+                            "value": "http://127.0.0.1:59921/"
+                          }
+                        ],
+                        "kind": "web-page",
+                        "label": "文件反馈普通网页"
+                      },
+                      "revisions": [
+                        {
+                          "availability": "partial",
+                          "capturedAt": "2026-10-06T18:55:03.564Z",
+                          "gaps": [
+                            {
+                              "canContinue": true,
+                              "code": "full-revision-unavailable",
+                              "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.",
+                              "severity": "warning"
+                            }
+                          ],
+                          "identity": {
+                            "kind": "web",
+                            "loadedAt": "2026-10-06T18:55:02.286Z",
+                            "title": "文件反馈普通网页",
+                            "url": "http://127.0.0.1:59921/",
+                            "viewport": {
+                              "devicePixelRatio": 1,
+                              "height": 1271,
+                              "scrollX": 0,
+                              "scrollY": 0,
+                              "width": 814
+                            }
+                          },
+                          "revisionKey": "page"
+                        },
+                        {
+                          "availability": "partial",
+                          "capturedAt": "2026-10-06T18:55:03.898Z",
+                          "gaps": [
+                            {
+                              "canContinue": true,
+                              "code": "full-revision-unavailable",
+                              "description": "One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.",
+                              "severity": "warning"
+                            }
+                          ],
+                          "identity": {
+                            "kind": "web",
+                            "loadedAt": "2026-10-06T18:55:02.286Z",
+                            "title": "文件反馈普通网页",
+                            "url": "http://127.0.0.1:59921/",
+                            "viewport": {
+                              "devicePixelRatio": 1,
+                              "height": 1271,
+                              "scrollX": 0,
+                              "scrollY": 0,
+                              "width": 814
+                            }
+                          },
+                          "revisionKey": "feedback-screenshot"
+                        }
+                      ],
+                      "evidence": [
+                        {
+                          "capturedAt": "2026-10-06T18:55:03.564Z",
+                          "completeness": "bounded",
+                          "content": {
+                            "kind": "inline-text",
+                            "text": "普通网页原始文本"
+                          },
+                          "evidenceKey": "selected-text",
+                          "mediaType": "text/plain;charset=utf-8",
+                          "redactions": [],
+                          "revisionKey": "page",
+                          "role": "primary",
+                          "state": "inline"
+                        },
+                        {
+                          "bytes": {
+                            "byteLength": 44212,
+                            "digest": {
+                              "algorithm": "sha256",
+                              "value": "f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9"
+                            },
+                            "normalization": {
+                              "kind": "none"
+                            },
+                            "redactions": [],
+                            "representation": {
+                              "kind": "binary"
+                            }
+                          },
+                          "capturedAt": "2026-10-06T18:55:03.898Z",
+                          "completeness": "bounded",
+                          "evidenceKey": "feedback-screenshot",
+                          "mediaType": "image/png",
+                          "redactions": [],
+                          "revisionKey": "feedback-screenshot",
+                          "role": "context",
+                          "state": "acquired"
+                        }
+                      ],
+                      "gaps": [
+                        {
+                          "canContinue": true,
+                          "code": "full-revision-unavailable",
+                          "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.",
+                          "severity": "warning"
+                        },
+                        {
+                          "canContinue": true,
+                          "code": "selector-missing",
+                          "description": "Optional Web SDK identity unavailable (missing-sdk); ordinary Browser facts are preserved.",
+                          "severity": "info"
+                        },
+                        {
+                          "canContinue": true,
+                          "code": "full-revision-unavailable",
+                          "description": "One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.",
+                          "severity": "warning"
+                        }
+                      ],
+                      "sourceMapping": "unavailable"
+                    }
+                  },
+                  "materials": [
+                    {
+                      "name": "observation",
+                      "state": "saved",
+                      "path": "./evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/0.json",
+                      "mediaType": "application/json",
+                      "digest": "sha256:4bc05dd7ed81f4258ae93b78b25500e6212d7e1344e69fe867891a22115482b4",
+                      "byteLength": 4719,
+                      "resource": "./material-c6f21e42-35b9-4406-900e-a6a0165d18cf-0.yaml"
+                    },
+                    {
+                      "name": "feedback-screenshot.png",
+                      "state": "saved",
+                      "path": "./evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png",
+                      "mediaType": "image/png",
+                      "digest": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9",
+                      "byteLength": 44212,
+                      "resource": "./material-c6f21e42-35b9-4406-900e-a6a0165d18cf-1.yaml"
+                    }
+                  ],
+                  "gaps": [],
+                  "referenceBase": "target-resource"
+                },
+                "created_at": "2026-10-06T18:55:04.005Z",
+                "next_reply": 2,
+                "replies": {
+                  "r1": {
+                    "reply_to": "./comments.yaml#comments/c100",
+                    "thread": "./comments.yaml#comments/c100",
+                    "sequence": 1,
+                    "created_at": "2026-10-06T18:55:04.968Z",
+                    "content": "Agent 已离线修复，保留原截图。"
+                  }
+                },
+                "schema": "feedback-annotation"
+              },
+              "content": "普通页面文件意见：按钮反馈不明确。"
+            },
+            "fingerprint": "sha256:c619fe909a49779ba8d10a7c124ed53f5b1216dc666ac2b00f2e78b8f552f708"
+          }
+        ],
+        "coverage": {
+          "scope": {
+            "include": [
+              "."
+            ],
+            "exclude": [],
+            "ignore": "standard"
+          },
+          "complete": true,
+          "truncated": false,
+          "observation": "per-file",
+          "formats": [
+            "metadata:yaml-1.2-json",
+            "markdown:commonmark-0.31.2",
+            "anchors:github-slugger-2.0.0",
+            "text:utf-8"
+          ],
+          "omissions": [],
+          "ignore": {
+            "policy": "standard",
+            "sources": []
+          },
+          "freshness": "metadata-validated",
+          "change_detection": "filesystem"
+        },
+        "diagnostics": [],
+        "relations": {
+          "validity": "unchecked"
+        }
+      }
+    },
+    {
+      "operation": "discussion",
+      "result": {
+        "record": {
+          "items": [
+            {
+              "state": "valid",
+              "record": {
+                "address": ".icomments/comments.yaml#comments/c100",
+                "metadata": {
+                  "created_at": "2026-10-06T18:55:04.005Z",
+                  "next_reply": 2,
+                  "pageFeedback": {
+                    "document": {
+                      "documentId": "8F2105BE5DD82904A7430DEF381378F6",
+                      "url": "http://127.0.0.1:59921/"
+                    },
+                    "gaps": [],
+                    "materials": [
+                      {
+                        "byteLength": 4719,
+                        "digest": "sha256:4bc05dd7ed81f4258ae93b78b25500e6212d7e1344e69fe867891a22115482b4",
+                        "mediaType": "application/json",
+                        "name": "observation",
+                        "path": "./evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/0.json",
+                        "resource": "./material-c6f21e42-35b9-4406-900e-a6a0165d18cf-0.yaml",
+                        "state": "saved"
+                      },
+                      {
+                        "byteLength": 44212,
+                        "digest": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9",
+                        "mediaType": "image/png",
+                        "name": "feedback-screenshot.png",
+                        "path": "./evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png",
+                        "resource": "./material-c6f21e42-35b9-4406-900e-a6a0165d18cf-1.yaml",
+                        "state": "saved"
+                      }
+                    ],
+                    "observation": {
+                      "capturedAt": "2026-10-06T18:55:03.564Z",
+                      "facts": {
+                        "evidence": [
+                          {
+                            "capturedAt": "2026-10-06T18:55:03.564Z",
+                            "completeness": "bounded",
+                            "content": {
+                              "kind": "inline-text",
+                              "text": "普通网页原始文本"
+                            },
+                            "evidenceKey": "selected-text",
+                            "mediaType": "text/plain;charset=utf-8",
+                            "redactions": [],
+                            "revisionKey": "page",
+                            "role": "primary",
+                            "state": "inline"
+                          },
+                          {
+                            "bytes": {
+                              "byteLength": 44212,
+                              "digest": {
+                                "algorithm": "sha256",
+                                "value": "f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9"
+                              },
+                              "normalization": {
+                                "kind": "none"
+                              },
+                              "redactions": [],
+                              "representation": {
+                                "kind": "binary"
+                              }
+                            },
+                            "capturedAt": "2026-10-06T18:55:03.898Z",
+                            "completeness": "bounded",
+                            "evidenceKey": "feedback-screenshot",
+                            "mediaType": "image/png",
+                            "redactions": [],
+                            "revisionKey": "feedback-screenshot",
+                            "role": "context",
+                            "state": "acquired"
+                          }
+                        ],
+                        "gaps": [
+                          {
+                            "canContinue": true,
+                            "code": "full-revision-unavailable",
+                            "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.",
+                            "severity": "warning"
+                          },
+                          {
+                            "canContinue": true,
+                            "code": "selector-missing",
+                            "description": "Optional Web SDK identity unavailable (missing-sdk); ordinary Browser facts are preserved.",
+                            "severity": "info"
+                          },
+                          {
+                            "canContinue": true,
+                            "code": "full-revision-unavailable",
+                            "description": "One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.",
+                            "severity": "warning"
+                          }
+                        ],
+                        "resource": {
+                          "addresses": [
+                            {
+                              "kind": "url",
+                              "redactions": [],
+                              "value": "http://127.0.0.1:59921/"
+                            }
+                          ],
+                          "kind": "web-page",
+                          "label": "文件反馈普通网页"
+                        },
+                        "revisions": [
+                          {
+                            "availability": "partial",
+                            "capturedAt": "2026-10-06T18:55:03.564Z",
+                            "gaps": [
+                              {
+                                "canContinue": true,
+                                "code": "full-revision-unavailable",
+                                "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.",
+                                "severity": "warning"
+                              }
+                            ],
+                            "identity": {
+                              "kind": "web",
+                              "loadedAt": "2026-10-06T18:55:02.286Z",
+                              "title": "文件反馈普通网页",
+                              "url": "http://127.0.0.1:59921/",
+                              "viewport": {
+                                "devicePixelRatio": 1,
+                                "height": 1271,
+                                "scrollX": 0,
+                                "scrollY": 0,
+                                "width": 814
+                              }
+                            },
+                            "revisionKey": "page"
+                          },
+                          {
+                            "availability": "partial",
+                            "capturedAt": "2026-10-06T18:55:03.898Z",
+                            "gaps": [
+                              {
+                                "canContinue": true,
+                                "code": "full-revision-unavailable",
+                                "description": "One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.",
+                                "severity": "warning"
+                              }
+                            ],
+                            "identity": {
+                              "kind": "web",
+                              "loadedAt": "2026-10-06T18:55:02.286Z",
+                              "title": "文件反馈普通网页",
+                              "url": "http://127.0.0.1:59921/",
+                              "viewport": {
+                                "devicePixelRatio": 1,
+                                "height": 1271,
+                                "scrollX": 0,
+                                "scrollY": 0,
+                                "width": 814
+                              }
+                            },
+                            "revisionKey": "feedback-screenshot"
+                          }
+                        ],
+                        "sourceMapping": "unavailable"
+                      },
+                      "selection": {
+                        "kind": "text",
+                        "revisionKey": "page",
+                        "selectors": [
+                          {
+                            "css": "html:nth-of-type(1) > body:nth-of-type(1) > h1:nth-of-type(1)",
+                            "type": "dom"
+                          },
+                          {
+                            "exact": "普通网页原始文本",
+                            "type": "text-quote"
+                          },
+                          {
+                            "coordinate": "viewport-css-px",
+                            "height": 56,
+                            "type": "rect",
+                            "width": 320,
+                            "x": 68,
+                            "y": 94.796875
+                          }
+                        ],
+                        "sourceCapabilities": [
+                          "text",
+                          "element",
+                          "dom",
+                          "text-quote",
+                          "rect",
+                          "inline-text"
+                        ]
+                      }
+                    },
+                    "referenceBase": "target-resource"
+                  },
+                  "replies": {
+                    "r1": {
+                      "content": "Agent 已离线修复，保留原截图。",
+                      "created_at": "2026-10-06T18:55:04.968Z",
+                      "reply_to": "./comments.yaml#comments/c100",
+                      "sequence": 1,
+                      "thread": "./comments.yaml#comments/c100"
+                    }
+                  },
+                  "resources": [
+                    "./page-c6f21e42-35b9-4406-900e-a6a0165d18cf.yaml",
+                    "./material-c6f21e42-35b9-4406-900e-a6a0165d18cf-0.yaml",
+                    "./material-c6f21e42-35b9-4406-900e-a6a0165d18cf-1.yaml"
+                  ],
+                  "status": "addressed",
+                  "target": {
+                    "kind": "resource",
+                    "ref": "./page-c6f21e42-35b9-4406-900e-a6a0165d18cf.yaml"
+                  },
+                  "schema": "feedback-annotation"
+                },
+                "content": "普通页面文件意见：按钮反馈不明确。"
+              },
+              "fingerprint": "sha256:c619fe909a49779ba8d10a7c124ed53f5b1216dc666ac2b00f2e78b8f552f708"
+            }
+          ],
+          "coverage": {
+            "scope": {
+              "include": [
+                "."
+              ],
+              "exclude": [],
+              "ignore": "standard"
+            },
+            "complete": false,
+            "truncated": false,
+            "observation": "per-file",
+            "formats": [
+              "metadata:yaml-1.2-json",
+              "markdown:commonmark-0.31.2",
+              "anchors:github-slugger-2.0.0",
+              "text:utf-8"
+            ],
+            "omissions": [
+              {
+                "reason": "unsupported_format",
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png"
+                }
+              }
+            ],
+            "ignore": {
+              "policy": "standard",
+              "sources": []
+            },
+            "freshness": "metadata-validated",
+            "change_detection": "filesystem"
+          },
+          "diagnostics": [
+            {
+              "code": "unsupported_format",
+              "message": "File is not valid UTF-8 text.",
+              "subject": {
+                "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png"
+              }
+            }
+          ],
+          "provenance": {
+            "kind": "query-inputs",
+            "tables": [
+              "resources"
+            ],
+            "sources": [
+              {
+                "subject": {
+                  "path": "."
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/comments.yaml"
+                },
+                "fingerprint": "sha256:c619fe909a49779ba8d10a7c124ed53f5b1216dc666ac2b00f2e78b8f552f708"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/0.json"
+                },
+                "fingerprint": "sha256:4bc05dd7ed81f4258ae93b78b25500e6212d7e1344e69fe867891a22115482b4"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png"
+                },
+                "fingerprint": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/material-c6f21e42-35b9-4406-900e-a6a0165d18cf-0.yaml"
+                },
+                "fingerprint": "sha256:65478cd3e25988791bbb0bb8678eaae09b7d389fa1670bc6b1bd56a50230058e"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/material-c6f21e42-35b9-4406-900e-a6a0165d18cf-1.yaml"
+                },
+                "fingerprint": "sha256:fc2a6e9d6cbee6eda4273492342a50bfd33af0820cab0d02629935f96bda5492"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/page-c6f21e42-35b9-4406-900e-a6a0165d18cf.yaml"
+                },
+                "fingerprint": "sha256:16ecb74807ba5a779f892b7b3b7c673df1a1eaa203e9f3b4954424afeae7aba5"
+              },
+              {
+                "subject": {
+                  "path": "admin"
+                }
+              }
+            ]
+          },
+          "relations": {
+            "validity": "incomplete"
+          }
+        },
+        "responses": {
+          "items": [
+            {
+              "address": ".icomments/comments.yaml#comments/c100/replies/r1",
+              "read": {
+                "state": "valid",
+                "record": {
+                  "address": ".icomments/comments.yaml#comments/c100/replies/r1",
+                  "metadata": {
+                    "created_at": "2026-10-06T18:55:04.968Z",
+                    "reply_to": "./comments.yaml#comments/c100",
+                    "sequence": 1,
+                    "thread": "./comments.yaml#comments/c100",
+                    "schema": "feedback-response"
+                  },
+                  "content": "Agent 已离线修复，保留原截图。"
+                },
+                "fingerprint": "sha256:c619fe909a49779ba8d10a7c124ed53f5b1216dc666ac2b00f2e78b8f552f708"
+              },
+              "replyTo": {
+                "attributes": {
+                  "record_address": ".icomments/comments.yaml#comments/c100/replies/r1",
+                  "target_address": ".icomments/comments.yaml#comments/c100"
+                },
+                "evidence": {
+                  "field": [
+                    "comments",
+                    "c100",
+                    "replies",
+                    "r1",
+                    "reply_to"
+                  ],
+                  "fingerprint": "sha256:c619fe909a49779ba8d10a7c124ed53f5b1216dc666ac2b00f2e78b8f552f708",
+                  "raw": "./comments.yaml#comments/c100",
+                  "source": ".icomments/comments.yaml"
+                },
+                "from": {
+                  "part": {
+                    "field": [
+                      "comments",
+                      "c100",
+                      "replies",
+                      "r1"
+                    ]
+                  },
+                  "path": ".icomments/comments.yaml"
+                },
+                "relation": "feedback-response.reply-to",
+                "resolution": "resolved",
+                "to": {
+                  "part": {
+                    "field": [
+                      "comments",
+                      "c100"
+                    ]
+                  },
+                  "path": ".icomments/comments.yaml"
+                },
+                "depth": 1
+              }
+            }
+          ],
+          "coverage": {
+            "scope": {
+              "include": [
+                "."
+              ],
+              "exclude": [],
+              "ignore": "standard"
+            },
+            "complete": false,
+            "truncated": false,
+            "observation": "per-file",
+            "formats": [
+              "metadata:yaml-1.2-json",
+              "markdown:commonmark-0.31.2",
+              "anchors:github-slugger-2.0.0",
+              "text:utf-8"
+            ],
+            "omissions": [
+              {
+                "reason": "unsupported_format",
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png"
+                }
+              }
+            ],
+            "ignore": {
+              "policy": "standard",
+              "sources": []
+            },
+            "freshness": "metadata-validated",
+            "change_detection": "filesystem"
+          },
+          "diagnostics": [],
+          "provenance": {
+            "kind": "query-inputs",
+            "tables": [
+              "relations",
+              "resources"
+            ],
+            "sources": [
+              {
+                "subject": {
+                  "path": "."
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/comments.yaml"
+                },
+                "fingerprint": "sha256:c619fe909a49779ba8d10a7c124ed53f5b1216dc666ac2b00f2e78b8f552f708"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/0.json"
+                },
+                "fingerprint": "sha256:4bc05dd7ed81f4258ae93b78b25500e6212d7e1344e69fe867891a22115482b4"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png"
+                },
+                "fingerprint": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/material-c6f21e42-35b9-4406-900e-a6a0165d18cf-0.yaml"
+                },
+                "fingerprint": "sha256:65478cd3e25988791bbb0bb8678eaae09b7d389fa1670bc6b1bd56a50230058e"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/material-c6f21e42-35b9-4406-900e-a6a0165d18cf-1.yaml"
+                },
+                "fingerprint": "sha256:fc2a6e9d6cbee6eda4273492342a50bfd33af0820cab0d02629935f96bda5492"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/page-c6f21e42-35b9-4406-900e-a6a0165d18cf.yaml"
+                },
+                "fingerprint": "sha256:16ecb74807ba5a779f892b7b3b7c673df1a1eaa203e9f3b4954424afeae7aba5"
+              },
+              {
+                "subject": {
+                  "path": "admin"
+                }
+              }
+            ]
+          },
+          "relations": {
+            "validity": "incomplete"
+          }
+        }
+      }
+    },
+    {
+      "operation": "materials",
+      "result": {
+        "document": {
+          "documentId": "8F2105BE5DD82904A7430DEF381378F6",
+          "url": "http://127.0.0.1:59921/"
+        },
+        "observation": {
+          "capturedAt": "2026-10-06T18:55:03.564Z",
+          "facts": {
+            "evidence": [
+              {
+                "capturedAt": "2026-10-06T18:55:03.564Z",
+                "completeness": "bounded",
+                "content": {
+                  "kind": "inline-text",
+                  "text": "普通网页原始文本"
+                },
+                "evidenceKey": "selected-text",
+                "mediaType": "text/plain;charset=utf-8",
+                "redactions": [],
+                "revisionKey": "page",
+                "role": "primary",
+                "state": "inline"
+              },
+              {
+                "bytes": {
+                  "byteLength": 44212,
+                  "digest": {
+                    "algorithm": "sha256",
+                    "value": "f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9"
+                  },
+                  "normalization": {
+                    "kind": "none"
+                  },
+                  "redactions": [],
+                  "representation": {
+                    "kind": "binary"
+                  }
+                },
+                "capturedAt": "2026-10-06T18:55:03.898Z",
+                "completeness": "bounded",
+                "evidenceKey": "feedback-screenshot",
+                "mediaType": "image/png",
+                "redactions": [],
+                "revisionKey": "feedback-screenshot",
+                "role": "context",
+                "state": "acquired"
+              }
+            ],
+            "gaps": [
+              {
+                "canContinue": true,
+                "code": "full-revision-unavailable",
+                "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.",
+                "severity": "warning"
+              },
+              {
+                "canContinue": true,
+                "code": "selector-missing",
+                "description": "Optional Web SDK identity unavailable (missing-sdk); ordinary Browser facts are preserved.",
+                "severity": "info"
+              },
+              {
+                "canContinue": true,
+                "code": "full-revision-unavailable",
+                "description": "One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.",
+                "severity": "warning"
+              }
+            ],
+            "resource": {
+              "addresses": [
+                {
+                  "kind": "url",
+                  "redactions": [],
+                  "value": "http://127.0.0.1:59921/"
+                }
+              ],
+              "kind": "web-page",
+              "label": "文件反馈普通网页"
+            },
+            "revisions": [
+              {
+                "availability": "partial",
+                "capturedAt": "2026-10-06T18:55:03.564Z",
+                "gaps": [
+                  {
+                    "canContinue": true,
+                    "code": "full-revision-unavailable",
+                    "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.",
+                    "severity": "warning"
+                  }
+                ],
+                "identity": {
+                  "kind": "web",
+                  "loadedAt": "2026-10-06T18:55:02.286Z",
+                  "title": "文件反馈普通网页",
+                  "url": "http://127.0.0.1:59921/",
+                  "viewport": {
+                    "devicePixelRatio": 1,
+                    "height": 1271,
+                    "scrollX": 0,
+                    "scrollY": 0,
+                    "width": 814
+                  }
+                },
+                "revisionKey": "page"
+              },
+              {
+                "availability": "partial",
+                "capturedAt": "2026-10-06T18:55:03.898Z",
+                "gaps": [
+                  {
+                    "canContinue": true,
+                    "code": "full-revision-unavailable",
+                    "description": "One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.",
+                    "severity": "warning"
+                  }
+                ],
+                "identity": {
+                  "kind": "web",
+                  "loadedAt": "2026-10-06T18:55:02.286Z",
+                  "title": "文件反馈普通网页",
+                  "url": "http://127.0.0.1:59921/",
+                  "viewport": {
+                    "devicePixelRatio": 1,
+                    "height": 1271,
+                    "scrollX": 0,
+                    "scrollY": 0,
+                    "width": 814
+                  }
+                },
+                "revisionKey": "feedback-screenshot"
+              }
+            ],
+            "sourceMapping": "unavailable"
+          },
+          "selection": {
+            "kind": "text",
+            "revisionKey": "page",
+            "selectors": [
+              {
+                "css": "html:nth-of-type(1) > body:nth-of-type(1) > h1:nth-of-type(1)",
+                "type": "dom"
+              },
+              {
+                "exact": "普通网页原始文本",
+                "type": "text-quote"
+              },
+              {
+                "coordinate": "viewport-css-px",
+                "height": 56,
+                "type": "rect",
+                "width": 320,
+                "x": 68,
+                "y": 94.796875
+              }
+            ],
+            "sourceCapabilities": [
+              "text",
+              "element",
+              "dom",
+              "text-quote",
+              "rect",
+              "inline-text"
+            ]
+          }
+        },
+        "materials": [
+          {
+            "byteLength": 4719,
+            "digest": "sha256:4bc05dd7ed81f4258ae93b78b25500e6212d7e1344e69fe867891a22115482b4",
+            "mediaType": "application/json",
+            "name": "observation",
+            "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/0.json",
+            "resource": ".icomments/material-c6f21e42-35b9-4406-900e-a6a0165d18cf-0.yaml",
+            "state": "saved"
+          },
+          {
+            "byteLength": 44212,
+            "digest": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9",
+            "mediaType": "image/png",
+            "name": "feedback-screenshot.png",
+            "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png",
+            "resource": ".icomments/material-c6f21e42-35b9-4406-900e-a6a0165d18cf-1.yaml",
+            "state": "saved"
+          }
+        ],
+        "gaps": []
+      }
+    },
+    {
+      "operation": "readMaterial",
+      "result": "original bytes"
+    },
+    {
+      "operation": "discussion",
+      "result": {
+        "record": {
+          "items": [
+            {
+              "state": "valid",
+              "record": {
+                "address": ".icomments/comments.yaml#comments/c100",
+                "metadata": {
+                  "created_at": "2026-10-06T18:55:04.005Z",
+                  "next_reply": 2,
+                  "pageFeedback": {
+                    "document": {
+                      "documentId": "8F2105BE5DD82904A7430DEF381378F6",
+                      "url": "http://127.0.0.1:59921/"
+                    },
+                    "gaps": [],
+                    "materials": [
+                      {
+                        "byteLength": 4719,
+                        "digest": "sha256:4bc05dd7ed81f4258ae93b78b25500e6212d7e1344e69fe867891a22115482b4",
+                        "mediaType": "application/json",
+                        "name": "observation",
+                        "path": "./evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/0.json",
+                        "resource": "./material-c6f21e42-35b9-4406-900e-a6a0165d18cf-0.yaml",
+                        "state": "saved"
+                      },
+                      {
+                        "byteLength": 44212,
+                        "digest": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9",
+                        "mediaType": "image/png",
+                        "name": "feedback-screenshot.png",
+                        "path": "./evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png",
+                        "resource": "./material-c6f21e42-35b9-4406-900e-a6a0165d18cf-1.yaml",
+                        "state": "saved"
+                      }
+                    ],
+                    "observation": {
+                      "capturedAt": "2026-10-06T18:55:03.564Z",
+                      "facts": {
+                        "evidence": [
+                          {
+                            "capturedAt": "2026-10-06T18:55:03.564Z",
+                            "completeness": "bounded",
+                            "content": {
+                              "kind": "inline-text",
+                              "text": "普通网页原始文本"
+                            },
+                            "evidenceKey": "selected-text",
+                            "mediaType": "text/plain;charset=utf-8",
+                            "redactions": [],
+                            "revisionKey": "page",
+                            "role": "primary",
+                            "state": "inline"
+                          },
+                          {
+                            "bytes": {
+                              "byteLength": 44212,
+                              "digest": {
+                                "algorithm": "sha256",
+                                "value": "f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9"
+                              },
+                              "normalization": {
+                                "kind": "none"
+                              },
+                              "redactions": [],
+                              "representation": {
+                                "kind": "binary"
+                              }
+                            },
+                            "capturedAt": "2026-10-06T18:55:03.898Z",
+                            "completeness": "bounded",
+                            "evidenceKey": "feedback-screenshot",
+                            "mediaType": "image/png",
+                            "redactions": [],
+                            "revisionKey": "feedback-screenshot",
+                            "role": "context",
+                            "state": "acquired"
+                          }
+                        ],
+                        "gaps": [
+                          {
+                            "canContinue": true,
+                            "code": "full-revision-unavailable",
+                            "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.",
+                            "severity": "warning"
+                          },
+                          {
+                            "canContinue": true,
+                            "code": "selector-missing",
+                            "description": "Optional Web SDK identity unavailable (missing-sdk); ordinary Browser facts are preserved.",
+                            "severity": "info"
+                          },
+                          {
+                            "canContinue": true,
+                            "code": "full-revision-unavailable",
+                            "description": "One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.",
+                            "severity": "warning"
+                          }
+                        ],
+                        "resource": {
+                          "addresses": [
+                            {
+                              "kind": "url",
+                              "redactions": [],
+                              "value": "http://127.0.0.1:59921/"
+                            }
+                          ],
+                          "kind": "web-page",
+                          "label": "文件反馈普通网页"
+                        },
+                        "revisions": [
+                          {
+                            "availability": "partial",
+                            "capturedAt": "2026-10-06T18:55:03.564Z",
+                            "gaps": [
+                              {
+                                "canContinue": true,
+                                "code": "full-revision-unavailable",
+                                "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.",
+                                "severity": "warning"
+                              }
+                            ],
+                            "identity": {
+                              "kind": "web",
+                              "loadedAt": "2026-10-06T18:55:02.286Z",
+                              "title": "文件反馈普通网页",
+                              "url": "http://127.0.0.1:59921/",
+                              "viewport": {
+                                "devicePixelRatio": 1,
+                                "height": 1271,
+                                "scrollX": 0,
+                                "scrollY": 0,
+                                "width": 814
+                              }
+                            },
+                            "revisionKey": "page"
+                          },
+                          {
+                            "availability": "partial",
+                            "capturedAt": "2026-10-06T18:55:03.898Z",
+                            "gaps": [
+                              {
+                                "canContinue": true,
+                                "code": "full-revision-unavailable",
+                                "description": "One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.",
+                                "severity": "warning"
+                              }
+                            ],
+                            "identity": {
+                              "kind": "web",
+                              "loadedAt": "2026-10-06T18:55:02.286Z",
+                              "title": "文件反馈普通网页",
+                              "url": "http://127.0.0.1:59921/",
+                              "viewport": {
+                                "devicePixelRatio": 1,
+                                "height": 1271,
+                                "scrollX": 0,
+                                "scrollY": 0,
+                                "width": 814
+                              }
+                            },
+                            "revisionKey": "feedback-screenshot"
+                          }
+                        ],
+                        "sourceMapping": "unavailable"
+                      },
+                      "selection": {
+                        "kind": "text",
+                        "revisionKey": "page",
+                        "selectors": [
+                          {
+                            "css": "html:nth-of-type(1) > body:nth-of-type(1) > h1:nth-of-type(1)",
+                            "type": "dom"
+                          },
+                          {
+                            "exact": "普通网页原始文本",
+                            "type": "text-quote"
+                          },
+                          {
+                            "coordinate": "viewport-css-px",
+                            "height": 56,
+                            "type": "rect",
+                            "width": 320,
+                            "x": 68,
+                            "y": 94.796875
+                          }
+                        ],
+                        "sourceCapabilities": [
+                          "text",
+                          "element",
+                          "dom",
+                          "text-quote",
+                          "rect",
+                          "inline-text"
+                        ]
+                      }
+                    },
+                    "referenceBase": "target-resource"
+                  },
+                  "replies": {
+                    "r1": {
+                      "content": "Agent 已离线修复，保留原截图。",
+                      "created_at": "2026-10-06T18:55:04.968Z",
+                      "reply_to": "./comments.yaml#comments/c100",
+                      "sequence": 1,
+                      "thread": "./comments.yaml#comments/c100"
+                    }
+                  },
+                  "resources": [
+                    "./page-c6f21e42-35b9-4406-900e-a6a0165d18cf.yaml",
+                    "./material-c6f21e42-35b9-4406-900e-a6a0165d18cf-0.yaml",
+                    "./material-c6f21e42-35b9-4406-900e-a6a0165d18cf-1.yaml"
+                  ],
+                  "status": "addressed",
+                  "target": {
+                    "kind": "resource",
+                    "ref": "./page-c6f21e42-35b9-4406-900e-a6a0165d18cf.yaml"
+                  },
+                  "schema": "feedback-annotation"
+                },
+                "content": "手工编辑后的原意见"
+              },
+              "fingerprint": "sha256:c73ec48a9fc3bc982abafe461e6c44d8a9b2973aff57f1251b0f36e429ac1cfb"
+            }
+          ],
+          "coverage": {
+            "scope": {
+              "include": [
+                "."
+              ],
+              "exclude": [],
+              "ignore": "standard"
+            },
+            "complete": false,
+            "truncated": false,
+            "observation": "per-file",
+            "formats": [
+              "metadata:yaml-1.2-json",
+              "markdown:commonmark-0.31.2",
+              "anchors:github-slugger-2.0.0",
+              "text:utf-8"
+            ],
+            "omissions": [
+              {
+                "reason": "unsupported_format",
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png"
+                }
+              }
+            ],
+            "ignore": {
+              "policy": "standard",
+              "sources": []
+            },
+            "freshness": "metadata-validated",
+            "change_detection": "filesystem"
+          },
+          "diagnostics": [
+            {
+              "code": "unsupported_format",
+              "message": "File is not valid UTF-8 text.",
+              "subject": {
+                "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png"
+              }
+            }
+          ],
+          "provenance": {
+            "kind": "query-inputs",
+            "tables": [
+              "resources"
+            ],
+            "sources": [
+              {
+                "subject": {
+                  "path": "."
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/comments.yaml"
+                },
+                "fingerprint": "sha256:c73ec48a9fc3bc982abafe461e6c44d8a9b2973aff57f1251b0f36e429ac1cfb"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/0.json"
+                },
+                "fingerprint": "sha256:4bc05dd7ed81f4258ae93b78b25500e6212d7e1344e69fe867891a22115482b4"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png"
+                },
+                "fingerprint": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/material-c6f21e42-35b9-4406-900e-a6a0165d18cf-0.yaml"
+                },
+                "fingerprint": "sha256:65478cd3e25988791bbb0bb8678eaae09b7d389fa1670bc6b1bd56a50230058e"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/material-c6f21e42-35b9-4406-900e-a6a0165d18cf-1.yaml"
+                },
+                "fingerprint": "sha256:fc2a6e9d6cbee6eda4273492342a50bfd33af0820cab0d02629935f96bda5492"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/page-c6f21e42-35b9-4406-900e-a6a0165d18cf.yaml"
+                },
+                "fingerprint": "sha256:16ecb74807ba5a779f892b7b3b7c673df1a1eaa203e9f3b4954424afeae7aba5"
+              },
+              {
+                "subject": {
+                  "path": "admin"
+                }
+              }
+            ]
+          },
+          "relations": {
+            "validity": "incomplete"
+          }
+        },
+        "responses": {
+          "items": [
+            {
+              "address": ".icomments/comments.yaml#comments/c100/replies/r1",
+              "read": {
+                "state": "valid",
+                "record": {
+                  "address": ".icomments/comments.yaml#comments/c100/replies/r1",
+                  "metadata": {
+                    "created_at": "2026-10-06T18:55:04.968Z",
+                    "reply_to": "./comments.yaml#comments/c100",
+                    "sequence": 1,
+                    "thread": "./comments.yaml#comments/c100",
+                    "schema": "feedback-response"
+                  },
+                  "content": "Agent 已离线修复，保留原截图。"
+                },
+                "fingerprint": "sha256:c73ec48a9fc3bc982abafe461e6c44d8a9b2973aff57f1251b0f36e429ac1cfb"
+              },
+              "replyTo": {
+                "attributes": {
+                  "record_address": ".icomments/comments.yaml#comments/c100/replies/r1",
+                  "target_address": ".icomments/comments.yaml#comments/c100"
+                },
+                "evidence": {
+                  "field": [
+                    "comments",
+                    "c100",
+                    "replies",
+                    "r1",
+                    "reply_to"
+                  ],
+                  "fingerprint": "sha256:c73ec48a9fc3bc982abafe461e6c44d8a9b2973aff57f1251b0f36e429ac1cfb",
+                  "raw": "./comments.yaml#comments/c100",
+                  "source": ".icomments/comments.yaml"
+                },
+                "from": {
+                  "part": {
+                    "field": [
+                      "comments",
+                      "c100",
+                      "replies",
+                      "r1"
+                    ]
+                  },
+                  "path": ".icomments/comments.yaml"
+                },
+                "relation": "feedback-response.reply-to",
+                "resolution": "resolved",
+                "to": {
+                  "part": {
+                    "field": [
+                      "comments",
+                      "c100"
+                    ]
+                  },
+                  "path": ".icomments/comments.yaml"
+                },
+                "depth": 1
+              }
+            }
+          ],
+          "coverage": {
+            "scope": {
+              "include": [
+                "."
+              ],
+              "exclude": [],
+              "ignore": "standard"
+            },
+            "complete": false,
+            "truncated": false,
+            "observation": "per-file",
+            "formats": [
+              "metadata:yaml-1.2-json",
+              "markdown:commonmark-0.31.2",
+              "anchors:github-slugger-2.0.0",
+              "text:utf-8"
+            ],
+            "omissions": [
+              {
+                "reason": "unsupported_format",
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png"
+                }
+              }
+            ],
+            "ignore": {
+              "policy": "standard",
+              "sources": []
+            },
+            "freshness": "metadata-validated",
+            "change_detection": "filesystem"
+          },
+          "diagnostics": [],
+          "provenance": {
+            "kind": "query-inputs",
+            "tables": [
+              "relations",
+              "resources"
+            ],
+            "sources": [
+              {
+                "subject": {
+                  "path": "."
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/comments.yaml"
+                },
+                "fingerprint": "sha256:c73ec48a9fc3bc982abafe461e6c44d8a9b2973aff57f1251b0f36e429ac1cfb"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/0.json"
+                },
+                "fingerprint": "sha256:4bc05dd7ed81f4258ae93b78b25500e6212d7e1344e69fe867891a22115482b4"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png"
+                },
+                "fingerprint": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/material-c6f21e42-35b9-4406-900e-a6a0165d18cf-0.yaml"
+                },
+                "fingerprint": "sha256:65478cd3e25988791bbb0bb8678eaae09b7d389fa1670bc6b1bd56a50230058e"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/material-c6f21e42-35b9-4406-900e-a6a0165d18cf-1.yaml"
+                },
+                "fingerprint": "sha256:fc2a6e9d6cbee6eda4273492342a50bfd33af0820cab0d02629935f96bda5492"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/page-c6f21e42-35b9-4406-900e-a6a0165d18cf.yaml"
+                },
+                "fingerprint": "sha256:16ecb74807ba5a779f892b7b3b7c673df1a1eaa203e9f3b4954424afeae7aba5"
+              },
+              {
+                "subject": {
+                  "path": "admin"
+                }
+              }
+            ]
+          },
+          "relations": {
+            "validity": "incomplete"
+          }
+        }
+      }
+    },
+    {
+      "operation": "discussion",
+      "result": {
+        "record": {
+          "error": {
+            "code": "unscanned_subject",
+            "message": "Record was not observed in the selected scope.",
+            "subject": {
+              "path": ".icomments/comments.yaml#comments/c100"
+            }
+          }
+        },
+        "responses": {
+          "error": {
+            "code": "unscanned_subject",
+            "message": "Record was not observed in the selected scope.",
+            "subject": {
+              "path": ".icomments/comments.yaml#comments/c100"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operation": "discussion",
+      "result": {
+        "record": {
+          "items": [
+            {
+              "state": "valid",
+              "record": {
+                "address": ".icomments/comments.yaml#comments/c100",
+                "metadata": {
+                  "created_at": "2026-10-06T18:55:04.005Z",
+                  "next_reply": 2,
+                  "pageFeedback": {
+                    "document": {
+                      "documentId": "8F2105BE5DD82904A7430DEF381378F6",
+                      "url": "http://127.0.0.1:59921/"
+                    },
+                    "gaps": [],
+                    "materials": [
+                      {
+                        "byteLength": 4719,
+                        "digest": "sha256:4bc05dd7ed81f4258ae93b78b25500e6212d7e1344e69fe867891a22115482b4",
+                        "mediaType": "application/json",
+                        "name": "observation",
+                        "path": "./evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/0.json",
+                        "resource": "./material-c6f21e42-35b9-4406-900e-a6a0165d18cf-0.yaml",
+                        "state": "saved"
+                      },
+                      {
+                        "byteLength": 44212,
+                        "digest": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9",
+                        "mediaType": "image/png",
+                        "name": "feedback-screenshot.png",
+                        "path": "./evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png",
+                        "resource": "./material-c6f21e42-35b9-4406-900e-a6a0165d18cf-1.yaml",
+                        "state": "saved"
+                      }
+                    ],
+                    "observation": {
+                      "capturedAt": "2026-10-06T18:55:03.564Z",
+                      "facts": {
+                        "evidence": [
+                          {
+                            "capturedAt": "2026-10-06T18:55:03.564Z",
+                            "completeness": "bounded",
+                            "content": {
+                              "kind": "inline-text",
+                              "text": "普通网页原始文本"
+                            },
+                            "evidenceKey": "selected-text",
+                            "mediaType": "text/plain;charset=utf-8",
+                            "redactions": [],
+                            "revisionKey": "page",
+                            "role": "primary",
+                            "state": "inline"
+                          },
+                          {
+                            "bytes": {
+                              "byteLength": 44212,
+                              "digest": {
+                                "algorithm": "sha256",
+                                "value": "f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9"
+                              },
+                              "normalization": {
+                                "kind": "none"
+                              },
+                              "redactions": [],
+                              "representation": {
+                                "kind": "binary"
+                              }
+                            },
+                            "capturedAt": "2026-10-06T18:55:03.898Z",
+                            "completeness": "bounded",
+                            "evidenceKey": "feedback-screenshot",
+                            "mediaType": "image/png",
+                            "redactions": [],
+                            "revisionKey": "feedback-screenshot",
+                            "role": "context",
+                            "state": "acquired"
+                          }
+                        ],
+                        "gaps": [
+                          {
+                            "canContinue": true,
+                            "code": "full-revision-unavailable",
+                            "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.",
+                            "severity": "warning"
+                          },
+                          {
+                            "canContinue": true,
+                            "code": "selector-missing",
+                            "description": "Optional Web SDK identity unavailable (missing-sdk); ordinary Browser facts are preserved.",
+                            "severity": "info"
+                          },
+                          {
+                            "canContinue": true,
+                            "code": "full-revision-unavailable",
+                            "description": "One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.",
+                            "severity": "warning"
+                          }
+                        ],
+                        "resource": {
+                          "addresses": [
+                            {
+                              "kind": "url",
+                              "redactions": [],
+                              "value": "http://127.0.0.1:59921/"
+                            }
+                          ],
+                          "kind": "web-page",
+                          "label": "文件反馈普通网页"
+                        },
+                        "revisions": [
+                          {
+                            "availability": "partial",
+                            "capturedAt": "2026-10-06T18:55:03.564Z",
+                            "gaps": [
+                              {
+                                "canContinue": true,
+                                "code": "full-revision-unavailable",
+                                "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.",
+                                "severity": "warning"
+                              }
+                            ],
+                            "identity": {
+                              "kind": "web",
+                              "loadedAt": "2026-10-06T18:55:02.286Z",
+                              "title": "文件反馈普通网页",
+                              "url": "http://127.0.0.1:59921/",
+                              "viewport": {
+                                "devicePixelRatio": 1,
+                                "height": 1271,
+                                "scrollX": 0,
+                                "scrollY": 0,
+                                "width": 814
+                              }
+                            },
+                            "revisionKey": "page"
+                          },
+                          {
+                            "availability": "partial",
+                            "capturedAt": "2026-10-06T18:55:03.898Z",
+                            "gaps": [
+                              {
+                                "canContinue": true,
+                                "code": "full-revision-unavailable",
+                                "description": "One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.",
+                                "severity": "warning"
+                              }
+                            ],
+                            "identity": {
+                              "kind": "web",
+                              "loadedAt": "2026-10-06T18:55:02.286Z",
+                              "title": "文件反馈普通网页",
+                              "url": "http://127.0.0.1:59921/",
+                              "viewport": {
+                                "devicePixelRatio": 1,
+                                "height": 1271,
+                                "scrollX": 0,
+                                "scrollY": 0,
+                                "width": 814
+                              }
+                            },
+                            "revisionKey": "feedback-screenshot"
+                          }
+                        ],
+                        "sourceMapping": "unavailable"
+                      },
+                      "selection": {
+                        "kind": "text",
+                        "revisionKey": "page",
+                        "selectors": [
+                          {
+                            "css": "html:nth-of-type(1) > body:nth-of-type(1) > h1:nth-of-type(1)",
+                            "type": "dom"
+                          },
+                          {
+                            "exact": "普通网页原始文本",
+                            "type": "text-quote"
+                          },
+                          {
+                            "coordinate": "viewport-css-px",
+                            "height": 56,
+                            "type": "rect",
+                            "width": 320,
+                            "x": 68,
+                            "y": 94.796875
+                          }
+                        ],
+                        "sourceCapabilities": [
+                          "text",
+                          "element",
+                          "dom",
+                          "text-quote",
+                          "rect",
+                          "inline-text"
+                        ]
+                      }
+                    },
+                    "referenceBase": "target-resource"
+                  },
+                  "replies": {
+                    "r1": {
+                      "content": "Agent 已离线修复，保留原截图。",
+                      "created_at": "2026-10-06T18:55:04.968Z",
+                      "reply_to": "./comments.yaml#comments/c100",
+                      "sequence": 1,
+                      "thread": "./comments.yaml#comments/c100"
+                    }
+                  },
+                  "resources": [
+                    "./page-c6f21e42-35b9-4406-900e-a6a0165d18cf.yaml",
+                    "./material-c6f21e42-35b9-4406-900e-a6a0165d18cf-0.yaml",
+                    "./material-c6f21e42-35b9-4406-900e-a6a0165d18cf-1.yaml"
+                  ],
+                  "status": "addressed",
+                  "target": {
+                    "kind": "resource",
+                    "ref": "./page-c6f21e42-35b9-4406-900e-a6a0165d18cf.yaml"
+                  },
+                  "schema": "feedback-annotation"
+                },
+                "content": "手工编辑后的原意见"
+              },
+              "fingerprint": "sha256:c73ec48a9fc3bc982abafe461e6c44d8a9b2973aff57f1251b0f36e429ac1cfb"
+            }
+          ],
+          "coverage": {
+            "scope": {
+              "include": [
+                "."
+              ],
+              "exclude": [],
+              "ignore": "standard"
+            },
+            "complete": false,
+            "truncated": false,
+            "observation": "per-file",
+            "formats": [
+              "metadata:yaml-1.2-json",
+              "markdown:commonmark-0.31.2",
+              "anchors:github-slugger-2.0.0",
+              "text:utf-8"
+            ],
+            "omissions": [
+              {
+                "reason": "unsupported_format",
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png"
+                }
+              }
+            ],
+            "ignore": {
+              "policy": "standard",
+              "sources": []
+            },
+            "freshness": "metadata-validated",
+            "change_detection": "filesystem"
+          },
+          "diagnostics": [
+            {
+              "code": "unsupported_format",
+              "message": "File is not valid UTF-8 text.",
+              "subject": {
+                "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png"
+              }
+            }
+          ],
+          "provenance": {
+            "kind": "query-inputs",
+            "tables": [
+              "resources"
+            ],
+            "sources": [
+              {
+                "subject": {
+                  "path": "."
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/comments.yaml"
+                },
+                "fingerprint": "sha256:c73ec48a9fc3bc982abafe461e6c44d8a9b2973aff57f1251b0f36e429ac1cfb"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/0.json"
+                },
+                "fingerprint": "sha256:4bc05dd7ed81f4258ae93b78b25500e6212d7e1344e69fe867891a22115482b4"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png"
+                },
+                "fingerprint": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/material-c6f21e42-35b9-4406-900e-a6a0165d18cf-0.yaml"
+                },
+                "fingerprint": "sha256:65478cd3e25988791bbb0bb8678eaae09b7d389fa1670bc6b1bd56a50230058e"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/material-c6f21e42-35b9-4406-900e-a6a0165d18cf-1.yaml"
+                },
+                "fingerprint": "sha256:fc2a6e9d6cbee6eda4273492342a50bfd33af0820cab0d02629935f96bda5492"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/page-c6f21e42-35b9-4406-900e-a6a0165d18cf.yaml"
+                },
+                "fingerprint": "sha256:16ecb74807ba5a779f892b7b3b7c673df1a1eaa203e9f3b4954424afeae7aba5"
+              },
+              {
+                "subject": {
+                  "path": "admin"
+                }
+              }
+            ]
+          },
+          "relations": {
+            "validity": "incomplete"
+          }
+        },
+        "responses": {
+          "items": [
+            {
+              "address": ".icomments/comments.yaml#comments/c100/replies/r1",
+              "read": {
+                "state": "valid",
+                "record": {
+                  "address": ".icomments/comments.yaml#comments/c100/replies/r1",
+                  "metadata": {
+                    "created_at": "2026-10-06T18:55:04.968Z",
+                    "reply_to": "./comments.yaml#comments/c100",
+                    "sequence": 1,
+                    "thread": "./comments.yaml#comments/c100",
+                    "schema": "feedback-response"
+                  },
+                  "content": "Agent 已离线修复，保留原截图。"
+                },
+                "fingerprint": "sha256:c73ec48a9fc3bc982abafe461e6c44d8a9b2973aff57f1251b0f36e429ac1cfb"
+              },
+              "replyTo": {
+                "attributes": {
+                  "record_address": ".icomments/comments.yaml#comments/c100/replies/r1",
+                  "target_address": ".icomments/comments.yaml#comments/c100"
+                },
+                "evidence": {
+                  "field": [
+                    "comments",
+                    "c100",
+                    "replies",
+                    "r1",
+                    "reply_to"
+                  ],
+                  "fingerprint": "sha256:c73ec48a9fc3bc982abafe461e6c44d8a9b2973aff57f1251b0f36e429ac1cfb",
+                  "raw": "./comments.yaml#comments/c100",
+                  "source": ".icomments/comments.yaml"
+                },
+                "from": {
+                  "part": {
+                    "field": [
+                      "comments",
+                      "c100",
+                      "replies",
+                      "r1"
+                    ]
+                  },
+                  "path": ".icomments/comments.yaml"
+                },
+                "relation": "feedback-response.reply-to",
+                "resolution": "resolved",
+                "to": {
+                  "part": {
+                    "field": [
+                      "comments",
+                      "c100"
+                    ]
+                  },
+                  "path": ".icomments/comments.yaml"
+                },
+                "depth": 1
+              }
+            }
+          ],
+          "coverage": {
+            "scope": {
+              "include": [
+                "."
+              ],
+              "exclude": [],
+              "ignore": "standard"
+            },
+            "complete": false,
+            "truncated": false,
+            "observation": "per-file",
+            "formats": [
+              "metadata:yaml-1.2-json",
+              "markdown:commonmark-0.31.2",
+              "anchors:github-slugger-2.0.0",
+              "text:utf-8"
+            ],
+            "omissions": [
+              {
+                "reason": "unsupported_format",
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png"
+                }
+              }
+            ],
+            "ignore": {
+              "policy": "standard",
+              "sources": []
+            },
+            "freshness": "metadata-validated",
+            "change_detection": "filesystem"
+          },
+          "diagnostics": [],
+          "provenance": {
+            "kind": "query-inputs",
+            "tables": [
+              "relations",
+              "resources"
+            ],
+            "sources": [
+              {
+                "subject": {
+                  "path": "."
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/comments.yaml"
+                },
+                "fingerprint": "sha256:c73ec48a9fc3bc982abafe461e6c44d8a9b2973aff57f1251b0f36e429ac1cfb"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/0.json"
+                },
+                "fingerprint": "sha256:4bc05dd7ed81f4258ae93b78b25500e6212d7e1344e69fe867891a22115482b4"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png"
+                },
+                "fingerprint": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/material-c6f21e42-35b9-4406-900e-a6a0165d18cf-0.yaml"
+                },
+                "fingerprint": "sha256:65478cd3e25988791bbb0bb8678eaae09b7d389fa1670bc6b1bd56a50230058e"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/material-c6f21e42-35b9-4406-900e-a6a0165d18cf-1.yaml"
+                },
+                "fingerprint": "sha256:fc2a6e9d6cbee6eda4273492342a50bfd33af0820cab0d02629935f96bda5492"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/page-c6f21e42-35b9-4406-900e-a6a0165d18cf.yaml"
+                },
+                "fingerprint": "sha256:16ecb74807ba5a779f892b7b3b7c673df1a1eaa203e9f3b4954424afeae7aba5"
+              },
+              {
+                "subject": {
+                  "path": "admin"
+                }
+              }
+            ]
+          },
+          "relations": {
+            "validity": "incomplete"
+          }
+        }
+      }
+    },
+    {
+      "operation": "connect"
+    },
+    {
+      "operation": "select"
+    },
+    {
+      "operation": "list",
+      "result": {
+        "items": [
+          {
+            "state": "valid",
+            "record": {
+              "address": ".icomments/comments.yaml#comments/c100",
+              "metadata": {
+                "target": {
+                  "kind": "resource",
+                  "ref": "./page-c6f21e42-35b9-4406-900e-a6a0165d18cf.yaml"
+                },
+                "status": "addressed",
+                "resources": [
+                  "./page-c6f21e42-35b9-4406-900e-a6a0165d18cf.yaml",
+                  "./material-c6f21e42-35b9-4406-900e-a6a0165d18cf-0.yaml",
+                  "./material-c6f21e42-35b9-4406-900e-a6a0165d18cf-1.yaml"
+                ],
+                "pageFeedback": {
+                  "document": {
+                    "documentId": "8F2105BE5DD82904A7430DEF381378F6",
+                    "url": "http://127.0.0.1:59921/"
+                  },
+                  "observation": {
+                    "capturedAt": "2026-10-06T18:55:03.564Z",
+                    "selection": {
+                      "kind": "text",
+                      "revisionKey": "page",
+                      "selectors": [
+                        {
+                          "css": "html:nth-of-type(1) > body:nth-of-type(1) > h1:nth-of-type(1)",
+                          "type": "dom"
+                        },
+                        {
+                          "exact": "普通网页原始文本",
+                          "type": "text-quote"
+                        },
+                        {
+                          "coordinate": "viewport-css-px",
+                          "height": 56,
+                          "type": "rect",
+                          "width": 320,
+                          "x": 68,
+                          "y": 94.796875
+                        }
+                      ],
+                      "sourceCapabilities": [
+                        "text",
+                        "element",
+                        "dom",
+                        "text-quote",
+                        "rect",
+                        "inline-text"
+                      ]
+                    },
+                    "facts": {
+                      "resource": {
+                        "addresses": [
+                          {
+                            "kind": "url",
+                            "redactions": [],
+                            "value": "http://127.0.0.1:59921/"
+                          }
+                        ],
+                        "kind": "web-page",
+                        "label": "文件反馈普通网页"
+                      },
+                      "revisions": [
+                        {
+                          "availability": "partial",
+                          "capturedAt": "2026-10-06T18:55:03.564Z",
+                          "gaps": [
+                            {
+                              "canContinue": true,
+                              "code": "full-revision-unavailable",
+                              "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.",
+                              "severity": "warning"
+                            }
+                          ],
+                          "identity": {
+                            "kind": "web",
+                            "loadedAt": "2026-10-06T18:55:02.286Z",
+                            "title": "文件反馈普通网页",
+                            "url": "http://127.0.0.1:59921/",
+                            "viewport": {
+                              "devicePixelRatio": 1,
+                              "height": 1271,
+                              "scrollX": 0,
+                              "scrollY": 0,
+                              "width": 814
+                            }
+                          },
+                          "revisionKey": "page"
+                        },
+                        {
+                          "availability": "partial",
+                          "capturedAt": "2026-10-06T18:55:03.898Z",
+                          "gaps": [
+                            {
+                              "canContinue": true,
+                              "code": "full-revision-unavailable",
+                              "description": "One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.",
+                              "severity": "warning"
+                            }
+                          ],
+                          "identity": {
+                            "kind": "web",
+                            "loadedAt": "2026-10-06T18:55:02.286Z",
+                            "title": "文件反馈普通网页",
+                            "url": "http://127.0.0.1:59921/",
+                            "viewport": {
+                              "devicePixelRatio": 1,
+                              "height": 1271,
+                              "scrollX": 0,
+                              "scrollY": 0,
+                              "width": 814
+                            }
+                          },
+                          "revisionKey": "feedback-screenshot"
+                        }
+                      ],
+                      "evidence": [
+                        {
+                          "capturedAt": "2026-10-06T18:55:03.564Z",
+                          "completeness": "bounded",
+                          "content": {
+                            "kind": "inline-text",
+                            "text": "普通网页原始文本"
+                          },
+                          "evidenceKey": "selected-text",
+                          "mediaType": "text/plain;charset=utf-8",
+                          "redactions": [],
+                          "revisionKey": "page",
+                          "role": "primary",
+                          "state": "inline"
+                        },
+                        {
+                          "bytes": {
+                            "byteLength": 44212,
+                            "digest": {
+                              "algorithm": "sha256",
+                              "value": "f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9"
+                            },
+                            "normalization": {
+                              "kind": "none"
+                            },
+                            "redactions": [],
+                            "representation": {
+                              "kind": "binary"
+                            }
+                          },
+                          "capturedAt": "2026-10-06T18:55:03.898Z",
+                          "completeness": "bounded",
+                          "evidenceKey": "feedback-screenshot",
+                          "mediaType": "image/png",
+                          "redactions": [],
+                          "revisionKey": "feedback-screenshot",
+                          "role": "context",
+                          "state": "acquired"
+                        }
+                      ],
+                      "gaps": [
+                        {
+                          "canContinue": true,
+                          "code": "full-revision-unavailable",
+                          "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.",
+                          "severity": "warning"
+                        },
+                        {
+                          "canContinue": true,
+                          "code": "selector-missing",
+                          "description": "Optional Web SDK identity unavailable (missing-sdk); ordinary Browser facts are preserved.",
+                          "severity": "info"
+                        },
+                        {
+                          "canContinue": true,
+                          "code": "full-revision-unavailable",
+                          "description": "One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.",
+                          "severity": "warning"
+                        }
+                      ],
+                      "sourceMapping": "unavailable"
+                    }
+                  },
+                  "materials": [
+                    {
+                      "name": "observation",
+                      "state": "saved",
+                      "path": "./evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/0.json",
+                      "mediaType": "application/json",
+                      "digest": "sha256:4bc05dd7ed81f4258ae93b78b25500e6212d7e1344e69fe867891a22115482b4",
+                      "byteLength": 4719,
+                      "resource": "./material-c6f21e42-35b9-4406-900e-a6a0165d18cf-0.yaml"
+                    },
+                    {
+                      "name": "feedback-screenshot.png",
+                      "state": "saved",
+                      "path": "./evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png",
+                      "mediaType": "image/png",
+                      "digest": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9",
+                      "byteLength": 44212,
+                      "resource": "./material-c6f21e42-35b9-4406-900e-a6a0165d18cf-1.yaml"
+                    }
+                  ],
+                  "gaps": [],
+                  "referenceBase": "target-resource"
+                },
+                "created_at": "2026-10-06T18:55:04.005Z",
+                "next_reply": 2,
+                "replies": {
+                  "r1": {
+                    "reply_to": "./comments.yaml#comments/c100",
+                    "thread": "./comments.yaml#comments/c100",
+                    "sequence": 1,
+                    "created_at": "2026-10-06T18:55:04.968Z",
+                    "content": "Agent 已离线修复，保留原截图。"
+                  }
+                },
+                "schema": "feedback-annotation"
+              },
+              "content": "手工编辑后的原意见"
+            },
+            "fingerprint": "sha256:c73ec48a9fc3bc982abafe461e6c44d8a9b2973aff57f1251b0f36e429ac1cfb"
+          }
+        ],
+        "coverage": {
+          "scope": {
+            "include": [
+              "."
+            ],
+            "exclude": [],
+            "ignore": "standard"
+          },
+          "complete": true,
+          "truncated": false,
+          "observation": "per-file",
+          "formats": [
+            "metadata:yaml-1.2-json",
+            "markdown:commonmark-0.31.2",
+            "anchors:github-slugger-2.0.0",
+            "text:utf-8"
+          ],
+          "omissions": [],
+          "ignore": {
+            "policy": "standard",
+            "sources": []
+          },
+          "freshness": "metadata-validated",
+          "change_detection": "filesystem"
+        },
+        "diagnostics": [],
+        "relations": {
+          "validity": "unchecked"
+        }
+      }
+    },
+    {
+      "operation": "discussion",
+      "result": {
+        "record": {
+          "items": [
+            {
+              "state": "valid",
+              "record": {
+                "address": ".icomments/comments.yaml#comments/c100",
+                "metadata": {
+                  "created_at": "2026-10-06T18:55:04.005Z",
+                  "next_reply": 2,
+                  "pageFeedback": {
+                    "document": {
+                      "documentId": "8F2105BE5DD82904A7430DEF381378F6",
+                      "url": "http://127.0.0.1:59921/"
+                    },
+                    "gaps": [],
+                    "materials": [
+                      {
+                        "byteLength": 4719,
+                        "digest": "sha256:4bc05dd7ed81f4258ae93b78b25500e6212d7e1344e69fe867891a22115482b4",
+                        "mediaType": "application/json",
+                        "name": "observation",
+                        "path": "./evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/0.json",
+                        "resource": "./material-c6f21e42-35b9-4406-900e-a6a0165d18cf-0.yaml",
+                        "state": "saved"
+                      },
+                      {
+                        "byteLength": 44212,
+                        "digest": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9",
+                        "mediaType": "image/png",
+                        "name": "feedback-screenshot.png",
+                        "path": "./evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png",
+                        "resource": "./material-c6f21e42-35b9-4406-900e-a6a0165d18cf-1.yaml",
+                        "state": "saved"
+                      }
+                    ],
+                    "observation": {
+                      "capturedAt": "2026-10-06T18:55:03.564Z",
+                      "facts": {
+                        "evidence": [
+                          {
+                            "capturedAt": "2026-10-06T18:55:03.564Z",
+                            "completeness": "bounded",
+                            "content": {
+                              "kind": "inline-text",
+                              "text": "普通网页原始文本"
+                            },
+                            "evidenceKey": "selected-text",
+                            "mediaType": "text/plain;charset=utf-8",
+                            "redactions": [],
+                            "revisionKey": "page",
+                            "role": "primary",
+                            "state": "inline"
+                          },
+                          {
+                            "bytes": {
+                              "byteLength": 44212,
+                              "digest": {
+                                "algorithm": "sha256",
+                                "value": "f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9"
+                              },
+                              "normalization": {
+                                "kind": "none"
+                              },
+                              "redactions": [],
+                              "representation": {
+                                "kind": "binary"
+                              }
+                            },
+                            "capturedAt": "2026-10-06T18:55:03.898Z",
+                            "completeness": "bounded",
+                            "evidenceKey": "feedback-screenshot",
+                            "mediaType": "image/png",
+                            "redactions": [],
+                            "revisionKey": "feedback-screenshot",
+                            "role": "context",
+                            "state": "acquired"
+                          }
+                        ],
+                        "gaps": [
+                          {
+                            "canContinue": true,
+                            "code": "full-revision-unavailable",
+                            "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.",
+                            "severity": "warning"
+                          },
+                          {
+                            "canContinue": true,
+                            "code": "selector-missing",
+                            "description": "Optional Web SDK identity unavailable (missing-sdk); ordinary Browser facts are preserved.",
+                            "severity": "info"
+                          },
+                          {
+                            "canContinue": true,
+                            "code": "full-revision-unavailable",
+                            "description": "One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.",
+                            "severity": "warning"
+                          }
+                        ],
+                        "resource": {
+                          "addresses": [
+                            {
+                              "kind": "url",
+                              "redactions": [],
+                              "value": "http://127.0.0.1:59921/"
+                            }
+                          ],
+                          "kind": "web-page",
+                          "label": "文件反馈普通网页"
+                        },
+                        "revisions": [
+                          {
+                            "availability": "partial",
+                            "capturedAt": "2026-10-06T18:55:03.564Z",
+                            "gaps": [
+                              {
+                                "canContinue": true,
+                                "code": "full-revision-unavailable",
+                                "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.",
+                                "severity": "warning"
+                              }
+                            ],
+                            "identity": {
+                              "kind": "web",
+                              "loadedAt": "2026-10-06T18:55:02.286Z",
+                              "title": "文件反馈普通网页",
+                              "url": "http://127.0.0.1:59921/",
+                              "viewport": {
+                                "devicePixelRatio": 1,
+                                "height": 1271,
+                                "scrollX": 0,
+                                "scrollY": 0,
+                                "width": 814
+                              }
+                            },
+                            "revisionKey": "page"
+                          },
+                          {
+                            "availability": "partial",
+                            "capturedAt": "2026-10-06T18:55:03.898Z",
+                            "gaps": [
+                              {
+                                "canContinue": true,
+                                "code": "full-revision-unavailable",
+                                "description": "One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.",
+                                "severity": "warning"
+                              }
+                            ],
+                            "identity": {
+                              "kind": "web",
+                              "loadedAt": "2026-10-06T18:55:02.286Z",
+                              "title": "文件反馈普通网页",
+                              "url": "http://127.0.0.1:59921/",
+                              "viewport": {
+                                "devicePixelRatio": 1,
+                                "height": 1271,
+                                "scrollX": 0,
+                                "scrollY": 0,
+                                "width": 814
+                              }
+                            },
+                            "revisionKey": "feedback-screenshot"
+                          }
+                        ],
+                        "sourceMapping": "unavailable"
+                      },
+                      "selection": {
+                        "kind": "text",
+                        "revisionKey": "page",
+                        "selectors": [
+                          {
+                            "css": "html:nth-of-type(1) > body:nth-of-type(1) > h1:nth-of-type(1)",
+                            "type": "dom"
+                          },
+                          {
+                            "exact": "普通网页原始文本",
+                            "type": "text-quote"
+                          },
+                          {
+                            "coordinate": "viewport-css-px",
+                            "height": 56,
+                            "type": "rect",
+                            "width": 320,
+                            "x": 68,
+                            "y": 94.796875
+                          }
+                        ],
+                        "sourceCapabilities": [
+                          "text",
+                          "element",
+                          "dom",
+                          "text-quote",
+                          "rect",
+                          "inline-text"
+                        ]
+                      }
+                    },
+                    "referenceBase": "target-resource"
+                  },
+                  "replies": {
+                    "r1": {
+                      "content": "Agent 已离线修复，保留原截图。",
+                      "created_at": "2026-10-06T18:55:04.968Z",
+                      "reply_to": "./comments.yaml#comments/c100",
+                      "sequence": 1,
+                      "thread": "./comments.yaml#comments/c100"
+                    }
+                  },
+                  "resources": [
+                    "./page-c6f21e42-35b9-4406-900e-a6a0165d18cf.yaml",
+                    "./material-c6f21e42-35b9-4406-900e-a6a0165d18cf-0.yaml",
+                    "./material-c6f21e42-35b9-4406-900e-a6a0165d18cf-1.yaml"
+                  ],
+                  "status": "addressed",
+                  "target": {
+                    "kind": "resource",
+                    "ref": "./page-c6f21e42-35b9-4406-900e-a6a0165d18cf.yaml"
+                  },
+                  "schema": "feedback-annotation"
+                },
+                "content": "手工编辑后的原意见"
+              },
+              "fingerprint": "sha256:c73ec48a9fc3bc982abafe461e6c44d8a9b2973aff57f1251b0f36e429ac1cfb"
+            }
+          ],
+          "coverage": {
+            "scope": {
+              "include": [
+                "."
+              ],
+              "exclude": [],
+              "ignore": "standard"
+            },
+            "complete": false,
+            "truncated": false,
+            "observation": "per-file",
+            "formats": [
+              "metadata:yaml-1.2-json",
+              "markdown:commonmark-0.31.2",
+              "anchors:github-slugger-2.0.0",
+              "text:utf-8"
+            ],
+            "omissions": [
+              {
+                "reason": "unsupported_format",
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png"
+                }
+              }
+            ],
+            "ignore": {
+              "policy": "standard",
+              "sources": []
+            },
+            "freshness": "metadata-validated",
+            "change_detection": "filesystem"
+          },
+          "diagnostics": [
+            {
+              "code": "unsupported_format",
+              "message": "File is not valid UTF-8 text.",
+              "subject": {
+                "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png"
+              }
+            }
+          ],
+          "provenance": {
+            "kind": "query-inputs",
+            "tables": [
+              "resources"
+            ],
+            "sources": [
+              {
+                "subject": {
+                  "path": "."
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/comments.yaml"
+                },
+                "fingerprint": "sha256:c73ec48a9fc3bc982abafe461e6c44d8a9b2973aff57f1251b0f36e429ac1cfb"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/0.json"
+                },
+                "fingerprint": "sha256:4bc05dd7ed81f4258ae93b78b25500e6212d7e1344e69fe867891a22115482b4"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png"
+                },
+                "fingerprint": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/material-c6f21e42-35b9-4406-900e-a6a0165d18cf-0.yaml"
+                },
+                "fingerprint": "sha256:65478cd3e25988791bbb0bb8678eaae09b7d389fa1670bc6b1bd56a50230058e"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/material-c6f21e42-35b9-4406-900e-a6a0165d18cf-1.yaml"
+                },
+                "fingerprint": "sha256:fc2a6e9d6cbee6eda4273492342a50bfd33af0820cab0d02629935f96bda5492"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/page-c6f21e42-35b9-4406-900e-a6a0165d18cf.yaml"
+                },
+                "fingerprint": "sha256:16ecb74807ba5a779f892b7b3b7c673df1a1eaa203e9f3b4954424afeae7aba5"
+              },
+              {
+                "subject": {
+                  "path": "admin"
+                }
+              }
+            ]
+          },
+          "relations": {
+            "validity": "incomplete"
+          }
+        },
+        "responses": {
+          "items": [
+            {
+              "address": ".icomments/comments.yaml#comments/c100/replies/r1",
+              "read": {
+                "state": "valid",
+                "record": {
+                  "address": ".icomments/comments.yaml#comments/c100/replies/r1",
+                  "metadata": {
+                    "created_at": "2026-10-06T18:55:04.968Z",
+                    "reply_to": "./comments.yaml#comments/c100",
+                    "sequence": 1,
+                    "thread": "./comments.yaml#comments/c100",
+                    "schema": "feedback-response"
+                  },
+                  "content": "Agent 已离线修复，保留原截图。"
+                },
+                "fingerprint": "sha256:c73ec48a9fc3bc982abafe461e6c44d8a9b2973aff57f1251b0f36e429ac1cfb"
+              },
+              "replyTo": {
+                "attributes": {
+                  "record_address": ".icomments/comments.yaml#comments/c100/replies/r1",
+                  "target_address": ".icomments/comments.yaml#comments/c100"
+                },
+                "evidence": {
+                  "field": [
+                    "comments",
+                    "c100",
+                    "replies",
+                    "r1",
+                    "reply_to"
+                  ],
+                  "fingerprint": "sha256:c73ec48a9fc3bc982abafe461e6c44d8a9b2973aff57f1251b0f36e429ac1cfb",
+                  "raw": "./comments.yaml#comments/c100",
+                  "source": ".icomments/comments.yaml"
+                },
+                "from": {
+                  "part": {
+                    "field": [
+                      "comments",
+                      "c100",
+                      "replies",
+                      "r1"
+                    ]
+                  },
+                  "path": ".icomments/comments.yaml"
+                },
+                "relation": "feedback-response.reply-to",
+                "resolution": "resolved",
+                "to": {
+                  "part": {
+                    "field": [
+                      "comments",
+                      "c100"
+                    ]
+                  },
+                  "path": ".icomments/comments.yaml"
+                },
+                "depth": 1
+              }
+            }
+          ],
+          "coverage": {
+            "scope": {
+              "include": [
+                "."
+              ],
+              "exclude": [],
+              "ignore": "standard"
+            },
+            "complete": false,
+            "truncated": false,
+            "observation": "per-file",
+            "formats": [
+              "metadata:yaml-1.2-json",
+              "markdown:commonmark-0.31.2",
+              "anchors:github-slugger-2.0.0",
+              "text:utf-8"
+            ],
+            "omissions": [
+              {
+                "reason": "unsupported_format",
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png"
+                }
+              }
+            ],
+            "ignore": {
+              "policy": "standard",
+              "sources": []
+            },
+            "freshness": "metadata-validated",
+            "change_detection": "filesystem"
+          },
+          "diagnostics": [],
+          "provenance": {
+            "kind": "query-inputs",
+            "tables": [
+              "relations",
+              "resources"
+            ],
+            "sources": [
+              {
+                "subject": {
+                  "path": "."
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/comments.yaml"
+                },
+                "fingerprint": "sha256:c73ec48a9fc3bc982abafe461e6c44d8a9b2973aff57f1251b0f36e429ac1cfb"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf"
+                }
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/0.json"
+                },
+                "fingerprint": "sha256:4bc05dd7ed81f4258ae93b78b25500e6212d7e1344e69fe867891a22115482b4"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/evidence/c6f21e42-35b9-4406-900e-a6a0165d18cf/1.png"
+                },
+                "fingerprint": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/material-c6f21e42-35b9-4406-900e-a6a0165d18cf-0.yaml"
+                },
+                "fingerprint": "sha256:65478cd3e25988791bbb0bb8678eaae09b7d389fa1670bc6b1bd56a50230058e"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/material-c6f21e42-35b9-4406-900e-a6a0165d18cf-1.yaml"
+                },
+                "fingerprint": "sha256:fc2a6e9d6cbee6eda4273492342a50bfd33af0820cab0d02629935f96bda5492"
+              },
+              {
+                "subject": {
+                  "path": ".icomments/page-c6f21e42-35b9-4406-900e-a6a0165d18cf.yaml"
+                },
+                "fingerprint": "sha256:16ecb74807ba5a779f892b7b3b7c673df1a1eaa203e9f3b4954424afeae7aba5"
+              },
+              {
+                "subject": {
+                  "path": "admin"
+                }
+              }
+            ]
+          },
+          "relations": {
+            "validity": "incomplete"
+          }
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "profileAndStageRemoved": true,
+    "chromeClosed": true,
+    "host": {
+      "drained": true,
+      "transportClosed": true,
+      "providersClosed": true,
+      "errors": []
+    }
+  }
+}

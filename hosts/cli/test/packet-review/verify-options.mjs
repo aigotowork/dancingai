@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import { resolve, join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { writeFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+const [distArg, evidenceArg] = process.argv.slice(2);
+const dist = resolve(distArg);
+const { resolvePacketReviewCommand: resolveCommand } = await import(pathToFileURL(join(dist,"local/packet-review.js")).href);
+const base = { ICOMMENT_PACKET_BUNDLE:"/env/bundle", ICOMMENT_REVIEW_OUTPUT:"/env/review.html", ICOMMENT_PACKET_MAX_BYTES:"2000", ICOMMENT_CONFIG:"/never/read" };
+assert.deepEqual(resolveCommand({},[],base),{bundleDirectory:"/env/bundle",outputFile:"/env/review.html",maxBytes:2000});
+assert.deepEqual(resolveCommand({bundle:"/cli/bundle",output:"/cli/review.html","max-bytes":"1000"},["bundle","output","max-bytes"],base),{bundleDirectory:"/cli/bundle",outputFile:"/cli/review.html",maxBytes:1000});
+assert.equal(resolveCommand({bundle:"/bundle",output:"/review"},["bundle","output"],{}).maxBytes,67108864);
+for (const values of [{bundle:""},{output:""},{"max-bytes":"0"},{"max-bytes":"67108865"},{output:"relative"}]) assert.throws(()=>resolveCommand(values,Object.keys(values),base));
+assert.throws(()=>resolveCommand({},[],{}));
+const help = spawnSync(process.execPath,[join(dist,"local/cli.js"),"packet","review","--bundle","/does-not-exist","--output","/does-not-exist/review","--help"],{encoding:"utf8",env:{...process.env,ICOMMENT_PACKET_MAX_BYTES:"invalid"}});
+assert.equal(help.status,0,help.stderr); assert.match(help.stdout,/NEW_HTML_FILE/);
+await writeFile(evidenceArg,JSON.stringify({passed:true,checks:10,precedence:"default < ENV < CLI",invalidExplicitDoesNotFallback:true,helpIgnoresInvalidEnvAndUnreadableInputs:true},null,2));
+console.log("10 option/presence/help checks passed");

@@ -1,0 +1,15 @@
+schema: package
+description: Public CLI preview/import and Packet bundle checks with local fault fixtures and isolated publication processes.
+artifacts:
+  - {kind: test, path: ./apply-and-resume.test.mjs, description: Immutable import plans and original-key apply/resume with SDK compatibility and refusal cases.}
+  - {kind: test, path: ./import-consumer.typecheck.ts, description: Public Product receipt verifier and Client injection types for CLI import composition.}
+  - {kind: fixture, path: ./import-support.mjs, description: Shared import facts and controlled application behavior used by apply/resume tests.}
+  - {kind: test, path: ./local-preview.test.mjs, description: Real-file/native-input preview with exact bytes and no project writes.}
+  - {kind: test, path: ./packet-bundle-consumer.typecheck.ts, description: Public Packet export and offline inspection types consumed by Product.}
+  - {kind: fixture, path: ./packet-bundle-support.mjs, description: Synthetic fixed Packet data and disposable bundle construction/rebinding helpers.}
+  - {kind: test, path: ./packet-bundle.test.mjs, description: Normal/gap/corrupt classification and strict bundle inventory/digest attack cases.}
+  - {kind: test, path: ./packet-export.test.mjs, description: Ordered paginated readonly export with evidence gaps and partial-publication policy.}
+  - {kind: test, path: ./packet-public-package.test.mjs, description: Actual package export-to-inspection roundtrip and fresh-process offline imports.}
+  - {kind: fixture, path: ./packet-publication-child.mjs, description: Isolated exporter process checkpoints and filesystem fault injection for publication races.}
+  - {kind: test, path: ./packet-publication.test.mjs, description: Concurrent create-only publishers and recovery from interrupted or uncertain publication.}
+  - {kind: test, path: ./profile-consumer.typecheck.ts, description: Public profile-before-project-initialization composition for the executable owner.}

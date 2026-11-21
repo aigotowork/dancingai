@@ -1,0 +1,326 @@
+{
+  "text": "d\ndancingai\n指\n布局\n说\n当前关注\nOrderCard\n\nApp.tsx:1\n\n改选对象\n框选区域\n整个页面\n在页面中定位\n↑ 上一级\n反馈\n对象详情\n检查\n回看\n保存目录\n页面测试目录 / .\n文件路径基准\n刷新目录与讨论\n返回目录列表\n\n已读取所选范围 · 关联尚未完整核对\n\n原意见与当前讨论\n\n.icomments/comments.yaml#comments/c100\n\n复制给 Agent\n\nAgent 读取命令\n\n当前文件部分可读 · 关联尚未完整核对\n\n查看读取范围与缺口\nc100open\n\n附件\n\nPage target and original observation; current discussion belongs to the Annotation.\n\n类型未声明\n\n外部资源地址（未下载）：http://127.0.0.1:51534/?dai-p=review\n\n附件地址与描述\n现场记录\n\napplication/json · 7807 字节\n\n读取附件\n附件地址与描述\nreference.png\n\nimage/png · 7841 字节\n\n读取附件\n附件地址与描述\n对象画面\n\nimage/png · 11577 字节\n\n读取附件\n下载 screenshot-component\n附件地址与描述\n父级画面\n\nimage/png · 49983 字节\n\n读取附件\n附件地址与描述\n页面画面\n\nimage/png · 50542 字节\n\n读取附件\n附件地址与描述\n保存的目标与现场信息\n当前回复\n\n当前文件部分可读 · 关联尚未完整核对\n\n查看读取范围与缺口\n\n当前范围暂无回复。Agent 回复后刷新可见。\n\n退出工具\n━━\n页面内 · v2\n当前页面已就绪",
+  "width": 420,
+  "scrollWidth": 430,
+  "state": {
+    "phase": "controlling",
+    "sessionLabel": "订单页面 - session_71b66935160c42c4b5747f44b7c02678",
+    "targetLabel": "OrderCard",
+    "annotation": "",
+    "severity": "bug",
+    "canSubmit": false,
+    "busy": false,
+    "message": "Selection ready for annotation; interaction control released",
+    "task": "review-draft",
+    "control": "none",
+    "componentId": null,
+    "selection": {
+      "selectionId": "selection_fb0d2ced293d4d03911b90419b0a3b92",
+      "target": {
+        "type": "component",
+        "componentId": "component_11dbcbc758834909a46df8fc9dd23db7"
+      },
+      "selectedAt": 1791316212386
+    },
+    "component": {
+      "id": "component_11dbcbc758834909a46df8fc9dd23db7",
+      "locator": {
+        "version": 1,
+        "path": [
+          "site:dus_43077e00424de6c7df87cfcf3ced1dc6",
+          "site:dus_b36e6528383efc1bb4d79e13190ed5c7"
+        ]
+      },
+      "useSiteId": "dus_b36e6528383efc1bb4d79e13190ed5c7",
+      "displayName": "OrderCard",
+      "childCount": 0,
+      "flags": {},
+      "lastSeenAt": 1791316212317,
+      "parentId": "component_c3f45aaf1eb54804a791d846e037340e",
+      "source": {
+        "file": "src/App.tsx",
+        "line": 1,
+        "column": 452
+      }
+    },
+    "capturePlan": {
+      "status": "available",
+      "plan": {
+        "policyRevision": "review-issue-capture/v1",
+        "evaluatedAt": 1791316212400,
+        "target": {
+          "selectionKind": "component",
+          "componentId": "component_11dbcbc758834909a46df8fc9dd23db7"
+        },
+        "lanes": {
+          "state": {
+            "intent": "requested",
+            "readiness": "ready",
+            "semantics": "snapshot"
+          },
+          "visual": {
+            "intent": "requested",
+            "readiness": "ready",
+            "semantics": "snapshot"
+          },
+          "screenshot": {
+            "intent": "requested",
+            "readiness": "ready",
+            "semantics": "snapshot"
+          },
+          "operation": {
+            "intent": "requested",
+            "readiness": "ready",
+            "semantics": "recent-terminal-history"
+          },
+          "browser": {
+            "intent": "requested",
+            "readiness": "ready",
+            "semantics": "causal-history"
+          },
+          "anomaly": {
+            "intent": "requested",
+            "readiness": "unavailable",
+            "semantics": "derived-history",
+            "reason": "not-available"
+          },
+          "diff": {
+            "intent": "requested",
+            "readiness": "unavailable",
+            "semantics": "derived-history",
+            "reason": "not-available"
+          },
+          "timeline": {
+            "intent": "requested",
+            "readiness": "ready",
+            "semantics": "causal-history"
+          }
+        },
+        "history": {
+          "mode": "causal-default",
+          "anchor": "capture-start",
+          "lookbackMs": 120000,
+          "scope": "selected-component",
+          "limit": 200
+        }
+      }
+    },
+    "capturePlanLoading": false,
+    "capturePlanError": null,
+    "capabilities": [
+      "runtime-info",
+      "component-index",
+      "adapters",
+      "bounded-interaction-control",
+      "component-at-point",
+      "component-exploration",
+      "component-operations",
+      "detect_review_anomalies",
+      "get_audit_run",
+      "get_review_context",
+      "hook-state",
+      "interaction-control",
+      "issue-screenshot",
+      "overlay-inspect",
+      "promote_issue",
+      "prove_runtime_document",
+      "review-capture-preview",
+      "review-issue-capture-plan",
+      "review-issues",
+      "run_component_audit",
+      "run_page_audit",
+      "style-attribution",
+      "timeline",
+      "visual-anomalies",
+      "visual-comparison",
+      "visual-context"
+    ],
+    "issueId": null,
+    "issueOutcome": null,
+    "receipt": null,
+    "includeScreenshot": true,
+    "frozenInput": null,
+    "readState": {
+      "status": "idle"
+    },
+    "canRead": false,
+    "retryMode": null,
+    "canStartInspect": true,
+    "canStartReview": true,
+    "canRetryInspect": false,
+    "canRetryReview": false,
+    "canDiscard": true
+  },
+  "controls": [
+    {
+      "role": "BUTTON",
+      "label": "拖动工具；方向键调整位置",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "ddancingai",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "查看连接状态",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "指",
+      "disabled": true
+    },
+    {
+      "role": "BUTTON",
+      "label": "组件布局",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "说",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "收起面板",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "透视被遮挡的页面（按住）",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "工具设置",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "改选对象",
+      "disabled": true
+    },
+    {
+      "role": "BUTTON",
+      "label": "框选区域",
+      "disabled": true
+    },
+    {
+      "role": "BUTTON",
+      "label": "整个页面",
+      "disabled": true
+    },
+    {
+      "role": "BUTTON",
+      "label": "搜索组件",
+      "disabled": true
+    },
+    {
+      "role": "BUTTON",
+      "label": "在页面中定位",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "↑ 上一级",
+      "disabled": true
+    },
+    {
+      "role": "BUTTON",
+      "label": "反馈",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "对象详情",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "检查",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "回看",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "复制给 Agent",
+      "disabled": false
+    },
+    {
+      "role": "TEXTAREA",
+      "label": "Agent 读取命令",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "查看目录反馈",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "再提一条",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "刷新目录与讨论",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "返回目录列表",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "复制给 Agent",
+      "disabled": false
+    },
+    {
+      "role": "TEXTAREA",
+      "label": "Agent 读取命令",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "读取附件",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "读取附件",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "读取附件",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "读取附件",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "读取附件",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "退出工具",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "调整面板高度",
+      "disabled": false
+    }
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Hosted Feedback",
+    "version": "1"
+  },
+  "components": {
+    "securitySchemes": {
+      "projectBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "security": [
+    {
+      "projectBearer": []
+    }
+  ],
+  "paths": {
+    "/api/feedback/v1/projects/{projectId}/rpc": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "projectId",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./feedback-schema.json#/$defs/FeedbackRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Original native result, including partial/unknown domain effects",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./feedback-schema.json#/$defs/FeedbackResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not dispatched",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./feedback-schema.json#/$defs/FeedbackRefusal"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Do not replay a dispatched write",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./feedback-schema.json#/$defs/FeedbackUnknown"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/feedback/v1/projects/{projectId}/resource": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "projectId",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "owner",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "address",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Verified original bytes; Content-Type preserves declared MIME; external URIs are never fetched"
+          },
+          "404": {
+            "description": "Unavailable or not linked to owner"
+          }
+        }
+      }
+    },
+    "/api/records/inspection/{projectId}/{reviewSessionId}/{runtimeSessionId}/{issueId}": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "projectId",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "reviewSessionId",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "runtimeSessionId",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "issueId",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "readSavedInspection",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "referenceId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Original Inspection trace, or original authenticated screenshot bytes when referenceId is supplied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "domain",
+                    "projectId",
+                    "locator",
+                    "result"
+                  ],
+                  "properties": {
+                    "domain": {
+                      "const": "inspection"
+                    },
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "locator": {
+                      "type": "object",
+                      "required": [
+                        "reviewSessionId",
+                        "runtimeSessionId",
+                        "issueId"
+                      ],
+                      "properties": {
+                        "reviewSessionId": {
+                          "type": "string"
+                        },
+                        "runtimeSessionId": {
+                          "type": "string"
+                        },
+                        "issueId": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "result": {
+                      "x-canonical-type": "@dancingai/protocol:GetIssueTraceResult"
+                    }
+                  }
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired or revoked project credential"
+          },
+          "403": {
+            "description": "Project or permission refused"
+          },
+          "404": {
+            "description": "Original record or screenshot unavailable"
+          }
+        }
+      }
+    }
+  }
+}

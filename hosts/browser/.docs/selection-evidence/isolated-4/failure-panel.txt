@@ -1,0 +1,31 @@
+选择项目
+Reading Room
+Shadcn Admin 本地开发
+已连接
+127.0.0.1:55172/
+Runtime 在线
+反馈
+意见
+检查
+反馈对象
+组件
+区域
+整页
+文字
+反馈对象
+SidebarGroupLabel
+已固定 · 选于 13:06:51
+
+原页面范围已变化，草稿仍保留。当前页面不能提交这份草稿。
+
+检查意见已保存
+
+admin selection-time evidence kept after live change
+
+查看意见与讨论
+写下一条
+读取当前页面
+意见与讨论
+当前页面的已存检查意见与标记
+草稿 / 待核对
+暂无

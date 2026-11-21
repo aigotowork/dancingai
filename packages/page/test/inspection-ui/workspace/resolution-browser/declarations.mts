@@ -1,0 +1,11 @@
+import type { IssueRecord } from "@dancingai/inspection-contracts/protocol";
+import type { DevtoolsTransport } from "@dancingai/api/inspection/transport";
+import { createIssueResolutionAction, createInitialIssueResolution } from "@dancingai/inspection-page/inspection-ui/workspace/resolution";
+import { IssueResolution, IssueResolutionRecovery } from "@dancingai/inspection-page/inspection-ui/workspace/react";
+declare const issue: IssueRecord, transport: DevtoolsTransport;
+let state = createInitialIssueResolution();
+const authority = {};
+const action = createIssueResolutionAction({ transport, getAdmission: () => ({ authority, issue }), subscribeHost: () => () => {}, state: { get: () => state, set: value => { state = value; } }, nextMutationId: () => "intent", refreshCurrent: async () => {} });
+IssueResolution({ issue, commands: action, resolution: state, note: "", onNote: () => {} });
+IssueResolutionRecovery({ resolution: state, commands: action });
+action.acknowledgeIssueResolution(); action.dispose();

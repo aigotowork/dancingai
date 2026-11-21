@@ -1,0 +1,18 @@
+"schemaVersion": 1
+"items":
+  - "projectId": "original-project"
+    "kind": "evidence"
+    "id": "6027fd86-d826-4dbf-a964-59c164274695"
+    "version": 1
+    "value":
+      "evidenceId": "6027fd86-d826-4dbf-a964-59c164274695"
+      "revisionId": "def8ef96-a5f1-418f-93d9-53d574ffcb46"
+      "role": "primary"
+      "mediaType": "text/plain;charset=utf-8"
+      "capturedAt": "2026-10-10T17:44:54.947Z"
+      "redactions": []
+      "completeness": "bounded"
+      "content":
+        "kind": "inline-text"
+        "text": "原页面需要保留的原文字。"
+      "digest": "sha256:0f752c5886d686c87ffb7429be7582025dda1ab9ff88e78f23dabbbd83a37bef"

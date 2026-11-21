@@ -1,0 +1,7 @@
+schema: package
+description: VSCode 开发宿主：从显式用户政策调用 Editor 公共 activation。
+artifacts:
+  - {kind: "source", path: "./extension.cjs", description: "加载公共 activation 并转交 VSCode API 与扩展生命周期。"}
+  - {kind: "configuration", path: "./package.json", description: "开发扩展入口、activation 和用户配置声明。"}
+  - {kind: "source", path: "./.archive/policy.cjs", description: Historical non-running recipe snapshot; "读取用户级政策并排除 workspace 对可执行程序的替换。"}
+  - {kind: "configuration", path: "./settings.example.json", description: "指定 runtime、来源与存储政策的用户设置示例。"}

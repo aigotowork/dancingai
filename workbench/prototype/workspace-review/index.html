@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>DancingAI · Workbench 工作区原型</title>
+  <link rel="stylesheet" href="workspace.css">
+  <script defer src="fixtures.js"></script>
+  <script defer src="workspace.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#work">跳到工作区</a>
+  <div id="app"></div>
+  <dialog id="overlay" aria-labelledby="overlay-title"></dialog>
+  <dialog id="copy-dialog" aria-labelledby="copy-title"><header class="block-header"><h2 id="copy-title">复制原文</h2><button type="button" id="copy-close">关闭</button></header><div class="dialog-body"><label for="copy-text">手动复制完整内容</label><textarea id="copy-text" readonly rows="8"></textarea></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

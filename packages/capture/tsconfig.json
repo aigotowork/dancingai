@@ -1,0 +1,52 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": false,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "emitDeclarationOnly": false,
+    "rootDir": ".",
+    "outDir": "dist",
+    "types": [
+      "node"
+    ]
+  },
+  "files": [
+    "./src/node.ts",
+    "browser/src/context/index.ts",
+    "./cli/src/index.ts",
+    "browser/src/project-entry.ts",
+    "./vscode/src/index.ts",
+    "cli/src/history-reading/index.ts",
+    "./web-sdk/src/index.ts",
+    "cli/src/packet-bundle-entry.ts",
+    "./delivery/index.ts",
+    "cli/src/preview.ts",
+    "delivery/history-reading/index.ts",
+    "delivery/history-reading/node.ts",
+    "delivery/index.ts",
+    "delivery/node.ts",
+    "src/index.ts",
+    "src/node.ts",
+    "web-sdk/src/index.ts",
+    "vscode/src/index.ts",
+    "vscode/src/current.ts",
+    "vscode/src/history-reading/index.ts",
+    "cli/src/packet-export-entry.ts",
+    "cli/src/current-import/index.ts",
+    "cli/src/index.ts",
+    "browser/src/index.ts",
+    "browser/src/chrome/index.ts"
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "name": "@dancingai/feedback",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "files": [
+    "dist",
+    "src",
+    "current-schema",
+    "docs"
+  ],
+  "exports": {
+    "./model": {
+      "types": "./dist/model/model/index.d.ts",
+      "import": "./dist/model/model/index.js"
+    },
+    "./model/fixtures": {
+      "types": "./dist/model/fixtures.d.ts",
+      "import": "./dist/model/fixtures.js"
+    },
+    "./model/inline": {
+      "types": "./dist/model/inline/index.d.ts",
+      "import": "./dist/model/inline/index.js"
+    },
+    "./model/reviews": {
+      "types": "./dist/model/model/reviews/index.d.ts",
+      "import": "./dist/model/model/reviews/index.js"
+    },
+    "./model/sharing": {
+      "types": "./dist/model/model/sharing/index.d.ts",
+      "import": "./dist/model/model/sharing/index.js"
+    },
+    "./model/sharing/responses": {
+      "types": "./dist/model/model/sharing/responses/index.d.ts",
+      "import": "./dist/model/model/sharing/responses/index.js"
+    },
+    "./model/decisions": {
+      "types": "./dist/model/model/decisions/index.d.ts",
+      "import": "./dist/model/model/decisions/index.js"
+    },
+    "./model/importing": {
+      "types": "./dist/model/model/importing/index.d.ts",
+      "import": "./dist/model/model/importing/index.js"
+    },
+    "./model-schema/definitions.yaml": "./current-schema/model/definitions.yaml",
+    "./contract": {
+      "types": "./dist/contract/index.d.ts",
+      "import": "./dist/contract/index.js"
+    },
+    "./contract/schemas": {
+      "types": "./dist/contract/schemas/index.d.ts",
+      "import": "./dist/contract/schemas/index.js"
+    },
+    "./clients/bridge/contracts": {
+      "types": "./dist/clients/bridge/contracts.d.ts",
+      "import": "./dist/clients/bridge/contracts.js"
+    },
+    "./clients": {
+      "types": "./dist/clients/index.d.ts",
+      "import": "./dist/clients/index.js"
+    },
+    "./clients/bridge": {
+      "types": "./dist/clients/bridge/index.d.ts",
+      "import": "./dist/clients/bridge/index.js"
+    },
+    "./storage/options": {
+      "types": "./dist/storage/options.d.ts",
+      "import": "./dist/storage/options.js"
+    },
+    "./storage/cloudflare": {
+      "types": "./dist/storage/cloudflare/index.d.ts",
+      "import": "./dist/storage/cloudflare/index.js"
+    },
+    "./storage": {
+      "types": "./dist/storage/index.d.ts",
+      "import": "./dist/storage/index.js"
+    },
+    "./storage/inline": {
+      "types": "./dist/storage/inline/index.d.ts",
+      "import": "./dist/storage/inline/index.js"
+    },
+    "./storage/sharing": {
+      "types": "./dist/storage/sharing/index.d.ts",
+      "import": "./dist/storage/sharing/index.js"
+    },
+    "./storage/sqlite": {
+      "types": "./dist/storage/sqlite/index.d.ts",
+      "import": "./dist/storage/sqlite/index.js"
+    },
+    "./storage/files": {
+      "types": "./dist/storage/files/index.d.ts",
+      "import": "./dist/storage/files/index.js"
+    },
+    "./storage/files/sharing": {
+      "types": "./dist/storage/files/sharing/index.d.ts",
+      "import": "./dist/storage/files/sharing/index.js"
+    },
+    "./provider": {
+      "types": "./dist/provider.d.ts",
+      "import": "./dist/provider.js"
+    },
+    "./scope": {
+      "types": "./dist/scope.d.ts",
+      "import": "./dist/scope.js"
+    },
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./inline": {
+      "types": "./dist/inline/index.d.ts",
+      "import": "./dist/inline/index.js"
+    },
+    "./history-reading": {
+      "types": "./dist/history-reading/index.d.ts",
+      "import": "./dist/history-reading/index.js"
+    },
+    "./history-reading/node": {
+      "types": "./dist/history-reading/node.d.ts",
+      "import": "./dist/history-reading/node.js"
+    },
+    "./intent-history": {
+      "types": "./dist/intent-history/index.d.ts",
+      "import": "./dist/intent-history/index.js"
+    },
+    "./intent-history/node": {
+      "types": "./dist/intent-history/node.d.ts",
+      "import": "./dist/intent-history/node.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "import": "./dist/node.js"
+    },
+    "./database": {
+      "types": "./dist/database.d.ts",
+      "import": "./dist/database.js"
+    },
+    "./service": {
+      "types": "./dist/service.d.ts",
+      "import": "./dist/service.js"
+    },
+    "./reviews": {
+      "types": "./dist/services/reviews/index.d.ts",
+      "import": "./dist/services/reviews/index.js"
+    },
+    "./sharing": {
+      "types": "./dist/services/sharing/index.d.ts",
+      "import": "./dist/services/sharing/index.js"
+    },
+    "./sharing/responses": {
+      "types": "./dist/services/sharing/responses/index.d.ts",
+      "import": "./dist/services/sharing/responses/index.js"
+    },
+    "./decisions": {
+      "types": "./dist/services/decisions/index.d.ts",
+      "import": "./dist/services/decisions/index.js"
+    },
+    "./importing": {
+      "types": "./dist/services/importing/index.d.ts",
+      "import": "./dist/services/importing/index.js"
+    },
+    "./file-query/views.required.yaml": "./dist/bindings/files/query/views.required.yaml",
+    "./history-model": {
+      "types": "./dist/model/index.d.ts",
+      "import": "./dist/model/index.js"
+    }
+  },
+  "dependencies": {
+    "@dancingai/service-contract": "workspace:*",
+    "@opentelemetry/api": "1.9.0",
+    "@orpc/contract": "1.16.1",
+    "@orpc/client": "1.16.1",
+    "zod": "4.6.7",
+    "mdast-util-from-markdown": "2.0.3",
+    "mdast-util-frontmatter": "2.0.1",
+    "mdast-util-gfm-table": "2.0.0",
+    "micromark-extension-frontmatter": "2.0.0",
+    "micromark-extension-gfm-table": "2.1.1",
+    "yaml": "2.8.3",
+    "@orpc/server": "1.16.1",
+    "@icomment/xschema": "file:../../vendor/icomment-xschema-0.1.0.tgz"
+  },
+  "peerDependencies": {},
+  "scripts": {
+    "build": "node ../../scripts/build.mjs feedback"
+  },
+  "engines": {
+    "node": ">=24.21.0 <25"
+  }
+}

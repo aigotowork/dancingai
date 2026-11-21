@@ -1,0 +1,32 @@
+[
+  {
+    "sent": {
+      "id": "req_60687aefb9004b4bb3345109f80f2a49",
+      "type": "request",
+      "method": "runtime.register",
+      "params": {
+        "role": "runtime",
+        "protocolVersion": 5,
+        "appName": "Reading Room",
+        "route": "/",
+        "url": "http://127.0.0.1:55172/",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36"
+      }
+    }
+  },
+  {
+    "received": {
+      "id": "req_60687aefb9004b4bb3345109f80f2a49",
+      "type": "response",
+      "ok": true,
+      "result": {
+        "id": "session_d02f59391edd4593a3fe5cbe3b110999",
+        "projectId": "362cc717-07a1-47b6-b4d7-9c916c00a71b",
+        "appName": "Reading Room",
+        "connectedAt": 1791263214047,
+        "route": "/",
+        "url": "http://127.0.0.1:55172/"
+      }
+    }
+  }
+]

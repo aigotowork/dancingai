@@ -1,0 +1,10 @@
+schema: package
+description: 本地命令策略、呈现和明确资源所有权。
+artifacts:
+  - {kind: source, path: ./cli.ts, description: 当前命令树、原资料只读核对、纯来源预览和 await close。}
+  - {kind: source, path: ./history-queries.ts, description: 原资料副本的精确版本与有界查询。}
+  - {kind: source, path: ./recovery.ts, description: 原 Product/Capture/CLI 意图与独立回执观察。}
+  - {kind: source, path: ./retired-writes.ts, description: 已承接旧写语法的无效果提示与当前替代。}
+  - {kind: source, path: ./packet-bundle.ts, description: 公共 bundle 导出/核验的选项与 ENV。}
+  - {kind: source, path: ./packet-review.ts, description: 离线 HTML 命令的选项与 ENV。}
+  - {kind: contract, path: ../configuration.ts, description: 应用配置和原目标的公共读合同。}

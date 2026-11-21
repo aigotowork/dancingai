@@ -1,0 +1,33 @@
+"schemaVersion": 1
+"items":
+  - "key": "b666ea15-afc8-44cd-b8ab-84aabb5240ae"
+    "value":
+      "projectId": "capture-project"
+      "state": "ready"
+      "expiresAt": "2026-10-10T17:32:26.084Z"
+      "stage":
+        "status": "ready"
+        "attachment":
+          "key":
+            "mutation":
+              "projectId": "capture-project"
+              "actorId": "capture-user"
+              "operation": "submitCapture"
+              "clientMutationId": "capture-command"
+            "captureId": "local-capture"
+            "evidenceKey": "text"
+          "stageId": "b666ea15-afc8-44cd-b8ab-84aabb5240ae"
+          "manifest":
+            "digest": "sha256:749a0824c9f6c27e93340189780d3e90f712e5d0fb59737c85b055d590355e18"
+            "mediaType": "text/plain"
+            "byteLength": 18
+            "representation":
+              "bom": true
+              "encoding": "utf-8"
+              "kind": "text"
+              "newline": "crlf"
+          "content":
+            "kind": "blob"
+            "blobRef": "dd56bb85-4fec-4b1b-b0b0-7b7942df2dc7"
+            "byteLength": 18
+          "expiresAt": "2026-10-10T17:32:26.084Z"

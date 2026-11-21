@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {mkdtemp, rm, symlink} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import test from 'node:test';
+import {createFilesystemFeedbackBytes} from '../scripts/feedback-bytes.mjs';
+
+test('opaque Feedback byte keys stay project scoped, bounded, and exclusive', async t => {
+  const data = await mkdtemp(join(tmpdir(), 'central-bytes-'));
+  t.after(() => rm(data, {recursive: true, force: true}));
+  const first = createFilesystemFeedbackBytes(data, 'p1');
+  const second = createFilesystemFeedbackBytes(data, 'p1');
+  const otherProject = createFilesystemFeedbackBytes(data, 'p2');
+  const address = '../外部/../' + 'a'.repeat(12000);
+  const payloads = [new Uint8Array([0, 255, 10]), new Uint8Array([255, 0, 13])];
+  assert.equal((await first.readBytes(address, 3)).error.code, 'not_found');
+  const [a, b] = await Promise.all([first.createBytes(address, payloads[0], 3), second.createBytes(address, payloads[1], 3)]);
+  assert.notEqual(a.ok, b.ok);
+  const loser = a.ok ? b : a;
+  assert.equal(loser.error.code, 'already_exists');
+  assert.equal(loser.effect, 'none');
+  assert.deepEqual(await second.readBytes(address, 3), {ok: true, value: payloads[a.ok ? 0 : 1]});
+  assert.equal((await first.readBytes(address, 2)).error.diagnostics[0].code, 'resource_too_large');
+  assert.equal((await otherProject.readBytes(address, 3)).error.code, 'not_found');
+  const managed = createFilesystemFeedbackBytes(data, 'p1', 'projects');
+  assert.equal((await managed.readBytes(address, 3)).error.code, 'not_found');
+  assert.equal((await managed.createBytes(address, payloads[a.ok ? 1 : 0], 3)).ok, true);
+  assert.deepEqual(await first.readBytes(address, 3), {ok: true, value: payloads[a.ok ? 0 : 1]});
+  assert.equal((await second.createBytes('too-large', payloads[0], 2)).effect, 'none');
+  assert.equal((await second.readBytes('too-large', 3)).error.code, 'not_found');
+  assert.equal((await second.createBytes('empty', new Uint8Array(), 1)).ok, true);
+  assert.deepEqual(await first.readBytes('empty', 1), {ok: true, value: new Uint8Array()});
+  assert.equal((await first.readBytes(String.fromCharCode(0xd800), 1)).error.code, 'invalid_input');
+  assert.equal((await first.readBytes('empty', 0)).error.code, 'invalid_input');
+
+  const corrupt = createHash('sha256').update('unavailable').digest('hex');
+  await symlink('/no-such-attachment', join(data, 'feedback', 'p1', 'bytes', corrupt));
+  assert.equal((await first.readBytes('unavailable', 3)).error.code, 'io_error', 'A broken local entry must not trigger SQLite fallback');
+});

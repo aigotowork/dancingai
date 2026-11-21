@@ -1,0 +1,71 @@
+{
+  "schema": "feedback-history-fixture/1",
+  "recordedAt": "2026-10-10T17:28:42.139Z",
+  "provenance": {
+    "recipe": "capabilities/feedback/application/test/history-reading/producer.recipe.mjs",
+    "purpose": "submitted Review/fixed Packet/later body/bytes/gap/thread/human decision and receipts",
+    "backend": "sqlite"
+  },
+  "directories": [
+    {
+      "name": "store",
+      "source": "/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/feedback-history-Xdx2yE/original",
+      "files": [
+        {
+          "path": "evidence-objects/103eab74-a01c-454d-abb0-03883a2d0201",
+          "bytes": 17,
+          "sha256": "93a99c123430b623976324a80eaf8f0fc4d1c5f3ce9688486eb372fe9e8b1010"
+        },
+        {
+          "path": "metadata.sqlite",
+          "bytes": 176128,
+          "sha256": "c360d03a8b6273090111be3a974f5cffd2bf6fdd61ed51d8519ed4fe939f45d5"
+        }
+      ]
+    }
+  ],
+  "expectedSha256": "5e7ea02e8c1eac15c7d0c5eebbd46b8d3ff3c327d9a5ae1a2ddf5f94f3388d95",
+  "files": [
+    {
+      "path": "expected.json",
+      "bytes": 28057,
+      "sha256": "5e7ea02e8c1eac15c7d0c5eebbd46b8d3ff3c327d9a5ae1a2ddf5f94f3388d95"
+    },
+    {
+      "path": "store/evidence-objects/103eab74-a01c-454d-abb0-03883a2d0201",
+      "bytes": 17,
+      "sha256": "93a99c123430b623976324a80eaf8f0fc4d1c5f3ce9688486eb372fe9e8b1010"
+    },
+    {
+      "path": "store/metadata.sqlite",
+      "bytes": 176128,
+      "sha256": "c360d03a8b6273090111be3a974f5cffd2bf6fdd61ed51d8519ed4fe939f45d5"
+    }
+  ],
+  "producerClosed": true,
+  "originalUnchanged": true,
+  "producerRuntime": {
+    "node": "v24.21.0",
+    "packages": {
+      "capabilities/feedback/core": "0.0.0",
+      "capabilities/feedback/storage": "0.0.0",
+      "capabilities/feedback/application": "0.0.0",
+      "apps/feedback-workbench": "0.0.0"
+    },
+    "generationCommand": "node apps/feedback-workbench/test/record-fixtures.recipe.mjs",
+    "recipes": [
+      {
+        "path": "capabilities/feedback/application/test/history-reading/producer.recipe.mjs",
+        "sha256": "13f0c44547c86096750c4832051719b3504b4fe325bdd780606375eeb6527b92"
+      },
+      {
+        "path": "apps/feedback-workbench/test/record-fixtures.recipe.mjs",
+        "sha256": "f15b6cf7cc4a030bd03709899965b8b0a9c43a756f2557fd388b4f8b581fb9b2"
+      },
+      {
+        "path": "apps/feedback-workbench/test/fixture.mjs",
+        "sha256": "ab875d6398e30ea0e640f5717c14a14cab75a42c1c8641669e626de71162338a"
+      }
+    ]
+  }
+}

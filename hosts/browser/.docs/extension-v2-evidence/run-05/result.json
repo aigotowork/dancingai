@@ -1,0 +1,111 @@
+{
+  "status": "fail",
+  "candidate": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/apps/browser/dist-v2",
+  "hashes": {
+    "assets/index-CbpLo5Bn.css": "fa6344f828fb630c1bab6ce5d217f10d12585b0adf10b70f71e2cd146324af1f",
+    "assets/panel-CwymIDK3.css": "c69feccd5178e072e89bb0ca57673e947fcd7e2f367aeb09622efde9785297f6",
+    "assets/sidepanel-DTtMyjAC.css": "efc8ba698f7810565e27c22022f01b23778fa8fa76ebad40a1334b6aefbfafd8",
+    "chunks/contracts-C2neALOE.js": "f608f710649157d263dc08df6c6a6c45c4418b308c27ef53515c66139ab86045",
+    "chunks/contracts-DeHc1rEM.js": "942298372bf668a60c7a314613fb9ead7e9189f087ee86018c43ee384ae85e6c",
+    "chunks/index-B5Jn1XLf.js": "98c80d546e414546381158008d378d308bbfc805492aac13424af20b6c57ee1e",
+    "chunks/index-CPPYPO6R.js": "04922c26ea7de6008195606030f1a8fc9ed032c73fb9ec3e6aaa59ad0c40de65",
+    "chunks/panel-BqbUZzrB.js": "c76ee11df4f9a732aaafd067f70f579ca8f8c60be3a804d372ed5bf5307f081d",
+    "content.js": "bc1a386b33cce3c0c594a310003371e47f10e84d5ac802c358297b387f66e117",
+    "feedback-capture.js": "08d973ed5d5a063b5544c7c987e40b3e52a91a2b12d13d9c5fdebeadc5f4b2e7",
+    "manifest.json": "f7a867915572654e9aceb5d0708711c2552132e148f397278dbd6e1741e668e7",
+    "service-worker.js": "a3ce156d7d17ec1c454038689489ac665b5a087eb0e602499930f3247f728f84",
+    "sidepanel/index.html": "d3d729ba99aad3658753c7af63982fdeca792df4d79db0a4cb93596aaa19e023",
+    "sidepanel.js": "ea6ba8c284d8c8586911c47f5725a6ea2d9a2e85c3990d17ad65b3ece511472f"
+  },
+  "checks": [],
+  "errors": [],
+  "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"93f23d3f-7a4a-4384-a042-52b378ade810\"\nReceived: undefined\n\nCall Log:\n- Timeout 25000ms exceeded while waiting on the predicate",
+  "state": {
+    "ok": true,
+    "state": {
+      "workerInstanceId": "29f918ff-195e-4f80-b37b-b1515a653d64",
+      "revision": 7,
+      "preferences": {
+        "version": 1,
+        "origin": "http://127.0.0.1:6430",
+        "projectId": null,
+        "reconnect": true
+      },
+      "status": "ready",
+      "directory": {
+        "schemaVersion": "harness.projects/1",
+        "profile": "loopback-multi-project",
+        "instanceId": "2214bfc1-374d-45f2-9363-6b686d77acd4",
+        "projects": [
+          {
+            "projectId": "c356e76b-ae57-4927-8d15-30cd44151349",
+            "name": "Reading Room",
+            "status": "ready",
+            "instanceId": "749f465b-3e67-43ec-a153-1a11a3e8d0d3",
+            "httpPath": "/projects/c356e76b-ae57-4927-8d15-30cd44151349/749f465b-3e67-43ec-a153-1a11a3e8d0d3",
+            "runtimePath": "/projects/c356e76b-ae57-4927-8d15-30cd44151349/749f465b-3e67-43ec-a153-1a11a3e8d0d3/runtime",
+            "clientPath": "/projects/c356e76b-ae57-4927-8d15-30cd44151349/749f465b-3e67-43ec-a153-1a11a3e8d0d3/client",
+            "session": {
+              "schemaVersion": "harness.api/1",
+              "profile": "loopback-single-project",
+              "projectId": "c356e76b-ae57-4927-8d15-30cd44151349",
+              "instanceId": "749f465b-3e67-43ec-a153-1a11a3e8d0d3",
+              "feedback": {
+                "sessionPath": "/workbench/session"
+              },
+              "inspection": {
+                "sessionsPath": "/api/v1/inspection/sessions",
+                "runtimePath": "/runtime",
+                "clientPath": "/client"
+              },
+              "pageReview": {
+                "sessionPath": "/api/v1/page-review/session"
+              }
+            },
+            "sessions": [],
+            "pages": []
+          },
+          {
+            "projectId": "95bfdecc-c26b-47c2-b392-05b55dfc820d",
+            "name": "Shadcn Admin 本地开发",
+            "status": "ready",
+            "instanceId": "a08b0c19-59bf-4be9-ae4e-97217cfc395b",
+            "httpPath": "/projects/95bfdecc-c26b-47c2-b392-05b55dfc820d/a08b0c19-59bf-4be9-ae4e-97217cfc395b",
+            "runtimePath": "/projects/95bfdecc-c26b-47c2-b392-05b55dfc820d/a08b0c19-59bf-4be9-ae4e-97217cfc395b/runtime",
+            "clientPath": "/projects/95bfdecc-c26b-47c2-b392-05b55dfc820d/a08b0c19-59bf-4be9-ae4e-97217cfc395b/client",
+            "session": {
+              "schemaVersion": "harness.api/1",
+              "profile": "loopback-single-project",
+              "projectId": "95bfdecc-c26b-47c2-b392-05b55dfc820d",
+              "instanceId": "a08b0c19-59bf-4be9-ae4e-97217cfc395b",
+              "feedback": {
+                "sessionPath": "/workbench/session"
+              },
+              "inspection": {
+                "sessionsPath": "/api/v1/inspection/sessions",
+                "runtimePath": "/runtime",
+                "clientPath": "/client"
+              },
+              "pageReview": {
+                "sessionPath": "/api/v1/page-review/session"
+              }
+            },
+            "sessions": [],
+            "pages": []
+          }
+        ]
+      },
+      "project": null,
+      "page": null,
+      "pageStatus": "choose-project",
+      "notice": "Choose where page comments should be saved.",
+      "failure": null,
+      "pageFailure": null
+    }
+  },
+  "panel": "选择项目\nReading Room\nShadcn Admin 本地开发\n已连接\n127.0.0.1:64587/\n普通网页\n反馈\n意见\n检查\n返回工作区\n连接与设置\n本地服务\n\n连接项目服务后，可在当前页面提交反馈、查看意见。\n\n服务地址\n连接服务\n重新连接\n断开\n\nChoose where page comments should be saved.\n\n高级认证连接\nServer connection · disconnected\n高级页面范围\n\n明确选择要检查的页面；切换浏览器标签不会替换目标。\n\n已登记页面\n未选择\n添加开发页面\n打开工作台\n截取可见页面\n打开原页面工具面板\nJourney\n\n保留现有流程功能，暂未纳入本次界面设计。\n\n打开 Journey\n草稿 / 待核对\n暂无",
+  "cleanup": {
+    "closed": true,
+    "removed": true
+  }
+}

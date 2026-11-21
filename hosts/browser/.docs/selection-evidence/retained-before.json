@@ -1,0 +1,117 @@
+{
+  "sampledAt": "2026-10-06T04:51:20.693Z",
+  "origin": "http://127.0.0.1:6430",
+  "authority": "online-public-api",
+  "projects": [
+    {
+      "projectId": "c356e76b-ae57-4927-8d15-30cd44151349",
+      "name": "Reading Room",
+      "issues": [
+        {
+          "sessionId": "session_c35008ea6c91471993298993e1c3350d",
+          "issueId": "issue_80b5b345c1554c889a471a8cfc3f7be2",
+          "revision": 1,
+          "createdAt": 1790686734106,
+          "sha256": "af09efe5d7e53c92f8bcb7bcd08a596518fe87a870e09451eaa5e782e3cab81f"
+        },
+        {
+          "sessionId": "session_f013c91196024d998877ec412fd1e38b",
+          "issueId": "issue_bdfd8a0db62448178a0a7522b7777a30",
+          "revision": 1,
+          "createdAt": 1790685821141,
+          "sha256": "2f1fd16800cb5dc1a6044b1054d17e1dc5be9016f43fddab15e842be7b7b93f5"
+        },
+        {
+          "sessionId": "session_f013c91196024d998877ec412fd1e38b",
+          "issueId": "issue_1d527a00655c4ed4a5c95a7acd508736",
+          "revision": 1,
+          "createdAt": 1790685105946,
+          "sha256": "116637b517d2c713918db55a800045c9f8b6677bde9a5d32bc33853ac6b58940"
+        },
+        {
+          "sessionId": "session_a032b5a7573c4f18bca04812b16f3cf6",
+          "issueId": "issue_61662505417e4bf382a9729da2e9eefd",
+          "revision": 1,
+          "createdAt": 1790684594573,
+          "sha256": "223b5f8e162b28dad4ef0e04414ed26ecefec51731542467452a7b24ff06a937"
+        },
+        {
+          "sessionId": "session_a032b5a7573c4f18bca04812b16f3cf6",
+          "issueId": "issue_5fff1346f8db457393c2828ad640aa89",
+          "revision": 1,
+          "createdAt": 1790684419225,
+          "sha256": "945908adac994c8a9f5ae27937884f279ef3a580d0465225c19f01e9ff3958e2"
+        }
+      ]
+    },
+    {
+      "projectId": "95bfdecc-c26b-47c2-b392-05b55dfc820d",
+      "name": "Shadcn Admin 本地开发",
+      "issues": [
+        {
+          "sessionId": "session_c906ba4bf1cb481982dd10ea0eb48865",
+          "issueId": "issue_6a190008853645938454cf8c540265df",
+          "revision": 1,
+          "createdAt": 1791260526872,
+          "sha256": "993e3a2835bbafa6703fed323463ebc193dc6dad1cabcda7a7578171c9d9b7e0"
+        },
+        {
+          "sessionId": "session_20f5524575754315bd2562386f8daaab",
+          "issueId": "issue_d1414d9f8cb141138bb7f93f54d3844c",
+          "revision": 1,
+          "createdAt": 1791230348349,
+          "sha256": "74aad58c4274d278e7780fad9d9db95b9917db8f8a9ccff7e28549023ca28261"
+        },
+        {
+          "sessionId": "session_b50ad2805c254b23889f3f03d86f0344",
+          "issueId": "issue_5ddd4826032f4d02bab275d8049bab58",
+          "revision": 1,
+          "createdAt": 1791223421790,
+          "sha256": "26784abf9eb37c8b42512bb6889a611abc472987f1102c2d3571e05f6f5c5ab9"
+        },
+        {
+          "sessionId": "session_03e5fa9689bd4ac8899db9a35d15fc18",
+          "issueId": "issue_8458fc14e6564064ab65115973ec6868",
+          "revision": 1,
+          "createdAt": 1791222788587,
+          "sha256": "274a3a1aa32606aa8a44a24edf0b6f04b9216438d0a1c98b8f34e771b0ab6911"
+        },
+        {
+          "sessionId": "session_829c48f3694a490bb60ecc37f67d43b0",
+          "issueId": "issue_6a7a26b448f9436fbb9ecc9c2dca9365",
+          "revision": 1,
+          "createdAt": 1790701817303,
+          "sha256": "3b887e76ecbad88afa9b24665aeb6b302c27db8790ac334927f2e30a060cd1f2"
+        },
+        {
+          "sessionId": "session_89333f6d6db0464c89c13551a1b1a32f",
+          "issueId": "issue_464187172ba24de0844aece9e1d95c84",
+          "revision": 1,
+          "createdAt": 1790700295932,
+          "sha256": "2594e94381ec6ed69c138a0b61bd9c76d898c62d374610616222e576c627585e"
+        },
+        {
+          "sessionId": "session_0afd02c56b8b4e5fab67434c180f5e1b",
+          "issueId": "issue_5394993967254ba981de1e96d770e60e",
+          "revision": 1,
+          "createdAt": 1790696495395,
+          "sha256": "1ce2258c59fc402332b6edbcefd93d58f4a2ab57c566183e9867c8ca96474ab4"
+        },
+        {
+          "sessionId": "session_5ed74fe0a6264312adc9e1cadf56a5de",
+          "issueId": "issue_ae6d78fc53d04199bcee518097c6d7e3",
+          "revision": 1,
+          "createdAt": 1790684844872,
+          "sha256": "75b252ea5d6d53cf8d807a5064d6936350f6f13f449f58a4d43335ac5bc586df"
+        },
+        {
+          "sessionId": "session_cf1b2210db8b4d318cc9855fb4dfb5db",
+          "issueId": "issue_7a50b264090c48279cd88be366e08002",
+          "revision": 1,
+          "createdAt": 1790634734343,
+          "sha256": "a6d5040e54e6ad6f38225f27e6d1df6a614046db1de589ccc6c179a7bc505b03"
+        }
+      ]
+    }
+  ]
+}

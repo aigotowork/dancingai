@@ -1,0 +1,779 @@
+--- a/src/context-workspace/inspection-panel.tsx
++++ b/src/context-workspace/inspection-panel.tsx
+@@ -15,7 +15,7 @@
+ import type { PageInspectionController } from "@dancingai/inspection-page-control";
+ import type { PageControlSnapshotAdapter } from "@dancingai/inspection-page-ui";
+ import { RuntimeWorkspace } from "../v2/investigation/presentation/workspace.js";
+-import type { PageV2Scope } from "../v2/contracts.js";
++import type { PageComponentPresentation, PageV2Scope } from "../v2/contracts.js";
+ import { useComponentLayout } from "../v2/component-layout.js";
+ import {
+   InspectionCopyActions,
+@@ -82,15 +82,47 @@
+   const showCopied = useCopyNotice();
+   const selectionButton = useRef<HTMLButtonElement>(null);
+   const pickFocusReturn = useRef<{ scope: PageV2Scope; pending: boolean } | undefined>(undefined);
+-  const previousSelection = useRef<string | null>(null);
++  const previousSelection = useRef<{ scope: PageV2Scope; id: string | null } | null>(null);
++  // Restoring readable selection after cancellation does not renew its painting intent.
++  const restoredSelection = useRef<{ scope: PageV2Scope; id: string } | null>(null);
++  const cancelledPick = useRef(false);
++  const presentation = useRef<PageComponentPresentation | undefined>(undefined);
++  const paintingSelection = useRef<{ scope: PageV2Scope; id: string } | null>(null);
++  const presentationEpoch = useRef(0);
++  const selectionRead = useRef<{ scope: PageV2Scope; id: string; cancelled: boolean } | null>(null);
++  const [selectionIntent, setSelectionIntent] = useState(0);
+   const wasSelecting = useRef(false);
+   const ownedPick = useRef(false);
+   const pickEpoch = useRef(0);
+   const selectedId = snapshot.componentId ?? undefined;
+   const picking = snapshot.task === "inspect-selecting";
++  function releasePresentation() {
++    presentationEpoch.current++;
++    presentation.current?.dispose();
++    presentation.current = undefined;
++  }
++  function dismissPresentation() {
++    const painting = paintingSelection.current;
++    if (scope && selectedId) restoredSelection.current = { scope, id: selectedId };
++    else if (painting) restoredSelection.current = painting;
++    paintingSelection.current = null;
++    releasePresentation();
++  }
+   function cancelPick() {
+-    if (!ownedPick.current && controller.getSnapshot().task !== "inspect-selecting") return;
++    const current = controller.getSnapshot();
++    const read = selectionRead.current;
++    if (!ownedPick.current && current.task !== "inspect-selecting" && !paintingSelection.current && !read)
++      return;
++    dismissPresentation();
++    if (scope && current.componentId)
++      restoredSelection.current = { scope, id: current.componentId };
++    if (read) {
++      read.cancelled = true;
++      restoredSelection.current = { scope: read.scope, id: read.id };
++    }
++    if (!ownedPick.current && current.task !== "inspect-selecting") return;
+     pickEpoch.current++;
++    cancelledPick.current = true;
+     ownedPick.current = false;
+     controller.cancelReview();
+     if (!wasSelecting.current) {
+@@ -111,10 +143,8 @@
+     picking || !open,
+     {
+       onSelect: (id) => {
+-        if (!scope?.isCurrent()) return;
+         setError("");
+-        void controller
+-          .selectComponent(id, "inspect")
++        void selectComponent(id)
+           .catch((reason) => setError(reason instanceof Error ? reason.message : "组件选择失败。"));
+       },
+       onLocate: (id) => {
+@@ -144,25 +174,32 @@
+     }
+   }, [selectedId]);
+   useEffect(() => {
+-    if (!open || picking || !selectedId || !scope?.isCurrent()) return;
+-    let current = true;
+-    void scope.transport
+-      .request({
+-        method: "overlay.highlight_component",
+-        sessionId: scope.session.id,
+-        params: { componentId: selectedId },
+-      })
+-      .catch((reason) => {
+-        if (current && scope.isCurrent())
+-          setNotice(reason instanceof Error ? reason.message : "当前页面无法高亮该组件。");
+-      });
+-    return () => {
+-      current = false;
+-    };
+-  }, [selectedId, scope, open, picking]);
+-  useEffect(() => {
+-    if (!picking && wasSelecting.current) {
++    // Only a real picker confirmation renews intent; the later cancelled-summary
++    // result arrives after wasSelecting has already been retired below.
++    if (!picking && wasSelecting.current && !cancelledPick.current && snapshot.task === "inspect-result")
++      restoredSelection.current = null;
++    const restored = restoredSelection.current;
++    if (restored && (restored.scope !== scope || (selectedId && restored.id !== selectedId)))
++      restoredSelection.current = null;
++    if (!open || !active || picking || !scope?.isCurrent()) {
++      if (paintingSelection.current) dismissPresentation();
++      else releasePresentation();
++      return;
++    }
++    if (!selectedId || selectionRead.current) return;
++    if (restoredSelection.current?.scope === scope && restoredSelection.current.id === selectedId)
++      return;
++    void highlight(selectedId);
++    return releasePresentation;
++  }, [selectedId, scope, open, active, picking, selectionIntent]);
++  useEffect(() => {
++    if (
++      !picking &&
++      (wasSelecting.current || (cancelledPick.current && !snapshot.busy))
++    ) {
+       wasSelecting.current = false;
++      const cancelled = cancelledPick.current;
++      cancelledPick.current = false;
+       ownedPick.current = false;
+       const callbacks = externalPick.current;
+       externalPick.current = undefined;
+@@ -171,18 +208,21 @@
+       else pickFocusReturn.current = undefined;
+       const restore = previousSelection.current;
+       previousSelection.current = null;
+-      if (snapshot.task === "idle" && restore && scope?.isCurrent()) {
++      if (snapshot.task === "idle" && restore?.id && scope && restore.scope === scope && scope.isCurrent()) {
++        restoredSelection.current = { scope, id: restore.id };
++        const epoch = pickEpoch.current;
+         void controller
+-          .selectComponent(restore, "inspect")
+-          .catch((reason) =>
+-            setError(reason instanceof Error ? reason.message : "无法恢复原选择。"),
+-          );
++          .selectComponent(restore.id, "inspect")
++          .catch((reason) => {
++            if (epoch === pickEpoch.current && scope.isCurrent())
++              setError(reason instanceof Error ? reason.message : "无法恢复原选择。");
++          });
+       }
+-      if (snapshot.task === "inspect-result" && snapshot.componentId)
++      if (!cancelled && snapshot.task === "inspect-result" && snapshot.componentId)
+         callbacks?.onSelect(snapshot.componentId);
+       callbacks?.onFinish();
+     } else if (picking) wasSelecting.current = true;
+-  }, [picking, snapshot.task, scope, open, active]);
++  }, [picking, snapshot.task, snapshot.busy, scope, open, active]);
+   useEffect(() => {
+     const intent = pickFocusReturn.current;
+     if (!intent) return;
+@@ -228,23 +268,31 @@
+   }, [scope?.key, selectedId]);
+ 
+   useEffect(() => {
+-    if (!picking) return;
++    if (!picking && !ownedPick.current && (!open || !active)) return;
+     const view = document.defaultView!;
+     const escape = (event: KeyboardEvent) => {
+       if (event.key !== "Escape" || event.isComposing || event.keyCode === 229) return;
++      if (!ownedPick.current && controller.getSnapshot().task !== "inspect-selecting") {
++        // An idle Escape withdraws only this Page's paint. Editors/disclosures still
++        // receive the key and retain their own Escape behavior.
++        if (open && active) cancelPick();
++        return;
++      }
+       event.preventDefault();
+       event.stopPropagation();
+       cancelPick();
+     };
+     view.addEventListener("keydown", escape, true);
+     return () => view.removeEventListener("keydown", escape, true);
+-  }, [picking, controller, document]);
++  }, [picking, snapshot.busy, selectedId, scope, open, active, controller, document]);
+   useEffect(() => {
+     if ((!open || !active) && !externalPick.current) cancelPick();
+   }, [open, active, controller]);
+   useEffect(
+     () => () => {
+       pickFocusReturn.current = undefined;
++      releasePresentation();
++      selectionRead.current = null;
+       if (ownedPick.current || controller.getSnapshot().task === "inspect-selecting")
+         controller.cancelReview();
+       externalPick.current?.onFinish();
+@@ -262,20 +310,23 @@
+         component: selected ?? null,
+         target: null,
+         onSelectComponent: async (id: string) => {
+-          await controller.selectComponent(id, "inspect");
++          await selectComponent(id);
+         },
+         onOpenIssue: () => setNotice("检查记录已保存。"),
+       }
+     : null;
+ 
+   async function startPick(callbacks?: InspectionPickCallbacks) {
+-    if (!snapshot.canStartInspect && !snapshot.canRetryInspect) return;
++    if (!scope?.isCurrent() || (!snapshot.canStartInspect && !snapshot.canRetryInspect)) return;
+     pickFocusReturn.current = !callbacks && scope ? { scope, pending: false } : undefined;
+     onBeforePick?.();
+     externalPick.current = callbacks;
+     ownedPick.current = true;
++    cancelledPick.current = false;
++    dismissPresentation();
++    selectionRead.current = null;
+     const epoch = ++pickEpoch.current;
+-    previousSelection.current = snapshot.componentId;
++    previousSelection.current = { scope, id: snapshot.componentId };
+     setError("");
+     try {
+       await controller.startInspect();
+@@ -293,19 +344,59 @@
+       externalPick.current = undefined;
+     }
+   }
++  async function selectComponent(id: string) {
++    if (!scope?.isCurrent()) return;
++    const intent = { scope, id, cancelled: false };
++    selectionRead.current = intent;
++    dismissPresentation();
++    try {
++      await controller.selectComponent(id, "inspect");
++      if (selectionRead.current !== intent || !scope.isCurrent()) return;
++      if (intent.cancelled) {
++        restoredSelection.current = { scope, id };
++        return;
++      }
++      const result = controller.getSnapshot();
++      if (result.task === "inspect-result" && result.componentId === id) {
++        restoredSelection.current = null;
++        setSelectionIntent((value) => value + 1);
++      }
++    } catch (reason) {
++      if (selectionRead.current === intent && !intent.cancelled && scope.isCurrent()) throw reason;
++    } finally {
++      if (selectionRead.current === intent) selectionRead.current = null;
++    }
++  }
++  async function highlight(id: string, announce = false) {
++    if (!scope?.isCurrent()) return;
++    releasePresentation();
++    paintingSelection.current = { scope, id };
++    const epoch = presentationEpoch.current;
++    try {
++      if (scope.acquireComponentPresentation) {
++        const owned = scope.acquireComponentPresentation();
++        if (!owned) throw new Error("当前页面无法取得组件呈现权限。");
++        presentation.current = owned;
++        await owned.highlightComponent(id);
++      } else {
++        // Compatibility with older hosts is ID-only, with no invented clear/reset.
++        await scope.transport.request({
++          method: "overlay.highlight_component",
++          sessionId: scope.session.id,
++          params: { componentId: id },
++        });
++      }
++      if (announce && epoch === presentationEpoch.current && scope.isCurrent())
++        setNotice("高亮请求已处理；若未见框，请检查组件是否有当前可见范围。");
++    } catch (reason) {
++      if (epoch === presentationEpoch.current && scope.isCurrent())
++        setNotice(reason instanceof Error ? reason.message : "当前页面无法定位该组件。");
++    }
++  }
+   async function locate(id: string) {
+-    if (!scope?.isCurrent()) return;
+-    try {
+-      await scope.transport.request({
+-        method: "overlay.highlight_component",
+-        sessionId: scope.session.id,
+-        params: { componentId: id },
+-      });
+-      if (scope.isCurrent()) setNotice("高亮请求已处理；若未见框，请检查组件是否有当前可见范围。");
+-    } catch (reason) {
+-      if (scope.isCurrent())
+-        setNotice(reason instanceof Error ? reason.message : "当前页面无法定位该组件。");
+-    }
++    if (!open || !active || picking || !scope?.isCurrent()) return;
++    restoredSelection.current = null;
++    await highlight(id, true);
+   }
+   function addReference(id: string) {
+     if (id === selectedId && actions.current?.nodeId === id) {
+@@ -313,7 +404,7 @@
+       return;
+     }
+     referenceRequested.current = id;
+-    void controller.selectComponent(id, "inspect").catch((reason) => {
++    void selectComponent(id).catch((reason) => {
+       referenceRequested.current = undefined;
+       setError(reason instanceof Error ? reason.message : "组件选择失败。");
+     });
+@@ -338,7 +429,7 @@
+               className="dv-pick-cancel"
+               aria-keyshortcuts="Escape"
+               title="取消选择（Esc）"
+-              onClick={() => controller.cancelReview()}
++              onClick={cancelPick}
+             >
+               取消选择
+             </Button>
+--- a/src/v2/contracts.ts
++++ b/src/v2/contracts.ts
+@@ -12,8 +12,19 @@
+ import type { PageInspectionTransport } from "@dancingai/inspection-page-control";
+ import type { PageFileFeedbackOptions } from "../file-feedback/contracts.js";
+ 
++/** One native, same-Document painting intent; disposal is terminal and owner-scoped. */
++export interface PageComponentPresentation {
++  highlightComponent(componentId: string): Promise<void>;
++  dispose(): void;
++}
++
++/** Structural projection of Client's optional native host port; never a remote clear RPC. */
++export interface PageComponentPresentationHost {
++  acquireComponentPresentation?(): PageComponentPresentation | undefined;
++}
++
+ /** @aiPurpose Supply current read/effect authority to mounted tasks. @aiUsage Check isCurrent before sending and after awaiting; the host disposes transport. */
+-export interface PageV2Scope {
++export interface PageV2Scope extends PageComponentPresentationHost {
+   readonly key: string;
+   readonly session: RuntimeSession;
+   readonly capabilities: readonly string[];
+--- a/src/v2/session.ts
++++ b/src/v2/session.ts
+@@ -2,14 +2,18 @@
+ import { isRuntimeInfo, isGetPageSnapshotResult } from "@dancingai/protocol";
+ import type { PageInspectionHostBridge, PageInspectionTransport } from "@dancingai/inspection-page-control";
+ import { readPageConnection, pageConnectionKey, isPageConnectionCurrent, readPageRuntimeSession } from "../session-discovery.js";
+-import type { PageV2Scope } from "./contracts.js";
++import type { PageComponentPresentation, PageComponentPresentationHost, PageV2Scope } from "./contracts.js";
+ 
+ export interface PageSessionSnapshot { readonly connection: "disconnected" | "connecting" | "connected"; readonly binding: "waiting" | "checking" | "ready" | "unavailable"; readonly index: "starting" | "ready" | "unsupported" | "failed"; readonly scope: PageV2Scope | null; readonly message: string; }
+ 
+ /** @aiPurpose Cache one current admission for React consumers. @aiUsage The page controller owns connect/disconnect; dispose only releases these subscriptions. */
+-export function createPageSession(bridge: PageInspectionHostBridge, transport: PageInspectionTransport) {
++export function createPageSession(bridge: PageInspectionHostBridge & PageComponentPresentationHost, transport: PageInspectionTransport) {
+   let disposed = false, generation = 0, identity = ""; let retry: ReturnType<typeof setTimeout> | undefined; let refreshIndex: (() => void) | undefined; let snapshot: PageSessionSnapshot = { connection: "disconnected", binding: "waiting", index: "starting", scope: null, message: "正在确认当前页面…" };
+   const listeners = new Set<() => void>();
++  const presentations = new Set<PageComponentPresentation>();
++  function releasePresentations() {
++    for (const presentation of [...presentations]) presentation.dispose();
++  }
+   const publish = (next: Partial<PageSessionSnapshot>) => {
+     snapshot = { ...snapshot, ...next };
+     for (const listener of listeners) listener();
+@@ -19,6 +23,7 @@
+     const host = bridge.getSnapshot(), connection = readPageConnection(transport); const nextIdentity = `${host.status}:${host.sessionEpoch}:${host.sessionId ?? ""}:${pageConnectionKey(connection)}`;
+     if (!force && identity === nextIdentity) return;
+     identity = nextIdentity;
++    releasePresentations();
+     clearTimeout(retry);
+     refreshIndex = undefined;
+     const ticket = ++generation;
+@@ -31,7 +36,38 @@
+       .then(async ([session, info]) => {
+         if (!current()) return;
+         if (!isRuntimeInfo(info)) throw new Error("无法确认原页面的服务范围");
+-        const scope: PageV2Scope = { key: `${session.projectId}:${host.sessionEpoch}:${sessionId}:${ticket}`, session: structuredClone(session), capabilities: [...info.capabilities], transport, isCurrent: current };
++        const scope: PageV2Scope = { key: `${session.projectId}:${host.sessionEpoch}:${sessionId}:${ticket}`, session: structuredClone(session), capabilities: [...info.capabilities], transport, isCurrent: current,
++          ...(typeof bridge.acquireComponentPresentation === "function" ? {
++            acquireComponentPresentation() {
++              if (!current()) return undefined;
++              const native = bridge.acquireComponentPresentation!();
++              if (!native) return undefined;
++              if (!current()) { native.dispose(); return undefined; }
++              let active = true;
++              const presentation: PageComponentPresentation = {
++                async highlightComponent(id) {
++                  if (!active || !current()) {
++                    presentation.dispose();
++                    throw new Error("组件呈现范围已撤回。");
++                  }
++                  await native.highlightComponent(id);
++                  if (!active || !current()) {
++                    presentation.dispose();
++                    throw new Error("组件呈现范围已撤回。");
++                  }
++                },
++                dispose() {
++                  if (!active) return;
++                  active = false;
++                  presentations.delete(presentation);
++                  native.dispose();
++                },
++              };
++              presentations.add(presentation);
++              return presentation;
++            },
++          } : {}),
++        };
+         publish({ scope, binding: "ready", index: info.capabilities.includes("component-index") ? "starting" : "unsupported", message: "当前页面已关联" });
+         if (!info.capabilities.includes("component-index")) return;
+         const probe = async (attempt: number) => {
+@@ -56,7 +92,7 @@
+     refresh() {
+       if (snapshot.scope?.isCurrent()) refreshIndex?.(); else update(true);
+     },
+-    dispose() { disposed = true; generation++; clearTimeout(retry); releases.forEach((release) => release()); listeners.clear(); },
++    dispose() { disposed = true; generation++; releasePresentations(); clearTimeout(retry); releases.forEach((release) => release()); listeners.clear(); },
+   };
+ }
+ export type PageSession = ReturnType<typeof createPageSession>;
+--- a/src/runtime.ts
++++ b/src/runtime.ts
+@@ -5,6 +5,8 @@
+ export type { PageServiceFeedbackOptions } from "./service-feedback/contracts.js";
+ import type { ContextComposerOptions } from "@dancingai/feedback-ui/context-composer";
+ import type { PageEditorPresentation } from "./feedback-session/presentation.js";
++import type { PageComponentPresentationHost } from "./v2/contracts.js";
++export type { PageComponentPresentation, PageComponentPresentationHost } from "./v2/contracts.js";
+ export type { PageEditorPresentation } from "./feedback-session/presentation.js";
+ /** @aiPurpose Compose the optional page application over host-owned Runtime and directory feedback admission. */
+ import { createElement } from "react";
+@@ -100,7 +102,7 @@
+ 
+ /** @aiPurpose Compose a local Page host over a Client-owned bridge. @aiUsage Supply admitted resources explicitly; this mount never installs or disposes business Runtime. */
+ export function mountInspectionPage(
+-  bridge: PageInspectionHostBridge,
++  bridge: PageInspectionHostBridge & PageComponentPresentationHost,
+   options: MountInspectionPageOptions,
+ ): InspectionPageMount {
+   if (
+--- a/test/portable/interactions.test.tsx
++++ b/test/portable/interactions.test.tsx
+@@ -147,7 +147,7 @@
+       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==",
+   })),
+ };
+-async function mount(initialCompact = false) {
++async function mount(initialCompact = false, acquireComponentPresentation?: PageV2Scope["acquireComponentPresentation"]) {
+   let current = true;
+   const request = vi.fn(async ({ method, params }) =>
+     method === "get_component_state"
+@@ -172,6 +172,7 @@
+     capabilities: ["component-exploration"],
+     isCurrent: () => current,
+     transport: { request },
++    ...(acquireComponentPresentation ? { acquireComponentPresentation } : {}),
+   } as unknown as PageV2Scope;
+   const host = document.createElement("div");
+   document.body.append(host);
+@@ -748,6 +749,7 @@
+     enclosure,
+     pick,
+     focus,
++    summaryRestore: restore,
+     async finish() {
+       await act(async () => {
+         release();
+@@ -794,6 +796,237 @@
+   await f.finish();
+   expect(document.activeElement).toBe(outside);
+   expect(f.focus).not.toHaveBeenCalled();
++});
++
++it("restores readable selection after picker cancellation without renewing its old highlight", async () => {
++  const f = await deferredPickFocus();
++  const highlights = () => f.request.mock.calls.filter(([input]) => input.method === "overlay.highlight_component");
++  f.request.mockClear();
++  await f.finish();
++  expect(f.controller.getSnapshot().componentId).toBe("a");
++  expect(f.host.textContent).toContain("Cart");
++  expect(f.shadow.activeElement).toBe(f.pick);
++  expect(highlights()).toHaveLength(0);
++  // Closing/reopening readable details does not revive the dismissed painting.
++  await f.render(true, false);
++  await f.render();
++  expect(f.controller.getSnapshot().componentId).toBe("a");
++  expect(highlights()).toHaveLength(0);
++  // A real later selection and an explicit locate remain legitimate new intents.
++  await act(async () => explorer.locate?.("a"));
++  expect(highlights().map(([input]) => input.params?.componentId)).toEqual(["a"]);
++  f.request.mockClear();
++  f.summaryRestore.mockRestore();
++  await f.select("b");
++  expect(highlights().map(([input]) => input.params?.componentId)).toEqual(["b"]);
++});
++
++it("cancels an acquiring picker and restores only the original readable object before a same-ID repick", async () => {
++  const native = nativePresentations();
++  const f = await mount(false, native.acquire);
++  await f.select("a");
++  expect(native.resources[0]!.highlightComponent).toHaveBeenCalledWith("a");
++  let release!: () => void;
++  const acquisition = new Promise<void>((resolve) => { release = resolve; });
++  cleanup.push(() => release());
++  f.startInspect.mockImplementation(async () => {
++    f.publishSnapshot({ task: "idle", componentId: null, component: null, busy: true, canStartInspect: false });
++    await acquisition;
++  });
++  const originalSelect = f.controller.selectComponent.bind(f.controller);
++  vi.spyOn(f.controller, "selectComponent").mockImplementation(originalSelect);
++  vi.spyOn(f.controller, "cancelReview").mockImplementation(() => {
++    f.publishSnapshot({ task: "idle", componentId: null, component: null, busy: false, canStartInspect: true });
++  });
++  const selected = vi.fn(), finished = vi.fn();
++  const highlights = () => f.request.mock.calls.filter(([input]) => input.method === "overlay.highlight_component");
++  f.request.mockClear();
++  await act(async () => f.picker.current!.startPick({ onSelect: selected, onFinish: finished }));
++  expect(native.resources[0]!.dispose).toHaveBeenCalledOnce();
++  const escape = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
++  await act(async () => window.dispatchEvent(escape));
++  expect(escape.defaultPrevented).toBe(true);
++  expect(f.controller.selectComponent).toHaveBeenCalledWith("a", "inspect");
++  expect(f.controller.getSnapshot().componentId).toBe("a");
++  expect(highlights()).toHaveLength(0);
++  expect(native.acquire).toHaveBeenCalledOnce();
++  expect(selected).not.toHaveBeenCalled();
++  expect(finished).toHaveBeenCalledOnce();
++  // The cancelled start completion cannot finish a later gesture or repaint A.
++  await act(async () => { release(); await f.startInspect.mock.results[0]!.value; });
++  expect(finished).toHaveBeenCalledOnce();
++  expect(highlights()).toHaveLength(0);
++  f.startInspect.mockImplementation(async () => {
++    f.publishSnapshot({ task: "inspect-selecting", componentId: null, component: null, busy: false, canStartInspect: false });
++  });
++  await f.click("选择 Runtime 组件");
++  await act(async () => f.controller.selectComponent("a", "inspect"));
++  expect(highlights()).toHaveLength(0);
++  expect(native.resources).toHaveLength(2);
++  expect(native.resources[1]!.highlightComponent).toHaveBeenCalledWith("a");
++});
++
++/** Only the documented native host resource is observed; the real Panel owns
++ * selection intent, cancellation and error publication. Overlay races live with its owner. */
++function nativePresentations() {
++  const resources: Array<{
++    highlightComponent: ReturnType<typeof vi.fn<(id: string) => Promise<void>>>;
++    dispose: ReturnType<typeof vi.fn<() => void>>;
++  }> = [];
++  const acquire = vi.fn(() => {
++    const resource = { highlightComponent: vi.fn(async (_id: string) => {}), dispose: vi.fn() };
++    resources.push(resource);
++    return resource;
++  });
++  return { acquire, resources };
++}
++
++it.each(["Escape", "button"])(
++  "withdraws the old native presentation at repick and restores only readable data on %s cancellation",
++  async (action) => {
++    const native = nativePresentations(), f = await mount(false, native.acquire);
++    await f.select("a");
++    f.request.mockClear();
++    f.startInspect.mockImplementation(async () => {
++      f.publishSnapshot({ task: "inspect-selecting", componentId: null, component: null, canStartInspect: false });
++    });
++    vi.spyOn(f.controller, "cancelReview").mockImplementation(() => {
++      f.publishSnapshot({ task: "idle", componentId: null, component: null, canStartInspect: true });
++    });
++    await f.click("选择 Runtime 组件");
++    expect(native.resources[0]!.dispose).toHaveBeenCalledOnce();
++    if (action === "button") await f.click("取消选择");
++    else await act(async () => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", cancelable: true })));
++    expect(f.controller.getSnapshot().componentId).toBe("a");
++    expect(f.host.textContent).toContain("Cart");
++    expect(native.acquire).toHaveBeenCalledOnce();
++    expect(f.request.mock.calls.some(([input]) => input.method === "overlay.highlight_component")).toBe(false);
++    await f.click("选择 Runtime 组件");
++    await act(async () => f.controller.selectComponent("a", "inspect"));
++    expect(native.resources).toHaveLength(2);
++    expect(native.resources[1]!.highlightComponent).toHaveBeenCalledWith("a");
++    await act(async () => f.host.dispatchEvent(new Event("pointerleave")));
++    expect(native.resources[1]!.dispose).not.toHaveBeenCalled();
++    expect(explorer.create).toHaveBeenCalledOnce();
++  },
++);
++
++it("dismisses idle native paint without swallowing editor Escape and permits a deliberate same-ID selection", async () => {
++  const native = nativePresentations(), f = await mount(false, native.acquire);
++  await f.select("a");
++  // A cloned summary publication is data, not a fresh paint request.
++  await act(async () => f.publishSnapshot({ component: { ...component } }));
++  expect(native.acquire).toHaveBeenCalledOnce();
++  const editor = document.createElement("textarea");
++  editor.value = "Original draft [#1]";
++  f.host.append(editor);
++  editor.focus();
++  const escape = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true, cancelable: true });
++  const received = vi.fn();
++  editor.addEventListener("keydown", received);
++  await act(async () => editor.dispatchEvent(escape));
++  expect(received).toHaveBeenCalledOnce();
++  expect(escape.defaultPrevented).toBe(false);
++  expect(document.activeElement).toBe(editor);
++  expect(editor.value).toBe("Original draft [#1]");
++  expect(f.controller.getSnapshot().componentId).toBe("a");
++  expect(native.resources[0]!.dispose).toHaveBeenCalledOnce();
++  await f.render();
++  expect(native.acquire).toHaveBeenCalledOnce();
++  await f.select("a");
++  expect(native.resources).toHaveLength(2);
++  expect(native.resources[1]!.highlightComponent).toHaveBeenCalledWith("a");
++});
++
++it.each(["closed", "inactive"])("withdraws native paint on %s without replaying it when readable details return", async (reason) => {
++  const native = nativePresentations(), f = await mount(false, native.acquire);
++  await f.select("a");
++  if (reason === "closed") await f.render(true, false);
++  else await f.render(false, true);
++  expect(native.resources[0]!.dispose).toHaveBeenCalledOnce();
++  await f.render();
++  expect(f.controller.getSnapshot().componentId).toBe("a");
++  expect(native.acquire).toHaveBeenCalledOnce();
++  await act(async () => explorer.locate?.("a"));
++  expect(native.resources).toHaveLength(2);
++  expect(native.resources[1]!.highlightComponent).toHaveBeenCalledWith("a");
++  expect(f.host.textContent).toContain("高亮请求已处理");
++});
++
++it("fences an old native query notice across a same-ID locate successor and idle withdrawal", async () => {
++  const native = nativePresentations(), releases: Array<{ resolve(): void; reject(error: Error): void }> = [];
++  native.acquire.mockImplementation(() => {
++    const resource = {
++      highlightComponent: vi.fn((_id: string) => new Promise<void>((resolve, reject) => releases.push({ resolve, reject }))),
++      dispose: vi.fn(),
++    };
++    native.resources.push(resource);
++    return resource;
++  });
++  const f = await mount(false, native.acquire);
++  await f.select("a");
++  await act(async () => explorer.locate?.("a"));
++  expect(native.resources[0]!.dispose).toHaveBeenCalledOnce();
++  await act(async () => releases[0]!.reject(new Error("Old query denied")));
++  expect(f.host.textContent).not.toContain("Old query denied");
++  expect(native.resources[1]!.dispose).not.toHaveBeenCalled();
++  await act(async () => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
++  expect(native.resources[1]!.dispose).toHaveBeenCalledOnce();
++  await act(async () => releases[1]!.resolve());
++  expect(f.host.textContent).not.toContain("高亮请求已处理");
++  expect(f.controller.getSnapshot().componentId).toBe("a");
++});
++
++it("does not turn a withdrawn panel selection read into paint after foreground re-entry", async () => {
++  const native = nativePresentations(), f = await mount(false, native.acquire);
++  await f.select("a");
++  let release!: () => void;
++  vi.spyOn(f.controller, "selectComponent").mockImplementationOnce(async (id) => {
++    await new Promise<void>((resolve) => { release = resolve; });
++    f.publishSnapshot({ task: "inspect-result", componentId: id, component: { ...component, id } });
++  });
++  await f.select("b");
++  expect(native.resources[0]!.dispose).toHaveBeenCalledOnce();
++  await f.render(false, true);
++  // Re-enter before the original summary reply: current A must not grant B paint.
++  await f.render();
++  await act(async () => release());
++  await f.render();
++  expect(f.controller.getSnapshot().componentId).toBe("b");
++  expect(native.acquire).toHaveBeenCalledOnce();
++  await act(async () => explorer.locate?.("b"));
++  expect(native.resources).toHaveLength(2);
++  expect(native.resources[1]!.highlightComponent).toHaveBeenCalledWith("b");
++});
++
++it("does not downgrade a declined native presentation to the old ID-only RPC", async () => {
++  const acquire = vi.fn(() => undefined), f = await mount(false, acquire);
++  await f.select("a");
++  expect(acquire).toHaveBeenCalledOnce();
++  expect(f.request.mock.calls.some(([input]) => input.method === "overlay.highlight_component")).toBe(false);
++  expect(f.host.textContent).toContain("无法取得组件呈现权限");
++  expect(f.controller.getSnapshot().componentId).toBe("a");
++});
++
++it("does not repaint a just-published confirmation when Escape dismisses it before the Panel commit", async () => {
++  const native = nativePresentations(), f = await mount(false, native.acquire);
++  await f.select("a");
++  f.startInspect.mockImplementation(async () => {
++    f.publishSnapshot({ task: "inspect-selecting", componentId: null, component: null });
++  });
++  const selected = vi.fn(), finished = vi.fn();
++  await act(async () => f.picker.current!.startPick({ onSelect: selected, onFinish: finished }));
++  await act(async () => {
++    // Like the real controller, cancelReview is a no-op after confirmation; Page
++    // still owns dismissal before React observes that confirmed publication.
++    const confirmed = f.controller.selectComponent("b", "inspect");
++    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", cancelable: true }));
++    await confirmed;
++  });
++  expect(f.controller.getSnapshot().componentId).toBe("b");
++  expect(native.acquire).toHaveBeenCalledOnce();
++  expect(selected).not.toHaveBeenCalled();
++  expect(finished).toHaveBeenCalledOnce();
+ });
+ 
+ /** Exercise selection admission through the actual Page reader and Overlay surface.
+--- a/test/v2-session.test.ts
++++ b/test/v2-session.test.ts
+@@ -68,10 +68,84 @@
+ 	const originalScope = session.getSnapshot().scope;
+ 	expect(originalScope?.session.id).toBe("replacement");
+ 	expect(originalScope?.isCurrent()).toBe(true);
++	expect(originalScope?.acquireComponentPresentation).toBeUndefined();
+ 	epoch++;
+ 	expect(originalScope?.isCurrent()).toBe(false);
+ 	session.dispose();
+ 	expect(transport.disconnect).not.toHaveBeenCalled();
++});
++
++/** The real session owns admission/revocation; only the public host resource and
++ * the transport's original connection/session publications are controlled. */
++async function nativeSession() {
++	let epoch = 1;
++	let connection: ReturnType<PageInspectionTransport["getConnectionSnapshot"]> & { authentication?: null } = { status: "connected", failure: null };
++	const hostListeners = new Set<() => void>(), connectionListeners = new Set<() => void>();
++	const resources: Array<{ highlightComponent: ReturnType<typeof vi.fn<(id: string) => Promise<void>>>; dispose: ReturnType<typeof vi.fn<() => void>> }> = [];
++	const acquire = vi.fn(() => {
++		const resource = { highlightComponent: vi.fn(async (_id: string) => {}), dispose: vi.fn() };
++		resources.push(resource);
++		return resource;
++	});
++	const bridge = {
++		getSnapshot: () => ({ status: "ready" as const, sessionEpoch: epoch, sessionId: "original" }),
++		subscribe(listener: Parameters<PageInspectionHostBridge["subscribe"]>[0]) { const notify = () => listener(bridge.getSnapshot()); hostListeners.add(notify); return () => hostListeners.delete(notify); },
++		acquireInteractionControl: vi.fn(), releaseInteractionControl: vi.fn(),
++		acquireComponentPresentation: acquire,
++	};
++	const transport: PageInspectionTransport = {
++		getConnectionSnapshot: () => connection,
++		connect: vi.fn(async () => {}), disconnect: vi.fn(async () => {}),
++		subscribeConnection(listener) { const notify = () => listener(connection); connectionListeners.add(notify); return () => connectionListeners.delete(notify); },
++		subscribeEvents: () => () => {},
++		request: vi.fn(async (request) => request.method === "server.list_sessions"
++			? { sessions: [{ id: "original", projectId: "test", appName: "Current", connectedAt: 1 }] }
++			: { protocolVersion: PROTOCOL_VERSION, appName: "Current", componentCount: 0, capabilities: [] }),
++	};
++	const session = createPageSession(bridge, transport);
++	await new Promise((resolve) => setTimeout(resolve, 0));
++	const scope = session.getSnapshot().scope!;
++	expect(scope?.isCurrent()).toBe(true);
++	return { session, scope, transport, acquire, resources,
++		advanceHost() { epoch++; hostListeners.forEach((notify) => notify()); },
++		withdrawConnection() { connection = { status: "connected", failure: null, authentication: null }; },
++		publishConnection() { connectionListeners.forEach((notify) => notify()); },
++	};
++}
++
++it("projects the real optional native port and synchronously releases scope resources before React can clean up", async () => {
++	const f = await nativeSession();
++	try {
++		const owned = f.scope.acquireComponentPresentation!()!;
++		await owned.highlightComponent("a");
++		expect(f.resources[0]!.highlightComponent).toHaveBeenCalledWith("a");
++		f.advanceHost();
++		expect(f.resources[0]!.dispose).toHaveBeenCalledOnce();
++		expect(f.scope.acquireComponentPresentation!()).toBeUndefined();
++		await expect(owned.highlightComponent("a")).rejects.toThrow("范围已撤回");
++		expect(f.resources[0]!.highlightComponent).toHaveBeenCalledOnce();
++		owned.dispose();
++		expect(f.resources[0]!.dispose).toHaveBeenCalledOnce();
++		expect(f.transport.disconnect).not.toHaveBeenCalled();
++	} finally { f.session.dispose(); }
++});
++
++it("rejects native query completion and acquisition after same-status connection authority withdrawal", async () => {
++	const f = await nativeSession();
++	try {
++		const owned = f.scope.acquireComponentPresentation!()!;
++		let release!: () => void;
++		f.resources[0]!.highlightComponent.mockImplementationOnce(() => new Promise<void>((resolve) => { release = resolve; }));
++		const outcome = owned.highlightComponent("a").then(() => "accepted", () => "withdrawn");
++		f.withdrawConnection();
++		expect(f.scope.isCurrent()).toBe(false);
++		expect(f.scope.acquireComponentPresentation!()).toBeUndefined();
++		f.publishConnection();
++		expect(f.resources[0]!.dispose).toHaveBeenCalledOnce();
++		release();
++		expect(await outcome).toBe("withdrawn");
++		expect(f.acquire).toHaveBeenCalledOnce();
++	} finally { f.session.dispose(); }
+ });
+ it("retains scratch and unknown metadata but never stores image bytes or credentials", () => {
+ 	const dom = new JSDOM("", { url: "https://example.test/orders" }),

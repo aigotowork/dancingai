@@ -1,0 +1,55 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: Current Feedback metadata values
+description: Data-only shapes; current logical body and relationship checks are separate domain rules.
+$defs:
+  path:
+    type: string
+    pattern: '^(?!\s)(?!.*\s$)(?:(?:\./|(?:\.\./)+)(?=$)|(?:\./|(?:\.\./)+)?(?!\.{1,2}(?:/|#|$))[^/\\:#?\x00-\x1F\x7F]+(?:/(?!\.{1,2}(?:/|#|$))[^/\\:#?\x00-\x1F\x7F]+)*)(?:#(?:comments/[A-Za-z0-9_-]+(?:/replies/[A-Za-z0-9_-]+)?|replies/[A-Za-z0-9_-]+))?$'
+  paths: {type: array, uniqueItems: true, items: {$ref: '#/$defs/path'}}
+  text: {type: string, minLength: 1, pattern: '\S'}
+  record:
+    type: object
+    required: [schema]
+    properties:
+      schema: {$ref: '#/$defs/text'}
+      description: {$ref: '#/$defs/text'}
+      content: {type: string}
+      author: {$ref: '#/$defs/text'}
+      role: {$ref: '#/$defs/text'}
+      created_at: {type: string}
+      sequence: {type: integer, minimum: 1}
+      next_reply: {type: integer, minimum: 1}
+      thread: {$ref: '#/$defs/path'}
+      replies: {$ref: '#/$defs/replies'}
+      tags: {type: array, uniqueItems: true, items: {$ref: '#/$defs/text'}}
+    additionalProperties: true
+  quote:
+    type: object
+    required: [type, exact]
+    properties:
+      type: {const: text-quote}
+      exact: {$ref: '#/$defs/text'}
+      prefix: {type: string}
+      suffix: {type: string}
+    additionalProperties: false
+  target:
+    type: object
+    required: [kind, ref]
+    properties:
+      kind: {enum: [file, directory, resource]}
+      ref: {anyOf: [{const: .}, {$ref: '#/$defs/path'}]}
+      selectors: {type: array, minItems: 1, items: {$ref: '#/$defs/quote'}}
+    allOf:
+      - if: {properties: {kind: {const: directory}}}
+        then: {not: {required: [selectors]}}
+        else: {properties: {ref: {$ref: '#/$defs/path'}}}
+    additionalProperties: false
+
+  replies:
+    type: object
+    propertyNames: {pattern: '^[A-Za-z0-9_-]+$'}
+    additionalProperties:
+      type: object
+      required: [content]
+      properties:
+        reply_to: {$ref: '#/$defs/path'}

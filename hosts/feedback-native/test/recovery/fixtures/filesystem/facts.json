@@ -1,0 +1,14 @@
+{
+  "target": {
+    "backend": "filesystem",
+    "dataDir": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/kulo-native-readonly-mFHHIB/original",
+    "projectId": "capture-project",
+    "actor": {
+      "actorId": "capture-user",
+      "kind": "user"
+    }
+  },
+  "reference": "8a3a6e7e-2d88-4802-913f-559c494529b2",
+  "producer": "node --test apps/feedback-native/test/current/recovery.test.mjs",
+  "node": "v24.21.0"
+}

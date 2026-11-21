@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>WS-C03 controlled page SDK integration</title>
+<style>body{font:18px system-ui;padding:24px}button{padding:16px;margin:16px}.gap{height:80px}iframe{width:300px;height:80px}</style>
+<h1>Controlled current page; original v1 remains frozen</h1>
+<main id="targets"></main>
+<iframe id="same-frame" src="/frame"></iframe>
+<iframe id="foreign-frame"></iframe>
+<script type="module">
+import { register, createWebIdentityPublisher, WEB_IDENTITY_ROOT_ATTRIBUTE, WEB_IDENTITY_NODE_ATTRIBUTE } from '/sdk/index.js';
+
+const policy = { maxRootBytes:4096, maxNodeBytes:4096, maxCandidates:128, maxTotalBytes:131072 };
+const must = result => { if (!result.ok) throw new Error(JSON.stringify(result)); return result.value; };
+const counters = { clicks:0, submissions:0, storageWrites:0, databaseOpens:0 };
+document.addEventListener('click', event => { if (event.target.closest('.plan')) counters.clicks++; });
+document.addEventListener('submit', event => { counters.submissions++; event.preventDefault(); });
+const storageWrite = Storage.prototype.setItem;
+Storage.prototype.setItem = function(...args) { counters.storageWrites++; return storageWrite.apply(this,args); };
+const databaseOpen = IDBFactory.prototype.open;
+IDBFactory.prototype.open = function(...args) { counters.databaseOpens++; return databaseOpen.apply(this,args); };
+
+let registration, publisher, handles = [];
+function dispose() { publisher?.dispose(); registration?.dispose(); handles = []; }
+function reregister({buildId='wsc03-build-v1',projectKey='wsc03-project'}={}) {
+  dispose(); registration=must(register(document,{buildId,projectKey}));
+  handles=[...document.querySelectorAll('.plan')].map(element=>must(registration.identifyElement(element,{
+    stableId:'pricing:plan-pro:purchase',component:'PurchaseButton',sourceRef:{buildId,path:'app/pricing/PurchaseButton.tsx',line:8,column:3},
+  })));
+  publisher=must(createWebIdentityPublisher(registration,policy));must(publisher.publish(handles));return state();
+}
+function mount({ sdk=true, buildId='wsc03-build-v1', projectKey='wsc03-project', count=2 }={}) {
+  dispose();
+  document.documentElement.removeAttribute(WEB_IDENTITY_ROOT_ATTRIBUTE);
+  document.querySelector('#targets').innerHTML = Array.from({length:count},(_,index) => `<button class="plan" id="${String.fromCharCode(97+index)}" role="button">Pro</button><div class="gap"></div>`).join('');
+  if (sdk) reregister({buildId,projectKey});
+  return state();
+}
+function state() {
+  return { counters:{...counters}, root:document.documentElement.getAttribute(WEB_IDENTITY_ROOT_ATTRIBUTE),
+    nodes:[...document.querySelectorAll('.plan')].map(element=>({id:element.id,descriptor:element.getAttribute(WEB_IDENTITY_NODE_ATTRIBUTE)})),
+    current:handles.map(handle=>handle.isCurrent()) };
+}
+window.fixture = { mount, dispose, state, reregister, republish:()=>must(publisher.publish(handles)),
+  disposeRegistration:()=>registration.dispose(), disposePublisher:()=>publisher.dispose(),
+  replaceB() { const old=document.querySelector('#b'), replacement=old.cloneNode(true); replacement.removeAttribute(WEB_IDENTITY_NODE_ATTRIBUTE); old.replaceWith(replacement);
+    handles[1]=must(registration.identifyElement(replacement,{stableId:'pricing:plan-pro:purchase',component:'PurchaseButton',sourceRef:{buildId:registration.buildId,path:'app/pricing/PurchaseButton.tsx'}}));
+    must(publisher.publish(handles)); return state(); },
+};
+document.addEventListener('wsc03-reregister',()=>reregister({buildId:'wsc03-build-v2'}));
+document.querySelector('#foreign-frame').src = `${location.protocol}//localhost:${location.port}/frame`;
+mount({sdk:new URL(location.href).searchParams.get('sdk')!=='none'});
+window.fixtureReady = true;
+</script>
+</html>

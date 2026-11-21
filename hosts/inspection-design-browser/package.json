@@ -1,0 +1,29 @@
+{
+  "name": "@dancingai/inspection-design-browser",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "./dist/inspection-design.js"
+  ],
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/inspection-design.mjs"
+    },
+    "./classic": "./dist/inspection-design.js"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit --emitDeclarationOnly false",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@dancingai/inspection-contracts": "workspace:*"
+  },
+  "devDependencies": {}
+}

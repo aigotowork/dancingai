@@ -1,0 +1,8 @@
+{
+  "apps/browser/src/v2/files/index.tsx": "ae8999e0a1374397778cd1e53b46850f0787e9620df660125331426f13ba7780",
+  "apps/browser/src/v2/files/style.css": "60ac884c1b92303764a9b7c334b8d2e1592b5e2c7ebc9f4775e4f190c0703496",
+  "apps/browser/src/v2/journeyx/workspace.tsx": "5d0405dc9ce31218c735a88be0684bd888c4c73a3a0e0a4d977c5f4c95063e3f",
+  "apps/browser/src/v2/journeyx/workspace.css": "0af1710c8acd3f23ad5dfaaf0a27a819af264451ff544500185b8499f5d9aa90",
+  "apps/browser/src/v2/shell.tsx": "b7bd2eab22b025e50bbf8ceb07b5fe6a2bbb662bd0f7a2a0dacb9eba438b3dc5",
+  "apps/browser/src/v2/style.css": "818e576d62ad6baec916eadf1df7302044ea77ed53ed410f174c4d9af09dae00"
+}

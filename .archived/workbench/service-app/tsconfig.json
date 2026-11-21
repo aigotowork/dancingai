@@ -1,0 +1,5 @@
+{
+  "extends": "../../../workbench/tsconfig.json",
+  "compilerOptions": {"skipLibCheck": false, "types": ["vite/client", "node"]},
+  "files": ["main-current.tsx"]
+}

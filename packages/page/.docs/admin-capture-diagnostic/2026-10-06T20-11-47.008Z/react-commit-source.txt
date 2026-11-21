@@ -1,0 +1,16 @@
+	#handleCommit(signal) {
+		if (this.#disposed) return;
+		if (!this.#rootDiscovery.recordCommit(signal)) return;
+		this.#handleInvalidation("commit");
+	}
+	#handleEvidence() {
+		if (!this.#disposed) this.#handleInvalidation("dom");
+	}
+	#handleInvalidation(reason) {
+		this.#dirtyVersion += 1;
+		this.#association.invalidate(this.#dirtyVersion);
+		for (const listener of [...this.#listeners]) {
+			try {
+				listener(reason);
+			} catch {}
+		}

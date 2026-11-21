@@ -1,0 +1,266 @@
+schema: feedback-collection
+comments:
+  c100:
+    target:
+      kind: resource
+      ref: ./page-3708cb3f-172c-45f0-8724-71d1fad81b85.yaml
+    status: open
+    resources:
+      - ./page-3708cb3f-172c-45f0-8724-71d1fad81b85.yaml
+      - ./resources/efc44d42beae.yaml
+      - ./resources/55f756c06072.yaml
+      - ./resources/e717a65fb66f.yaml
+    pageFeedback:
+      document:
+        documentId: 0815A5247E98E3ED3698C86890EF46FC
+        url: http://127.0.0.1:55808/
+      observation:
+        capturedAt: 2026-10-07T12:20:15.249Z
+        selection:
+          kind: element
+          revisionKey: page
+          selectors:
+            - css: html:nth-of-type(1) > body:nth-of-type(1)
+              type: dom
+            - exact: 设置说明 原页面原普通页面，没有 Runtime。保存设置
+              type: text-quote
+            - coordinate: viewport-css-px
+              height: 332.59375
+              type: rect
+              width: 798
+              x: 8
+              y: 8
+          sourceCapabilities:
+            - text
+            - element
+            - dom
+            - text-quote
+            - rect
+            - inline-text
+        facts:
+          resource:
+            addresses:
+              - kind: url
+                redactions: []
+                value: http://127.0.0.1:55808/
+            kind: web-page
+            label: 场景背景评审
+          revisions:
+            - availability: partial
+              capturedAt: 2026-10-07T12:20:15.249Z
+              gaps:
+                - canContinue: true
+                  code: full-revision-unavailable
+                  description: Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.
+                  severity: warning
+              identity:
+                kind: web
+                loadedAt: 2026-10-07T12:20:13.582Z
+                title: 场景背景评审
+                url: http://127.0.0.1:55808/
+                viewport:
+                  devicePixelRatio: 1
+                  height: 1271
+                  scrollX: 0
+                  scrollY: 0
+                  width: 814
+              revisionKey: page
+            - availability: partial
+              capturedAt: 2026-10-07T12:20:15.251Z
+              gaps:
+                - canContinue: true
+                  code: full-revision-unavailable
+                  description: One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.
+                  severity: warning
+              identity:
+                kind: web
+                loadedAt: 2026-10-07T12:20:13.582Z
+                title: 场景背景评审
+                url: http://127.0.0.1:55808/
+                viewport:
+                  devicePixelRatio: 1
+                  height: 1271
+                  scrollX: 0
+                  scrollY: 0
+                  width: 814
+              revisionKey: feedback-screenshot
+          evidence:
+            - capturedAt: 2026-10-07T12:20:15.249Z
+              completeness: bounded
+              content:
+                kind: inline-text
+                text: 设置说明 原页面原普通页面，没有 Runtime。保存设置
+              evidenceKey: selected-text
+              mediaType: text/plain;charset=utf-8
+              redactions: []
+              revisionKey: page
+              role: primary
+              state: inline
+            - bytes:
+                byteLength: 41876
+                digest:
+                  algorithm: sha256
+                  value: 100daddf969a04ec392396138af5a9f9e608f2672ba7ae4034e3970ee7e64333
+                normalization:
+                  kind: none
+                redactions: []
+                representation:
+                  kind: binary
+              capturedAt: 2026-10-07T12:20:15.251Z
+              completeness: bounded
+              evidenceKey: feedback-screenshot
+              mediaType: image/png
+              redactions: []
+              revisionKey: feedback-screenshot
+              role: context
+              state: acquired
+          gaps:
+            - canContinue: true
+              code: full-revision-unavailable
+              description: Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.
+              severity: warning
+            - canContinue: true
+              code: selector-missing
+              description: Optional Web SDK identity unavailable (missing-sdk); ordinary Browser facts are preserved.
+              severity: info
+            - canContinue: true
+              code: full-revision-unavailable
+              description: One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.
+              severity: warning
+          sourceMapping: unavailable
+      gaps: []
+      referenceBase: target-resource
+    created_at: 2026-10-07T12:20:15.390Z
+    content: 实际普通页面评论；没有运行记录
+  c101:
+    target:
+      kind: resource
+      ref: ./page-6bf1b033-ed22-498f-bdfa-eb8740a9deb9.yaml
+    status: open
+    resources:
+      - ./page-6bf1b033-ed22-498f-bdfa-eb8740a9deb9.yaml
+      - ./resources/6fea6990bb1e.yaml
+      - ./resources/d5429150066b.yaml
+    pageFeedback:
+      document:
+        documentId: CE4606549F2C6094DE03C7E5F6D2F1FC
+        url: http://127.0.0.1:55808/next
+      observation:
+        capturedAt: 2026-10-07T12:20:19.912Z
+        selection:
+          kind: element
+          revisionKey: page
+          selectors:
+            - css: html:nth-of-type(1) > body:nth-of-type(1)
+              type: dom
+            - exact: 设置说明 新页面原普通页面，没有 Runtime。保存设置
+              type: text-quote
+            - coordinate: viewport-css-px
+              height: 332.59375
+              type: rect
+              width: 798
+              x: 8
+              y: 8
+          sourceCapabilities:
+            - text
+            - element
+            - dom
+            - text-quote
+            - rect
+            - inline-text
+        facts:
+          resource:
+            addresses:
+              - kind: url
+                redactions: []
+                value: http://127.0.0.1:55808/next
+            kind: web-page
+            label: 场景背景评审
+          revisions:
+            - availability: partial
+              capturedAt: 2026-10-07T12:20:19.912Z
+              gaps:
+                - canContinue: true
+                  code: full-revision-unavailable
+                  description: Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.
+                  severity: warning
+              identity:
+                kind: web
+                loadedAt: 2026-10-07T12:20:18.509Z
+                title: 场景背景评审
+                url: http://127.0.0.1:55808/next
+                viewport:
+                  devicePixelRatio: 1
+                  height: 1271
+                  scrollX: 0
+                  scrollY: 0
+                  width: 814
+              revisionKey: page
+            - availability: partial
+              capturedAt: 2026-10-07T12:20:19.915Z
+              gaps:
+                - canContinue: true
+                  code: full-revision-unavailable
+                  description: One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.
+                  severity: warning
+              identity:
+                kind: web
+                loadedAt: 2026-10-07T12:20:18.509Z
+                title: 场景背景评审
+                url: http://127.0.0.1:55808/next
+                viewport:
+                  devicePixelRatio: 1
+                  height: 1271
+                  scrollX: 0
+                  scrollY: 0
+                  width: 814
+              revisionKey: feedback-screenshot
+          evidence:
+            - capturedAt: 2026-10-07T12:20:19.912Z
+              completeness: bounded
+              content:
+                kind: inline-text
+                text: 设置说明 新页面原普通页面，没有 Runtime。保存设置
+              evidenceKey: selected-text
+              mediaType: text/plain;charset=utf-8
+              redactions: []
+              revisionKey: page
+              role: primary
+              state: inline
+            - bytes:
+                byteLength: 42220
+                digest:
+                  algorithm: sha256
+                  value: 38318a1eecd17b4c2041f73051769f9cb15002ce50bcffa1589bf224b3d6d541
+                normalization:
+                  kind: none
+                redactions: []
+                representation:
+                  kind: binary
+              capturedAt: 2026-10-07T12:20:19.915Z
+              completeness: bounded
+              evidenceKey: feedback-screenshot
+              mediaType: image/png
+              redactions: []
+              revisionKey: feedback-screenshot
+              role: context
+              state: acquired
+          gaps:
+            - canContinue: true
+              code: full-revision-unavailable
+              description: Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.
+              severity: warning
+            - canContinue: true
+              code: selector-missing
+              description: Optional Web SDK identity unavailable (missing-sdk); ordinary Browser facts are preserved.
+              severity: info
+            - canContinue: true
+              code: full-revision-unavailable
+              description: One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.
+              severity: warning
+          sourceMapping: unavailable
+      gaps: []
+      referenceBase: target-resource
+    created_at: 2026-10-07T12:20:20.534Z
+    content: 只属于原 Document 的草稿
+next_comment: 102

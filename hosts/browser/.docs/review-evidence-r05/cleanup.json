@@ -1,0 +1,55 @@
+{
+  "stages": [
+    {
+      "directory": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/zome-browser-evidence-pLbI9Q",
+      "removed": true
+    },
+    {
+      "directory": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/zome-browser-evidence-n4uw8G",
+      "removed": true
+    },
+    {
+      "directory": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/zome-browser-evidence-ntP8ar",
+      "removed": true
+    }
+  ],
+  "runtimeRuns": [
+    {
+      "run": "run-4-absent",
+      "directory": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/harness-browser-projects-eilQ6k",
+      "closed": true,
+      "removed": true,
+      "absent": true
+    },
+    {
+      "run": "run-3",
+      "directory": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/harness-browser-projects-TiA4w9",
+      "closed": true,
+      "removed": true,
+      "absent": true
+    },
+    {
+      "run": "run-2",
+      "directory": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/harness-browser-projects-wKAXaz",
+      "closed": true,
+      "removed": true,
+      "absent": true
+    },
+    {
+      "run": "run-5-final",
+      "directory": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/harness-browser-projects-vx4BEh",
+      "closed": true,
+      "removed": true,
+      "absent": true
+    },
+    {
+      "run": "run-1",
+      "directory": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/harness-browser-projects-VcBEYp",
+      "closed": true,
+      "removed": true,
+      "absent": true
+    }
+  ],
+  "sharedDataChanged": false,
+  "sharedBuildsWritten": false
+}

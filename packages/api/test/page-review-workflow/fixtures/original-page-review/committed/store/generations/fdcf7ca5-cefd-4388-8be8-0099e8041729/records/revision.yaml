@@ -1,0 +1,19 @@
+"schemaVersion": 1
+"items":
+  - "projectId": "page-project"
+    "kind": "revision"
+    "id": "fbf33d43-10b1-4715-94e3-3162e16bc061"
+    "version": 1
+    "value":
+      "availability": "available"
+      "capturedAt": "2026-10-10T17:41:11.777Z"
+      "gaps": []
+      "revisionId": "fbf33d43-10b1-4715-94e3-3162e16bc061"
+      "resourceId": "348c8162-b1d9-4848-a380-73cb19da31e8"
+      "sourceId": "inspection-archive"
+      "identity":
+        "kind": "snapshot"
+        "mediaType": "application/json"
+        "snapshotRef":
+          "evidenceId": "9b898019-49f4-4b9c-8dd3-a3d426f931d8"
+          "revisionId": "fbf33d43-10b1-4715-94e3-3162e16bc061"

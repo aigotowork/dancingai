@@ -1,0 +1,33 @@
+/.codex/
+/.harness/.local/
+/.cliwrap/.local/
+/.bin/
+
+# AgentX runtime state and private local environment
+/.envrc.local
+/.agentx/agentx.db*
+/.agentx/.daemon/
+/.agentx/.tmp/
+/.agentx/integrations/
+/.agentx/shell_env.json
+/.agentx/config.toml.lock
+/.git.bak
+
+# Workspace builds, dependencies and private local development data
+node_modules/
+dist/
+.local/
+.recovery-private/
+.recovery/
+.vite/
+*.tsbuildinfo
+**/evidence/
+playwright-report/
+test-results/
+# Embedded example browser build
+/examples/inspection-service/assets/
+/playground/.env.local
+/playground/public/source-build-demo/
+
+# Dedicated UI design-workbench output
+storybook-static/

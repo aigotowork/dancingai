@@ -1,0 +1,26 @@
+{
+  "name": "@dancingai/example-react-basic",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --test test/fixture.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview --host 127.0.0.1 --port 5189 --strictPort"
+  },
+  "dependencies": {
+    "react": "19.1.1",
+    "react-dom": "19.1.1"
+  },
+  "devDependencies": {
+    "@dancingai/vite-plugin": "workspace:*",
+    "@types/react": "19.1.10",
+    "@types/react-dom": "19.1.7",
+    "@vitejs/plugin-react": "4.6.0",
+    "typescript": "5.9.2",
+    "vite": "7.1.1",
+    "@dancingai/inspection-page": "workspace:*"
+  }
+}

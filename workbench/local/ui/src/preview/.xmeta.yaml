@@ -1,0 +1,5 @@
+schema: package
+description: 当前生产bundle隔离检查；旧四个preview实现已退出所有当前选择。
+artifacts:
+  - {kind: test, path: ./preview-boundary.test.mjs, description: 生产保留focused，拒绝旧/新preview模块及样例标记。}
+links: [../current-preview/README.md]

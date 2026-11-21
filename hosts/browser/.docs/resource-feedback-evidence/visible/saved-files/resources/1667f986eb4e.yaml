@@ -1,0 +1,12 @@
+schema: feedback-resource
+name: user-reference.png
+mediaType: image/png
+byteLength: 21918
+digest: sha256:1be4f6dfad6333ada718a3afd694046c03b9e29112235411261956337757bab6
+location:
+  file: ../attachments/1667f986eb4e-user-reference.png
+created_at: 2026-10-06T19:55:04.537Z
+source:
+  kind: page-material
+  purpose: content
+content: ""

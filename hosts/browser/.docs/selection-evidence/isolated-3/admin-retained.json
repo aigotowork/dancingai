@@ -1,0 +1,355 @@
+{
+  "id": "issue_a85c438237a84b5082c77b0630b6f256",
+  "previewId": "preview_80526e959fde4ba095aec0fe63d18939",
+  "previewFacts": {
+    "state": {
+      "status": "unavailable",
+      "reason": "capture-failed"
+    },
+    "visual": {
+      "status": "captured",
+      "capturedAt": 1791263090621,
+      "value": {
+        "kind": "context",
+        "componentId": "component_4ead2268fc244e6ea4f5a15096bec2a3",
+        "viewport": {
+          "width": 1054,
+          "height": 905,
+          "deviceScaleFactor": 1
+        },
+        "componentBox": {
+          "id": "component_4ead2268fc244e6ea4f5a15096bec2a3",
+          "visible": true,
+          "x": 16,
+          "y": 508,
+          "width": 224,
+          "height": 32
+        },
+        "capturedAt": 1791263090621,
+        "domBoxes": [
+          {
+            "id": "root:dom:dom:0",
+            "label": "Other",
+            "visible": true,
+            "x": 16,
+            "y": 508,
+            "width": 224,
+            "height": 32
+          }
+        ],
+        "computedStyle": {
+          "align-items": "center",
+          "box-sizing": "border-box",
+          "clip-path": "none",
+          "display": "flex",
+          "flex-direction": "row",
+          "flex-wrap": "nowrap",
+          "gap": "normal",
+          "grid-template-columns": "none",
+          "grid-template-rows": "none",
+          "height": "32px",
+          "justify-content": "normal",
+          "margin-bottom": "0px",
+          "margin-left": "0px",
+          "margin-right": "0px",
+          "margin-top": "0px",
+          "max-height": "none",
+          "max-width": "none",
+          "min-height": "auto",
+          "min-width": "auto",
+          "opacity": "1",
+          "overflow": "visible",
+          "overflow-x": "visible",
+          "overflow-y": "visible",
+          "padding-bottom": "0px",
+          "padding-left": "8px",
+          "padding-right": "8px",
+          "padding-top": "0px",
+          "pointer-events": "auto",
+          "position": "static",
+          "visibility": "visible",
+          "width": "224px",
+          "z-index": "auto"
+        }
+      }
+    },
+    "timeline": {
+      "status": "captured",
+      "capturedAt": 1791263090616,
+      "value": [
+        {
+          "id": "interaction_5",
+          "type": "interaction",
+          "componentId": "component_4ead2268fc244e6ea4f5a15096bec2a3",
+          "timestamp": 1791263090518,
+          "payload": {
+            "componentId": "component_4ead2268fc244e6ea4f5a15096bec2a3",
+            "id": "interaction_5",
+            "pointerButton": 0,
+            "target": {
+              "tagName": "div"
+            },
+            "timestamp": 1791263090518,
+            "type": "pointer-down"
+          }
+        },
+        {
+          "id": "interaction_6",
+          "type": "interaction",
+          "componentId": "component_4ead2268fc244e6ea4f5a15096bec2a3",
+          "timestamp": 1791263090518,
+          "payload": {
+            "componentId": "component_4ead2268fc244e6ea4f5a15096bec2a3",
+            "id": "interaction_6",
+            "pointerButton": 0,
+            "target": {
+              "tagName": "div"
+            },
+            "timestamp": 1791263090518,
+            "type": "click"
+          }
+        }
+      ]
+    }
+  },
+  "referenceImages": [
+    {
+      "id": "ref-f99096ed-1900-48fb-945b-49dd6e1ab2b3",
+      "role": "user-reference",
+      "name": "tall-reference.png",
+      "mediaType": "image/png",
+      "byteLength": 10063,
+      "width": 120,
+      "height": 1800
+    },
+    {
+      "id": "ref-99ea3e61-7eea-4bd1-8eef-32247ba8aa81",
+      "role": "user-reference",
+      "name": "second-reference.png",
+      "mediaType": "image/png",
+      "byteLength": 10063,
+      "width": 120,
+      "height": 1800
+    }
+  ],
+  "revision": 1,
+  "scope": {
+    "projectId": "d326bfb9-0b51-4762-8ee3-edcf04d1ebc2",
+    "sessionId": "session_9cd014b608584a6cb89b07616d48ae35",
+    "route": "/tasks",
+    "url": "http://127.0.0.1:54320/tasks"
+  },
+  "type": "manual_review",
+  "target": {
+    "type": "component",
+    "componentId": "component_4ead2268fc244e6ea4f5a15096bec2a3"
+  },
+  "component": {
+    "id": "component_4ead2268fc244e6ea4f5a15096bec2a3",
+    "locator": {
+      "version": 1,
+      "path": [
+        "site:dus_c3da345ed39c2fcfa27b189f79840ffa",
+        "site:dus_376c8cec18467342005366eaa6a75d11",
+        "site:dus_16fc6196b6924351d3a6e7c13162da51",
+        "site:dus_f23ed728b48ffe3d80c1e52e4ef063d7",
+        "site:dus_3ea205f11dd5c9d5a76e118690b31f44",
+        "site:dus_68140f589662e80e6822218fb11935dd",
+        "site:dus_aa9c7f8ac9ada04f7c8f286f451c3305",
+        "site:dus_b067615679458e19a837bcc066fc19a6",
+        "site:dus_4d6532837f50f473861cf34302d38a3b",
+        "site:dus_846d6846684807c490e40a68981255a1",
+        "site:dus_53dd9c910f41b3263d2df04a27fd1753",
+        "site:dus_76fe24d29923819d02e1da7d29313a21",
+        "site:dus_303498e54eb05957e471057ad18cc6e6",
+        "key:Other",
+        "site:dus_ff5b87e1ebee0e272c51caff4eed4681",
+        "site:dus_8819b8a08c9a5bfd2821b332100fd792",
+        "site:dus_fbc918d6ded98d3b0b9bba353248517c"
+      ]
+    },
+    "useSiteId": "dus_fbc918d6ded98d3b0b9bba353248517c",
+    "displayName": "SidebarGroupLabel",
+    "source": {
+      "file": "src/components/layout/nav-group.tsx",
+      "line": 41,
+      "column": 6
+    }
+  },
+  "annotation": {
+    "content": "admin selection-time evidence kept after live change",
+    "severity": "bug"
+  },
+  "evidence": {
+    "state": {
+      "status": "error",
+      "code": "collection-failed",
+      "message": "React Hook state is unavailable: unsupported/source-map-not-found"
+    },
+    "visual": {
+      "status": "captured",
+      "capturedAt": 1791263090621,
+      "references": [
+        {
+          "kind": "visual-snapshot",
+          "id": "issue_a85c438237a84b5082c77b0630b6f256:visual",
+          "projectId": "d326bfb9-0b51-4762-8ee3-edcf04d1ebc2",
+          "sessionId": "session_9cd014b608584a6cb89b07616d48ae35",
+          "capturedAt": 1791263090621,
+          "componentId": "component_4ead2268fc244e6ea4f5a15096bec2a3"
+        }
+      ],
+      "partial": false,
+      "truncated": false,
+      "limitations": []
+    },
+    "screenshot": {
+      "status": "captured",
+      "capturedAt": 1791263090616,
+      "references": [
+        {
+          "kind": "screenshot",
+          "id": "screenshot_f6bcc985f34a4f90ada3e61124bab403",
+          "projectId": "d326bfb9-0b51-4762-8ee3-edcf04d1ebc2",
+          "sessionId": "session_9cd014b608584a6cb89b07616d48ae35",
+          "capturedAt": 1791263090622,
+          "role": "component",
+          "sourceComponentId": "component_4ead2268fc244e6ea4f5a15096bec2a3",
+          "sampling": {
+            "kind": "component-viewport-intersection",
+            "componentRect": {
+              "x": 16,
+              "y": 508,
+              "width": 224,
+              "height": 32
+            },
+            "rect": {
+              "x": 16,
+              "y": 508,
+              "width": 224,
+              "height": 32
+            },
+            "viewport": {
+              "width": 1054,
+              "height": 905,
+              "deviceScaleFactor": 1
+            }
+          },
+          "componentId": "component_4ead2268fc244e6ea4f5a15096bec2a3"
+        },
+        {
+          "kind": "screenshot",
+          "id": "screenshot_20904b091d604263b4d6d26d909e72e5",
+          "projectId": "d326bfb9-0b51-4762-8ee3-edcf04d1ebc2",
+          "sessionId": "session_9cd014b608584a6cb89b07616d48ae35",
+          "capturedAt": 1791263090704,
+          "role": "parent",
+          "sourceComponentId": "component_44334570e5a540c8b0ab32191960647a",
+          "sampling": {
+            "kind": "component-viewport-intersection",
+            "componentRect": {
+              "x": 8,
+              "y": 500,
+              "width": 240,
+              "height": 116
+            },
+            "rect": {
+              "x": 8,
+              "y": 500,
+              "width": 240,
+              "height": 116
+            },
+            "viewport": {
+              "width": 1054,
+              "height": 905,
+              "deviceScaleFactor": 1
+            }
+          },
+          "componentId": "component_4ead2268fc244e6ea4f5a15096bec2a3"
+        },
+        {
+          "kind": "screenshot",
+          "id": "screenshot_e433172d485f4df0811aed7112d75b59",
+          "projectId": "d326bfb9-0b51-4762-8ee3-edcf04d1ebc2",
+          "sessionId": "session_9cd014b608584a6cb89b07616d48ae35",
+          "capturedAt": 1791263091275,
+          "role": "page",
+          "componentId": "component_4ead2268fc244e6ea4f5a15096bec2a3"
+        }
+      ],
+      "partial": false,
+      "truncated": false,
+      "limitations": []
+    },
+    "operation": {
+      "status": "captured",
+      "capturedAt": 1791263090619,
+      "references": [],
+      "partial": false,
+      "truncated": false,
+      "limitations": []
+    },
+    "browser": {
+      "status": "captured",
+      "capturedAt": 1791263090616,
+      "references": [
+        {
+          "kind": "interaction-record",
+          "id": "interaction_5",
+          "projectId": "d326bfb9-0b51-4762-8ee3-edcf04d1ebc2",
+          "sessionId": "session_9cd014b608584a6cb89b07616d48ae35",
+          "capturedAt": 1791263090518,
+          "componentId": "component_4ead2268fc244e6ea4f5a15096bec2a3"
+        },
+        {
+          "kind": "interaction-record",
+          "id": "interaction_6",
+          "projectId": "d326bfb9-0b51-4762-8ee3-edcf04d1ebc2",
+          "sessionId": "session_9cd014b608584a6cb89b07616d48ae35",
+          "capturedAt": 1791263090518,
+          "componentId": "component_4ead2268fc244e6ea4f5a15096bec2a3"
+        }
+      ],
+      "partial": false,
+      "truncated": false,
+      "limitations": []
+    },
+    "anomaly": {
+      "status": "unavailable",
+      "reason": "not-available"
+    },
+    "diff": {
+      "status": "unavailable",
+      "reason": "not-available"
+    },
+    "timeline": {
+      "status": "captured",
+      "capturedAt": 1791263090616,
+      "references": [
+        {
+          "id": "interaction_5",
+          "type": "interaction",
+          "occurredAt": 1791263090518
+        },
+        {
+          "id": "interaction_6",
+          "type": "interaction",
+          "occurredAt": 1791263090518
+        }
+      ],
+      "partial": false,
+      "truncated": false,
+      "limitations": []
+    },
+    "limitations": [
+      {
+        "code": "state-failed",
+        "message": "React Hook state is unavailable: unsupported/source-map-not-found"
+      }
+    ]
+  },
+  "resolution": {
+    "status": "open"
+  },
+  "createdAt": 1791263092035
+}

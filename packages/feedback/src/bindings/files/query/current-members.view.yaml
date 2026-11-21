@@ -1,0 +1,18 @@
+name: current-members
+description: Review member slots including missing and invalid targets.
+parameters:
+  review: {type: string}
+  limit: {type: integer, minimum: 1, default: 50}
+query:
+  op: sql
+  limit: {$param: limit}
+  parameters: {review: {$param: review}}
+  sql: |
+    SELECT json_extract(m.evidence, '$.field[1]') AS position, m.data AS edge,
+      a.*,
+      a.kind AS target_kind, a.model AS target_model, a.metadata AS target_metadata,
+      v.fingerprint AS owner_fingerprint
+    FROM "current-edges" m LEFT JOIN "current-endpoints" a ON a.path = m.to_path
+    JOIN "feedback-review" v ON v.path = m.from_path
+    WHERE m.from_path = :review AND m.relation = 'feedback-review.member'
+    ORDER BY position

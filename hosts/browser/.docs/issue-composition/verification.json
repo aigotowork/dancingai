@@ -1,0 +1,98 @@
+{
+  "status": "pass",
+  "runtime": {
+    "node": "v24.21.0",
+    "chrome": "153.0.8010.53",
+    "profile": "Local FileStorage; disposable headed MV3"
+  },
+  "distinctFocusedCases": 92,
+  "checks": [
+    {
+      "check": "Browser shared component adapter",
+      "passed": 4
+    },
+    {
+      "check": "Browser saved Issue adapter, shared admission and cancellation",
+      "passed": 5
+    },
+    {
+      "check": "Browser Panel target and chained-read lifetime",
+      "passed": 31
+    },
+    {
+      "check": "Browser Review transaction",
+      "passed": 15
+    },
+    {
+      "check": "Browser Worker targets",
+      "passed": 31
+    },
+    {
+      "check": "Actual local gateway/Review integration",
+      "passed": 1
+    },
+    {
+      "check": "Public original independent Issue reader",
+      "passed": 2
+    },
+    {
+      "check": "Public append/replace page and trace policies",
+      "passed": 2
+    },
+    {
+      "check": "Original Console Issue application case",
+      "passed": 1,
+      "skippedUnrelated": 31,
+      "log": "console-tests.log"
+    },
+    {
+      "check": "Strict emitted public root NodeNext declarations, skipLibCheck false",
+      "status": "pass",
+      "log": "declarations.log"
+    },
+    {
+      "check": "Browser tsc --noEmit",
+      "status": "pass"
+    },
+    {
+      "check": "Public workspace ESM/DTS and Browser MV3 builds",
+      "status": "pass",
+      "logs": [
+        "workspace-build.log",
+        "browser-build.log"
+      ]
+    },
+    {
+      "check": "Focused lint",
+      "status": "pass",
+      "errors": 0,
+      "warnings": 8,
+      "log": "lint.log"
+    },
+    {
+      "check": "Actual MV3/React original create and shared saved-read journey",
+      "status": "pass",
+      "evidence": "browser-result.json"
+    },
+    {
+      "check": "Maintained evidence-output guard driver syntax",
+      "status": "pass",
+      "command": "node --check apps/browser/test/issue-composition/browser.mjs"
+    },
+    {
+      "check": "Original archives/source semantics, actual extension hashes and post-write input preservation",
+      "status": "pass",
+      "evidence": [
+        "source-audit.json",
+        "capture-integrity.json",
+        "inputs.json"
+      ]
+    }
+  ],
+  "scopeLimits": [
+    "Controlled post-read context reply loss and delayed-response cases are identified separately from genuine producer proof.",
+    "Copy callback content and no I/O are verified; native clipboard integration is not claimed.",
+    "No installed-user, authenticated, native messaging, screenshot/resolution or external provider acceptance.",
+    "The maintained driver received output-integrity guards after the successful run; executed-browser.mjs preserves the actual driver."
+  ]
+}

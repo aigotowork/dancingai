@@ -1,0 +1,9 @@
+# Hosted common API
+
+Read [API ownership](../AGENTS.md), [usage](README.md) and the [unified Server Task](../../../products/.controller/inspection-central-deployment/tasks/feedback-server.md).
+
+This independent package owns the listener-free service composition in `src/binding/`, its native public declarations, the thin common hosted listener and saved-record browser representation. The central portable profile and existing-listener hosts use that same composition; API `/service` owns browser-safe location and bootstrap contracts. It borrows one public authenticated Inspection binding and opens explicitly mapped Feedback SQLite stores through `/node`. Inspection's original foundation remains the native credential and project authority. Products may explicitly supply service-only HTTP access for their mapped Feedback/Context actor; this never authorizes native tickets/sockets or legacy readers. Do not open another Inspection repository to authorize Feedback. Domain services retain native results and storage rules.
+
+`src/contract.ts` owns Feedback HTTP envelopes and borrows public native declarations. The executable Zod/oRPC projection in that file generates `protocol/feedback-schema.json` and browser-safe validators; native project RPC borrows the same domain Providers on this listener. Generate/check through this package only. Inspection routes retain their original Protocol ownership. The browser SDK dispatches writes once; unknown never authorizes retry. No token is embedded in saved-record links.
+
+Node24 and its matching better-sqlite3 native build must be validated in an isolated product graph. Never rebuild shared dependencies or weaken hosted durable-v1 admission. Products own packaging, migrations, secrets and deployment. Tests use disposable SQLite databases only.

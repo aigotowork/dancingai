@@ -1,0 +1,74 @@
+name: feedback-current
+description: Current editable Feedback records; body and target-kind validation belong to Feedback.
+schemas:
+  - name: feedback-annotation
+    schema:
+      type: object
+      allOf: [{$ref: ./common.schema.yaml#/$defs/record}]
+      required: [target, status]
+      properties:
+        schema: {const: feedback-annotation}
+        target: {$ref: ./common.schema.yaml#/$defs/target}
+        status: {$ref: ./common.schema.yaml#/$defs/text}
+        title: {type: string, minLength: 1, maxLength: 200, pattern: '\S'}
+        priority: {enum: [low, normal, high]}
+        related: {$ref: ./common.schema.yaml#/$defs/paths}
+        resources: {$ref: ./common.schema.yaml#/$defs/paths}
+  - name: feedback-response
+    schema:
+      type: object
+      allOf: [{$ref: ./common.schema.yaml#/$defs/record}]
+      required: [reply_to]
+      properties:
+        schema: {const: feedback-response}
+        reply_to: {$ref: ./common.schema.yaml#/$defs/path}
+        outputs: {$ref: ./common.schema.yaml#/$defs/paths}
+  - name: feedback-resource
+    schema:
+      type: object
+      allOf: [{$ref: ./common.schema.yaml#/$defs/record}]
+      required: [location]
+      properties:
+        schema: {const: feedback-resource}
+        name: {type: string, minLength: 1, pattern: '^[^/\\\x00-\x1f\x7f]+$'}
+        mediaType: {type: string, pattern: '^[a-zA-Z0-9!#$&^_.+-]+/[a-zA-Z0-9!#$&^_.+-]+$'}
+        byteLength: {type: integer, minimum: 0, maximum: 9007199254740991}
+        digest: {type: string, pattern: '^sha256:[a-f0-9]{64}$'}
+        source: {type: object}
+        location:
+          type: object
+          oneOf: [{required: [file]}, {required: [uri]}, {required: [blob]}]
+          properties:
+            file: {$ref: ./common.schema.yaml#/$defs/path}
+            blob: {$ref: ./common.schema.yaml#/$defs/path}
+            uri: {type: string, pattern: '^[a-zA-Z][a-zA-Z0-9+.-]*:\S+$'}
+          additionalProperties: false
+  - name: feedback-review
+    schema:
+      type: object
+      allOf: [{$ref: ./common.schema.yaml#/$defs/record}]
+      required: [members]
+      properties:
+        schema: {const: feedback-review}
+        members: {$ref: ./common.schema.yaml#/$defs/paths}
+  - name: feedback-collection
+    schema:
+      type: object
+      required: [schema, comments]
+      properties:
+        schema: {const: feedback-collection}
+        next_comment: {type: integer, minimum: 100, maximum: 9007199254740991}
+        comments:
+          type: object
+          propertyNames: {pattern: '^[A-Za-z0-9_-]+$'}
+          additionalProperties:
+            type: object
+            required: [target, status, content]
+            properties:
+              target: {$ref: ./common.schema.yaml#/$defs/target}
+              status: {$ref: ./common.schema.yaml#/$defs/text}
+              title: {type: string, minLength: 1, maxLength: 200, pattern: '\S'}
+              content: {type: string}
+              author: {$ref: ./common.schema.yaml#/$defs/text}
+              replies: {$ref: ./common.schema.yaml#/$defs/replies}
+profiles: [annotation-relations.yaml, response-relations.yaml, review-relations.yaml, resource-relations.yaml]

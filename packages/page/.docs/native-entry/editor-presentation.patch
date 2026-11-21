@@ -1,0 +1,593 @@
+--- a/src/local/contracts.ts
++++ b/src/local/contracts.ts
+@@ -2,6 +2,8 @@
+ import type {ContextCapture, ContextComposer, ContextComposerPersistence} from '@dancingai/feedback-ui/context-composer';
+ import type {IdeaPersistence} from '@dancingai/feedback-ui/ideas';
+ import type {InspectionFeedbackServiceOptions} from '../service-feedback/local/contracts.js';
++import type {PageEditorPresentation} from '../feedback-session/presentation.js';
++export type {PageEditorPresentation} from '../feedback-session/presentation.js';
+ export type {InspectionFeedbackServiceOptions, InspectionServiceState} from '../service-feedback/local/contracts.js';
+ 
+ /** @aiPurpose Borrow the original local editor for an explicit enhancement. @aiUsage Never replace its persistence or infer service authority from the Document. */
+@@ -11,9 +13,11 @@
+   readonly signal: AbortSignal;
+   /** Resolves the shared Document's original editor; absent when another host owns it. */
+   editor(): Promise<ContextComposer | null>;
++  /** After editor() succeeds, lend only its original DOM/callback presentation to a full Page. */
++  editorPresentation(): PageEditorPresentation | null;
+   addLocalCapture(capture: ContextCapture): Promise<boolean>;
+   report(message: string): void;
+-  /** Hide the local editor while an enhancement owns the visible presentation. */
++  /** Hide local controls and activate the borrowed editor presentation until release. */
+   takePresentation(): () => void;
+   /** End this visible activation, releasing its picker/presentation; retained effects stay owner-held. */
+   close(): void;
+--- a/src/local/workspace.ts
++++ b/src/local/workspace.ts
+@@ -6,6 +6,7 @@
+ import type {FeedbackSessionReply} from '@dancingai/feedback-ui/session';
+ import {createContextPersistence, createPageIdeaPersistence} from '../context-workspace/persistence.js';
+ import {createPageFeedbackSession} from '../feedback-session/adapter.js';
++import {createPageEditorPresentation} from '../feedback-session/presentation.js';
+ import {createHtmlHighlight, pickHtmlElement} from '../context-workspace/html/picker.js';
+ import {createLocalHtmlScope} from './scope.js';
+ import type {InspectionPageEnhancement, InspectionPageEnhancementHost, MountLocalInspectionPageOptions} from './contracts.js';
+@@ -30,6 +31,7 @@
+   panel.append(target, editorContainer, actions, serviceContainer, status);
+   const session = createPageFeedbackSession(document, false);
+   let composer: ContextComposer | undefined, disposed = false, picking = false, pickEpoch = 0;
++  let editorPresentation: ReturnType<typeof createPageEditorPresentation> | undefined;
+   let picker: ReturnType<typeof pickHtmlElement> | undefined, highlight: ReturnType<typeof createHtmlHighlight> | undefined;
+   type EnhancementEntry = {value: InspectionPageEnhancement; button: HTMLButtonElement; leases: number; activation?: AbortController; cleanup?: () => void};
+   const enhancements = new Map<string, EnhancementEntry>();
+@@ -55,17 +57,22 @@
+     session.dispose(); styles.release();
+     throw error;
+   }
+-  function hide() {cancelPick(); panel.hidden = true; void composer?.flush(); openButton.focus({preventScroll: true});}
++  function hide() {
++    if (editorPresentation?.close()) return;
++    cancelPick(); panel.hidden = true; void composer?.flush(); openButton.focus({preventScroll: true});
++  }
+   function showEditor() {
+     if (disposed) return;
+-    panel.hidden = false;
+     if (!composer) {
+       composer = mountIdeasWorkspace({document, container: editorContainer, presentation: 'inline',
+         persistence: options.persistence ?? createContextPersistence(document), ideas: options.ideas ?? createPageIdeaPersistence(document),
+         canSwitch: () => [...switchGuards].every(allowed => allowed()),
+-        onBrowse: () => {void startPick();}, onClose: hide});
++        onBrowse: () => {if (!editorPresentation?.browse()) void startPick();}, onClose: hide});
++      editorPresentation = createPageEditorPresentation(editorContainer, composer);
++      editorPresentation.setActive(presentations > 0);
+       session.mount.attach(composer);
+     }
++    if (!editorPresentation?.show()) panel.hidden = false;
+     composer.show();
+   }
+   session.mount.setOpen(showEditor);
+@@ -158,11 +165,17 @@
+         cancelPick(); const activation = new AbortController(); owned.activation = activation;
+         button.disabled = true; button.setAttribute('aria-pressed', 'true');
+         const host: InspectionPageEnhancementHost = {document, container: extra, signal: activation.signal, editor,
++          editorPresentation: () => !disposed && !activation.signal.aborted ? editorPresentation?.port ?? null : null,
+           addLocalCapture: capture => session.addLocal(capture), report,
+           takePresentation() {
+             presentations++; panel.hidden = true; toolbar.hidden = true;
++            editorPresentation?.setActive(true);
+             let released = false;
+-            return () => {if (released) return; released = true; presentations--; if (!disposed && !presentations) {panel.hidden = false; toolbar.hidden = false;}};
++            return () => {
++              if (released) return; released = true; presentations--;
++              if (!presentations) editorPresentation?.setActive(false);
++              if (!disposed && !presentations) {panel.hidden = false; toolbar.hidden = false;}
++            };
+           },
+           close() {if (owned.activation === activation) {stopEnhancement(owned); open();}},
+           showLocal: open};
+@@ -183,7 +196,7 @@
+       serviceLifetime.abort(); service?.dispose(); switchGuards.clear();
+       for (const entry of enhancements.values()) stopEnhancement(entry); enhancements.clear();
+       scope.dispose(); view.removeEventListener('pagehide', suspend); element.removeEventListener('keydown', shortcut);
+-      session.dispose(); composer?.dispose(); styles.release(); element.remove();
++      editorPresentation?.dispose(); session.dispose(); composer?.dispose(); styles.release(); element.remove();
+     },
+   };
+ }
+--- a/src/host/index.ts
++++ b/src/host/index.ts
+@@ -24,6 +24,8 @@
+       // Claim the shared editor first. The full Page's Feedback session borrows that owner.
+       if (!await host.editor()) throw new Error('原编辑器由其他宿主拥有；请在原宿主继续检查。');
+       if (host.signal.aborted || disposed) return;
++      const editorPresentation = host.editorPresentation();
++      if (!editorPresentation) throw new Error('原编辑器的呈现已结束。');
+       const releasePresentation = host.takePresentation();
+       active = host;
+       let hidden = false;
+@@ -39,6 +41,7 @@
+           if (host.signal.aborted || disposed) {hide(); return;}
+           const fullOptions: MountInspectionPageOptions = {
+             document: host.document, parent: host.container, closeHost: options.closeHost,
++            editorPresentation,
+             ...(options.serverUrl === undefined ? {} : {serverUrl: options.serverUrl}),
+             ...(options.inspectionClientUrl === undefined ? {} : {inspectionClientUrl: options.inspectionClientUrl}),
+             ...(options.authentication === undefined ? {} : {authentication: options.authentication}),
+--- a/src/runtime.ts
++++ b/src/runtime.ts
+@@ -4,6 +4,8 @@
+ import {exposePageFeedbackClient} from './service-feedback/console-client.js';
+ export type {PageServiceFeedbackOptions} from './service-feedback/contracts.js';
+ import type {ContextComposerOptions} from "@dancingai/feedback-ui/context-composer";
++import type {PageEditorPresentation} from './feedback-session/presentation.js';
++export type {PageEditorPresentation} from './feedback-session/presentation.js';
+ /** @aiPurpose Compose the optional page application over host-owned Runtime and directory feedback admission. */
+ import { createElement } from "react";
+ import type { PageFileFeedbackOptions } from "./file-feedback/contracts.js";
+@@ -44,6 +46,8 @@
+ 
+ /** @aiPurpose Supply explicit Page resources. @aiUsage The host owns session lifetime and current Document admission. */
+ export interface MountInspectionPageOptions {
++  /** Borrow a local Page's original editor presentation; does not replace its persistence/session. */
++  readonly editorPresentation?: PageEditorPresentation;
+ 	/** Read authored design through the canonical native model; no new Runtime or loader. */
+ 	readonly designContext?: PageDesignContextOptions;
+ 	/** Same-origin direct frame cooperation defaults on; both sides must explicitly allow other origins. */
+@@ -99,6 +103,8 @@
+ 	bridge: PageInspectionHostBridge,
+ 	options: MountInspectionPageOptions,
+ ): InspectionPageMount {
++	if (options.editorPresentation && (options.fileFeedback || options.feedbackService || options.contextRetention || options.uiVersion === 'v1'))
++    throw new TypeError('Borrowed editor presentation keeps its original save/retention owner and requires v2');
+ 	if (options.fileFeedback && ("context" in options.fileFeedback || "prepareContext" in options.fileFeedback)) throw new TypeError("File feedback context/prepareContext were removed; supply prepareSubmission");
+ 	const document = resolveDocument(options.document, options.parent);
+ 	if (options.frames !== false) {
+@@ -168,6 +174,7 @@
+ 						document,
+ 						restoreFocus,
+ 						onRemove: closePresentation,
++            ...(options.editorPresentation ? {editorPresentation: options.editorPresentation} : {}),
+ 						...(options.onOpenSidebar ? {onOpenSidebar: options.onOpenSidebar} : {}),
+ 						...(options.onNavigate ? { onNavigate: options.onNavigate } : {}),
+ 						...(options.formatIssueHandoff ? { formatIssueHandoff: options.formatIssueHandoff } : {}),
+--- a/src/v2/contracts.ts
++++ b/src/v2/contracts.ts
+@@ -1,6 +1,7 @@
+ import type {PageDesignContextOptions} from '../design-context/contracts.js';
+ import type {PageServiceFeedbackOptions} from '../service-feedback/contracts.js';
+ import type {ContextComposerOptions} from "@dancingai/feedback-ui/context-composer";
++import type {PageEditorPresentation} from '../feedback-session/presentation.js';
+ /** @aiPurpose Bind v2 page tasks to one host-validated Runtime session without transferring transport ownership. */
+ import type {
+ 	ComponentSummary,
+@@ -32,6 +33,8 @@
+ import type { PageInspectionNavigationIntent } from "@dancingai/inspection-page-control";
+ /** @aiPurpose Compose owned UI with explicit host resources. @aiUsage Disposing the root only releases presentation subscriptions. */
+ export interface PageV2RootOptions {
++  /** An existing local owner lends DOM/callbacks; session requests still go through that owner. */
++  readonly editorPresentation?: PageEditorPresentation;
+ 	/** Read authored design through the canonical native model; no new Runtime or loader. */
+ 	readonly designContext?: PageDesignContextOptions;
+ 	/** The development subject is inspectable, contained and never shares tool storage. */
+--- a/src/v2/workspace.tsx
++++ b/src/v2/workspace.tsx
+@@ -2,6 +2,7 @@
+ import {
+   useEffect,
+   useImperativeHandle,
++  useLayoutEffect,
+   useMemo,
+   useRef,
+   useState,
+@@ -109,13 +110,14 @@
+   };
+   const [feedbackMounted, setFeedbackMounted] = useState(feedbackOpen);
+   const [unknownRequest, setUnknownRequest] = useState<string>();
+-  feedbackSession.mount.setOpen(() => {
++  function showFeedback() {
+     setFeedbackMounted(true);
+     setFeedbackOpen(true);
+     setLightExpanded(true);
+     setLightDetails(false);
+     activate("feedback");
+-  });
++  }
++  feedbackSession.mount.setOpen(showFeedback);
+   async function report(reply: FeedbackSessionReply) {
+     if (reply.state === "unknown") {
+       setUnknownRequest(reply.requestId);
+@@ -211,7 +213,7 @@
+       dispose();
+     };
+   }, [htmlProvider, consoleReader, options.document]);
+-  const composer = useRef<ContextComposer | null>(null),
++  const composer = useRef<ContextComposer | null>(options.editorPresentation?.composer ?? null),
+     capture = useRef<AbortController | null>(null);
+   const scope = connection.scope;
+   const lastRuntimeSelection = useRef<string | undefined>(undefined);
+@@ -271,6 +273,21 @@
+       captureHtmlPageContext(htmlProvider, options.document, "screenshot", signal),
+     consoleErrors: (signal) => capturePageConsoleErrors(options.document, signal, consoleReader),
+   };
++  function browseFeedback() {
++    if (lightweight) pickInline();
++    else openInspection(scope?.isCurrent() ? 'runtime' : 'html');
++  }
++  function closeFeedback() {
++    if (lightweight) closeInlineComment();
++    else {setFeedbackOpen(false); activate(remainingInspection());}
++  }
++  const borrowedCallbacks = useRef({onShow: showFeedback, onBrowse: browseFeedback, onClose: closeFeedback});
++  borrowedCallbacks.current = {onShow: showFeedback, onBrowse: browseFeedback, onClose: closeFeedback};
++  useLayoutEffect(() => options.editorPresentation?.bind({
++    onShow: () => borrowedCallbacks.current.onShow(),
++    onBrowse: () => borrowedCallbacks.current.onBrowse(),
++    onClose: () => borrowedCallbacks.current.onClose(),
++  }), [options.editorPresentation]);
+   useEffect(() => {
+     if (openRequest) openFeedback();
+   }, [openRequest]);
+@@ -742,16 +759,8 @@
+               saved={saved}
+               quickActions={quickActions}
+               onMounted={feedbackSession.mount.attach}
+-              onBrowse={() =>
+-                lightweight ? pickInline() : openInspection(scope?.isCurrent() ? "runtime" : "html")
+-              }
+-              onClose={() => {
+-                if (lightweight) closeInlineComment();
+-                else {
+-                  setFeedbackOpen(false);
+-                  activate(remainingInspection());
+-                }
+-              }}
++              onBrowse={browseFeedback}
++              onClose={closeFeedback}
+             />
+           )}
+         </ToolPanel>
+--- a/src/context-workspace/feedback-panel.tsx
++++ b/src/context-workspace/feedback-panel.tsx
+@@ -11,6 +11,7 @@
+ import type {PageV2RootOptions} from '../v2/contracts.js';
+ import type {SavedDraft} from '../v2/preferences.js';
+ import {ContextComposerPanel} from './composer.js';
++import {BorrowedContextComposerPanel} from '../feedback-session/borrowed-composer.js';
+ const emptySubscribe = () => () => {};
+ const emptySnapshot = () => undefined;
+ 
+@@ -37,11 +38,14 @@
+     return {state: 'failed', message: result.message || '当前目录不可写，尚未提交。'};
+   }} : undefined;
+   return <>
+-    <ContextComposerPanel document={options.document} subject={options.role === 'subject'} active={open} presentation={presentation ?? "standard"} composer={composer}
++    {options.editorPresentation ? <BorrowedContextComposerPanel port={options.editorPresentation}
++      presentation={presentation ?? 'standard'} composer={composer} onMounted={onMounted}
++      {...(quickActions ? {quickActions} : {})}/>
++      : <ContextComposerPanel document={options.document} subject={options.role === 'subject'} active={open} presentation={presentation ?? "standard"} composer={composer}
+       canSwitch={() => !fileFeedback || !['preparing', 'saving', 'unknown'].includes(fileFeedback.getSnapshot().phase)}
+       {...(options.contextRetention ? {retain: options.contextRetention} : {})} {...(submission ? {submission} : {})}
+       {...(quickActions ? {quickActions} : {})}
+-      onMounted={onMounted} onBrowse={onBrowse} onClose={onClose}/>
++      onMounted={onMounted} onBrowse={onBrowse} onClose={onClose}/>}
+     {images.length > 0 && <ul aria-label="原稿图片">{images.map(image => <li key={image.id}>{image.name}</li>)}</ul>}
+     {fileFeedback && <Disclosure variant="plain" className="dv-feedback-more" summary="保存位置与历史"><FileDirectory options={fileFeedback.options}/>
+       <Button variant="quiet" onClick={() => setHistory(value => !value)}>查看目录反馈</Button>
+--- a/test/portable/composer.test.tsx
++++ b/test/portable/composer.test.tsx
+@@ -4,12 +4,16 @@
+ import { createRoot } from "react-dom/client";
+ import { afterEach, expect, it, vi } from "vitest";
+ import { ContextComposerPanel } from "../../src/context-workspace/composer.js";
++import {BorrowedContextComposerPanel} from '../../src/feedback-session/borrowed-composer.js';
++import {createPageEditorPresentation} from '../../src/feedback-session/presentation.js';
++import {mountIdeasWorkspace, createMemoryIdeaStore} from '@dancingai/feedback-ui/ideas';
+ import { ToolPanel } from "../../src/v2/layouts/two-panel-layout.js";
+ import type { CommentPlacementOptions } from "../../src/v2/lightweight/placement.js";
+ import type {
+   ContextComposer,
+   ContextComposerOptions,
+   ContextComposerPersistence,
++  ContextCapture,
+   PromptDraft,
+ } from "@dancingai/feedback-ui/context-composer";
+ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+@@ -347,3 +351,100 @@
+   expect(embedded.move).toBeNull();
+   expect(embedded.panel.style.translate).toBe("");
+ });
++
++async function borrowedEditor() {
++  const home = document.createElement('div'), editor = document.createElement('div');
++  const end = document.createElement('p'), full = document.createElement('div');
++  home.append(editor, end); document.body.append(home, full);
++  let draft: PromptDraft = {body: 'Original unsent comment', title: 'Original title', references: [], nextId: 1, revision: 0};
++  const persistence: ContextComposerPersistence = {async request(input) {
++    if (input.operation === 'write-draft') draft = {...input.content, revision: draft.revision + 1};
++    return {ok: true, draft};
++  }};
++  const original = mountIdeasWorkspace({document, container: editor, persistence, ideas: createMemoryIdeaStore(), presentation: 'inline'});
++  expect(await original.ready).toBe(true);
++  const owner = createPageEditorPresentation(editor, original), root = createRoot(full);
++  const composer = {current: null as ContextComposer | null}, onMounted = vi.fn();
++  const workspace = editor.querySelector<HTMLElement>('[data-harness-ideas]')!;
++  const host = workspace.shadowRoot!.querySelector<HTMLElement>('[data-harness-page-context]')!;
++  const body = host.shadowRoot!.querySelector<HTMLTextAreaElement>('[aria-label="想法正文"]')!;
++  const button = host.shadowRoot!.querySelector<HTMLButtonElement>('[aria-label="添加页面结构"]')!;
++  cleanup.push(() => {root.unmount(); owner.dispose(); original.dispose(); home.remove(); full.remove();});
++  async function render(presentation: 'standard' | 'inline', quickActions?: ContextComposerOptions['quickActions']) {
++    await act(async () => root.render(<BorrowedContextComposerPanel port={owner.port} presentation={presentation}
++      composer={composer} onMounted={onMounted} {...(quickActions ? {quickActions} : {})}/>));
++  }
++  return {home, editor, end, full, original, owner, composer, workspace, host, body, button, render,
++    clear: () => act(async () => root.render(null))};
++}
++
++it('presents the original local editor across full modes and returns the same draft, title, materials and caret', async () => {
++  const f = await borrowedEditor();
++  expect(f.original.addResource({source: 'file', name: 'note.txt', mediaType: 'text/plain', base64: 'bm90ZQ=='})).toBe(true);
++  const content = structuredClone(f.original.getContent());
++  f.body.focus(); f.body.setSelectionRange(3, 7);
++  const onShow = vi.fn(), onBrowse = vi.fn(), onClose = vi.fn();
++  f.owner.setActive(true);
++  expect(f.owner.show()).toBe(true); // A real request may precede the full React effect.
++  const unbind = f.owner.port.bind({onShow, onBrowse, onClose});
++  expect(onShow).toHaveBeenCalledOnce();
++  await f.render('inline');
++  expect(f.full.contains(f.editor)).toBe(true);
++  expect(f.home.contains(f.editor)).toBe(false);
++  expect(f.composer.current).toBe(f.original);
++  f.body.focus();
++  await f.render('standard', {pageStructure: async () => undefined});
++  expect(f.host.shadowRoot!.activeElement).toBe(f.body);
++  expect(f.workspace.shadowRoot!.querySelector('[data-harness-page-context]')).toBe(f.host);
++  expect(f.host.shadowRoot!.querySelector('[aria-label="想法正文"]')).toBe(f.body);
++  expect([f.body.selectionStart, f.body.selectionEnd]).toEqual([3, 7]);
++  expect(f.original.getContent()).toEqual(content);
++  expect(f.owner.browse()).toBe(true); expect(onBrowse).toHaveBeenCalledOnce();
++  expect(f.owner.close()).toBe(true); expect(onClose).toHaveBeenCalledOnce();
++  f.owner.setActive(false);
++  expect(f.editor.parentNode).toBe(f.home); expect(f.editor.nextSibling).toBe(f.end);
++  expect(f.owner.show()).toBe(false);
++  expect(f.button.hidden).toBe(true);
++  expect(f.original.getContent()).toEqual(content);
++  // A suspended full tree keeps its slot, but cannot pull the local editor back on a late render.
++  await f.render('inline', {pageStructure: async () => undefined});
++  expect(f.editor.parentNode).toBe(f.home); expect(f.button.hidden).toBe(true);
++  f.owner.setActive(true);
++  expect(f.full.contains(f.editor)).toBe(true); expect(f.composer.current).toBe(f.original);
++  expect(f.original.getContent()).toEqual(content);
++  expect([f.body.selectionStart, f.body.selectionEnd]).toEqual([3, 7]);
++  unbind();
++});
++
++it('aborts borrowed acquisition on return to local and rejects its late material without disposing the original editor', async () => {
++  const f = await borrowedEditor(), content = structuredClone(f.original.getContent());
++  let resolve: (value: ContextCapture) => void = () => {throw new Error('No original acquisition');};
++  let signal: AbortSignal | undefined;
++  const pending = new Promise<ContextCapture>(complete => {resolve = complete;});
++  f.owner.setActive(true);
++  await f.render('inline', {pageStructure: async value => {signal = value; return pending;}});
++  expect(f.button.hidden).toBe(false); expect(f.button.disabled).toBe(false);
++  f.button.click(); expect(signal).toBeDefined();
++  f.owner.setActive(false); expect(signal!.aborted).toBe(true);
++  f.owner.setActive(true); // A later presentation must not revive the previous acquisition.
++  await act(async () => resolve({snapshot: {kind: 'element', basis: 'dom-derived',
++    page: {url: document.location.href, title: ''}, capturedAt: '2026-11-13T00:00:00Z',
++    element: {tag: 'button', text: 'Late original acquisition'}, children: [], locators: [], gaps: [],
++    viewport: {width: 800, height: 600, scrollX: 0, scrollY: 0}}}));
++  expect(f.original.getContent()).toEqual(content);
++  expect(f.composer.current).toBe(f.original); expect(f.body.disabled).toBe(false);
++  f.owner.setActive(false);
++  const first = document.createElement('div'); f.full.append(first);
++  expect(() => f.owner.port.attach(first)).toThrow(/一个呈现/);
++  await f.clear();
++  const oldDetach = f.owner.port.attach(first); oldDetach();
++  const detach = f.owner.port.attach(first);
++  oldDetach(); // A retired effect must not revoke the later use of the same DOM slot.
++  f.owner.setActive(true);
++  expect(first.contains(f.editor)).toBe(true);
++  detach(); expect(f.editor.parentNode).toBe(f.home);
++  const callbacks = {onShow: vi.fn(), onBrowse: vi.fn(), onClose: vi.fn()};
++  const oldUnbind = f.owner.port.bind(callbacks); oldUnbind();
++  const unbind = f.owner.port.bind(callbacks); oldUnbind();
++  f.owner.show(); expect(callbacks.onShow).toHaveBeenCalledOnce(); unbind();
++});
+--- a/test/local-entry.test.tsx
++++ b/test/local-entry.test.tsx
+@@ -8,6 +8,7 @@
+ import type {ContextComposerPersistence, PromptDraft} from '@dancingai/feedback-ui/context-composer/local';
+ import {validateContextCapture, type ContextCapture} from '@dancingai/inspection-context';
+ import Inspection, {mountLocalInspectionPage, type LocalInspectionPageMount} from '../src/react/index.js';
++import type {PageEditorPresentation} from '../src/feedback-session/presentation.js';
+ 
+ const mounts: LocalInspectionPageMount[] = [];
+ afterEach(async () => {for (const mount of mounts.splice(0)) mount.dispose(); await Promise.resolve(); window.dispatchEvent(new PageTransitionEvent('pagehide', {persisted: false})); vi.restoreAllMocks(); vi.unstubAllGlobals(); document.body.replaceChildren();});
+@@ -50,6 +51,48 @@
+   }};
+   return {service: false as const, initiallyOpen: true, persistence, ideas: createMemoryIdeaStore()};
+ }
++it('lends the original local editor presentation while real session additions keep the local panel hidden', async () => {
++  const ui = browserSession(), options = localResources();
++  const borrowed: {port?: PageEditorPresentation} = {};
++  const onShow = vi.fn(), onBrowse = vi.fn(), onClose = vi.fn();
++  const first = mountLocalInspectionPage({...options, enhancements: [{id: 'borrow-editor', label: '完整检查', async open(host) {
++    expect(await host.editor()).not.toBeNull();
++    const port = host.editorPresentation(); expect(port).not.toBeNull();
++    borrowed.port = port!;
++    const release = host.takePresentation(), full = document.createElement('div');
++    host.container.append(full);
++    const container = document.createElement('div'); full.attachShadow({mode: 'closed'}).append(container);
++    const unbind = port!.bind({onShow, onBrowse, onClose}), detach = port!.attach(container);
++    port!.update('standard');
++    return () => {unbind(); detach(); release(); full.remove();};
++  }}]}); mounts.push(first);
++  await vi.waitFor(() => expect(ui.body(first.element)?.disabled).toBe(false));
++  const body = ui.body(first.element)!;
++  const panel = ui.all<HTMLElement>(first.element, '.inspection-local-panel')[0]!;
++  const editor = panel.querySelector('.inspection-local-editor')!;
++  const enhancement = ui.all<HTMLButtonElement>(first.element, '.inspection-local-enhancements button')[0]!;
++  enhancement.click();
++  await vi.waitFor(() => expect(editor.parentNode).not.toBe(panel));
++  expect(panel.hidden).toBe(true);
++  const capture: ContextCapture = {snapshot: {kind: 'element', basis: 'dom-derived',
++    page: {url: document.location.href, title: ''}, capturedAt: '2026-11-13T00:00:00Z',
++    element: {tag: 'button', text: 'Original owner capture'}, children: [], locators: [], gaps: [],
++    viewport: {width: 800, height: 600, scrollX: 0, scrollY: 0}}};
++  validateContextCapture(structuredClone(capture));
++  expect(await first.addLocalCapture(capture)).toBe(true);
++  expect(onShow).toHaveBeenCalledOnce(); expect(panel.hidden).toBe(true);
++  expect(ui.all<HTMLTextAreaElement>(first.element, '[aria-label="想法正文"]')).toEqual([body]);
++  expect(body.value).toContain('[#1]');
++  const content = borrowed.port!.composer.getContent();
++  ui.all<HTMLButtonElement>(first.element, '[aria-label="添加上下文"]')[0]!.click();
++  expect(onBrowse).toHaveBeenCalledOnce();
++  ui.all<HTMLButtonElement>(first.element, '[aria-label="关闭想法"]')[0]!.click();
++  expect(onClose).toHaveBeenCalledOnce();
++  first.open();
++  await vi.waitFor(() => expect(panel.hidden).toBe(false));
++  expect(editor.parentNode).toBe(panel); expect(ui.body(first.element)).toBe(body);
++  expect(borrowed.port!.composer.getContent()).toEqual(content);
++});
+ it('has no SSR resource effects and allows an explicit fully local consumer', async () => {
+   const fetcher = vi.fn(), socket = vi.fn(); vi.stubGlobal('fetch', fetcher); vi.stubGlobal('WebSocket', socket);
+   expect(renderToString(createElement(Inspection))).toBe('');
+--- /dev/null
++++ b/src/feedback-session/presentation.ts
+@@ -0,0 +1,108 @@
++/** Borrow only the original Page editor's DOM and callbacks; never its session ownership. */
++import type {ContextComposer, ContextComposerOptions} from '@dancingai/feedback-ui/context-composer';
++
++export interface PageEditorPresentationCallbacks {
++  onShow(): void;
++  onBrowse(): void;
++  onClose(): void;
++}
++
++/** One full Page may present an existing local editor, without mounting another composer. */
++export interface PageEditorPresentation {
++  readonly composer: ContextComposer;
++  bind(callbacks: PageEditorPresentationCallbacks): () => void;
++  attach(container: HTMLElement): () => void;
++  update(presentation: 'standard' | 'inline', quickActions?: ContextComposerOptions['quickActions']): void;
++}
++
++/** The local owner alone enables/revokes the presentation and restores its original DOM slot. */
++export function createPageEditorPresentation(element: HTMLElement, composer: ContextComposer) {
++  const home = element.ownerDocument.createComment('Original Page editor');
++  element.before(home);
++  let active = false, disposed = false, requested = false;
++  let receiver: {callbacks: PageEditorPresentationCallbacks} | undefined;
++  let destination: {container: HTMLElement} | undefined;
++  let layout: 'standard' | 'inline' = 'inline';
++  let actions: ContextComposerOptions['quickActions'];
++  let activation: AbortController | undefined;
++  function restore() {home.parentNode?.insertBefore(element, home.nextSibling);}
++  function guarded<T>(read: (signal: AbortSignal) => Promise<T | undefined>) {
++    return async (signal: AbortSignal): Promise<T | undefined> => {
++      const lifetime = activation;
++      if (!active || disposed || !lifetime || signal.aborted) return undefined;
++      const controller = new AbortController(), abort = () => controller.abort();
++      signal.addEventListener('abort', abort, {once: true});
++      lifetime.signal.addEventListener('abort', abort, {once: true});
++      try {
++        const result = await read(controller.signal);
++        return active && !disposed && activation === lifetime && !controller.signal.aborted ? result : undefined;
++      } finally {
++        signal.removeEventListener('abort', abort);
++        lifetime.signal.removeEventListener('abort', abort);
++      }
++    };
++  }
++  function project() {
++    if (disposed || !active) return;
++    if (destination && element.parentNode !== destination.container) destination.container.append(element);
++    composer.setPresentation?.(layout);
++    composer.setQuickActions(actions ? {
++      ...(actions.pageStructure ? {pageStructure: guarded(actions.pageStructure)} : {}),
++      ...(actions.componentStructure ? {componentStructure: guarded(actions.componentStructure)} : {}),
++      ...(actions.pageScreenshot ? {pageScreenshot: guarded(actions.pageScreenshot)} : {}),
++      ...(actions.consoleErrors ? {consoleErrors: guarded(actions.consoleErrors)} : {}),
++    } : undefined);
++  }
++  const port: PageEditorPresentation = {
++    composer,
++    bind(callbacks) {
++      if (disposed || receiver) throw new Error('原编辑器的呈现已有宿主或已结束。');
++      const entry = {callbacks}; receiver = entry;
++      if (active && requested) {requested = false; callbacks.onShow();}
++      return () => {if (receiver === entry) receiver = undefined;};
++    },
++    attach(container) {
++      if (disposed || destination || container.ownerDocument !== element.ownerDocument)
++        throw new Error('原编辑器只能借给同一 Document 的一个呈现。');
++      const entry = {container}; destination = entry;
++      project();
++      return () => {
++        if (destination !== entry) return;
++        destination = undefined;
++        activation?.abort(); activation = active ? new AbortController() : undefined;
++        restore();
++      };
++    },
++    update(presentation, quickActions) {
++      if (disposed) return;
++      layout = presentation; actions = quickActions;
++      project();
++    },
++  };
++  return {
++    port,
++    setActive(value: boolean) {
++      if (disposed || active === value) return;
++      active = value;
++      if (active) {activation = new AbortController(); project();}
++      else {
++        activation?.abort(); activation = undefined;
++        requested = false; restore();
++        composer.setQuickActions(undefined); composer.setPresentation?.('inline');
++      }
++    },
++    show() {
++      if (!active || disposed) return false;
++      if (receiver) receiver.callbacks.onShow(); else requested = true;
++      return true;
++    },
++    browse() {if (!active || disposed) return false; receiver?.callbacks.onBrowse(); return true;},
++    close() {if (!active || disposed) return false; receiver?.callbacks.onClose(); return true;},
++    dispose() {
++      if (disposed) return;
++      activation?.abort(); activation = undefined;
++      restore(); home.remove(); disposed = true; active = false;
++      receiver = undefined; destination = undefined; requested = false;
++    },
++  };
++}
+--- /dev/null
++++ b/src/feedback-session/borrowed-composer.tsx
+@@ -0,0 +1,25 @@
++/** Present the local owner's existing editor; no persistence, mount or disposal of another composer. */
++import {useLayoutEffect, useRef, type MutableRefObject} from 'react';
++import type {ContextComposer, ContextComposerOptions} from '@dancingai/feedback-ui/context-composer';
++import type {PageEditorPresentation} from './presentation.js';
++
++export function BorrowedContextComposerPanel({port, presentation, composer, quickActions, onMounted}: {
++  port: PageEditorPresentation;
++  presentation: 'standard' | 'inline';
++  composer: MutableRefObject<ContextComposer | null>;
++  quickActions?: ContextComposerOptions['quickActions'];
++  onMounted(value: ContextComposer | null): void;
++}) {
++  const container = useRef<HTMLDivElement>(null);
++  useLayoutEffect(() => {
++    const detach = port.attach(container.current!);
++    composer.current = port.composer; onMounted(port.composer);
++    return () => {
++      onMounted(null);
++      if (composer.current === port.composer) composer.current = null;
++      detach();
++    };
++  }, [port, composer, onMounted]);
++  useLayoutEffect(() => {port.update(presentation, quickActions);}, [port, presentation, quickActions]);
++  return <section aria-label="想法记录"><div ref={container}/></section>;
++}

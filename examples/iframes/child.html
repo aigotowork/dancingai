@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>iframe 业务页面</title>
+<style>body{font:16px system-ui;margin:24px}button{padding:8px}iframe{width:95%;height:480px}</style>
+<h1>真正需要反馈的页面</h1><button id="target" onclick="this.textContent='business clicked'">内部业务按钮</button><div id="root"></div>
+<script type="module" src="/react.jsx"></script>
+<script>
+const params=new URLSearchParams(location.search);
+if(params.has('nested')){const frame=document.createElement('iframe');frame.src='/child.html?leaf=true';frame.title='第三层页面';document.body.append(frame);}
+if(params.get('mount')==='true'){
+ const script=document.createElement('script');script.src='/dancingai.js';script.onload=()=>{
+  const peer=`${location.protocol}//${location.hostname}:${location.port==='5446'?'5447':'5446'}`;
+  window.exampleMount=DancingAI.mount({...params.get('endpoint')?{endpoint:params.get('endpoint')}:{service:false},frames:params.get('allow')==='true'?{allowedParentOrigins:[peer]}:{}});
+ };document.head.append(script);
+}
+</script></html>

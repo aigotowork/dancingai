@@ -1,0 +1,200 @@
+{
+  "name": "04-provider-absent-saved",
+  "dom": {
+    "text": "订单项目\n\nBrowser Inspection fixture · /\n\n组件\nJourney 流程\n文字评论\n选择组件\n组件\n评论\n返回组件\n评论已保存\n\nInspectionChild · http://127.0.0.1:64926\n\n已确认保存到原项目。打开评论后按需读取证据。\n\n已请求截图，当前不可用：当前页面未提供截图能力\n\n此评论不保证历史原图留存；原图归档入口尚未提供。独立页面截图仅供临时预览。\n\n本次取证计划\n查看已保存评论\n已提交内容\n完成\n更多检查工具\n网页文字评论\n本地服务",
+    "width": 360,
+    "height": 740,
+    "overflow": false,
+    "controls": [
+      {
+        "role": "button",
+        "text": "返回组件",
+        "disabled": false
+      },
+      {
+        "role": "button",
+        "text": "查看已保存评论",
+        "disabled": false
+      }
+    ]
+  },
+  "issue": {
+    "id": "issue_52530d762de24625a536133347b01a06",
+    "revision": 1,
+    "scope": {
+      "projectId": "4ed6a8fc-6e8f-40bd-8d9e-dceb94a7795c",
+      "sessionId": "session_b7e9b803d4cc462f9c941f23362b7da8",
+      "route": "/",
+      "url": "http://127.0.0.1:64926/"
+    },
+    "type": "manual_review",
+    "target": {
+      "type": "component",
+      "componentId": "component_a0fea0ee87b5486fa699faed03f86206"
+    },
+    "component": {
+      "id": "component_a0fea0ee87b5486fa699faed03f86206",
+      "useSiteId": "dus_0565d7c7d64bc215eae655b780fbbcdb",
+      "displayName": "InspectionChild",
+      "source": {
+        "file": "src/App.tsx",
+        "line": 24,
+        "column": 6
+      }
+    },
+    "annotation": {
+      "content": "R05 当前页面没有截图能力",
+      "severity": "bug"
+    },
+    "evidence": {
+      "state": {
+        "status": "captured",
+        "capturedAt": 1791201533755,
+        "references": [
+          {
+            "kind": "state-snapshot",
+            "id": "issue_52530d762de24625a536133347b01a06:state",
+            "projectId": "4ed6a8fc-6e8f-40bd-8d9e-dceb94a7795c",
+            "sessionId": "session_b7e9b803d4cc462f9c941f23362b7da8",
+            "capturedAt": 1791201533755,
+            "componentId": "component_a0fea0ee87b5486fa699faed03f86206"
+          }
+        ],
+        "partial": false,
+        "truncated": false,
+        "limitations": []
+      },
+      "visual": {
+        "status": "captured",
+        "capturedAt": 1791201533757,
+        "references": [
+          {
+            "kind": "visual-snapshot",
+            "id": "issue_52530d762de24625a536133347b01a06:visual",
+            "projectId": "4ed6a8fc-6e8f-40bd-8d9e-dceb94a7795c",
+            "sessionId": "session_b7e9b803d4cc462f9c941f23362b7da8",
+            "capturedAt": 1791201533757,
+            "componentId": "component_a0fea0ee87b5486fa699faed03f86206"
+          }
+        ],
+        "partial": false,
+        "truncated": false,
+        "limitations": []
+      },
+      "screenshot": {
+        "status": "unavailable",
+        "reason": "provider-not-registered"
+      },
+      "operation": {
+        "status": "captured",
+        "capturedAt": 1791201533986,
+        "references": [],
+        "partial": false,
+        "truncated": false,
+        "limitations": []
+      },
+      "browser": {
+        "status": "captured",
+        "capturedAt": 1791201533986,
+        "references": [],
+        "partial": false,
+        "truncated": false,
+        "limitations": [
+          {
+            "code": "browser-no-correlated-records",
+            "message": "No browser records were associated with this component in the capture window. Page-level network requests and errors are not automatically attributed to a component."
+          }
+        ]
+      },
+      "anomaly": {
+        "status": "unavailable",
+        "reason": "not-available"
+      },
+      "diff": {
+        "status": "unavailable",
+        "reason": "not-available"
+      },
+      "timeline": {
+        "status": "captured",
+        "capturedAt": 1791201533986,
+        "references": [],
+        "partial": false,
+        "truncated": false,
+        "limitations": []
+      },
+      "limitations": [
+        {
+          "code": "screenshot-unavailable",
+          "message": "provider-not-registered"
+        }
+      ]
+    },
+    "resolution": {
+      "status": "open"
+    },
+    "createdAt": 1791201533987
+  },
+  "plan": {
+    "status": "available",
+    "plan": {
+      "policyRevision": "review-issue-capture/v1",
+      "evaluatedAt": 1791201533902,
+      "target": {
+        "selectionKind": "component",
+        "componentId": "component_a0fea0ee87b5486fa699faed03f86206"
+      },
+      "lanes": {
+        "state": {
+          "intent": "requested",
+          "readiness": "ready",
+          "semantics": "snapshot"
+        },
+        "visual": {
+          "intent": "requested",
+          "readiness": "ready",
+          "semantics": "snapshot"
+        },
+        "screenshot": {
+          "intent": "requested",
+          "readiness": "unavailable",
+          "semantics": "snapshot",
+          "reason": "provider-not-registered"
+        },
+        "operation": {
+          "intent": "requested",
+          "readiness": "ready",
+          "semantics": "recent-terminal-history"
+        },
+        "browser": {
+          "intent": "requested",
+          "readiness": "ready",
+          "semantics": "causal-history"
+        },
+        "anomaly": {
+          "intent": "requested",
+          "readiness": "unavailable",
+          "semantics": "derived-history",
+          "reason": "not-available"
+        },
+        "diff": {
+          "intent": "requested",
+          "readiness": "unavailable",
+          "semantics": "derived-history",
+          "reason": "not-available"
+        },
+        "timeline": {
+          "intent": "requested",
+          "readiness": "ready",
+          "semantics": "causal-history"
+        }
+      },
+      "history": {
+        "mode": "causal-default",
+        "anchor": "capture-start",
+        "lookbackMs": 120000,
+        "scope": "selected-component",
+        "limit": 200
+      }
+    }
+  }
+}

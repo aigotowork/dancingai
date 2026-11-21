@@ -1,0 +1,154 @@
+--- a/native-comment-journey.mjs
++++ b/native-comment-journey.mjs
+@@ -53,17 +53,23 @@
+     let wasOpen = false;
+     if (inline) {
+       wasOpen = (await more.getAttribute("open")) !== null;
+-      if (!wasOpen) await more.locator(':scope > summary[aria-label="更多：资料、复制与提交"]').click();
++      if (!wasOpen) {
++        const summary = more.locator(':scope > summary[aria-label="更多：资料、复制与提交"]');
++        await reveal(summary, "open-supporting");
++        await summary.click();
++      }
+       await check(more).toHaveAttribute("open", "");
+     }
+     const result = await action();
+     if (inline && !wasOpen) {
+-      await more.locator(':scope > summary[aria-label="更多：资料、复制与提交"]').click();
++      const summary = more.locator(':scope > summary[aria-label="更多：资料、复制与提交"]');
++      await reveal(summary, "return-from-supporting");
++      await summary.click();
+       await check(more).not.toHaveAttribute("open", "");
+     }
+     // Return from supporting controls through normal scrolling, without Escape
+     // (which may cancel the inline comment) or injecting focus/caret state.
+-    await body.scrollIntoViewIfNeeded();
++    await reveal(body, "return-to-original-body");
+     return result;
+   }
+ 
+@@ -75,11 +81,20 @@
+       const downloadButton = comment.getByRole("button", { name: "下载上下文 JSON", exact: true });
+       await check(downloadButton).toBeVisible();
+       await check(downloadButton).toBeEnabled();
+-      const [download] = await Promise.all([
++      await reveal(downloadButton, "download-full-bundle");
++      const [download, click] = await Promise.allSettled([
+         page.waitForEvent("download", { timeout: 20_000 }),
+         downloadButton.click(),
+       ]);
+-      return saveBundle(download);
++      const failures = [download, click].filter((value) => value.status === "rejected");
++      if (failures.length) {
++        record({ name: "download-outcomes", event: download.status, click: click.status,
++          ...(download.status === "rejected" ? { eventError: String(download.reason) } : {}),
++          ...(click.status === "rejected" ? { clickError: String(click.reason) } : {}),
++        });
++        throw new AggregateError(failures.map((value) => value.reason), "Public bundle click/download did not both complete");
++      }
++      return saveBundle(download.value);
+     });
+     await originalEditor();
+     const observedSessions = sessions();
+@@ -102,6 +117,32 @@
+         bounds.x + bounds.width <= viewport.width && bounds.y + bounds.height <= viewport.height;
+     }).toBe(true);
+   }
++  async function moveToTop(reason) {
++    await reachable(grip);
++    const before = await point();
++    const keyStep = await comment.evaluate((node) =>
++      Number.parseFloat(getComputedStyle(node).getPropertyValue("--dv-comment-key-step")),
++    );
++    assert(Number.isFinite(keyStep) && keyStep > 0, "No declared comment keyboard step");
++    const upKeys = Math.ceil(before.y / keyStep);
++    await grip.focus();
++    for (let n = 0; n < upKeys; n++) await grip.press("ArrowUp");
++    await atPoint({ x: before.x, y: 0 });
++    record({ name: "public-comment-access", reason, before, keyStep, upKeys, after: await point(), privatePositionWrites: false });
++  }
++  async function reveal(control, reason) {
++    await check(control).toBeVisible();
++    const bounds = await control.boundingBox(), viewport = page.viewportSize();
++    assert(bounds && viewport, "No public control bounds/declared viewport");
++    if (bounds.y < 0 || bounds.y + bounds.height > viewport.height) {
++      // Service submission and retained-reference controls can make either
++      // presentation taller. Move the fixed shell through its public grip, then
++      // let ordinary scrolling reveal the control within its actual ancestors.
++      await moveToTop(reason);
++    }
++    await control.scrollIntoViewIfNeeded({ timeout: 20_000 });
++    await reachable(control);
++  }
+   async function unchanged(initial) {
+     assert.deepEqual(await readInvariant(), initial, "Original full bundle/session changed");
+   }
+@@ -118,6 +159,7 @@
+   await check(tools).toHaveAttribute("data-picking", "false");
+   await body.fill(expectedBody);
+   await supporting(async () => {
++    await reveal(titleButton, "edit-original-title");
+     await titleButton.click();
+     await check(titleInput).toBeVisible();
+     originalTitle = await titleInput.elementHandle();
+@@ -168,15 +210,15 @@
+   await row.locator(".ideas-row-open").click();
+   await check(comment.getByRole("tab", { name: "写想法", exact: true })).toHaveAttribute("aria-selected", "true");
+   await check(list).toBeHidden();
+-  await unchanged(initial);
+   await atPoint(standardPosition);
++  await unchanged(initial);
+   record({ name: "close-reopen-original-record", sameEditorTitle: true, sameBundleSession: true, samePosition: true });
+ 
+   stage("mode-position-return");
+   await launcher.getByRole("button", { name: "切换精简模式", exact: true }).click();
+   await check(tools).toHaveAttribute("data-mode", "lightweight");
+-  await unchanged(initial);
+   await atPoint(lightPosition);
++  await unchanged(initial);
+   record({ name: "mode-position-return", sameEditorTitle: true, sameBundleSession: true, samePosition: true });
+ 
+   stage("390-viewport");
+@@ -223,21 +265,10 @@
+   // Reachability preserves the grip, not the entire panel bottom. Bring the
+   // retained panel up using the same public keyboard route before scrolling
+   // lower controls; scrollIntoView alone cannot move a fixed offscreen shell.
+-  const shrunken = await point();
+-  const keyStep = await comment.evaluate((node) =>
+-    Number.parseFloat(getComputedStyle(node).getPropertyValue("--dv-comment-key-step")),
+-  );
+-  assert(Number.isFinite(keyStep) && keyStep > 0, "No declared comment keyboard step");
+-  const upKeys = Math.ceil(shrunken.y / keyStep);
+-  await grip.focus();
+-  for (let n = 0; n < upKeys; n++) await grip.press("ArrowUp");
+-  await atPoint({ x: shrunken.x, y: 0 });
+-  record({ name: "shrunken-viewport-public-move", before: shrunken, keyStep, upKeys, after: await point(), privatePositionWrites: false });
++  await moveToTop("shrunken-viewport");
+   const cancel = comment.getByRole("button", { name: "取消", exact: true });
+-  await cancel.scrollIntoViewIfNeeded();
+-  await reachable(cancel);
+-  await body.scrollIntoViewIfNeeded();
+-  await reachable(body);
++  await reveal(cancel, "narrow-cancel");
++  await reveal(body, "narrow-original-body");
+   await unchanged(initial);
+   await reachable(grip);
+   await checkpoint("03-narrow-touch");
+@@ -259,6 +290,9 @@
+   expectedTarget = "App";
+   await check(tools).toHaveAttribute("data-picking", "false");
+   await originalEditor();
++  // Prove the picker restored the same manual point before any deliberate
++  // movement to reach export controls can establish a new user position.
++  await atPoint(beforePick);
+   const updated = await readInvariant();
+   assert.deepEqual(updated.sessions, initial.sessions);
+   assert.deepEqual(updated.bundle.references.slice(0, -1), initial.bundle.references, "Original reference/material changed");
+@@ -276,6 +310,5 @@
+     references: [...initial.bundle.references, added],
+     nextId: initial.bundle.nextId + 1,
+   });
+-  await atPoint(beforePick);
+-  record({ name: "new-target-manual-placement", sameEditorTitleSession: true, oldMaterialsPreserved: true, realNewReference: true, manualPositionPreserved: true });
++  record({ name: "new-target-manual-placement", sameEditorTitleSession: true, oldMaterialsPreserved: true, realNewReference: true, manualPositionRestoredBeforeExport: true });
+ }

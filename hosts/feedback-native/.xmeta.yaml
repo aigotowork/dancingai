@@ -1,0 +1,12 @@
+schema: package
+description: 原目标浏览器 native messaging 应用、浏览器公开会话与本机资源生命周期。
+artifacts:
+  - { kind: guidance, path: ./AGENTS.md, description: 权限、协议、原始恢复与验证资源约束。 }
+  - { kind: usage, path: ./README.md, description: 独立构建、公共入口与真实消费者。 }
+  - { kind: configuration, path: ./package.json, description: 浏览器、Node 和 stdio 导出及独立依赖。 }
+  - { kind: contract, path: ./src/index.ts, description: Browser-safe acquisition 与会话类型。 }
+  - { kind: implementation, path: ./src, description: 当前/恢复native协议、字节传输及独立适配。 }
+  - { kind: contract, path: ./src/native/index.ts, description: 显式 Node host 组合及配置/framing。 }
+  - { kind: implementation, path: ./scripts/build-browser.mjs, description: 从已编译公共依赖生成无 Node 的浏览器入口。 }
+  - { kind: usage, path: ./docs/current-native-session.md, description: 配置、模板、会话、失败恢复与生命周期。 }
+  - { kind: test, path: ./test, description: 真正 stdio/provider、字节边界、动作和原回执恢复。 }

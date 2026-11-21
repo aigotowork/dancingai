@@ -1,0 +1,7 @@
+/** @aiPurpose Browser-safe endpoint, location and bootstrap contracts shared by all service consumers. */
+export * from './endpoint.js';
+export * from './descriptor.js';
+export * from './connection.js';
+export * from './discovery.js';
+export * from './projects.js';
+export type {FeedbackObservationGrant} from '../feedback-service/observation-access.js';

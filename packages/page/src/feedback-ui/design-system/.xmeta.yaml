@@ -1,0 +1,11 @@
+schema: package
+description: 工作台共享视觉实现：纯布局 Frame、canonical 浅色主题和本地维护的基础控件。
+links: ["../../.xmeta.yaml"]
+artifacts:
+  - {kind: "source", path: "index.ts", description: "对 Pages 与 Blocks 公开 Frame 和共享控件。"}
+  - {kind: "example", path: "primitives.stories.tsx", description: "表单、反馈、等待与未知结果的明确模拟场景。"}
+  - {kind: "example", path: "review-workspace-frame.stories.tsx", description: "密集阅读、窄屏列表与详情切换的 Frame 场景。"}
+  - {kind: "source", path: "review-workspace-frame.tsx", description: "用受控插槽安排分栏、滚动区域与窄屏焦点。"}
+  - {kind: "style", path: "tokens.css", description: "应用与 Storybook 共用的浅色主题、排版和 Frame 样式。"}
+  - {kind: "directory", path: "ui", description: "Product 本地适配并维护的 shadcn/Radix 控件源码。"}
+  - {kind: "source", path: "utils.ts", description: "合并条件类名与 Tailwind 冲突类。"}

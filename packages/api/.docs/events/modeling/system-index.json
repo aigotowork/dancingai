@@ -1,0 +1,442 @@
+{
+  "version": 1,
+  "id": "events",
+  "title": "Events：投递认领、重试与结算",
+  "kind": "supporting-domain",
+  "owner": "capabilities/events",
+  "entry": "capabilities/events/.docs/modeling/README.md",
+  "summary": "现有生产能力是调用者持久投递行上的 due/claim/settle 纯转换，Inspection 真实消费；对象事件与订阅是独立设计研究。",
+  "scope": "深入当前三项公开函数和 Inspection 事务/外部尝试边界；复用原对象事件、blocked 当前结果/逐转换动作设计，未创建通用 bus 或新业务接线。",
+  "sources": [
+    {
+      "id": "events-src-exports",
+      "path": "capabilities/events/src/index.ts",
+      "locator": "三个公开函数与四个类型导出",
+      "role": "declaration"
+    },
+    {
+      "id": "events-src-manifest",
+      "path": "capabilities/events/package.json",
+      "locator": "单一 root export、无 runtime dependencies",
+      "role": "declaration"
+    },
+    {
+      "id": "events-src-delivery",
+      "path": "capabilities/events/src/delivery.ts",
+      "locator": "DeliveryState/Policy/Claim/Transition；isDeliveryDue/claimDelivery/settleDelivery",
+      "role": "implementation"
+    },
+    {
+      "id": "events-src-usage",
+      "path": "capabilities/events/README.md",
+      "locator": "前置校验、原子性、durability/order/replay 及 Agents 分界",
+      "role": "explanation"
+    },
+    {
+      "id": "events-src-inspection",
+      "path": "capabilities/inspection/server/src/application/event-delivery.ts",
+      "locator": "enqueueActivity、createEventDelivery：configure/list/retry/dispatchDue",
+      "role": "implementation"
+    },
+    {
+      "id": "events-src-activity",
+      "path": "capabilities/inspection/server/src/application/service-operations.ts",
+      "locator": "activity 保存事实后在同事务调用 enqueueActivity",
+      "role": "implementation"
+    },
+    {
+      "id": "events-src-design",
+      "path": "capabilities/events/.docs/README.md",
+      "locator": "现有 delivery 与对象/SQL 订阅设计范围",
+      "role": "explanation"
+    },
+    {
+      "id": "events-src-object",
+      "path": "capabilities/events/.docs/object-events.md",
+      "locator": "领域/宿主/Context/Agents/Feedback 边界与候选关系",
+      "role": "explanation"
+    },
+    {
+      "id": "events-src-prototype",
+      "path": "capabilities/events/.sketches/object-dispatch/README.md",
+      "locator": "同步 dispatcher 隔离及撤回正式导出",
+      "role": "historical-evidence"
+    },
+    {
+      "id": "events-src-handoff",
+      "path": "capabilities/events/.docs/subscription-handoff/contract.md",
+      "locator": "场景 A 当前结果与 B 已接受转换、cursor/gap/action receipt 草案",
+      "role": "explanation"
+    },
+    {
+      "id": "events-src-context-boundary",
+      "path": "capabilities/events/.docs/subscription-handoff/implementation-boundary.md",
+      "locator": "推荐 A 由 Context 句柄直接供给，不新增 Events runtime",
+      "role": "explanation"
+    },
+    {
+      "id": "events-src-history",
+      "path": ".controller/tasks/v1-migration/event-capabilities.md",
+      "locator": "生产迁移、真实 Inspection adoption、旧尝试竞争及执行限制",
+      "role": "historical-evidence"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "events-fact",
+      "name": "Source fact",
+      "meaning": "原领域已经接受的事实，例如 Inspection activity。",
+      "identity": "生产者的 event ID/project/protocol",
+      "lifecycle": "事实、payload/schema、权限和保留由生产者持有，Events 不创建。",
+      "sourceIds": [
+        "events-src-activity",
+        "events-src-usage"
+      ]
+    },
+    {
+      "id": "events-intent",
+      "name": "Delivery intent",
+      "meaning": "把一个原事实交付到一个目的地的稳定意图。",
+      "identity": "原 delivery ID 与 eventId/destinationId",
+      "lifecycle": "与 activity 同原事务创建；显式 retry 保持 ID。",
+      "sourceIds": [
+        "events-src-inspection"
+      ]
+    },
+    {
+      "id": "events-state",
+      "name": "DeliveryState",
+      "meaning": "持久行中描述尝试进度的公共字段。",
+      "identity": "调用者的原行，不由 Events 新分配身份",
+      "lifecycle": "pending/sending/delivered/failed；纯函数生成提案，调用者保存。",
+      "sourceIds": [
+        "events-src-delivery"
+      ]
+    },
+    {
+      "id": "events-claim",
+      "name": "DeliveryClaim",
+      "meaning": "一次到期认领的 sending 状态。",
+      "identity": "原 intent 加每次新鲜 leaseToken",
+      "lifecycle": "attempts 加一、leaseUntil 定界；到期可重新认领，不证明远端未处理。",
+      "sourceIds": [
+        "events-src-delivery",
+        "events-src-usage"
+      ]
+    },
+    {
+      "id": "events-policy",
+      "name": "DeliveryPolicy",
+      "meaning": "租约、尝试次数和有上限指数退避的输入。",
+      "identity": "调用者显式选择的 deliveryLeaseMs/maxAttempts/retryBaseMs/retryMaxMs",
+      "lifecycle": "调用者验证有限时间和安全整数，I/O timeout 小于 lease。",
+      "sourceIds": [
+        "events-src-delivery",
+        "events-src-usage"
+      ]
+    },
+    {
+      "id": "events-settlement",
+      "name": "Settlement",
+      "meaning": "对最新 sending 行的原 token 进行有限结算。",
+      "identity": "current row 与 original leaseToken",
+      "lifecycle": "匹配才 delivered/pending/failed；缺失或 stale 返回 undefined，不重建/覆盖。",
+      "sourceIds": [
+        "events-src-delivery"
+      ]
+    },
+    {
+      "id": "events-object",
+      "name": "Object event（设计）",
+      "meaning": "用结构化字段与 before/after 表达已经接受的变化。",
+      "identity": "拟议来源主体/版本/事件身份，具体由 producer 定义",
+      "lifecycle": "没有正式通用对象事件 API；同步 dispatcher 已隔离。",
+      "sourceIds": [
+        "events-src-object",
+        "events-src-prototype"
+      ]
+    },
+    {
+      "id": "events-subscription",
+      "name": "Subscription / action intent（设计）",
+      "meaning": "区分当前结果关切、每个转换消费与 workflow 动作。",
+      "identity": "拟议 definition/scope/epoch/cursor 与稳定 action key",
+      "lifecycle": "当前结果可合并，逐转换需可承诺日志；执行成功/未知回执归 workflow。",
+      "sourceIds": [
+        "events-src-handoff",
+        "events-src-context-boundary"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": "events-intent",
+      "to": "events-fact",
+      "label": "目的地绑定的投递意图引用原事实",
+      "sourceIds": [
+        "events-src-inspection",
+        "events-src-activity"
+      ]
+    },
+    {
+      "from": "events-intent",
+      "to": "events-state",
+      "label": "在原 repository 行上保存公共投递字段",
+      "sourceIds": [
+        "events-src-inspection",
+        "events-src-delivery"
+      ]
+    },
+    {
+      "from": "events-claim",
+      "to": "events-state",
+      "label": "认领到期行，产生新 token 和次数",
+      "sourceIds": [
+        "events-src-delivery"
+      ]
+    },
+    {
+      "from": "events-policy",
+      "to": "events-claim",
+      "label": "约束 lease 和 maxAttempts",
+      "sourceIds": [
+        "events-src-delivery"
+      ]
+    },
+    {
+      "from": "events-settlement",
+      "to": "events-claim",
+      "label": "以原 token 对最新行结算",
+      "sourceIds": [
+        "events-src-delivery"
+      ]
+    },
+    {
+      "from": "events-settlement",
+      "to": "events-state",
+      "label": "返回下一状态提案，原事务负责保存",
+      "sourceIds": [
+        "events-src-delivery",
+        "events-src-inspection"
+      ]
+    },
+    {
+      "from": "events-policy",
+      "to": "events-settlement",
+      "label": "限制失败后的指数延迟",
+      "sourceIds": [
+        "events-src-delivery"
+      ]
+    },
+    {
+      "from": "events-subscription",
+      "to": "events-object",
+      "label": "提案：按来源字段/历史匹配，不能从当前列表 added 推导动作",
+      "sourceIds": [
+        "events-src-handoff"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "events-due-api",
+      "name": "isDeliveryDue",
+      "purpose": "判断是否到达尝试检查时间。",
+      "inputs": "DeliveryState、显式 epoch 毫秒 now",
+      "outputs": "boolean；terminal 不 due，无 leaseUntil 的 sending 不可重领",
+      "owner": "capabilities/events",
+      "sourceIds": [
+        "events-src-exports",
+        "events-src-delivery"
+      ]
+    },
+    {
+      "id": "events-claim-api",
+      "name": "claimDelivery",
+      "purpose": "为可接受的到期行计算一次认领。",
+      "inputs": "原 state、now、新鲜非空 token、已验证 policy",
+      "outputs": "DeliveryClaim 或 undefined；调用者需原子保存再 I/O",
+      "owner": "capabilities/events",
+      "sourceIds": [
+        "events-src-exports",
+        "events-src-delivery"
+      ]
+    },
+    {
+      "id": "events-settle-api",
+      "name": "settleDelivery",
+      "purpose": "防止旧尝试覆盖新结果并计算成功或延迟失败状态。",
+      "inputs": "最新可缺失行、原 token、now、succeeded、policy",
+      "outputs": "DeliveryTransition 或 undefined；成功仅是 adapter 接受，不是业务处理",
+      "owner": "capabilities/events",
+      "sourceIds": [
+        "events-src-exports",
+        "events-src-delivery"
+      ]
+    },
+    {
+      "id": "events-policy-contract",
+      "name": "DeliveryPolicy / DeliveryState",
+      "purpose": "公开的输入结构与前置条件；非第四项运行操作。",
+      "inputs": "显式时间/次数/界限，调用者保留自有 ID/payload 字段",
+      "outputs": "编译期结构和转换提案；无存储、监听、订阅或输入验证 factory",
+      "owner": "capabilities/events",
+      "sourceIds": [
+        "events-src-exports",
+        "events-src-delivery",
+        "events-src-usage"
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "events-s1",
+      "title": "项目活动成功通知外部系统",
+      "actor": "Inspection dispatcher",
+      "preconditions": "获准 operator/project，enabled 目的地与配置好的 publisher。",
+      "steps": [
+        "业务事务保存 activity E 与 intent D",
+        "事务内检查 due/领域权限并保存 T1 claim",
+        "事务外 publish，之后读最新 D",
+        "以 T1 结算并在事务保存 delivered"
+      ],
+      "outcome": "保留稳定事实/意图关联及 adapter 接受时间。",
+      "failure": "目的地变更/撤回由 Inspection 检查；delivered 不证明远端业务完成。",
+      "sourceIds": [
+        "events-src-inspection",
+        "events-src-activity",
+        "events-src-delivery"
+      ]
+    },
+    {
+      "id": "events-s2",
+      "title": "旧尝试很晚才返回",
+      "actor": "两个按原 repository 认领的尝试",
+      "preconditions": "D sending(T1) 到期且还有尝试次数。",
+      "steps": [
+        "重新认领 T2",
+        "T2 发布并结算",
+        "T1 迟到失败用原 token 对最新行结算"
+      ],
+      "outcome": "T1 得到 undefined，不能回退 T2 结果。",
+      "failure": "可能已经重复送达；仅到期但未重领时 T1 仍可结算；无 exactly-once。",
+      "sourceIds": [
+        "events-src-delivery",
+        "events-src-inspection",
+        "events-src-history"
+      ]
+    },
+    {
+      "id": "events-s3",
+      "title": "尝试耗尽后管理员明确重试",
+      "actor": "Inspection project admin",
+      "preconditions": "原 delivery failed，仍有原事实/权限且没有 retention 隐藏。",
+      "steps": [
+        "失败按 capped delay 重排直到 failed",
+        "管理员检查后以原 ID 调用 retry",
+        "原 intent pending、attempts=0，再由 worker 认领"
+      ],
+      "outcome": "显式新一轮尝试保持原 event/destination/delivery 身份。",
+      "failure": "非 failed 冲突；不存在/隐藏 not-found；这是 Inspection 操作，非 Events 无限重试。",
+      "sourceIds": [
+        "events-src-inspection",
+        "events-src-delivery"
+      ]
+    },
+    {
+      "id": "events-s4",
+      "title": "持续看到当前 blocked 列表（研究）",
+      "actor": "Context consumer",
+      "preconditions": "推荐固定 scope/定义，原子 initial + next 句柄。",
+      "steps": [
+        "Context 建立受限完整基线",
+        "交付完整状态及 generation/freshness/revision",
+        "允许合并中间状态，重连重建当前答案"
+      ],
+      "outcome": "研究推荐 Context 直接提供，无新增 Events runtime。",
+      "failure": "列表新增不证明状态进入；本次没有核验 Context 当前实现。",
+      "sourceIds": [
+        "events-src-context-boundary",
+        "events-src-handoff"
+      ]
+    },
+    {
+      "id": "events-s5",
+      "title": "每次有效进入 blocked 都触发动作（提案）",
+      "actor": "来源 producer、Events 消费层、获准 workflow",
+      "preconditions": "已有可承诺日志及已知有效可比 before/after。",
+      "steps": [
+        "仅匹配已记录 nonblocked→blocked",
+        "保持 source event/definition/cursor 及 gap",
+        "workflow 按稳定事件/规则键持久接管 action intent",
+        "独立记录业务执行成功/失败/未知"
+      ],
+      "outcome": "拟议可追踪动作，不从最新列表制造历史。",
+      "failure": "扫描遗漏不能补造；未知执行不能因重发再次执行；具体日志/去重尚待实施。",
+      "sourceIds": [
+        "events-src-handoff",
+        "events-src-object"
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "with": "inspection",
+      "direction": "out",
+      "supplies": "due/claim/settle 纯转换",
+      "requires": "原事务、event/delivery ID、operator/project 权限、destination/revision、retention、publisher/worker",
+      "status": "implemented",
+      "limits": "只有这一生产消费已核读；没有 Events 独立 store 或网络服务。",
+      "sourceIds": [
+        "events-src-inspection",
+        "events-src-activity"
+      ]
+    },
+    {
+      "with": "agents",
+      "direction": "in",
+      "supplies": "候选已提交 Agent 事实适配",
+      "requires": "精确 bigint/raw JSON、sender/路由、cursor 和独立 outbox 合同",
+      "status": "proposed",
+      "limits": "Agents 继续用本域 SQL 筛选/reactions；不把已有私有事件宣布为通用 bus。",
+      "sourceIds": [
+        "events-src-usage",
+        "events-src-object"
+      ]
+    },
+    {
+      "with": "context",
+      "direction": "in",
+      "supplies": "设计层通知/订阅语义和未来必要适配",
+      "requires": "原 Context 会话、scope/epoch/generation/freshness 和生命周期",
+      "status": "proposed",
+      "limits": "A 推荐由 Context 句柄直接给 consumer，无 Events runtime；本次不评价 Context 实现进度。",
+      "sourceIds": [
+        "events-src-context-boundary"
+      ]
+    },
+    {
+      "with": "feedback",
+      "direction": "in",
+      "supplies": "候选来自 Feedback/Capture 的已接受事实",
+      "requires": "原领域明确公开事件、权限、版本与恢复约定",
+      "status": "proposed",
+      "limits": "尚无新的已核读接入合同；通知不代替 Feedback 接受。",
+      "sourceIds": [
+        "events-src-object"
+      ]
+    },
+    {
+      "with": "harness",
+      "direction": "in",
+      "supplies": "投递语义供协作规则说明",
+      "requires": "人/Agent 按实际 Task 授权使用；host/workflow 显式装配动作",
+      "status": "manual",
+      "limits": "订阅命中不授权脚本、任务写入或自动修复。",
+      "sourceIds": [
+        "events-src-object",
+        "events-src-handoff"
+      ]
+    }
+  ]
+}

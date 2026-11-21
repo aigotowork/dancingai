@@ -1,0 +1,15 @@
+name: current-sources
+description: Registered Feedback entity population, including invalid readable carriers at arbitrary paths.
+parameters: {}
+query:
+  op: sql
+  sql: |
+    SELECT path, kind, model, fingerprint, metadata FROM "feedback-annotation"
+    UNION ALL
+    SELECT path, kind, model, fingerprint, metadata FROM "feedback-response"
+    UNION ALL
+    SELECT path, kind, model, fingerprint, metadata FROM "feedback-resource"
+    UNION ALL
+    SELECT path, kind, model, fingerprint, metadata FROM "feedback-review"
+    UNION ALL
+    SELECT path, kind, model, fingerprint, metadata FROM "feedback-collection"

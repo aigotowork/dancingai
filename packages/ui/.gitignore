@@ -1,0 +1,4 @@
+node_modules/
+dist/
+.preview/
+src/styles/generated.ts

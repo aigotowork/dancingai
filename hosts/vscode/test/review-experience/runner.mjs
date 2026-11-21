@@ -1,0 +1,40 @@
+import {spawn,execFileSync} from 'node:child_process';
+import {cp,mkdtemp,realpath,mkdir,writeFile,readFile,rm,readdir} from 'node:fs/promises';
+import {createHash,randomBytes} from 'node:crypto';
+import {join} from 'node:path';
+import {createServer} from 'node:net';
+import {fileURLToPath} from 'node:url';
+const app=fileURLToPath(new URL('../..',import.meta.url)),id=randomBytes(5).toString('hex');
+const temporary=await realpath(await mkdtemp('/tmp/erv-')),evidence=join(app,'.runtime',`review-${id}`);
+const profile=join(temporary,'profile'),extension=join(temporary,'extension'),workspace=join(temporary,'workspace'),bridge=join(temporary,'bridge');
+for(const dir of [join(profile,'User'),extension,join(workspace,'docs'),bridge,evidence,join(temporary,'extensions')])await mkdir(dir,{recursive:true});
+let originalWork;
+if(process.env.EDITOR_ORIGINAL_WORK){const {recoveryFixtures}=await import('../recovery/fixtures.mjs');originalWork=await recoveryFixtures(join(temporary,'history'));await writeFile(join(evidence,'original-work-fixture.json'),JSON.stringify(originalWork,null,2));}
+await writeFile(join(workspace,'docs','report.md'),'# Research report\n\nOriginal disk text.\n');await writeFile(join(workspace,'docs','other.md'),'# Other file\n\nExplorer target.\n');
+if(process.env.EDITOR_ADOPTION){await writeFile(join(workspace,'sample.txt'),'one\nold value\nlast\n');execFileSync('git',['init',workspace]);execFileSync('git',['-C',workspace,'add','sample.txt']);execFileSync('git',['-C',workspace,'-c','user.name=Editor Fixture','-c','user.email=fixture@example.invalid','commit','-m','fixture']);await writeFile(join(workspace,'sample.txt'),'one\nindex value\nlast\n');execFileSync('git',['-C',workspace,'add','sample.txt']);}
+await writeFile(join(profile,'User','settings.json'),JSON.stringify({'workbench.startupEditor':'none','security.workspace.trust.enabled':false,'window.restoreWindows':'none','window.menuStyle':'custom','window.title':`Owned review ${id}`,'workbench.enableExperiments':false,'telemetry.telemetryLevel':'off',...(process.env.REVIEW_READY?{'icomment.files.runtimeExecutable':process.execPath}:{}),'workbench.editor.enablePreview':false,...(process.env.REVIEW_SIMPLE_DIALOG?{'files.simpleDialog.enable':true}:{})}));
+const artifact=process.env.EDITOR_ARTIFACT;
+if(artifact)await cp(artifact,join(temporary,'release'),{recursive:true});
+const originalExtension=artifact?join(temporary,'release/extension'):join(app,'extension');
+const manifest=JSON.parse(await readFile(join(originalExtension,'package.json'),'utf8'));await writeFile(join(extension,'package.json'),JSON.stringify({...manifest,main:'./wrapper.cjs',activationEvents:['*']}));await writeFile(join(extension,'getting-started.md'),await readFile(join(app,'extension/getting-started.md')));await writeFile(join(extension,'wrapper.cjs'),await readFile(join(app,'test/review-experience/extension.cjs')));await mkdir(join(extension,'assets'));await writeFile(join(extension,'assets/review.svg'),await readFile(join(app,'extension/assets/review.svg')));
+const port=await new Promise(resolve=>{const s=createServer();s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>resolve(p))})});
+const executable=process.env.VSCODE_EXECUTABLE??'/Applications/Visual Studio Code.app/Contents/MacOS/Code';
+await writeFile(join(temporary,'host.cjs'),await readFile(join(app,'test/review-experience/host.cjs')));
+const args=['--new-window','--disable-extensions','--skip-welcome','--skip-release-notes','--user-data-dir',profile,'--extensions-dir',join(temporary,'extensions'),`--extensionDevelopmentPath=${extension}`,`--extensionTestsPath=${join(temporary,'host.cjs')}`,`--remote-debugging-port=${port}`,'--disable-workspace-trust',workspace];
+const env={...process.env,REVIEW_ORIGINAL:join(originalExtension,'extension.cjs'),REVIEW_RESOURCES:join(temporary,'resources.json'),REVIEW_BRIDGE:bridge};delete env.ELECTRON_RUN_AS_NODE;delete env.NODE_OPTIONS;delete env.NODE_PATH;
+const hashes={};async function hashTree(dir){for(const entry of await readdir(join(app,dir),{withFileTypes:true})){const p=join(dir,entry.name);if(entry.isDirectory())await hashTree(p);else hashes[p]=createHash('sha256').update(await readFile(join(app,p))).digest('hex')}}await hashTree('dist/file-feedback');await hashTree('test/review-experience');for(const p of ['extension/package.json','extension/extension.cjs','extension/file-runtime.cjs'])hashes[p]=createHash('sha256').update(await readFile(join(app,p))).digest('hex');
+const run={id,temporary,evidence,profile,workspace,bridge,port,executable,args,node:process.execPath,nodeVersion:process.version,sourceHashes:hashes,originalWork,artifact};
+const deny=!!artifact&&process.platform==='darwin';
+const launchArgs=deny?['-p',`(version 1)(allow default)(deny file-read* file-write* (subpath ${JSON.stringify(app.slice(0,-'/apps/vscode'.length))}))`,executable,'--no-sandbox',...args]:args;
+run.repositoryDenied=deny;
+const child=spawn(deny?'/usr/bin/sandbox-exec':executable,launchArgs,{env,cwd:temporary,stdio:['ignore','pipe','pipe']});run.pid=child.pid;let log='';child.stdout.on('data',x=>log+=x);child.stderr.on('data',x=>log+=x);
+await writeFile(join(evidence,'run.json'),JSON.stringify(run,null,2));console.log(JSON.stringify(run));
+const timeout=setTimeout(()=>child.kill('SIGTERM'),30*60_000);
+run.exitCode=await new Promise(resolve=>child.on('close',resolve));clearTimeout(timeout);await writeFile(join(evidence,'code.log'),log);
+await cp(bridge,join(evidence,'bridge-final'),{recursive:true});
+await cp(join(profile,'logs'),join(evidence,'code-profile-logs'),{recursive:true}).catch(()=>{});
+const resources=await readFile(join(temporary,'resources.json'),'utf8').then(JSON.parse).catch(()=>({}));
+await writeFile(join(evidence,'resources.json'),JSON.stringify(resources,null,2));
+const alive=pid=>{try{return !execFileSync('/bin/ps',['-p',String(pid),'-o','stat='],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim().startsWith('Z')}catch{return false}};
+run.cleanup={aliveOwnedPids:[child.pid,resources.hostPid,...(resources.children??[]).map(c=>c.pid)].filter(p=>p&&alive(p)),temporaryRemoved:false};if(!run.cleanup.aliveOwnedPids.length){await rm(temporary,{recursive:true,force:true});run.cleanup.temporaryRemoved=true}
+await writeFile(join(evidence,'lifetime.json'),JSON.stringify(run,null,2));console.log(JSON.stringify({exitCode:run.exitCode,cleanup:run.cleanup,evidence}));

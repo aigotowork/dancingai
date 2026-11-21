@@ -1,0 +1,14 @@
+{
+  "src/sidepanel/workflow-view.tsx": "6f38265c93e45ebe6603869e7b2c9e0c377a862edb99e990087c6da4dcc5c915",
+  "src/sidepanel/target-session.ts": "47838586061b8a1b1e1dc5b88bbf697d703f9583c31385bb4d8ed46c21c47601",
+  "src/sidepanel/app.ts": "7ecc9c7e9029c8c08e0f4492fd31e89f1fae6fcadc45cff57e3a7eecfb93b24d",
+  "src/background/worker.ts": "33b6f5025df735e30d5c10c78707b60d684dddf3d8457e0702c0c241aaf27c46",
+  "src/background/review.ts": "f032a33b0d88679b4db356c5806044e43604bc37fd1a0e81dd2c61a86f45aa6b",
+  "src/background/document-association.ts": "2a67f05669e1bde72c4fc0fcddcc1f7639612f59141b9ad33ee0fba1f7ee75ff",
+  "src/background/target-registry.ts": "dfa9e5ff73d0f1a136581a5cc1238b80a15b2bfbaafb53857b0bf41fe7fa7794",
+  "src/common/workflow-contracts.ts": "6eae5430c5293928cc80ee4f43a4e54b5d5d8c4a62cc8223ad14e0ae33e424f4",
+  "src/common/workflow-validation.ts": "87febd9c813f189c87779174274637537779e845a4bd9e7ebf612c36df00b847",
+  "src/common/contracts.ts": "7acfb3a2ddf392c3a1e507127b250e92b727cd2a7627e57c4bd65cb7e5177465",
+  "src/common/validation.ts": "f2afaae695c1aad0f52df27ba0d3827a7503a32acffa9a8c1e0aebc6fb869081",
+  "package.json": "2ae57eef86f215315a0172dd3c16bc67cd0cd0010fa9ce1650529e2165047f22"
+}

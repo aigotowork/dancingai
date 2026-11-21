@@ -1,0 +1,14 @@
+schema: package
+description: 统一 DancingAI 命令应用；icomment 兼容入口共享实现。
+artifacts:
+  - {kind: guidance, path: ./AGENTS.md, description: 命令应用的行为与资源边界。}
+  - {kind: usage, path: ./README.md, description: 构建、公开入口和使用路线。}
+  - {kind: contract, path: ./src/index.ts, description: 惰性公开命令入口。}
+  - {kind: contract, path: ./src/configuration.ts, description: 现有本地配置文档和原目标验证。}
+  - {kind: directory, path: ./src/local, description: 私有解析、动作分派与 provider 组合。}
+  - {kind: directory, path: ./src/packet-review, description: 验证后仅创建的离线 HTML 页面。}
+  - {kind: usage, path: ./docs/local-cli.md, description: 完整命令、输入、输出和恢复行为。}
+  - {kind: usage, path: ./docs/packet-review.md, description: 离线固定 Packet 的阅读使用。}
+  - {kind: test, path: ./test, description: 配置、实际双 provider、原计划和离线验收。}
+  - {kind: source, path: ./src/cli.mjs, description: Unified executable dispatch for contract and local commands.}
+  - {kind: directory, path: ./src/remote, description: Contract-derived commands, watch and receiver.}

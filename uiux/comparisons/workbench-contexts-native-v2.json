@@ -1,0 +1,870 @@
+{
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "pixels": {
+    "shift": 4,
+    "tolerance": 24
+  },
+  "screen": {
+    "geometry": 2,
+    "pixelRatio": 0.2
+  },
+  "data": {
+    "reference": "workbench-context-native-v2",
+    "candidate": "workbench-context-native-v2",
+    "contract": "workbench/src/service-feedback/contexts/context-view.contract.ts",
+    "mock": "workbench/src/service-feedback/contexts/context-mock.ts"
+  },
+  "pages": [
+    {
+      "id": "wide-visual",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6210/reference",
+        "ready": "[data-reference-ready=\"true\"]"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6210/candidate",
+        "ready": "[data-ui-block=\"context-reading\"][data-context-state=\"available\"]"
+      },
+      "regions": [
+        {
+          "id": "contexts-workspace",
+          "kind": "layout",
+          "reference": {
+            "selector": "[data-ui-layout=\"contexts-workspace\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ContextReference"
+          },
+          "candidate": {
+            "selector": "[data-ui-layout=\"contexts-workspace\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextCatalogueLayout"
+          }
+        },
+        {
+          "id": "context-directory",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-directory\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceDirectory"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-directory\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextDirectory"
+          },
+          "parent": "contexts-workspace"
+        },
+        {
+          "id": "context-reader",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-reader\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceReader"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-reader\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextReader"
+          },
+          "parent": "contexts-workspace"
+        },
+        {
+          "id": "context-reading",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-reading\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceReader"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-reading\"]",
+            "component": "workbench/src/service-feedback/contexts/ContextReading.tsx#ContextReadingView"
+          },
+          "parent": "context-reader"
+        }
+      ]
+    },
+    {
+      "id": "wide-summary",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6210/reference?lane=summary",
+        "ready": "[data-reference-ready=\"true\"]"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6210/candidate?lane=summary",
+        "ready": "[data-ui-block=\"context-reading\"][data-context-state=\"available\"]"
+      },
+      "regions": [
+        {
+          "id": "contexts-workspace",
+          "kind": "layout",
+          "reference": {
+            "selector": "[data-ui-layout=\"contexts-workspace\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ContextReference"
+          },
+          "candidate": {
+            "selector": "[data-ui-layout=\"contexts-workspace\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextCatalogueLayout"
+          }
+        },
+        {
+          "id": "context-directory",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-directory\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceDirectory"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-directory\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextDirectory"
+          },
+          "parent": "contexts-workspace"
+        },
+        {
+          "id": "context-reader",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-reader\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceReader"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-reader\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextReader"
+          },
+          "parent": "contexts-workspace"
+        },
+        {
+          "id": "context-reading",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-reading\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceReader"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-reading\"]",
+            "component": "workbench/src/service-feedback/contexts/ContextReading.tsx#ContextReadingView"
+          },
+          "parent": "context-reader"
+        }
+      ]
+    },
+    {
+      "id": "wide-structure",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6210/reference?lane=structure",
+        "ready": "[data-reference-ready=\"true\"]"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6210/candidate?lane=structure",
+        "ready": "[data-ui-block=\"context-reading\"][data-context-state=\"available\"]"
+      },
+      "regions": [
+        {
+          "id": "contexts-workspace",
+          "kind": "layout",
+          "reference": {
+            "selector": "[data-ui-layout=\"contexts-workspace\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ContextReference"
+          },
+          "candidate": {
+            "selector": "[data-ui-layout=\"contexts-workspace\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextCatalogueLayout"
+          }
+        },
+        {
+          "id": "context-directory",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-directory\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceDirectory"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-directory\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextDirectory"
+          },
+          "parent": "contexts-workspace"
+        },
+        {
+          "id": "context-reader",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-reader\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceReader"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-reader\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextReader"
+          },
+          "parent": "contexts-workspace"
+        },
+        {
+          "id": "context-reading",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-reading\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceReader"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-reading\"]",
+            "component": "workbench/src/service-feedback/contexts/ContextReading.tsx#ContextReadingView"
+          },
+          "parent": "context-reader"
+        }
+      ]
+    },
+    {
+      "id": "wide-state",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6210/reference?lane=state",
+        "ready": "[data-reference-ready=\"true\"]"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6210/candidate?lane=state",
+        "ready": "[data-ui-block=\"context-reading\"][data-context-state=\"available\"]"
+      },
+      "regions": [
+        {
+          "id": "contexts-workspace",
+          "kind": "layout",
+          "reference": {
+            "selector": "[data-ui-layout=\"contexts-workspace\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ContextReference"
+          },
+          "candidate": {
+            "selector": "[data-ui-layout=\"contexts-workspace\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextCatalogueLayout"
+          }
+        },
+        {
+          "id": "context-directory",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-directory\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceDirectory"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-directory\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextDirectory"
+          },
+          "parent": "contexts-workspace"
+        },
+        {
+          "id": "context-reader",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-reader\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceReader"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-reader\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextReader"
+          },
+          "parent": "contexts-workspace"
+        },
+        {
+          "id": "context-reading",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-reading\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceReader"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-reading\"]",
+            "component": "workbench/src/service-feedback/contexts/ContextReading.tsx#ContextReadingView"
+          },
+          "parent": "context-reader"
+        }
+      ]
+    },
+    {
+      "id": "wide-source",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6210/reference?lane=source",
+        "ready": "[data-reference-ready=\"true\"]"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6210/candidate?lane=source",
+        "ready": "[data-ui-block=\"context-reading\"][data-context-state=\"available\"]"
+      },
+      "regions": [
+        {
+          "id": "contexts-workspace",
+          "kind": "layout",
+          "reference": {
+            "selector": "[data-ui-layout=\"contexts-workspace\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ContextReference"
+          },
+          "candidate": {
+            "selector": "[data-ui-layout=\"contexts-workspace\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextCatalogueLayout"
+          }
+        },
+        {
+          "id": "context-directory",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-directory\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceDirectory"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-directory\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextDirectory"
+          },
+          "parent": "contexts-workspace"
+        },
+        {
+          "id": "context-reader",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-reader\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceReader"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-reader\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextReader"
+          },
+          "parent": "contexts-workspace"
+        },
+        {
+          "id": "context-reading",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-reading\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceReader"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-reading\"]",
+            "component": "workbench/src/service-feedback/contexts/ContextReading.tsx#ContextReadingView"
+          },
+          "parent": "context-reader"
+        }
+      ]
+    },
+    {
+      "id": "wide-snapshot",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6210/reference?lane=snapshot",
+        "ready": "[data-reference-ready=\"true\"]"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6210/candidate?lane=snapshot",
+        "ready": "[data-ui-block=\"context-reading\"][data-context-state=\"available\"]"
+      },
+      "regions": [
+        {
+          "id": "contexts-workspace",
+          "kind": "layout",
+          "reference": {
+            "selector": "[data-ui-layout=\"contexts-workspace\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ContextReference"
+          },
+          "candidate": {
+            "selector": "[data-ui-layout=\"contexts-workspace\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextCatalogueLayout"
+          }
+        },
+        {
+          "id": "context-directory",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-directory\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceDirectory"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-directory\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextDirectory"
+          },
+          "parent": "contexts-workspace"
+        },
+        {
+          "id": "context-reader",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-reader\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceReader"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-reader\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextReader"
+          },
+          "parent": "contexts-workspace"
+        },
+        {
+          "id": "context-reading",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-reading\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceReader"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-reading\"]",
+            "component": "workbench/src/service-feedback/contexts/ContextReading.tsx#ContextReadingView"
+          },
+          "parent": "context-reader"
+        }
+      ]
+    },
+    {
+      "id": "wide-missing-source",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6210/reference?context=CTX-0083&lane=source",
+        "ready": "[data-reference-ready=\"true\"]"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6210/candidate?context=CTX-0083&lane=source",
+        "ready": "[data-ui-block=\"context-reading\"][data-context-state=\"unavailable\"]"
+      },
+      "regions": [
+        {
+          "id": "contexts-workspace",
+          "kind": "layout",
+          "reference": {
+            "selector": "[data-ui-layout=\"contexts-workspace\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ContextReference"
+          },
+          "candidate": {
+            "selector": "[data-ui-layout=\"contexts-workspace\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextCatalogueLayout"
+          }
+        },
+        {
+          "id": "context-directory",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-directory\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceDirectory"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-directory\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextDirectory"
+          },
+          "parent": "contexts-workspace"
+        },
+        {
+          "id": "context-reader",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-reader\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceReader"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-reader\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextReader"
+          },
+          "parent": "contexts-workspace"
+        },
+        {
+          "id": "context-reading",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-reading\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceReader"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-reading\"]",
+            "component": "workbench/src/service-feedback/contexts/ContextReading.tsx#ContextReadingView"
+          },
+          "parent": "context-reader"
+        }
+      ]
+    },
+    {
+      "id": "wide-missing-state",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6210/reference?context=CTX-0083&lane=state",
+        "ready": "[data-reference-ready=\"true\"]"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6210/candidate?context=CTX-0083&lane=state",
+        "ready": "[data-ui-block=\"context-reading\"][data-context-state=\"unavailable\"]"
+      },
+      "regions": [
+        {
+          "id": "contexts-workspace",
+          "kind": "layout",
+          "reference": {
+            "selector": "[data-ui-layout=\"contexts-workspace\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ContextReference"
+          },
+          "candidate": {
+            "selector": "[data-ui-layout=\"contexts-workspace\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextCatalogueLayout"
+          }
+        },
+        {
+          "id": "context-directory",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-directory\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceDirectory"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-directory\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextDirectory"
+          },
+          "parent": "contexts-workspace"
+        },
+        {
+          "id": "context-reader",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-reader\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceReader"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-reader\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextReader"
+          },
+          "parent": "contexts-workspace"
+        },
+        {
+          "id": "context-reading",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-reading\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceReader"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-reading\"]",
+            "component": "workbench/src/service-feedback/contexts/ContextReading.tsx#ContextReadingView"
+          },
+          "parent": "context-reader"
+        }
+      ]
+    },
+    {
+      "id": "wide-search-empty",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6210/reference?q=no-such-context",
+        "ready": "[data-reference-ready=\"true\"]"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6210/candidate?q=no-such-context",
+        "ready": "[data-ui-block=\"context-reading\"][data-context-state=\"available\"]"
+      },
+      "regions": [
+        {
+          "id": "contexts-workspace",
+          "kind": "layout",
+          "reference": {
+            "selector": "[data-ui-layout=\"contexts-workspace\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ContextReference"
+          },
+          "candidate": {
+            "selector": "[data-ui-layout=\"contexts-workspace\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextCatalogueLayout"
+          }
+        },
+        {
+          "id": "context-directory",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-directory\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceDirectory"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-directory\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextDirectory"
+          },
+          "parent": "contexts-workspace"
+        },
+        {
+          "id": "context-reader",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-reader\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceReader"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-reader\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextReader"
+          },
+          "parent": "contexts-workspace"
+        },
+        {
+          "id": "context-reading",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-reading\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceReader"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-reading\"]",
+            "component": "workbench/src/service-feedback/contexts/ContextReading.tsx#ContextReadingView"
+          },
+          "parent": "context-reader"
+        }
+      ]
+    },
+    {
+      "id": "narrow-visual",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6210/reference",
+        "ready": "[data-reference-ready=\"true\"]"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6210/candidate",
+        "ready": "[data-ui-block=\"context-reading\"][data-context-state=\"available\"]"
+      },
+      "regions": [
+        {
+          "id": "contexts-workspace",
+          "kind": "layout",
+          "reference": {
+            "selector": "[data-ui-layout=\"contexts-workspace\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ContextReference"
+          },
+          "candidate": {
+            "selector": "[data-ui-layout=\"contexts-workspace\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextCatalogueLayout"
+          }
+        },
+        {
+          "id": "context-reader",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-reader\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceReader"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-reader\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextReader"
+          },
+          "parent": "contexts-workspace"
+        },
+        {
+          "id": "context-reading",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-reading\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceReader"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-reading\"]",
+            "component": "workbench/src/service-feedback/contexts/ContextReading.tsx#ContextReadingView"
+          },
+          "parent": "context-reader"
+        }
+      ]
+    },
+    {
+      "id": "narrow-directory",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6210/reference?pane=list",
+        "ready": "[data-ui-block=\"context-directory\"] .material-row[aria-current=\"true\"]"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6210/candidate?pane=list",
+        "ready": "[data-ui-component=\"context-material-row\"][aria-current=\"true\"]"
+      },
+      "regions": [
+        {
+          "id": "contexts-workspace",
+          "kind": "layout",
+          "reference": {
+            "selector": "[data-ui-layout=\"contexts-workspace\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ContextReference"
+          },
+          "candidate": {
+            "selector": "[data-ui-layout=\"contexts-workspace\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextCatalogueLayout"
+          }
+        },
+        {
+          "id": "context-directory",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-directory\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceDirectory"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-directory\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextDirectory"
+          },
+          "parent": "contexts-workspace"
+        }
+      ]
+    },
+    {
+      "id": "narrow-summary",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6210/reference?lane=summary",
+        "ready": "[data-reference-ready=\"true\"]"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6210/candidate?lane=summary",
+        "ready": "[data-ui-block=\"context-reading\"][data-context-state=\"available\"]"
+      },
+      "regions": [
+        {
+          "id": "contexts-workspace",
+          "kind": "layout",
+          "reference": {
+            "selector": "[data-ui-layout=\"contexts-workspace\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ContextReference"
+          },
+          "candidate": {
+            "selector": "[data-ui-layout=\"contexts-workspace\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextCatalogueLayout"
+          }
+        },
+        {
+          "id": "context-reader",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-reader\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceReader"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-reader\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextReader"
+          },
+          "parent": "contexts-workspace"
+        },
+        {
+          "id": "context-reading",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-reading\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceReader"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-reading\"]",
+            "component": "workbench/src/service-feedback/contexts/ContextReading.tsx#ContextReadingView"
+          },
+          "parent": "context-reader"
+        }
+      ]
+    },
+    {
+      "id": "small-visual",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6210/reference",
+        "ready": "[data-reference-ready=\"true\"]"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6210/candidate",
+        "ready": "[data-ui-block=\"context-reading\"][data-context-state=\"available\"]"
+      },
+      "regions": [
+        {
+          "id": "contexts-workspace",
+          "kind": "layout",
+          "reference": {
+            "selector": "[data-ui-layout=\"contexts-workspace\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ContextReference"
+          },
+          "candidate": {
+            "selector": "[data-ui-layout=\"contexts-workspace\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextCatalogueLayout"
+          }
+        },
+        {
+          "id": "context-reader",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-reader\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceReader"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-reader\"]",
+            "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextReader"
+          },
+          "parent": "contexts-workspace"
+        },
+        {
+          "id": "context-reading",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-reading\"]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceReader"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-reading\"]",
+            "component": "workbench/src/service-feedback/contexts/ContextReading.tsx#ContextReadingView"
+          },
+          "parent": "context-reader"
+        }
+      ]
+    },
+    {
+      "id": "wide-image-open",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "reference": {
+        "url": "http://127.0.0.1:6210/reference?image=open",
+        "ready": "[data-ui-block=\"context-image-dialog\"][open]"
+      },
+      "candidate": {
+        "url": "http://127.0.0.1:6210/candidate?image=open",
+        "ready": "[data-ui-block=\"context-image-dialog\"][open]"
+      },
+      "regions": [
+        {
+          "id": "context-image-dialog",
+          "kind": "block",
+          "reference": {
+            "selector": "[data-ui-block=\"context-image-dialog\"][open]",
+            "component": "workbench/context-preview/ContextReference.tsx#ReferenceVisual"
+          },
+          "candidate": {
+            "selector": "[data-ui-block=\"context-image-dialog\"][open]",
+            "component": "workbench/src/service-feedback/contexts/ContextReading.tsx#ContextReadingView"
+          }
+        }
+      ]
+    }
+  ]
+}

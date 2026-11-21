@@ -1,0 +1,44 @@
+{
+  "name": "@dancingai/vite-plugin",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "files": [
+    "dist",
+    "src",
+    "docs"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./design-context": {
+      "types": "./dist/design-context/index.d.ts",
+      "import": "./dist/design-context/index.js"
+    },
+    "./next": {
+      "types": "./dist/next/index.d.ts",
+      "import": "./dist/next/index.js"
+    }
+  },
+  "dependencies": {
+    "@babel/parser": "7.29.8",
+    "@babel/traverse": "7.29.8",
+    "@babel/types": "7.29.8",
+    "@dancingai/inspection": "workspace:*",
+    "@dancingai/inspection-contracts": "workspace:*",
+    "magic-string": "0.30.21",
+    "picomatch": "4.0.5",
+    "@dancingai/api": "workspace:*"
+  },
+  "peerDependencies": {
+    "vite": ">=6.0.0"
+  },
+  "scripts": {
+    "build": "node ../../scripts/build.mjs vite-plugin"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

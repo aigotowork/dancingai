@@ -1,0 +1,16 @@
+"schemaVersion": 1
+"items":
+  - "projectId": "fixture-project"
+    "kind": "evidence"
+    "id": "evidence-unsaved-buffer"
+    "version": 1
+    "value":
+      "evidenceId": "evidence-unsaved-buffer"
+      "revisionId": "revision-buffer-v2"
+      "role": "primary"
+      "mediaType": "text/typescript"
+      "content":
+        "kind": "inline-text"
+        "text": "const total = 2;\n"
+      "completeness": "complete"
+      "capturedAt": "2026-09-22T01:00:00.000Z"

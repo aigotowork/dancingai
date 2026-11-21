@@ -1,0 +1,14 @@
+"schemaVersion": 1
+"items":
+  - "projectId": "page-project"
+    "kind": "resource"
+    "id": "348c8162-b1d9-4848-a380-73cb19da31e8"
+    "version": 1
+    "value":
+      "projectId": "page-project"
+      "resourceId": "348c8162-b1d9-4848-a380-73cb19da31e8"
+      "kind": "other"
+      "canonicalKey": "e5084872-ed17-4d99-886b-add1dcdc539d"
+      "label": "Inspection observation issue_681a7834c28a41068c0da9c1f17f8983"
+      "aliases": []
+      "createdAt": "2026-10-10T17:41:11.794Z"

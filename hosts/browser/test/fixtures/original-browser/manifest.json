@@ -1,0 +1,730 @@
+{
+  "schema": "feedback-history-fixture/1",
+  "recordedAt": "2026-10-10T17:44:55.773Z",
+  "producerClosed": true,
+  "originalUnchanged": true,
+  "provenance": {
+    "recipe": "apps/browser/test/original-browser-producer.recipe.mjs",
+    "command": "/Volumes/xdisk/MacMiniStorage/home/nvm/versions/node/v24.21.0/bin/node /Volumes/xdisk/MacMiniStorage/code/projects/my-harness/apps/browser/test/original-browser-producer.recipe.mjs test/fixtures/original-browser",
+    "recipeSha256": "f091cc8370e7cfe0efef57cd055c51f81c515a6d06e3330f476409c64142244d",
+    "node": "v24.21.0",
+    "originalProfile": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/original-browser-producer-aVN4VP/chrome",
+    "purpose": "Actual Chrome public DOM capture and IDB producer; actual provider commit with deliberately lost reply. No current file save was run."
+  },
+  "directories": [
+    {
+      "name": "store",
+      "source": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/original-browser-producer-aVN4VP/old-provider",
+      "files": [
+        {
+          "path": "commits/000000000000.yaml",
+          "bytes": 2019,
+          "sha256": "03b9c8bb4e5475bab343baed1e1883a718e890f1021c07ed111539431597862b"
+        },
+        {
+          "path": "commits/000000000001.yaml",
+          "bytes": 2053,
+          "sha256": "8f90b161361f9005502809e632a97cf3c2d2d8437a9c5c643d6d3311d6b8a4e1"
+        },
+        {
+          "path": "commits/000000000002.yaml",
+          "bytes": 2053,
+          "sha256": "a88de76952af1778f7e4961bc948353bc6f670849ef8bfb4d325d3a3a1ac9b9d"
+        },
+        {
+          "path": "generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/aliases.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/aliasHistory.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/attempts.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/bindings.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/commit.yaml",
+          "bytes": 2053,
+          "sha256": "8f90b161361f9005502809e632a97cf3c2d2d8437a9c5c643d6d3311d6b8a4e1"
+        },
+        {
+          "path": "generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/external.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/manifests.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/projects.yaml",
+          "bytes": 539,
+          "sha256": "5834687783d3e49fb5f7a6a36ca48e627ab51d87eb7967df33d11be9fa94f303"
+        },
+        {
+          "path": "generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/queries.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/receipts.yaml",
+          "bytes": 3151,
+          "sha256": "689f6cb07f878399496885ad73999ae2cbd65225a251cb3b4219c0bab7dcff99"
+        },
+        {
+          "path": "generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/records/annotation.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/records/evidence.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/records/packetBundle.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/records/resolution.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/records/resolutionRecord.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/records/resource.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/records/review.yaml",
+          "bytes": 474,
+          "sha256": "b60ff9317b1429caf86d3edc3ad61ade69eab513074fc8aabd58ac1edc40f653"
+        },
+        {
+          "path": "generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/records/revision.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/records/sourceConnection.yaml",
+          "bytes": 793,
+          "sha256": "900e4a47463bac8f22851f48ace4d44a369c6e82f126c6e184a64b175aa65097"
+        },
+        {
+          "path": "generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/records/thread.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/stageHeads.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/stages.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/aliases.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/aliasHistory.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/attempts.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/bindings.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/commit.yaml",
+          "bytes": 2053,
+          "sha256": "a88de76952af1778f7e4961bc948353bc6f670849ef8bfb4d325d3a3a1ac9b9d"
+        },
+        {
+          "path": "generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/external.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/manifests.yaml",
+          "bytes": 440,
+          "sha256": "32909770b5119e415fa54530bd7de037d5dc8fbff1ea7116499d4f3ab35899ac"
+        },
+        {
+          "path": "generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/projects.yaml",
+          "bytes": 585,
+          "sha256": "ef345bf8b9a65918872a1e1198503ca898bd75f52ee6b7edcaa944cff19071a4"
+        },
+        {
+          "path": "generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/queries.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/receipts.yaml",
+          "bytes": 11788,
+          "sha256": "5c7d706a0df66d93508edd792e821444f211e8b394290c9b318c38610ef0ae89"
+        },
+        {
+          "path": "generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/records/annotation.yaml",
+          "bytes": 1687,
+          "sha256": "667c363efab16bb19e40814b8a924308c1c39dbfa9c2fa9655b9116c8df1c048"
+        },
+        {
+          "path": "generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/records/evidence.yaml",
+          "bytes": 648,
+          "sha256": "7bf7ca04f66c902abf9a83dfbb7fb1def7e93209de3c4c93353240b94ca28291"
+        },
+        {
+          "path": "generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/records/packetBundle.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/records/resolution.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/records/resolutionRecord.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/records/resource.yaml",
+          "bytes": 458,
+          "sha256": "f2088592988a05f5aeaa4e635444db69e7cc53bb811df25778feed758a5aec43"
+        },
+        {
+          "path": "generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/records/review.yaml",
+          "bytes": 474,
+          "sha256": "b60ff9317b1429caf86d3edc3ad61ade69eab513074fc8aabd58ac1edc40f653"
+        },
+        {
+          "path": "generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/records/revision.yaml",
+          "bytes": 1008,
+          "sha256": "4273f2c4f6f893835259b157643333ad7e581b8e75cccda7c83c811afd9a2a19"
+        },
+        {
+          "path": "generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/records/sourceConnection.yaml",
+          "bytes": 793,
+          "sha256": "900e4a47463bac8f22851f48ace4d44a369c6e82f126c6e184a64b175aa65097"
+        },
+        {
+          "path": "generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/records/thread.yaml",
+          "bytes": 360,
+          "sha256": "ba60281c8e67f6205ec5199a4ed801a744d34719be182f0a213ee5b683c09400"
+        },
+        {
+          "path": "generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/stageHeads.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/stages.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/aliases.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/aliasHistory.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/attempts.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/bindings.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/commit.yaml",
+          "bytes": 2019,
+          "sha256": "03b9c8bb4e5475bab343baed1e1883a718e890f1021c07ed111539431597862b"
+        },
+        {
+          "path": "generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/external.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/manifests.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/projects.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/queries.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/receipts.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/records/annotation.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/records/evidence.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/records/packetBundle.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/records/resolution.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/records/resolutionRecord.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/records/resource.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/records/review.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/records/revision.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/records/sourceConnection.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/records/thread.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/stageHeads.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/stages.yaml",
+          "bytes": 31,
+          "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+        },
+        {
+          "path": "storage.yaml",
+          "bytes": 61,
+          "sha256": "39afa4c2e2f1e9eb14b7639a263eef41170bc8f224009ed9cd66ec4a3ec92235"
+        }
+      ]
+    }
+  ],
+  "expectedSha256": "8f874abe1c0045057d1591e782974bdbf9b4849b5dc7b646e5b07094e7a013d3",
+  "files": [
+    {
+      "path": "expected.json",
+      "bytes": 11023,
+      "sha256": "8f874abe1c0045057d1591e782974bdbf9b4849b5dc7b646e5b07094e7a013d3"
+    },
+    {
+      "path": "store/commits/000000000000.yaml",
+      "bytes": 2019,
+      "sha256": "03b9c8bb4e5475bab343baed1e1883a718e890f1021c07ed111539431597862b"
+    },
+    {
+      "path": "store/commits/000000000001.yaml",
+      "bytes": 2053,
+      "sha256": "8f90b161361f9005502809e632a97cf3c2d2d8437a9c5c643d6d3311d6b8a4e1"
+    },
+    {
+      "path": "store/commits/000000000002.yaml",
+      "bytes": 2053,
+      "sha256": "a88de76952af1778f7e4961bc948353bc6f670849ef8bfb4d325d3a3a1ac9b9d"
+    },
+    {
+      "path": "store/generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/aliases.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/aliasHistory.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/attempts.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/bindings.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/commit.yaml",
+      "bytes": 2053,
+      "sha256": "8f90b161361f9005502809e632a97cf3c2d2d8437a9c5c643d6d3311d6b8a4e1"
+    },
+    {
+      "path": "store/generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/external.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/manifests.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/projects.yaml",
+      "bytes": 539,
+      "sha256": "5834687783d3e49fb5f7a6a36ca48e627ab51d87eb7967df33d11be9fa94f303"
+    },
+    {
+      "path": "store/generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/queries.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/receipts.yaml",
+      "bytes": 3151,
+      "sha256": "689f6cb07f878399496885ad73999ae2cbd65225a251cb3b4219c0bab7dcff99"
+    },
+    {
+      "path": "store/generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/records/annotation.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/records/evidence.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/records/packetBundle.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/records/resolution.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/records/resolutionRecord.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/records/resource.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/records/review.yaml",
+      "bytes": 474,
+      "sha256": "b60ff9317b1429caf86d3edc3ad61ade69eab513074fc8aabd58ac1edc40f653"
+    },
+    {
+      "path": "store/generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/records/revision.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/records/sourceConnection.yaml",
+      "bytes": 793,
+      "sha256": "900e4a47463bac8f22851f48ace4d44a369c6e82f126c6e184a64b175aa65097"
+    },
+    {
+      "path": "store/generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/records/thread.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/stageHeads.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/23cb73fb-0eff-4ff5-8d4e-51a87db2ffbb/stages.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/aliases.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/aliasHistory.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/attempts.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/bindings.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/commit.yaml",
+      "bytes": 2053,
+      "sha256": "a88de76952af1778f7e4961bc948353bc6f670849ef8bfb4d325d3a3a1ac9b9d"
+    },
+    {
+      "path": "store/generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/external.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/manifests.yaml",
+      "bytes": 440,
+      "sha256": "32909770b5119e415fa54530bd7de037d5dc8fbff1ea7116499d4f3ab35899ac"
+    },
+    {
+      "path": "store/generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/projects.yaml",
+      "bytes": 585,
+      "sha256": "ef345bf8b9a65918872a1e1198503ca898bd75f52ee6b7edcaa944cff19071a4"
+    },
+    {
+      "path": "store/generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/queries.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/receipts.yaml",
+      "bytes": 11788,
+      "sha256": "5c7d706a0df66d93508edd792e821444f211e8b394290c9b318c38610ef0ae89"
+    },
+    {
+      "path": "store/generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/records/annotation.yaml",
+      "bytes": 1687,
+      "sha256": "667c363efab16bb19e40814b8a924308c1c39dbfa9c2fa9655b9116c8df1c048"
+    },
+    {
+      "path": "store/generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/records/evidence.yaml",
+      "bytes": 648,
+      "sha256": "7bf7ca04f66c902abf9a83dfbb7fb1def7e93209de3c4c93353240b94ca28291"
+    },
+    {
+      "path": "store/generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/records/packetBundle.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/records/resolution.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/records/resolutionRecord.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/records/resource.yaml",
+      "bytes": 458,
+      "sha256": "f2088592988a05f5aeaa4e635444db69e7cc53bb811df25778feed758a5aec43"
+    },
+    {
+      "path": "store/generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/records/review.yaml",
+      "bytes": 474,
+      "sha256": "b60ff9317b1429caf86d3edc3ad61ade69eab513074fc8aabd58ac1edc40f653"
+    },
+    {
+      "path": "store/generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/records/revision.yaml",
+      "bytes": 1008,
+      "sha256": "4273f2c4f6f893835259b157643333ad7e581b8e75cccda7c83c811afd9a2a19"
+    },
+    {
+      "path": "store/generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/records/sourceConnection.yaml",
+      "bytes": 793,
+      "sha256": "900e4a47463bac8f22851f48ace4d44a369c6e82f126c6e184a64b175aa65097"
+    },
+    {
+      "path": "store/generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/records/thread.yaml",
+      "bytes": 360,
+      "sha256": "ba60281c8e67f6205ec5199a4ed801a744d34719be182f0a213ee5b683c09400"
+    },
+    {
+      "path": "store/generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/stageHeads.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/3e7a25d4-b9c5-44b3-b08b-bd873670083f/stages.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/aliases.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/aliasHistory.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/attempts.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/bindings.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/commit.yaml",
+      "bytes": 2019,
+      "sha256": "03b9c8bb4e5475bab343baed1e1883a718e890f1021c07ed111539431597862b"
+    },
+    {
+      "path": "store/generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/external.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/manifests.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/projects.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/queries.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/receipts.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/records/annotation.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/records/evidence.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/records/packetBundle.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/records/resolution.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/records/resolutionRecord.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/records/resource.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/records/review.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/records/revision.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/records/sourceConnection.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/records/thread.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/stageHeads.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/generations/692715e0-4b2a-4add-88f8-76b2f4e35ecb/stages.yaml",
+      "bytes": 31,
+      "sha256": "3b82bdbf022e9f608675bb4f1b32b4b7be94ad6721cb20e98e3e2ae7f8e28693"
+    },
+    {
+      "path": "store/storage.yaml",
+      "bytes": 61,
+      "sha256": "39afa4c2e2f1e9eb14b7639a263eef41170bc8f224009ed9cd66ec4a3ec92235"
+    }
+  ]
+}

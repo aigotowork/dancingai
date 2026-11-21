@@ -1,0 +1,29 @@
+{
+  "observation": "hashes recorded after successful run; public provider owners may build concurrently",
+  "inputs": [
+    {
+      "path": "apps/inspection-page/dist/index.js",
+      "sha256": "9233a75733cef3a0b1324e070d05dba3d3a8a47d219e75ac70c0813f3f10f421"
+    },
+    {
+      "path": "apps/inspection-page/dist/index.d.ts",
+      "sha256": "50349e6f8e8f270c0ed5dce83b99605a0c0676f6ccda896763537498c674d466"
+    },
+    {
+      "path": "apps/api/dist/local-feedback/client.js",
+      "sha256": "22dc3eaa2d898ebe47b02545ce7f8b6507a70a549723499ef8057bd6a889a3af"
+    },
+    {
+      "path": "apps/api/dist/local-feedback/binding.js",
+      "sha256": "77182913ff1dfa458f1c560c1baf957669bc5fd3b27ea16f0302d11dc09a782f"
+    },
+    {
+      "path": "apps/feedback-cli/dist/local/cli.js",
+      "sha256": "a98d3e90c517200957076f4cca3af484ba80943fabdfe265b0de33f6f0183711"
+    },
+    {
+      "path": "capabilities/inspection/client/dist/index.js",
+      "sha256": "0b2fe1f9fa36631dde95fc9c1c12a5c152725931a7ed8f2dcb428828e431ffe7"
+    }
+  ]
+}

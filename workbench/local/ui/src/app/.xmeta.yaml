@@ -1,0 +1,5 @@
+schema: package
+description: focused当前浏览器挂载、路由与连接；旧App叶由精确交接清单持有。
+artifacts:
+  - {kind: source, path: ./main.tsx, description: 挂载focused和BrowserRouter；仅明确DEV参数加载current-preview。}
+  - {kind: directory, path: ./focused, description: 当前反馈、原历史、原操作与完整原locator。}

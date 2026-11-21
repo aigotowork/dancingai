@@ -1,0 +1,28 @@
+"schemaVersion": 1
+"items":
+  - "key": "79027652-da2a-4662-a584-5af5298b5582"
+    "value":
+      "projectId": "fixture-project"
+      "state": "staging"
+      "expiresAt": "2026-10-10T17:29:40.552Z"
+      "stage":
+        "status": "staging"
+        "key":
+          "mutation":
+            "projectId": "fixture-project"
+            "actorId": "fixture-user"
+            "operation": "seed"
+            "clientMutationId": "seed"
+          "captureId": "history"
+          "evidenceKey": "evidence-unsaved-buffer"
+        "stageId": "79027652-da2a-4662-a584-5af5298b5582"
+        "manifest":
+          "digest": "sha256:93a99c123430b623976324a80eaf8f0fc4d1c5f3ce9688486eb372fe9e8b1010"
+          "byteLength": 17
+          "mediaType": "text/typescript"
+          "representation":
+            "kind": "text"
+            "encoding": "utf-8"
+            "newline": "lf"
+            "bom": false
+        "expiresAt": "2026-10-10T17:29:40.552Z"

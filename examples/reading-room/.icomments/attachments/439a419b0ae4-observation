@@ -1,0 +1,311 @@
+{
+  "document": {
+    "documentId": "dc25feb4-4317-4b50-9480-54371208d500",
+    "url": "http://127.0.0.1:5432/?dai-p=review"
+  },
+  "capturedAt": "2026-10-06T20:17:49.740Z",
+  "selection": {
+    "selectionId": "selection_8ff43a457ff44f29b8eb4e82cb8f1ac7",
+    "target": {
+      "type": "region",
+      "rect": {
+        "x": 60,
+        "y": 140,
+        "width": 390,
+        "height": 220
+      },
+      "componentId": "component_13958b5158934ab6a22e03d3ff78604c"
+    },
+    "selectedAt": 1791317869588
+  },
+  "runtime": {
+    "projectId": "dancingai-examples",
+    "sessionId": "session_7d6a861b09b94b9488983243bb58c5a7",
+    "route": "/",
+    "url": "http://127.0.0.1:5432/?dai-p=review",
+    "previewId": "preview_e8a67bd0a602405bb4f608928058091b"
+  },
+  "facts": {
+    "severity": "bug",
+    "referenceImages": [],
+    "state": {
+      "status": "captured",
+      "capturedAt": 1791317869741,
+      "value": {
+        "componentId": "component_13958b5158934ab6a22e03d3ff78604c",
+        "hooks": [
+          {
+            "index": 0,
+            "name": "selectedId",
+            "kind": "useState",
+            "value": "notice-the-small-things",
+            "source": {
+              "file": "src/reading-room.tsx",
+              "line": 28,
+              "column": 38
+            }
+          },
+          {
+            "index": 1,
+            "name": "query",
+            "kind": "useState",
+            "value": "",
+            "source": {
+              "file": "src/reading-room.tsx",
+              "line": 29,
+              "column": 28
+            }
+          },
+          {
+            "index": 2,
+            "name": "readIds",
+            "kind": "useState",
+            "value": [],
+            "source": {
+              "file": "src/reading-room.tsx",
+              "line": 30,
+              "column": 32
+            }
+          },
+          {
+            "index": 3,
+            "name": "notes",
+            "kind": "useState",
+            "value": {},
+            "source": {
+              "file": "src/reading-room.tsx",
+              "line": 31,
+              "column": 28
+            }
+          }
+        ],
+        "capturedAt": 1791317869741
+      }
+    },
+    "visual": {
+      "status": "captured",
+      "capturedAt": 1791317869743,
+      "value": {
+        "kind": "context",
+        "componentId": "component_13958b5158934ab6a22e03d3ff78604c",
+        "viewport": {
+          "width": 1440,
+          "height": 1000,
+          "deviceScaleFactor": 1
+        },
+        "componentBox": {
+          "id": "component_13958b5158934ab6a22e03d3ff78604c",
+          "visible": true,
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 1330.890625
+        },
+        "capturedAt": 1791317869743,
+        "childBoxes": [
+          {
+            "id": "root:child:child:0:0",
+            "label": "Skip to reading",
+            "visible": true,
+            "x": 16,
+            "y": -60,
+            "width": 130.734375,
+            "height": 42
+          },
+          {
+            "id": "root:child:child:0:1",
+            "label": "rr.Reading RoomA small library for curious peopleYour notes ↗",
+            "visible": true,
+            "x": 60,
+            "y": 0,
+            "width": 1320,
+            "height": 110
+          },
+          {
+            "id": "root:child:child:0:2",
+            "label": "The quiet cornerA little roomfor a good idea.Read something useful. Keep a thought.Make a little",
+            "visible": true,
+            "x": 60,
+            "y": 110,
+            "width": 1320,
+            "height": 1145.890625
+          },
+          {
+            "id": "root:child:child:0:3",
+            "label": "Reading RoomLess noise. More room to think.Local collection · 2026",
+            "visible": true,
+            "x": 60,
+            "y": 1255.890625,
+            "width": 1320,
+            "height": 75
+          }
+        ],
+        "domBoxes": [
+          {
+            "id": "root:dom:dom:0",
+            "label": "Skip to readingrr.Reading RoomA small library for curious peopleYour notes ↗The quiet cornerA li",
+            "visible": true,
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 1330.890625
+          },
+          {
+            "id": "root:dom:dom:0.0",
+            "label": "Skip to reading",
+            "visible": true,
+            "x": 16,
+            "y": -60,
+            "width": 130.734375,
+            "height": 42
+          },
+          {
+            "id": "root:dom:dom:0.1",
+            "label": "rr.Reading RoomA small library for curious peopleYour notes ↗",
+            "visible": true,
+            "x": 60,
+            "y": 0,
+            "width": 1320,
+            "height": 110
+          },
+          {
+            "id": "root:dom:dom:0.1.0",
+            "label": "Reading Room home",
+            "visible": true,
+            "x": 60,
+            "y": 32,
+            "width": 184.015625,
+            "height": 45
+          },
+          {
+            "id": "root:dom:dom:0.1.2",
+            "label": "Your notes ↗",
+            "visible": true,
+            "x": 1287.703125,
+            "y": 37,
+            "width": 92.296875,
+            "height": 35
+          },
+          {
+            "id": "root:dom:dom:0.2",
+            "label": "The quiet cornerA little roomfor a good idea.Read something useful. Keep a thought.Make a little",
+            "visible": true,
+            "x": 60,
+            "y": 110,
+            "width": 1320,
+            "height": 1145.890625
+          },
+          {
+            "id": "root:dom:dom:0.2.0",
+            "label": "The quiet cornerA little roomfor a good idea.Read something useful. Keep a thought.Make a little",
+            "visible": true,
+            "x": 60,
+            "y": 110,
+            "width": 1320,
+            "height": 322.90625
+          },
+          {
+            "id": "root:dom:dom:0.3",
+            "label": "Reading RoomLess noise. More room to think.Local collection · 2026",
+            "visible": true,
+            "x": 60,
+            "y": 1255.890625,
+            "width": 1320,
+            "height": 75
+          }
+        ],
+        "computedStyle": {
+          "align-items": "normal",
+          "box-sizing": "border-box",
+          "clip-path": "none",
+          "display": "block",
+          "flex-direction": "row",
+          "flex-wrap": "nowrap",
+          "gap": "normal",
+          "grid-template-columns": "none",
+          "grid-template-rows": "none",
+          "height": "1330.89px",
+          "justify-content": "normal",
+          "margin-bottom": "0px",
+          "margin-left": "0px",
+          "margin-right": "0px",
+          "margin-top": "0px",
+          "max-height": "none",
+          "max-width": "1480px",
+          "min-height": "0px",
+          "min-width": "0px",
+          "opacity": "1",
+          "overflow": "visible",
+          "overflow-x": "visible",
+          "overflow-y": "visible",
+          "padding-bottom": "0px",
+          "padding-left": "60px",
+          "padding-right": "60px",
+          "padding-top": "0px",
+          "pointer-events": "auto",
+          "position": "static",
+          "visibility": "visible",
+          "width": "1440px",
+          "z-index": "auto"
+        }
+      }
+    },
+    "timeline": {
+      "status": "captured",
+      "capturedAt": 1791317869740,
+      "value": [
+        {
+          "id": "interaction_5",
+          "type": "interaction",
+          "componentId": "component_13958b5158934ab6a22e03d3ff78604c",
+          "timestamp": 1791317869454,
+          "payload": {
+            "componentId": "component_13958b5158934ab6a22e03d3ff78604c",
+            "id": "interaction_5",
+            "pointerButton": 0,
+            "target": {
+              "tagName": "section"
+            },
+            "timestamp": 1791317869454,
+            "type": "pointer-down"
+          }
+        },
+        {
+          "id": "interaction_6",
+          "type": "interaction",
+          "componentId": "component_13958b5158934ab6a22e03d3ff78604c",
+          "timestamp": 1791317869589,
+          "payload": {
+            "componentId": "component_13958b5158934ab6a22e03d3ff78604c",
+            "id": "interaction_6",
+            "pointerButton": 0,
+            "target": {
+              "tagName": "section"
+            },
+            "timestamp": 1791317869589,
+            "type": "click"
+          }
+        }
+      ]
+    },
+    "screenshots": [
+      {
+        "role": "component",
+        "status": "captured",
+        "mimeType": "image/png",
+        "width": 390,
+        "height": 220,
+        "capturedAt": 1791317869743,
+        "sourceComponentId": "component_13958b5158934ab6a22e03d3ff78604c"
+      },
+      {
+        "role": "page",
+        "status": "captured",
+        "mimeType": "image/webp",
+        "width": 1440,
+        "height": 1000,
+        "capturedAt": 1791317870178
+      }
+    ]
+  }
+}

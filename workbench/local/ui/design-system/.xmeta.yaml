@@ -1,0 +1,7 @@
+schema: package
+description: 工作台共享视觉系统、来源与可操作 Storybook 入口；组件实现保持在源码中。
+links: [../../../../capabilities/feedback/ui/src/design-system/.xmeta.yaml]
+artifacts:
+  - { kind: guidance, path: ./README.md, description: 视觉、交互、组合与来源规则。 }
+  - { kind: configuration, path: ./storybook, description: main.ts 配置 React/Vite 与故事发现；preview.ts 加载 canonical tokens 和共享预览参数。 }
+  - { kind: license, path: ./LICENSE.shadcn, description: 保留的上游组件 MIT 许可。 }

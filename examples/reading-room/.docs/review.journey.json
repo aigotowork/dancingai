@@ -1,0 +1,44 @@
+{
+  "kind": "journey.scenes",
+  "version": 1,
+  "scenes": [
+    {
+      "key": "review",
+      "title": "文章阅读与笔记",
+      "goal": "核对阅读进度与每篇文章独立的笔记",
+      "actor": "本地开发者",
+      "preconditions": [
+        "通过 examples launcher 启动并打开真实业务页面；本场景为人工检查定义，未配置自动执行器。"
+      ],
+      "relations": [],
+      "steps": [
+        {
+          "key": "read",
+          "title": "选择文章并标记已读",
+          "intent": "原文章的阅读状态明确可见",
+          "input": null,
+          "criteria": [
+            {
+              "key": "expected",
+              "expectation": "原文章的阅读状态明确可见",
+              "judgment": "human"
+            }
+          ]
+        },
+        {
+          "key": "note",
+          "title": "保存笔记并切换文章",
+          "intent": "返回原文章可读刚保存的笔记，其他文章没有串用该笔记",
+          "input": null,
+          "criteria": [
+            {
+              "key": "expected",
+              "expectation": "返回原文章可读刚保存的笔记，其他文章没有串用该笔记",
+              "judgment": "human"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

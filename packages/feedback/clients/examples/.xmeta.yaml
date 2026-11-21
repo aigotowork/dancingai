@@ -1,0 +1,14 @@
+schema: package
+description: "ProjectClient 的公开消费样例；typecheck 文件只编译，mjs 函数需注入实际绑定的 Client，不自行启动产品或存储。"
+links: [../.xmeta.yaml]
+artifacts:
+  - { kind: example, path: ./consumer.typecheck.ts, description: "CLI 重导入、原 unknown 恢复、附件字节、Review/Packet 和讨论的公共类型正反例。" }
+  - { kind: example, path: ./bootstrap.typecheck.ts, description: "使用预先固定的初始化计划调用首次初始化，并按原 mutation 查收据。" }
+  - { kind: example, path: ./runtime-boundary.typecheck.ts, description: "检查公共解析器和调用工具的结果类型推断。" }
+  - { kind: example, path: ".archive/bridge.typecheck.ts", description: "检查公开配对会话和 Product 形状适配器的类型合同，不证明 IPC 行为。" }
+  - { kind: example, path: ./discovery.typecheck.ts, description: "检查发现页类型推断，以及 Packet 元信息页与条目页的区别。" }
+  - { kind: example, path: ./history-boundary.typecheck.ts, description: "检查新 Review 和无 Packet 精确批注历史的操作专属类型。" }
+  - { kind: example, path: ./source-registration.typecheck.ts, description: "检查来源登记请求、特定返回值、收据泛型与发现类型。" }
+  - { kind: example, path: ./source-registration.mjs, description: "读取当前项目来源并验证作用域；当前查询值不确认旧 mutation 的结果。" }
+  - { kind: example, path: ./packet-review.mjs, description: "按需翻阅固定 Packet，停止分页后只读取所选历史条目的证据。" }
+  - { kind: example, path: ./annotation-history.mjs, description: "使用完整保存版本读取批注 context，并按明确选择读取一条历史证据。" }

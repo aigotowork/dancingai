@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "system": "product",
+  "id": "product/theme",
+  "kind": "theme",
+  "title": "主题与语义角色",
+  "summary": "消费 @dancingai/ui 同一正式实现，业务数据与效果由应用提供。",
+  "maturity": "stable",
+  "source": [
+    "./product.web.ts"
+  ],
+  "design": "./theme.design.md",
+  "useWhen": [
+    "组合紧凑任务工作区与局部披露"
+  ],
+  "avoidWhen": [
+    "不要把场景夹具或状态颜色当作业务权限与持久化结果"
+  ],
+  "dependencies": [],
+  "events": [],
+  "states": [],
+  "interactions": [],
+  "scenes": [
+    {
+      "id": "states",
+      "title": "同一控件的主题映射",
+      "description": "主题/密度通过系统设置切换；状态和草稿保留。",
+      "kind": "overview"
+    }
+  ],
+  "usage": {
+    "entry": "./product.web.ts",
+    "symbols": [
+      "Surface"
+    ]
+  }
+}

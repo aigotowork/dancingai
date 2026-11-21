@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "domain": "events",
+  "checkedAt": "2026-10-05T07:59:08.543100+00:00",
+  "method": "仅离线文档与 JSON 静态检查，不导入生产模块，不安装/启动/执行业务。",
+  "result": "passed",
+  "counts": {
+    "sources": 12,
+    "concepts": 8,
+    "relations": 8,
+    "interfaces": 4,
+    "scenarios": 5,
+    "boundaries": 5
+  },
+  "markdownLinks": 17,
+  "mermaidBlocks": 3,
+  "mechanicalChecks": [
+    "JSON UTF-8 可解析与必填字段",
+    "领域前缀 ID 唯一",
+    "来源引用与概念关系目标闭合且无示例自连",
+    "repo 相对路径存在且来源可读",
+    "合法来源 role 与边界 status",
+    "概念/接口/场景数量满足共同索引范围",
+    "README 本地链接存在及代码围栏闭合",
+    "实际公开入口含选定 API 名称，type-star 导出核对到声明文件",
+    "引用来源检查期间未发生字节漂移",
+    "新 Markdown/JSON UTF-8、终止换行与无行尾空格"
+  ],
+  "sourceBasis": [
+    {
+      "id": "events-src-exports",
+      "path": "capabilities/events/src/index.ts",
+      "locator": "三个公开函数与四个类型导出",
+      "bytes": 299,
+      "sha256": "07b1056241db5a70bc6d4e1a0903fc1d31470d9bc641e128dee923d4856e4da6"
+    },
+    {
+      "id": "events-src-manifest",
+      "path": "capabilities/events/package.json",
+      "locator": "单一 root export、无 runtime dependencies",
+      "bytes": 514,
+      "sha256": "9e5f1ddf775abce413a9a8e7540a5398589eef1ca8bc570c9af8790dd77446ec"
+    },
+    {
+      "id": "events-src-delivery",
+      "path": "capabilities/events/src/delivery.ts",
+      "locator": "DeliveryState/Policy/Claim/Transition；isDeliveryDue/claimDelivery/settleDelivery",
+      "bytes": 4348,
+      "sha256": "0387564a8453eb38d0ff6b2b43ac6b0c0f90c024703ffcb72afa325e64b84c37"
+    },
+    {
+      "id": "events-src-usage",
+      "path": "capabilities/events/README.md",
+      "locator": "前置校验、原子性、durability/order/replay 及 Agents 分界",
+      "bytes": 5979,
+      "sha256": "ba30384949036ae8531e79961fda67b296d844cd72861b68274414305e680e0f"
+    },
+    {
+      "id": "events-src-inspection",
+      "path": "capabilities/inspection/server/src/application/event-delivery.ts",
+      "locator": "enqueueActivity、createEventDelivery：configure/list/retry/dispatchDue",
+      "bytes": 9851,
+      "sha256": "c25d6014cb6b9908ca35897b34c973b6513bb056180fe0cbf5bd53b56d9ccae9"
+    },
+    {
+      "id": "events-src-activity",
+      "path": "capabilities/inspection/server/src/application/service-operations.ts",
+      "locator": "activity 保存事实后在同事务调用 enqueueActivity",
+      "bytes": 7445,
+      "sha256": "bf1e6ef4d958d05101a6e0c6257091d88b875c77a40674181e9de4b70cfab20b"
+    },
+    {
+      "id": "events-src-design",
+      "path": "capabilities/events/.docs/README.md",
+      "locator": "现有 delivery 与对象/SQL 订阅设计范围",
+      "bytes": 4851,
+      "sha256": "8b181aec806d2cf2a703ca6c80832e4f04f9611d8d3f913d0c20fc3ee640743c"
+    },
+    {
+      "id": "events-src-object",
+      "path": "capabilities/events/.docs/object-events.md",
+      "locator": "领域/宿主/Context/Agents/Feedback 边界与候选关系",
+      "bytes": 16989,
+      "sha256": "79a949a503223d2a26d30f6d3d9f7b06c345bbd29a2d5dfb0e0abcfc36f5fda6"
+    },
+    {
+      "id": "events-src-prototype",
+      "path": "capabilities/events/.sketches/object-dispatch/README.md",
+      "locator": "同步 dispatcher 隔离及撤回正式导出",
+      "bytes": 1212,
+      "sha256": "c7648f4e651da58db329504bdf96546e46715ca153907cd50482589b12f6def7"
+    },
+    {
+      "id": "events-src-handoff",
+      "path": "capabilities/events/.docs/subscription-handoff/contract.md",
+      "locator": "场景 A 当前结果与 B 已接受转换、cursor/gap/action receipt 草案",
+      "bytes": 20315,
+      "sha256": "1afad39b9f440e3032245d3a2e40490e797dc53dbba6eefee965fba4232f58e3"
+    },
+    {
+      "id": "events-src-context-boundary",
+      "path": "capabilities/events/.docs/subscription-handoff/implementation-boundary.md",
+      "locator": "推荐 A 由 Context 句柄直接供给，不新增 Events runtime",
+      "bytes": 20677,
+      "sha256": "ec95c54552844ed697bbebfa828bfe0a4ff21159b137bf8a8646a646ff25762f"
+    },
+    {
+      "id": "events-src-history",
+      "path": ".controller/tasks/v1-migration/event-capabilities.md",
+      "locator": "生产迁移、真实 Inspection adoption、旧尝试竞争及执行限制",
+      "bytes": 12448,
+      "sha256": "7d758058cdc9a1e5b09859c1418bba9862590f551fa2eed2e1555a1b984df177"
+    }
+  ],
+  "limits": [
+    "源码定位说明是人工选择的阅读范围；SHA-256 标识检查时字节，不证明全文件语义已检查，也不提供历史字节恢复。",
+    "Mermaid 仅检查源文本与围栏，未运行渲染器。",
+    "场景来自声明/实现推演，历史执行证据保持原 Task 权威；没有本次业务或 Provider/网络/数据库执行。"
+  ],
+  "publicEntryTokens": {
+    "capabilities/events/src/index.ts": [
+      "isDeliveryDue",
+      "claimDelivery",
+      "settleDelivery",
+      "DeliveryPolicy",
+      "DeliveryState",
+      "DeliveryClaim",
+      "DeliveryTransition"
+    ]
+  },
+  "wiringSearch": {
+    "command": [
+      "rg",
+      "-l",
+      "--glob",
+      "*.ts",
+      "--glob",
+      "*.tsx",
+      "--glob",
+      "*.mjs",
+      "--glob",
+      "package.json",
+      "--glob",
+      "!*.test.*",
+      "--glob",
+      "!**/test/**",
+      "--glob",
+      "!**/tests/**",
+      "--glob",
+      "!**/dist/**",
+      "--glob",
+      "!**/node_modules/**",
+      "@dancingai/api/events",
+      "apps",
+      "capabilities",
+      "workflows",
+      "harness"
+    ],
+    "paths": [
+      "capabilities/events/package.json",
+      "capabilities/inspection/server/package.json",
+      "capabilities/inspection/server/src/application/event-delivery.ts"
+    ],
+    "limits": "仅选定非隐藏源码和 manifest 的字面包引用搜索；不证明所有动态、外部或历史组合不存在。"
+  },
+  "manuallyTraced": [
+    "due/claim/settle 完整实现；缺失 leaseUntil 的 sending 不可回收，过期但未被重领的原 token 仍可结算。",
+    "opaque metadata 保留、attempts 在 claim 加一、有上限指数退避；纯函数不保存、不校验所有输入。",
+    "Inspection activity 与 intent 同事务，claim 先提交、publish 事务外，settlement 再读取最新行；原 ID 的管理员 retry 属 Inspection。",
+    "同步 dispatcher 已撤回正式导出，Context 当前结果 A 推荐不新增 Events runtime；逐转换 B 仍是交接提案。"
+  ],
+  "reviewAdjustment": "按 dame #117555 将 Context→View 改为设计推荐虚线，避免把 Events 研究混作 Context 当前实现判定；受影响的图源文本、围栏、17 个链接重新检查通过。"
+}

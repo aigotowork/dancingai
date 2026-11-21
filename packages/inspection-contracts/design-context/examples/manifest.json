@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "projectId": "portable-checkout",
+  "revision": "preview-42",
+  "subjects": [
+    {"id": "site.shop", "kind": "site", "title": "Example shop", "summary": "Complete a purchase with clear recovery."},
+    {"id": "page.checkout", "kind": "page", "title": "Checkout", "summary": "Review the order and confirm payment.", "processIds": ["process.checkout"]},
+    {"id": "region.summary", "kind": "region", "title": "Order summary", "summary": "Keep the total visible at each confirmation position."},
+    {"id": "component.confirm", "kind": "component", "title": "Confirm purchase", "summary": "One purchase action reused above and below the summary.", "rationale": "Both positions explain and confirm the same order; repeated controls do not create independent orders.", "scenarioIds": ["scenario.confirm"], "resourceIds": ["resource.confirm"]}
+  ],
+  "resources": [{"id": "resource.confirm", "kind": "document", "title": "Confirmation design notes", "url": "./confirmation-notes.html"}],
+  "scenarios": [{
+    "id": "scenario.confirm", "title": "Confirm the reviewed order", "subjectIds": ["component.confirm", "page.checkout"],
+    "given": ["The customer has reviewed the complete order total."],
+    "when": ["The customer chooses either visible confirmation control."],
+    "then": ["The same order is submitted once.", "A pending action communicates progress before completion."],
+    "resourceIds": ["resource.confirm"]
+  }],
+  "processes": [{
+    "id": "process.checkout", "title": "Review, confirm and recover", "subjectIds": ["page.checkout"], "entryStepIds": ["review"],
+    "steps": [
+      {"id": "review", "title": "Review order", "subjectIds": ["region.summary"], "nextStepIds": ["confirm"]},
+      {"id": "confirm", "title": "Confirm purchase", "scenarioId": "scenario.confirm", "subjectIds": ["component.confirm"], "nextStepIds": ["complete", "retry"]},
+      {"id": "retry", "title": "Correct a failed payment", "outcome": "The customer sees the reason and can safely try again.", "nextStepIds": ["confirm"]},
+      {"id": "complete", "title": "Show receipt", "outcome": "The customer can read the accepted order reference."}
+    ]
+  }],
+  "relationships": [
+    {"id": "edge.shop-checkout", "from": "site.shop", "to": "page.checkout", "kind": "contains"},
+    {"id": "edge.checkout-summary", "from": "page.checkout", "to": "region.summary", "kind": "contains"},
+    {"id": "edge.summary-confirm", "from": "region.summary", "to": "component.confirm", "kind": "uses"}
+  ],
+  "extensions": {"org.example.review": {"audience": "design reviewers", "executable": false}}
+}

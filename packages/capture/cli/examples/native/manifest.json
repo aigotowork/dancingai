@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "icomment.native/1",
+  "provider": "native.notes",
+  "collection": "team-a",
+  "records": [{
+    "externalRecordId": "note-1",
+    "resource": { "externalId": "doc-42", "label": "Resource identity note" },
+    "revision": { "externalId": "rev-7", "capturedAt": null },
+    "text": {
+      "path": "resource.txt",
+      "digest": "sha256:cfde111d7c3c60ffd358ab1ebbaed94303b6e39a07592816d889b4ff2fca6c4a",
+      "byteLength": 68
+    },
+    "selection": { "start": 9, "end": 48 },
+    "body": "Preserve the resource link when renaming the file."
+  }]
+}

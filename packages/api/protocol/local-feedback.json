@@ -1,0 +1,94 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Directory-bound native Feedback",
+    "version": "local-feedback/v2"
+  },
+  "paths": {
+    "/api/v1/local-feedback/session": {
+      "post": {
+        "operationId": "session",
+        "description": "Discover roots admitted for the calling Origin.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Original native-file result; material and comment effects are independent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./local-feedback-schema.json#/$defs/LocalFeedbackSession"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Original grant refused before dispatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./local-feedback-schema.json#/$defs/LocalFeedbackRejection"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No valid undispatched rejection means effect unknown; preserve the original intent and do not replay"
+          }
+        }
+      }
+    },
+    "/api/v1/local-feedback/rpc": {
+      "post": {
+        "operationId": "rpc",
+        "description": "Correlate one finite operation to its original host/grant.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./local-feedback-schema.json#/$defs/LocalFeedbackRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Original native-file result; material and comment effects are independent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./local-feedback-schema.json#/$defs/LocalFeedbackResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Original grant refused before dispatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./local-feedback-schema.json#/$defs/LocalFeedbackRejection"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No valid undispatched rejection means effect unknown; preserve the original intent and do not replay"
+          }
+        }
+      }
+    }
+  }
+}

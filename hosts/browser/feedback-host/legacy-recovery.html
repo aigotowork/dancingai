@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>旧版原操作核对</title><link rel="stylesheet" href="current-view.css"><link rel="stylesheet" href="legacy-recovery.css"></head>
+<body><main>
+<header><p>FEEDBACK · 原记录</p><h1>核对旧版原操作</h1><p>读取已关闭的原记录副本。原意图与历史结果分别呈现；未知操作不会重新提交。</p></header>
+<section aria-label="原记录连接"><h2>选择原目标</h2><button id="discover">读取原配置</button><label>原目标<select id="profiles"></select></label><button id="connect">连接原目标</button><button id="close">关闭</button><output id="connection" aria-live="polite">尚未连接</output></section>
+<section aria-label="原操作选择"><h2>找到原操作</h2><label>记录类别<select id="operation"><option value="registration">来源登记</option><option value="review">Review</option><option value="native">编辑、回复与提交</option></select></label><button id="pending">读取原引用</button><div id="originals" aria-label="原操作列表"></div><label>原操作引用<input id="reference" autocomplete="off"></label><button id="recover">核对原结果</button></section>
+<section aria-label="核对结果"><h2>核对结果</h2><output id="status" aria-live="polite">选择原操作后开始核对。</output><div id="observation" hidden><dl><dt>原操作</dt><dd id="original-command"></dd><dt>本地记录</dt><dd id="local-state"></dd><dt>历史副本</dt><dd id="provider-state"></dd></dl><p id="meaning"></p></div><details><summary>查看完整原记录</summary><pre id="result"></pre></details></section>
+<details class="advanced"><summary>按原 Capture 命令键核对</summary><p>已有完整原命令键时可直接查询历史副本。缺失结果仍表示未知。</p><label>原命令键（JSON）<textarea id="key"></textarea></label><button id="receipt">核对原 receipt</button></details>
+<p><a href="current-view.html">返回文件反馈</a></p>
+</main><script type="module" src="legacy-recovery.js"></script></body></html>

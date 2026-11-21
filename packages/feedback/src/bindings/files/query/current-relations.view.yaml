@@ -1,0 +1,16 @@
+name: current-relations
+description: Outgoing declared Feedback relations with physical target facts.
+parameters:
+  address: {type: string}
+  limit: {type: integer, minimum: 1, default: 500}
+query:
+  op: sql
+  limit: {$param: limit}
+  parameters: {address: {$param: address}}
+  sql: |
+    SELECT e.data AS edge, s.metadata AS metadata, s.fingerprint AS owner_fingerprint,
+      t.kind AS target_kind, t.model AS target_model, t.metadata AS target_metadata
+    FROM "current-edges" e JOIN "current-data" s ON s.path = e.from_path
+    LEFT JOIN "current-endpoints" t ON t.path = e.to_path
+    WHERE e.from_path = :address AND e.relation LIKE 'feedback-%'
+    ORDER BY e.relation, json_extract(e.evidence, '$.field[1]')

@@ -1,0 +1,1118 @@
+{
+  "version": 1,
+  "id": "capture",
+  "title": "Capture：取得并交付源事实",
+  "kind": "domain",
+  "owner": "capabilities/capture",
+  "entry": "capabilities/capture/.docs/modeling/README.md",
+  "summary": "把宿主允许的来源内容冻结为准确事实和字节，保留可见定位/缺口，供明确导航和原意图交付；业务身份、保存与验收由 Feedback/宿主拥有。",
+  "scope": "覆盖 shared Source/text、Browser/Web SDK、Editor/Git/当前 quote、CLI/native/Packet 及共享 delivery/Node journal；核对当前宿主和 page-review 接线。未运行产品或测试，不逐行深化全部 native UI/后端/视觉实现。",
+  "sources": [
+    {
+      "id": "capture-src-contract",
+      "path": "capabilities/capture/src/index.ts",
+      "locator": "L6-L149 — SourceDescriptor / CaptureFacts / SourceResolution / SourceAdapter",
+      "role": "declaration",
+      "lineStart": 6,
+      "lineEnd": 149,
+      "sha256": "73bb83a1e8a5d2ed99145f239888e7fb621b3916459060ff4ce3d86974aaaee9"
+    },
+    {
+      "id": "capture-src-text",
+      "path": "capabilities/capture/src/text.ts",
+      "locator": "L6-L190 — inspectText / captureFrozenText / bindCaptureFacts",
+      "role": "implementation",
+      "lineStart": 6,
+      "lineEnd": 190,
+      "sha256": "7dcdc7c3b0c79def852d215ec0ffbafc46db53b2456e4241ab172f1be65085d4"
+    },
+    {
+      "id": "capture-src-node-text",
+      "path": "capabilities/capture/src/node.ts",
+      "locator": "L9-L34 — SOURCE_PACKAGE_VERSION / hashBytes / captureFrozenTextNode",
+      "role": "implementation",
+      "lineStart": 9,
+      "lineEnd": 34,
+      "sha256": "3cfac46ae3f714cba9f7b1f2d6c6f08729998f5db8fb5cc4e66a1f7ca050b9f5"
+    },
+    {
+      "id": "capture-src-observation",
+      "path": "capabilities/capture/src/observation.ts",
+      "locator": "L66-L106 — selectObservedCandidate",
+      "role": "implementation",
+      "lineStart": 66,
+      "lineEnd": 106,
+      "sha256": "a3758d0c4c8b36a7c9133c9564978993e68ba284a76485eb1b153710600b0398"
+    },
+    {
+      "id": "capture-src-delivery-contract",
+      "path": "capabilities/capture/delivery/contracts.ts",
+      "locator": "L6-L35 — CaptureTarget / CaptureIntent / Store / Session / Outcome",
+      "role": "declaration",
+      "lineStart": 6,
+      "lineEnd": 35,
+      "sha256": "1ee9c3c9ba298c7c01332e435701f536d66f1b0dd35226eec7116756dcbb28d1"
+    },
+    {
+      "id": "capture-src-delivery",
+      "path": "capabilities/capture/delivery/coordinator.ts",
+      "locator": "L7-L93 — dispatchCapture / recoverCapture / recordCommit",
+      "role": "implementation",
+      "lineStart": 7,
+      "lineEnd": 93,
+      "sha256": "89910b1d16a69f6a49e32850581dded21ac19b67311b7d7fa4435e99c171b95d"
+    },
+    {
+      "id": "capture-src-journal",
+      "path": "capabilities/capture/delivery/node.ts",
+      "locator": "L12-L149 — openCaptureJournal / validateIntent / prepare / execute / close",
+      "role": "implementation",
+      "lineStart": 12,
+      "lineEnd": 149,
+      "sha256": "7bfb32dbb7f5e326cc080eb457cc04ef83bdfb80dff12eb5df5d89f4c70a514b"
+    },
+    {
+      "id": "capture-src-browser",
+      "path": "capabilities/capture/browser/src/index.ts",
+      "locator": "L9-L89 — describeBrowserSource / createBrowserSource / captureScreenshot",
+      "role": "implementation",
+      "lineStart": 9,
+      "lineEnd": 89,
+      "sha256": "46aca80aaee5178a0f7fecc6d944004eea62b39ce1497793eaa7ef2680515670"
+    },
+    {
+      "id": "capture-src-browser-session",
+      "path": "capabilities/capture/browser/src/session.ts",
+      "locator": "L55-L190 — createBrowserSession / begin / validate",
+      "role": "implementation",
+      "lineStart": 55,
+      "lineEnd": 190,
+      "sha256": "9d7b1a21c4a63042038bbd2bf70e218b33a2f430503ea3f78d7b4f1f1b183b51"
+    },
+    {
+      "id": "capture-src-browser-facts",
+      "path": "capabilities/capture/browser/src/capture.ts",
+      "locator": "L7-L46 — captureBrowserSample",
+      "role": "implementation",
+      "lineStart": 7,
+      "lineEnd": 46,
+      "sha256": "16963fa947660c84e4260d923ee790cdd9e85393494cb13cc7e0490a08bc935b"
+    },
+    {
+      "id": "capture-src-screenshot",
+      "path": "capabilities/capture/browser/src/screenshots.ts",
+      "locator": "L7-L112 — ScreenshotFacts / captureBrowserScreenshot",
+      "role": "implementation",
+      "lineStart": 7,
+      "lineEnd": 112,
+      "sha256": "a56bd09e4dacfd32a8130dfcff2888143314656b6fa10a4e7b3fa4f7d493f327"
+    },
+    {
+      "id": "capture-src-screenshot-broker",
+      "path": "capabilities/capture/browser/src/chrome/screenshot-broker.ts",
+      "locator": "L22-L73 — installBrowserScreenshotBroker",
+      "role": "implementation",
+      "lineStart": 22,
+      "lineEnd": 73,
+      "sha256": "dd848f28cd9fe567baa3880ee9419a17987b3dae8f166ab5218af6b90461149a"
+    },
+    {
+      "id": "capture-src-browser-resolve",
+      "path": "capabilities/capture/browser/src/resolve.ts",
+      "locator": "L127-L218 — createBrowserNavigation / resolve / retained observation",
+      "role": "implementation",
+      "lineStart": 127,
+      "lineEnd": 218,
+      "sha256": "41ac10643812d2adde8dfb581b3b85fa1ed30120d7ca1875cdc6ea7af29999b9"
+    },
+    {
+      "id": "capture-src-browser-open",
+      "path": "capabilities/capture/browser/src/open.ts",
+      "locator": "L30-L81 — openBrowserRequest",
+      "role": "implementation",
+      "lineStart": 30,
+      "lineEnd": 81,
+      "sha256": "4eafc8b40906ebfa0fe71c5b9176bf93daec03dd8bb5a60b09196de07abaea55"
+    },
+    {
+      "id": "capture-src-browser-history",
+      "path": "capabilities/capture/browser/src/history.ts",
+      "locator": "L7-L80 — BrowserHistory / createBrowserHistory",
+      "role": "implementation",
+      "lineStart": 7,
+      "lineEnd": 80,
+      "sha256": "bc3afa2753cec3e159a6c9ae1e4c06b027b2b2da26cd7c406a1725c133a08d53"
+    },
+    {
+      "id": "capture-src-browser-store",
+      "path": "capabilities/capture/browser/src/pending-intent.ts",
+      "locator": "L20-L155 — BrowserIntentStore / openBrowserIntentStore / remove",
+      "role": "implementation",
+      "lineStart": 20,
+      "lineEnd": 155,
+      "sha256": "0d1478b05628338944068f497875a50ca1e286b242e78b0f64a0f78bfe1e942f"
+    },
+    {
+      "id": "capture-src-browser-delivery",
+      "path": "capabilities/capture/browser/src/submission.ts",
+      "locator": "L1-L18 — dispatchBrowserCapture / recoverBrowserCapture",
+      "role": "implementation",
+      "lineStart": 1,
+      "lineEnd": 18,
+      "sha256": "d6fda9a7e7e779539c7330a4b674afb1709c4a06b0a7cc60be1e4a95fd42a546"
+    },
+    {
+      "id": "capture-src-web-contract",
+      "path": "capabilities/capture/web-sdk/src/contracts.ts",
+      "locator": "L4-L116 — WebRegistrationHandle / WebRootDescriptor / WebIdentityReadResult",
+      "role": "declaration",
+      "lineStart": 4,
+      "lineEnd": 116,
+      "sha256": "86438f81ec9d21fc009447a84cae7064f884044bdd88bf187ee4931e207b62ea"
+    },
+    {
+      "id": "capture-src-web-entry",
+      "path": "capabilities/capture/web-sdk/src/index.ts",
+      "locator": "L12-L22 — decodeWebIdentitySnapshot / register / createWebIdentityPublisher exports",
+      "role": "implementation",
+      "lineStart": 12,
+      "lineEnd": 22,
+      "sha256": "d284f8eac029fad5e4254ce5818b69367e5c8a35db203e570093e576e307ecd4"
+    },
+    {
+      "id": "capture-src-web-publisher",
+      "path": "capabilities/capture/web-sdk/src/page-bridge.ts",
+      "locator": "L1-L166 — createWebIdentityPublisher",
+      "role": "implementation",
+      "lineStart": 1,
+      "lineEnd": 166,
+      "sha256": "17259fc5021b2fd9409bf58c16f247032c95172428e2be0d3f9423326643fe5c"
+    },
+    {
+      "id": "capture-src-web-decoder",
+      "path": "capabilities/capture/web-sdk/src/descriptor.ts",
+      "locator": "L1-L154 — decodeWebIdentitySnapshot",
+      "role": "implementation",
+      "lineStart": 1,
+      "lineEnd": 154,
+      "sha256": "b5c36f93ed518092bebcfcad5f21af9c1827098977595769677a1f578ef3f465"
+    },
+    {
+      "id": "capture-src-editor",
+      "path": "capabilities/capture/vscode/src/index.ts",
+      "locator": "L53-L161 — readEditorSelection / checkOriginalSelection / freezeText / createVscodeSource",
+      "role": "implementation",
+      "lineStart": 53,
+      "lineEnd": 161,
+      "sha256": "924e783bc301d73953ff650d479e8f816e0053331c7b502a70ad65210dec2469"
+    },
+    {
+      "id": "capture-src-quote",
+      "path": "capabilities/capture/vscode/src/text-quote.ts",
+      "locator": "L6-L34 — EditorTextQuote / readEditorTextQuote",
+      "role": "implementation",
+      "lineStart": 6,
+      "lineEnd": 34,
+      "sha256": "bdc8cfeb9039d6fb371b040bda5b9210e1c69f124f08476cfa786bf80aaebda7"
+    },
+    {
+      "id": "capture-src-git",
+      "path": "capabilities/capture/vscode/src/git-capture.ts",
+      "locator": "L18-L74 — captureGitSelection",
+      "role": "implementation",
+      "lineStart": 18,
+      "lineEnd": 74,
+      "sha256": "807897ab02b5be57e2926db462131138b703fb56c6b021c75ceb34338af2c572"
+    },
+    {
+      "id": "capture-src-git-comparison",
+      "path": "capabilities/capture/vscode/src/git-comparison.ts",
+      "locator": "L105-L192 — createVscodeGitComparison / frozen side / explicit selection",
+      "role": "implementation",
+      "lineStart": 105,
+      "lineEnd": 192,
+      "sha256": "ee93db8863eb4625a29e2bc22d19072d1d4f57c478de1cd3e3d9a09117162a44"
+    },
+    {
+      "id": "capture-src-editor-delivery",
+      "path": "capabilities/capture/vscode/src/delivery.ts",
+      "locator": "L393-L459 — deliver execute/recover",
+      "role": "implementation",
+      "lineStart": 393,
+      "lineEnd": 459,
+      "sha256": "3d5236b5e3f85bab59343358f66c15731d4d1ac1479ced839540681777393244"
+    },
+    {
+      "id": "capture-src-cli",
+      "path": "capabilities/capture/cli/src/source.ts",
+      "locator": "L9-L65 — CliHostOptions / createCliSource",
+      "role": "implementation",
+      "lineStart": 9,
+      "lineEnd": 65,
+      "sha256": "462fbf21b7f2e8f616597b985e9a58d7ca0b06d7a60056ece279b0fcbed5abe6"
+    },
+    {
+      "id": "capture-src-native-input",
+      "path": "capabilities/capture/cli/src/native-input.ts",
+      "locator": "L8-L116 — icomment.native/1 / NativeManifest / decodeBytes",
+      "role": "implementation",
+      "lineStart": 8,
+      "lineEnd": 116,
+      "sha256": "7953e6e7d34b2f7b6ff30292ae256711c5169a9dbf4040642e7429cb7cbd21b6"
+    },
+    {
+      "id": "capture-src-cli-import",
+      "path": "capabilities/capture/cli/src/import-control.ts",
+      "locator": "L173-L283 — runImportControl / receipt lookup / replaySafeUntil",
+      "role": "implementation",
+      "lineStart": 173,
+      "lineEnd": 283,
+      "sha256": "439eb41a046cb1902cb93d0adb09b91b5cb5decf92c0855fbc4ed16aafca7eaa"
+    },
+    {
+      "id": "capture-src-packet-export",
+      "path": "capabilities/capture/cli/src/packet-export.ts",
+      "locator": "L12-L32 — PacketExportClient / ExportPacketBundleRequest / PacketExportReport",
+      "role": "declaration",
+      "lineStart": 12,
+      "lineEnd": 32,
+      "sha256": "f4844e0bbc7447f1002a1d95e9e138ec240d1302527c392b4a30d07ae801baf9"
+    },
+    {
+      "id": "capture-src-packet-inspect",
+      "path": "capabilities/capture/cli/src/packet-bundle.ts",
+      "locator": "L259-L287 — inspectPacketBundle",
+      "role": "implementation",
+      "lineStart": 259,
+      "lineEnd": 287,
+      "sha256": "adf8a58296599fb2c46438d8f0dcd4b405526a8768e6751374a6681d37a75dba"
+    },
+    {
+      "id": "capture-src-current-browser",
+      "path": "apps/browser/src/feedback/worker.ts",
+      "locator": "L20-L228 — installFeedbackWorker / nativeAction / preview / save",
+      "role": "implementation",
+      "lineStart": 20,
+      "lineEnd": 228,
+      "sha256": "a7b56e132b230618e0872c442f6d4d46916b8ce41cc4e649a6ee5f11c440e4d9"
+    },
+    {
+      "id": "capture-src-current-content",
+      "path": "apps/browser/src/feedback/content.ts",
+      "locator": "L1-L4 — captureProjectDocument selection text",
+      "role": "implementation",
+      "lineStart": 1,
+      "lineEnd": 4,
+      "sha256": "c3499c6bebae159d1e29e93617617478f3816b4c71aace8ad62adb04ded41357"
+    },
+    {
+      "id": "capture-src-editor-host",
+      "path": "apps/vscode/src/desktop/vscode-activation.ts",
+      "locator": "L12-L38 — activateDesktopVscodeHost",
+      "role": "implementation",
+      "lineStart": 12,
+      "lineEnd": 38,
+      "sha256": "7c98dc66cdabcad811b99644b757ee3ba761f3b4a48de71840d127f5f4b8ece3"
+    },
+    {
+      "id": "capture-src-current-editor",
+      "path": "apps/vscode/src/file-feedback/experience/review-session.ts",
+      "locator": "L198-L235 — ReviewSession.addComment",
+      "role": "implementation",
+      "lineStart": 198,
+      "lineEnd": 235,
+      "sha256": "3739dbfbf600657a2aec44929f4823f4ce4b7b2fbdcf163e3065e860eb0aa74c"
+    },
+    {
+      "id": "capture-src-cli-host",
+      "path": "apps/feedback-cli/src/local/cli.ts",
+      "locator": "L245-L295 — createCliSource / runSourceCli callers",
+      "role": "implementation",
+      "lineStart": 245,
+      "lineEnd": 295,
+      "sha256": "1922a491c415ae73ae2e5964adb793ce30e9082de8707ec18ea5f5425fee97f4"
+    },
+    {
+      "id": "capture-src-native-app",
+      "path": "apps/feedback-native/src/index.ts",
+      "locator": "L1-L7 — createBrowserProjectHostPort / BrowserProjectActions exports",
+      "role": "declaration",
+      "lineStart": 1,
+      "lineEnd": 7,
+      "sha256": "d41134c9562691393b9462cf1fe1181bb367f329e9269db5da72034a56b1a775"
+    },
+    {
+      "id": "capture-src-workflow",
+      "path": "workflows/page-review/src/workflow.ts",
+      "locator": "L24-L140 — openPageReviewWorkflow / prepare / execute / recover / close",
+      "role": "implementation",
+      "lineStart": 24,
+      "lineEnd": 140,
+      "sha256": "6bc4f20eb834be60ba86004a8f9fdd28103fd7f976ec95753746cc32748cc18f"
+    },
+    {
+      "id": "capture-src-mapping",
+      "path": "workflows/page-review/src/mapping.ts",
+      "locator": "L29-L73 — captureObservation",
+      "role": "implementation",
+      "lineStart": 29,
+      "lineEnd": 73,
+      "sha256": "20cce3aa81ecb4ea7da280d0fc82d76dc2c2b451c47ed86d77a0757da0d59c7b"
+    },
+    {
+      "id": "capture-src-migration-evidence",
+      "path": ".controller/tasks/v1-migration/capture-capabilities.md",
+      "locator": "L1-L103 — Working result and verification / Completion handoff",
+      "role": "historical-evidence",
+      "lineStart": 1,
+      "lineEnd": 103,
+      "sha256": "3540b3b85512b28c4687d3464c7566d56f039b9f0305443cd5c8af616c6aa818"
+    },
+    {
+      "id": "capture-src-screenshot-evidence",
+      "path": "capabilities/capture/browser/.controller/screenshot-region.md",
+      "locator": "L1-L144 — Final actual public acceptance",
+      "role": "historical-evidence",
+      "lineStart": 1,
+      "lineEnd": 144,
+      "sha256": "4b322ca6f2ed258b830aa9523dc8e12b40b48e89697ec460054228b0248962e5"
+    },
+    {
+      "id": "capture-src-sdk-evidence",
+      "path": "capabilities/capture/web-sdk/.controller/browser-integration.md",
+      "locator": "L1-L138 — Completion and return / per-run provenance",
+      "role": "historical-evidence",
+      "lineStart": 1,
+      "lineEnd": 138,
+      "sha256": "f36223688dbc9fda043f13a08e5629467539d586e887e2571734b96b3732be0f"
+    },
+    {
+      "id": "capture-src-git-evidence",
+      "path": "capabilities/capture/vscode/.controller/git-comparison.md",
+      "locator": "L1-L119 — Actual public acceptance and full return",
+      "role": "historical-evidence",
+      "lineStart": 1,
+      "lineEnd": 119,
+      "sha256": "64bd9c54f5d87591dcbede094dbe06ad5fee304746332f5ac86b5365939f21d2"
+    },
+    {
+      "id": "capture-src-feedback-model",
+      "path": "capabilities/feedback/.sketches/reverse-modeling/README.md",
+      "locator": "L1-L55 — 当前文件与历史项目独立模型入口",
+      "role": "explanation",
+      "lineStart": 1,
+      "lineEnd": 55,
+      "sha256": "6d0ca90fec9114bc33d2dea3173dd5693fd98b865f4b93ff4b4f567b3a1d7674"
+    },
+    {
+      "id": "capture-src-inspection-model",
+      "path": "capabilities/inspection/.docs/modeling/README.md",
+      "locator": "L1-L61 — Inspection 独立模型入口",
+      "role": "explanation",
+      "lineStart": 1,
+      "lineEnd": 61,
+      "sha256": "336f0b142d57afefb619cdf13bc3db327dbfacde506cd2c6574aad8bb35dc891"
+    },
+    {
+      "id": "capture-src-exports",
+      "path": "capabilities/capture/package.json",
+      "locator": "L1-L56 — @icomment/sources deliberate subpath exports",
+      "role": "declaration",
+      "lineStart": 1,
+      "lineEnd": 56,
+      "sha256": "5d037bc61ce55226317c062817b78962704a3f875926e99a9c734e953797c011"
+    },
+    {
+      "id": "capture-src-editor-usage",
+      "path": "capabilities/capture/vscode/README.md",
+      "locator": "L1-L167 — ordinary/Git/current quote/local queue usage and evidence limits",
+      "role": "explanation",
+      "lineStart": 1,
+      "lineEnd": 167,
+      "sha256": "f32b1dc8172d83ce6438fb0039735f1cb27704d36bedb47a8ed6e1c9a5e7ab75"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "capture-adapter",
+      "name": "SourceAdapter / SourceDescriptor",
+      "meaning": "说明来源的取得、定位和打开条件；能力描述可早于项目注册。",
+      "identity": "adapter sourceType、实际 sourceVersion、profile version 与 SDK contract version 分别解释。",
+      "lifecycle": "宿主创建 → 查询 profile → 明确操作 → dispose；支持条件不等于权限。",
+      "sourceIds": [
+        "capture-src-contract",
+        "capture-src-browser",
+        "capture-src-editor",
+        "capture-src-cli"
+      ]
+    },
+    {
+      "id": "capture-selection",
+      "name": "Selection / CapturePolicy",
+      "meaning": "用户明确选择和允许内容/预算，DOM 或 editor handle 留在本机。",
+      "identity": "原 document/buffer、generation/version 与明确选区；字节预算和 UTF-16 位置单位不同。",
+      "lifecycle": "同步固定原选择 → 取得前后复核 → 成功或取消/过期/拒绝。",
+      "sourceIds": [
+        "capture-src-contract",
+        "capture-src-text",
+        "capture-src-browser-session",
+        "capture-src-editor"
+      ]
+    },
+    {
+      "id": "capture-facts",
+      "name": "CaptureFacts",
+      "meaning": "项目无关的冻结来源事实与本地闭合图，不是已保存 Annotation。",
+      "identity": "captureId；revisionKey/evidenceKey 等仅在本次 capture 内有效。",
+      "lifecycle": "取得允许事实 → 独立拷贝/保持原字节 → 预览、绑定或释放。",
+      "sourceIds": [
+        "capture-src-contract",
+        "capture-src-text"
+      ]
+    },
+    {
+      "id": "capture-revision",
+      "name": "RevisionFact",
+      "meaning": "当时表示、可用程度和版本来源；当前观察不会覆盖原历史。",
+      "identity": "本地 revisionKey；file/snapshot/web/git 等原 identity，规范 RevisionId 由 Feedback 所有。",
+      "lifecycle": "捕获时固定 → available/partial/unavailable 与 gaps 保留 → 明确业务绑定。",
+      "sourceIds": [
+        "capture-src-contract",
+        "capture-src-text",
+        "capture-src-git"
+      ]
+    },
+    {
+      "id": "capture-target",
+      "name": "Target fact / Selector",
+      "meaning": "用户所指位置及其支持线索；相同路径/引文不自动等于同一资源。",
+      "identity": "targetFact.revisionKey 与该版本上的 selector；Git 还明确 side。",
+      "lifecycle": "捕获 → 保留 → 对当前资源重新 resolve；原事实不变。",
+      "sourceIds": [
+        "capture-src-contract",
+        "capture-src-text",
+        "capture-src-git"
+      ]
+    },
+    {
+      "id": "capture-evidence",
+      "name": "EvidenceFact / CapturedAttachment",
+      "meaning": "inline 内容、已取得 acquired 的真实附件或 missing slot；完整度与取得状态分开。",
+      "identity": "evidenceKey 对应 revisionKey；acquired 字节单列而不藏在业务 DTO。",
+      "lifecycle": "取得 → 明确保留/缺口 → 原字节 stage；传输失败不改写捕获时状态。",
+      "sourceIds": [
+        "capture-src-contract",
+        "capture-src-text",
+        "capture-src-screenshot"
+      ]
+    },
+    {
+      "id": "capture-manifest",
+      "name": "ByteManifest / ContextGap",
+      "meaning": "精确字节长度/媒体类型/表示/摘要及可见缺口，不补造全文或图像。",
+      "identity": "manifest 指向实际字节；gap 保留 code/severity/canContinue。",
+      "lifecycle": "脱敏/允许表示先固定 → 编码/摘要 → 校验；缺口由业务方明确接受或拒绝。",
+      "sourceIds": [
+        "capture-src-text",
+        "capture-src-node-text",
+        "capture-src-screenshot",
+        "capture-src-journal"
+      ]
+    },
+    {
+      "id": "capture-binding",
+      "name": "SourceBinding",
+      "meaning": "应用显式选定已登记 Source 和可选原 Resource，不由 Capture 推断。",
+      "identity": "sourceId 与可选 knownResourceId；资源地址只作 hint。",
+      "lifecycle": "应用取得权限 → bindCaptureFacts → Feedback preview/提交；绑定无 mutation effect。",
+      "sourceIds": [
+        "capture-src-contract",
+        "capture-src-text",
+        "capture-src-current-browser"
+      ]
+    },
+    {
+      "id": "capture-observation",
+      "name": "SourceResolution",
+      "meaning": "对原目标的完整当前本机观察，不分配业务 revision/candidate ID。",
+      "identity": "observationId、原 targetId、本地 revisionKey/candidateKey、HostValidity。",
+      "lifecycle": "resolve → 保留原观察 → 用户选择 → 过期/释放；不修改旧 Target。",
+      "sourceIds": [
+        "capture-src-contract",
+        "capture-src-observation",
+        "capture-src-browser-resolve"
+      ]
+    },
+    {
+      "id": "capture-candidate",
+      "name": "ObservedCandidateSelection",
+      "meaning": "明确选择同一原观察中的一个既有候选，显示顺序不决定身份。",
+      "identity": "observationId + candidateKey；canonical candidate 另有 ObservationBinding。",
+      "lifecycle": "用户选 B → 结构选择 → 宿主核验原件与当前落点 → 打开 B 或 selection-expired。",
+      "sourceIds": [
+        "capture-src-contract",
+        "capture-src-observation",
+        "capture-src-browser-open"
+      ]
+    },
+    {
+      "id": "capture-validity",
+      "name": "HostValidity / 原宿主上下文",
+      "meaning": "把当前可用性与规范业务身份分开；结构正确不证明 host 权限。",
+      "identity": "provider/version/context，加各 adapter 保留的 document/session/generation 或 buffer version。",
+      "lifecycle": "采样 → 复核 → 导航/内容/权限变化后失效；重新观察不替换旧选择。",
+      "sourceIds": [
+        "capture-src-contract",
+        "capture-src-browser-session",
+        "capture-src-browser-resolve",
+        "capture-src-editor"
+      ]
+    },
+    {
+      "id": "capture-web-hint",
+      "name": "Web identity descriptor",
+      "meaning": "页面可选发布的 build/component/stableId/sourceRef 提示，不是认证或 Inspection Runtime。",
+      "identity": "registrationKey/generation/publicationRevision、node instanceKey；stableId 可重复实例。",
+      "lifecycle": "register → identifyElement → publish → root/node/root 读取 → dispose/新世代。",
+      "sourceIds": [
+        "capture-src-web-contract",
+        "capture-src-web-entry",
+        "capture-src-web-publisher",
+        "capture-src-web-decoder"
+      ]
+    },
+    {
+      "id": "capture-scope",
+      "name": "CaptureTarget",
+      "meaning": "原交付的 provider/store/project/完整 Actor 边界，当前 UI 选择不能改写。",
+      "identity": "backend + dataDir + projectId + 完整 Actor；Source 另在 request graph 内。",
+      "lifecycle": "宿主明确取得 → 固定到 intent → 每次 dispatch/recover 校验。",
+      "sourceIds": [
+        "capture-src-delivery-contract",
+        "capture-src-delivery",
+        "capture-src-journal"
+      ]
+    },
+    {
+      "id": "capture-intent",
+      "name": "CaptureIntent / journal record",
+      "meaning": "固定请求和精确字节的恢复材料，先持久记录再派发。",
+      "identity": "id/reference = clientMutationId；原 command key、target、request、attachments；CAS revision/digest 是本机控制身份。",
+      "lifecycle": "prepared → dispatching → committed/rejected/unknown；共享未知仅原回执恢复。",
+      "sourceIds": [
+        "capture-src-delivery-contract",
+        "capture-src-delivery",
+        "capture-src-journal",
+        "capture-src-browser-store"
+      ]
+    },
+    {
+      "id": "capture-receipt",
+      "name": "权威 capture receipt / 本机记录结果",
+      "meaning": "Feedback 对原 mutation 的结果；本机记录成功与业务已提交独立。",
+      "identity": "原 key/request/stage 及完整 target 经 verifier 对应；外部记录命中不能伪造 receipt。",
+      "lifecycle": "权威 commit → 校验 → 本机记录或 localRecord failed；未知保留原意图。",
+      "sourceIds": [
+        "capture-src-delivery-contract",
+        "capture-src-delivery",
+        "capture-src-cli-import",
+        "capture-src-editor-delivery"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": "capture-adapter",
+      "to": "capture-selection",
+      "label": "按宿主条件接收明确选择",
+      "sourceIds": [
+        "capture-src-contract"
+      ]
+    },
+    {
+      "from": "capture-selection",
+      "to": "capture-facts",
+      "label": "取得并冻结",
+      "sourceIds": [
+        "capture-src-text"
+      ]
+    },
+    {
+      "from": "capture-facts",
+      "to": "capture-revision",
+      "label": "持有本地版本事实",
+      "sourceIds": [
+        "capture-src-contract"
+      ]
+    },
+    {
+      "from": "capture-facts",
+      "to": "capture-target",
+      "label": "持有目标事实",
+      "sourceIds": [
+        "capture-src-contract"
+      ]
+    },
+    {
+      "from": "capture-facts",
+      "to": "capture-evidence",
+      "label": "持有证据及字节",
+      "sourceIds": [
+        "capture-src-contract"
+      ]
+    },
+    {
+      "from": "capture-evidence",
+      "to": "capture-revision",
+      "label": "归属同一 revisionKey",
+      "sourceIds": [
+        "capture-src-text"
+      ]
+    },
+    {
+      "from": "capture-evidence",
+      "to": "capture-manifest",
+      "label": "用 manifest 校验字节并保留 gaps",
+      "sourceIds": [
+        "capture-src-text"
+      ]
+    },
+    {
+      "from": "capture-binding",
+      "to": "capture-facts",
+      "label": "显式绑定后交给业务图",
+      "sourceIds": [
+        "capture-src-text"
+      ]
+    },
+    {
+      "from": "capture-target",
+      "to": "capture-observation",
+      "label": "针对原目标形成当前观察",
+      "sourceIds": [
+        "capture-src-contract"
+      ]
+    },
+    {
+      "from": "capture-observation",
+      "to": "capture-candidate",
+      "label": "提供完整候选集合",
+      "sourceIds": [
+        "capture-src-observation"
+      ]
+    },
+    {
+      "from": "capture-candidate",
+      "to": "capture-validity",
+      "label": "打开前仍需宿主复核",
+      "sourceIds": [
+        "capture-src-browser-open"
+      ]
+    },
+    {
+      "from": "capture-web-hint",
+      "to": "capture-observation",
+      "label": "只增加可选定位提示",
+      "sourceIds": [
+        "capture-src-browser-resolve"
+      ]
+    },
+    {
+      "from": "capture-facts",
+      "to": "capture-intent",
+      "label": "批准后固定到原请求与附件",
+      "sourceIds": [
+        "capture-src-journal"
+      ]
+    },
+    {
+      "from": "capture-scope",
+      "to": "capture-intent",
+      "label": "限定不可变目标",
+      "sourceIds": [
+        "capture-src-delivery-contract"
+      ]
+    },
+    {
+      "from": "capture-intent",
+      "to": "capture-receipt",
+      "label": "派发或恢复原结果",
+      "sourceIds": [
+        "capture-src-delivery"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "capture-api-acquire",
+      "name": "SourceAdapter.profile/capture；BrowserSource.captureScreenshot",
+      "purpose": "描述实际支持条件并取得获准源事实。",
+      "inputs": "具体宿主 Selection、CapturePolicy、实际 artifact version/权限和可选取消信号。",
+      "outputs": "SourceDescriptor；SourceResult<CaptureFacts/ScreenshotFacts>，或 invalid-input/cancelled/context-changed/unavailable/unsupported；没有业务保存。",
+      "owner": "Capture adapter；权限由宿主提供",
+      "sourceIds": [
+        "capture-src-contract",
+        "capture-src-browser",
+        "capture-src-screenshot",
+        "capture-src-editor",
+        "capture-src-cli"
+      ]
+    },
+    {
+      "id": "capture-api-bind",
+      "name": "bindCaptureFacts",
+      "purpose": "将本地事实关联到应用明确提供的 Source。",
+      "inputs": "CaptureFacts 与 {sourceId,knownResourceId?}。",
+      "outputs": "SourceResult<CaptureGraph>；检查局部图关系，不分配规范 ID、stage 或提交。",
+      "owner": "Capture pure helper",
+      "sourceIds": [
+        "capture-src-text",
+        "capture-src-contract"
+      ]
+    },
+    {
+      "id": "capture-api-navigate",
+      "name": "SourceAdapter.resolve/open；selectObservedCandidate",
+      "purpose": "观察原目标的当前落点并明确打开。",
+      "inputs": "原 Target/Revision、表示选择；完整原 observation 与 candidateKey，或 canonical selection/binding；当前宿主关联。",
+      "outputs": "SourceResolution；opened/presented/unsupported/unavailable/selection-expired；结构非法为 invalid-input。 Browser current-resource 的 opened 仍是 targetLocated:false，未定位原目标。",
+      "owner": "Capture 本机导航；当前权限和原观察保留由 host 承担",
+      "sourceIds": [
+        "capture-src-contract",
+        "capture-src-observation",
+        "capture-src-browser-resolve",
+        "capture-src-browser-open",
+        "capture-src-browser-history"
+      ]
+    },
+    {
+      "id": "capture-api-quote",
+      "name": "readEditorSelection / readEditorTextQuote",
+      "purpose": "当前文件意见只需要取得准确选中引文时使用。",
+      "inputs": "原 editor document/version/range；有限上下文 code points 与 UTF-8 预算。",
+      "outputs": "quote、documentVersion、isDirty、contextLimitedBy；不产生历史 Capture graph。",
+      "owner": "Capture Editor helper；当前文件保存归 Editor/Feedback",
+      "sourceIds": [
+        "capture-src-quote",
+        "capture-src-editor",
+        "capture-src-current-editor"
+      ]
+    },
+    {
+      "id": "capture-api-git",
+      "name": "createVscodeGitComparison / captureGitSelection",
+      "purpose": "明确比较并捕获选中侧 hunk 及另一侧证据。",
+      "inputs": "仓库、base/head 请求、同资源意图确认、自有 comparison selection、full policy。",
+      "outputs": "带两个 revision 和 side/path/hunk 的 CaptureFacts；过期/外来选择/预算不符拒绝。",
+      "owner": "Capture VSCode Git adapter",
+      "sourceIds": [
+        "capture-src-git",
+        "capture-src-git-comparison"
+      ]
+    },
+    {
+      "id": "capture-api-web-identity",
+      "name": "register / createWebIdentityPublisher / decodeWebIdentitySnapshot",
+      "purpose": "页面发布与隔离世界读取可选身份提示。",
+      "inputs": "document/element 本机句柄、build/stableId/component、有限 JSON/node 预算。",
+      "outputs": "local handles/publisher；available complete/incomplete 或 unavailable；没有项目权限或规范 ID。",
+      "owner": "Capture Web SDK 与 Browser reader",
+      "sourceIds": [
+        "capture-src-web-contract",
+        "capture-src-web-entry",
+        "capture-src-web-publisher",
+        "capture-src-web-decoder"
+      ]
+    },
+    {
+      "id": "capture-api-dispatch",
+      "name": "dispatchCapture / recoverCapture",
+      "purpose": "一次固定意图的明确派发及原回执查询。",
+      "inputs": "durable CAS store、CaptureDeliverySession、原 id；session 提供 narrow Client/verifier/invalidation。",
+      "outputs": "committed(localRecord saved/failed)、rejected、unknown、not-dispatched；已入场后无重新 stage/submit。",
+      "owner": "Capture portable delivery；Feedback 拥有 receipt",
+      "sourceIds": [
+        "capture-src-delivery-contract",
+        "capture-src-delivery",
+        "capture-src-browser-delivery"
+      ]
+    },
+    {
+      "id": "capture-api-journal",
+      "name": "openCaptureJournal",
+      "purpose": "为显式批准和原意图恢复保留 Node SQLite 状态。",
+      "inputs": "绝对 directory、固定 target/maxEntries/maxBytes；prepare 原 reference/request/bytes，execute 原 digest。",
+      "outputs": "prepare/inspect/execute/recover/close；close 等待已接纳工作但不关闭借用 provider。",
+      "owner": "Capture Node journal",
+      "sourceIds": [
+        "capture-src-journal"
+      ]
+    },
+    {
+      "id": "capture-api-cli",
+      "name": "createCliSource / runSourceCli",
+      "purpose": "取得 native/file 输入、预览并执行明确固定计划。",
+      "inputs": "explicit rootDirectory/externalIdentity、文件或字节、native manifest；保存需注入 scoped Client 与 verifier。",
+      "outputs": "preview/report/exitCode；prepare/apply/resume 保留原批次，未知重试须权威未过期 replaySafeUntil。",
+      "owner": "Capture CLI library；executable/provider 归 Feedback CLI app",
+      "sourceIds": [
+        "capture-src-cli",
+        "capture-src-native-input",
+        "capture-src-cli-import",
+        "capture-src-cli-host"
+      ]
+    },
+    {
+      "id": "capture-api-packet",
+      "name": "exportPacketBundle / inspectPacketBundle",
+      "purpose": "导出已有固定 Packet 并让接收者离线核验。",
+      "inputs": "导出借只读 Client、packetId、新绝对目录与 partial policy；inspect 只需本机目录。",
+      "outputs": "verified complete/partial 或 corrupt/incomplete/unsupported；publication-unconfirmed 保留；不写业务数据。",
+      "owner": "Capture CLI package 中的便携交接工具；Packet 语义归 Feedback",
+      "sourceIds": [
+        "capture-src-packet-export",
+        "capture-src-packet-inspect"
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "capture-s1",
+      "title": "评论尚未保存的文字",
+      "actor": "本机 Editor 开发者",
+      "preconditions": "普通 file/untitled、单选区、原 document generation；whole 另需可信工作区。",
+      "steps": [
+        "同步记录原 document/version/range。",
+        "从 dirty buffer 取得允许文字，保留 UTF-16 位置和精确 UTF-8 字节/缺口。",
+        "历史路径预览 frozen facts 后独立确认保存；当前文件普通意见可只借 readEditorTextQuote。"
+      ],
+      "outcome": "所指文字对应原缓冲区；源文件随后变化不替换旧事实。",
+      "failure": "原文档变化/关闭拒绝晚到结果；空选区不扩大；预算缺口不冒充完整版本。当前文件意见不强加历史 Source/receipt。",
+      "sourceIds": [
+        "capture-src-editor",
+        "capture-src-text",
+        "capture-src-quote",
+        "capture-src-current-editor"
+      ]
+    },
+    {
+      "id": "capture-s2",
+      "title": "框选网页并遮住账户名",
+      "actor": "浏览器审阅者",
+      "preconditions": "获准顶层 document 和 ScreenshotHost；用户明确 region 与 redactions。",
+      "steps": [
+        "固定几何、权限与世代。",
+        "broker 前后核对原 tab/window/document/zoom 并取可见 PNG。",
+        "先遮挡裁剪，再编码、摘要和有界预览；保存另行批准。"
+      ],
+      "outcome": "精确脱敏 PNG 和 measured transform，atomic=false。",
+      "failure": "导航/切 tab/缩放变化或遮挡失败拒绝，无未遮挡 fallback；当前默认通用 Feedback 入口只接文字。",
+      "sourceIds": [
+        "capture-src-screenshot",
+        "capture-src-screenshot-broker",
+        "capture-src-current-browser",
+        "capture-src-screenshot-evidence"
+      ]
+    },
+    {
+      "id": "capture-s3",
+      "title": "有两个当前候选时只打开选中的 B",
+      "actor": "审阅者",
+      "preconditions": "原 target/revision、明确 source/resource/session 关联、完整保留观察。",
+      "steps": [
+        "显式 resolve，保留 A/B candidate facts。",
+        "用户以原 observationId/candidateKey 选 B，显示排序可改变。",
+        "先结构校验，再由 host 核对原观察与当前落点后打开。"
+      ],
+      "outcome": "打开 B，不修改旧历史，不触发页面业务点击。",
+      "failure": "B 过期返回 selection-expired，不改开 A；伪造或跨观察返回 invalid-input；历史内容缺失不以当前页补。",
+      "sourceIds": [
+        "capture-src-observation",
+        "capture-src-browser-resolve",
+        "capture-src-browser-open",
+        "capture-src-browser-history"
+      ]
+    },
+    {
+      "id": "capture-s4",
+      "title": "给被删除的 Git 旧行写意见并读回双侧历史",
+      "actor": "开发者",
+      "preconditions": "自有 comparison、明确仓库/两侧/路径/side/hunk；本机受信任支持范围。",
+      "steps": [
+        "解析 commit 或冻结 index/working-tree fingerprint。",
+        "选择旧侧 hunk，形成 base/head 两份 revision 和选中 target。",
+        "明确本机/项目保存后，从原 basis 阅读双侧历史。"
+      ],
+      "outcome": "被删除行仍属于原 base；保持精确两侧 bytes。",
+      "failure": "可变输入变化、外来 selection、零行侧或预算问题拒绝；正文保留；普通文字降级明确选择；不承诺原子可变双侧。",
+      "sourceIds": [
+        "capture-src-git",
+        "capture-src-git-comparison",
+        "capture-src-git-evidence"
+      ]
+    },
+    {
+      "id": "capture-s5",
+      "title": "回复丢失后仍恢复原 capture",
+      "actor": "用户与已绑定项目宿主",
+      "preconditions": "完整 target、原 request/key/bytes 已明确批准并持久保留。",
+      "steps": [
+        "CAS 从 prepared 接纳一次。",
+        "stage 原字节、校验 stage receipt，再 submit。",
+        "回复丢失保留 unknown；重开原目标后只查询并核验原 receipt。"
+      ],
+      "outcome": "原 receipt 确认后 committed；本机记录失败单独显示。",
+      "failure": "not-found/expired/unavailable 保持未知，共享 delivery 不重放；CLI/Editor 显式原计划重试另须权威未过期安全窗口。",
+      "sourceIds": [
+        "capture-src-delivery",
+        "capture-src-journal",
+        "capture-src-browser-store",
+        "capture-src-cli-import",
+        "capture-src-editor-delivery"
+      ]
+    },
+    {
+      "id": "capture-s6",
+      "title": "把保留 Inspection Issue 明确转为 Feedback",
+      "actor": "审阅者与 page-review workflow",
+      "preconditions": "完整 user Actor/Project、已登记 Source、retained session/Issue/expected revision。",
+      "steps": [
+        "workflow 读取原 snapshot 并核验 authority/identity/digest。",
+        "映射原 archive JSON 与明确的专业 payload 缺口，保留 intent/digest。",
+        "用户批准正文与 gaps 后借 Capture Node journal 交付。"
+      ],
+      "outcome": "得到普通 Feedback capture 的原结果，不改变 Inspection 状态或人工验收。",
+      "failure": "revision/digest 不符拒绝；引用不变成截图/state 实体；未知不重新 live capture，外部 identity 不冒充原 receipt。",
+      "sourceIds": [
+        "capture-src-workflow",
+        "capture-src-mapping",
+        "capture-src-journal"
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "with": "feedback",
+      "direction": "out",
+      "supplies": "冻结 CaptureGraph、精确附件、原 mutation 意图和本机交付状态。",
+      "requires": "SourceConnection、Project/full Actor、资源选择、stage/submit/lookupReceipt、权威 verifier。",
+      "status": "implemented",
+      "limits": "规范 ID/图、持久化和 receipt 归 Feedback；保存不等于提交 Review/创建 Packet/人工验收。",
+      "sourceIds": [
+        "capture-src-contract",
+        "capture-src-delivery-contract",
+        "capture-src-delivery",
+        "capture-src-feedback-model"
+      ]
+    },
+    {
+      "with": "feedback-current-files",
+      "direction": "out",
+      "supplies": "当前选中文字及有限上下文、documentVersion/isDirty。",
+      "requires": "Editor 原 buffer/选择；Feedback 当前文件身份与可变文件写入。",
+      "status": "implemented",
+      "limits": "普通 selection 分支实际调用 quote helper；inline composer 可先行；不强制历史 Capture/Source/receipt。",
+      "sourceIds": [
+        "capture-src-quote",
+        "capture-src-current-editor",
+        "capture-src-feedback-model"
+      ]
+    },
+    {
+      "with": "inspection",
+      "direction": "in",
+      "supplies": "Capture 本域不供应 Runtime/Document/Audit 权限。",
+      "requires": "经 page-review 显式取得 retained snapshot 的原 authority/session/Issue/revision/digest。",
+      "status": "implemented",
+      "limits": "实际桥由 workflow 拥有；历史 archive 不证明 live Document，不把 resolved 转 Feedback accepted。",
+      "sourceIds": [
+        "capture-src-workflow",
+        "capture-src-mapping",
+        "capture-src-inspection-model"
+      ]
+    },
+    {
+      "with": "page-review",
+      "direction": "out",
+      "supplies": "共享 Node journal、固定 intent、原 receipt 恢复。",
+      "requires": "workflow 自己映射并验证 archive、绑定 Source/Actor、显示及接受 gaps。",
+      "status": "implemented",
+      "limits": "Capture 不拥有 retained Inspection 数据或 Feedback 业务规则。",
+      "sourceIds": [
+        "capture-src-workflow",
+        "capture-src-mapping",
+        "capture-src-journal"
+      ]
+    },
+    {
+      "with": "project-hosts",
+      "direction": "in",
+      "supplies": "public adapter、project host/store、交付和资源释放合同。",
+      "requires": "Browser/Editor/CLI/native app 的权限、真实 artifact、provider/配置、完整 Actor、生命周期。",
+      "status": "implemented",
+      "limits": "import 不启动产品；默认 Browser 通用入口仅文字；截图/native/preview shell 和当前产品能力不能互相代证。",
+      "sourceIds": [
+        "capture-src-current-browser",
+        "capture-src-current-content",
+        "capture-src-editor-host",
+        "capture-src-cli-host",
+        "capture-src-native-app"
+      ]
+    },
+    {
+      "with": "agents",
+      "direction": "out",
+      "supplies": "已有 Packet 的可读离线材料，可由外部消费者另行使用。",
+      "requires": "独立 Agent 调用者、权限、运行和结果处理装配。",
+      "status": "unverified",
+      "limits": "核读接口不建立自动修复/自动提交/自动验收闭环；导出本身不启动 Agent。",
+      "sourceIds": [
+        "capture-src-packet-export",
+        "capture-src-packet-inspect",
+        "capture-src-contract"
+      ]
+    }
+  ],
+  "evidencePolicy": {
+    "declaration": "当前公共声明，不等于真实运行",
+    "implementation": "沿关键当前实现核读，不等于当前宿主实测",
+    "explanation": "引用 owner 的已有模型/说明",
+    "historical-evidence": "原 Task 的历史运行记录，保留其版本与范围，不扩展成当前运行通过",
+    "currentChecks": "只检查本轮文档与索引；不做安装、构建、启动、迁移、seed 或业务测试"
+  },
+  "sourceBasis": {
+    "capturedAt": "2026-10-05T07:54:16.436702+00:00",
+    "identity": "当前选定文件字节 SHA-256；行号和 locator 指向核读主题，hash 不声明每行均核查",
+    "limits": "摘要用于漂移识别，不是可恢复源码快照或行为证明；不使用 Git HEAD 代替当前文件身份。"
+  },
+  "validation": {
+    "checkedAt": "2026-10-05T07:57:39.483573+00:00",
+    "status": "passed",
+    "method": "Python 标准库解析和静态关系/链接/来源检查；人工核读关键语义与 Mermaid 内容",
+    "checks": {
+      "requiredFieldsEnumsAndCollectionShapes": true,
+      "uniquePrefixedIds": 78,
+      "sourceReferences": 141,
+      "closedConceptRelations": 15,
+      "sourcePathsRangesSha256": 47,
+      "markdownFiles": 5,
+      "markdownLocalLinks": 101,
+      "mermaidFencesAndTypes": 4,
+      "trailingWhitespace": false
+    },
+    "manualFocus": [
+      "CaptureFacts、当前 SourceResolution、CaptureIntent 三条生命周期",
+      "current-resource opened 不等于 targetLocated",
+      "共享无重放与 CLI/Editor 明确安全窗口的差异",
+      "默认 Browser bounded text 与截图能力不同",
+      "当前 Editor quote 与历史图不强行合并",
+      "page-review mapping、Inspection 原 authority 与 Feedback receipt 分属不同 owner"
+    ],
+    "notRun": [
+      "依赖安装/构建/产品启动/迁移/seed",
+      "业务单元测试或宿主/浏览器测试",
+      "Mermaid 渲染器；有限状态机检查器"
+    ],
+    "claimLimit": "通过只证明这些模型产物的静态结构与引用一致，不证明当前产品运行成功。"
+  }
+}

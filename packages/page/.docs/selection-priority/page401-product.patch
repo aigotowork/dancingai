@@ -1,0 +1,287 @@
+--- /dev/null
++++ b/apps/inspection-page/src/context-workspace/selection-readiness.ts
+@@ -0,0 +1,31 @@
++/** @aiPurpose Admit the full tree only after this selected subject's visible reads terminate. */
++import {useCallback, useMemo, useRef, useState} from 'react';
++import type {PageV2Scope} from '../v2/contracts.js';
++
++type Channel = 'detail' | 'state' | 'highlight';
++/** @aiPurpose Own one Page-local selection-read phase, not transport priority. @aiUsage Report actual loading/settlement; scope, ID and presentation transitions withdraw old reports. */
++export function useSelectionReadiness(scope: PageV2Scope | null, componentId: string | undefined,
++  input: {open: boolean; picking: boolean; compact: boolean; busy: boolean; details: boolean}) {
++  const {open, picking, compact, busy, details} = input;
++  const phase = useMemo(() => ({}), [scope, componentId, open, picking, compact, busy, details]);
++  const current = useRef(phase); current.current = phase;
++  const [reported, setReported] = useState<{phase: object; settled: readonly Channel[]}>();
++  const report = useCallback((channel: Channel, loading: boolean) => {
++    if (current.current !== phase || !scope?.isCurrent()) return;
++    setReported(previous => {
++      if (current.current !== phase || !scope.isCurrent()) return previous;
++      const settled = previous?.phase === phase ? previous.settled : [];
++      // The first real terminal admits this phase; manual rereads do not tear down its tree.
++      if (loading || settled.includes(channel)) return previous;
++      return {phase, settled: [...settled, channel]};
++    });
++  }, [phase, scope]);
++  const detail = useCallback((loading: boolean) => report('detail', loading), [report]);
++  const state = useCallback((loading: boolean) => report('state', loading), [report]);
++  const highlight = useCallback((loading: boolean) => report('highlight', loading), [report]);
++  const settled = reported?.phase === phase ? reported.settled : [];
++  const required: readonly Channel[] = compact || !details ? ['highlight'] : ['detail', 'state', 'highlight'];
++  const waiting = !!scope && !!componentId && open && !picking && !busy &&
++    required.some(channel => !settled.includes(channel));
++  return {waiting, detail, state, highlight};
++}
+--- a/apps/inspection-page/src/v2/investigation/shared.tsx
++++ b/apps/inspection-page/src/v2/investigation/shared.tsx
+@@ -64,7 +64,9 @@
+ 	| { status: "idle" | "loading" }
+ 	| { status: "ready"; data: T }
+ 	| { status: "error"; message: string };
+-export function useRead<T>(scope: PageV2Scope) {
++/** Optional activity reports belong to the request that captured them, never a later selection. */
++export function useRead<T>(scope: PageV2Scope, onActivity?: (loading: boolean) => void) {
++	const activity = useRef(onActivity); activity.current = onActivity;
+ 	const [state, setState] = useState<ReadState<T>>({ status: "idle" });
+ 	const epoch = useRef(0);
+ 	const alive = useRef(false);
+@@ -78,6 +80,8 @@
+ 	const read = async (request: () => Promise<T>) => {
+ 		if (!alive.current || !scope.isCurrent()) return;
+ 		const generation = ++epoch.current;
++		const report = activity.current;
++		report?.(true);
+ 		setState({ status: "loading" });
+ 		try {
+ 			const data = await request();
+@@ -86,6 +90,8 @@
+ 		} catch (error) {
+ 			if (alive.current && scope.isCurrent() && generation === epoch.current)
+ 				setState({ status: "error", message: errorText(error) });
++		} finally {
++			if (alive.current && scope.isCurrent() && generation === epoch.current) report?.(false);
+ 		}
+ 	};
+ 	return { state, read };
+--- a/apps/inspection-page/src/v2/investigation/presentation/runtime-details.tsx
++++ b/apps/inspection-page/src/v2/investigation/presentation/runtime-details.tsx
+@@ -8,8 +8,8 @@
+ import {ReadNotice, useRead} from '../shared.js';
+ import {NativeProperties, ObservationStamp} from './values.js';
+ 
+-export function RuntimeDetails({scope, componentId}: {scope: PageV2Scope; componentId: string}) {
+-  const {state, read} = useRead<ComponentDetailResult>(scope);
++export function RuntimeDetails({scope, componentId, onReadActivity}: {scope: PageV2Scope; componentId: string; onReadActivity?(loading: boolean): void}) {
++  const {state, read} = useRead<ComponentDetailResult>(scope, onReadActivity);
+   const refresh = () => read(async () => {
+     const result = await readRuntimeExploration(scope, {kind: 'detail', componentId});
+     if (result.kind !== 'detail' || result.componentId !== componentId) throw new Error('组件详情响应与当前对象不匹配。');
+--- a/apps/inspection-page/src/v2/investigation/state.tsx
++++ b/apps/inspection-page/src/v2/investigation/state.tsx
+@@ -20,13 +20,13 @@
+ import {ValueRows, RawValue, ObservationStamp} from './presentation/values.js';
+ import {useCopyNotice} from '../../context-workspace/interaction.js';
+ 
+-export function StateDetails({ scope, component, active = true }: PageV2TaskProps & {active?: boolean}) {
++export function StateDetails({ scope, component, active = true, onReadActivity }: PageV2TaskProps & {active?: boolean; onReadActivity?(loading: boolean): void}) {
+ 	if (!component) return null;
+-	return <SelectedStateDetails key={`${scope.key}:${component.id}:${active ? 'visible' : 'hidden'}`} scope={scope} component={component} active={active}/>;
++	return <SelectedStateDetails key={`${scope.key}:${component.id}:${active ? 'visible' : 'hidden'}`} scope={scope} component={component} active={active} onReadActivity={onReadActivity}/>;
+ }
+ 
+-function SelectedStateDetails({scope, component, active}: Pick<PageV2TaskProps, 'scope'> & {component: NonNullable<PageV2TaskProps['component']>; active: boolean}) {
+-	const { state, read } = useRead<GetComponentStateResult>(scope);
++function SelectedStateDetails({scope, component, active, onReadActivity}: Pick<PageV2TaskProps, 'scope'> & {component: NonNullable<PageV2TaskProps['component']>; active: boolean; onReadActivity?: ((loading: boolean) => void) | undefined}) {
++	const { state, read } = useRead<GetComponentStateResult>(scope, onReadActivity);
+ 	const [manual, setManual] = useState(''), [notice, setNotice] = useState('');
+ 	const showCopied = useCopyNotice();
+ 	const capture = () =>
+--- a/apps/inspection-page/src/v2/investigation/presentation/workspace.tsx
++++ b/apps/inspection-page/src/v2/investigation/presentation/workspace.tsx
+@@ -11,7 +11,11 @@
+ 
+ type Task = 'facts' | 'checks' | 'operations';
+ const tasks: readonly [Task, string][] = [['facts', '资料'], ['checks', '检查'], ['operations', '操作']];
+-export function RuntimeWorkspace({designContext, ...props}: PageV2TaskProps & {designContext?: PageDesignContextOptions}) {
++export function RuntimeWorkspace({designContext, onDetailActivity, onStateActivity, ...props}: PageV2TaskProps & {
++  designContext?: PageDesignContextOptions;
++  onDetailActivity?(loading: boolean): void;
++  onStateActivity?(loading: boolean): void;
++}) {
+   const workspaceId = useId();
+   const [task, setTask] = useState<Task>('facts');
+   const [visited, setVisited] = useState<ReadonlySet<Task>>(() => new Set(['facts']));
+@@ -21,8 +25,8 @@
+     </nav>
+     <div className="dv-runtime-task-body">
+       <div id={`${workspaceId}-facts`} hidden={task !== 'facts'} aria-label="组件资料">
+-        <RuntimeDetails scope={props.scope} componentId={props.component!.id}/>
+-        <StateDetails {...props}/>
++        <RuntimeDetails scope={props.scope} componentId={props.component!.id} {...(onDetailActivity ? {onReadActivity: onDetailActivity} : {})}/>
++        <StateDetails {...props} {...(onStateActivity ? {onReadActivity: onStateActivity} : {})}/>
+         {designContext && <RuntimeDesignReading source={designContext} useSiteId={props.component!.useSiteId}/>}
+       </div>
+       <div id={`${workspaceId}-checks`} hidden={task !== 'checks'}>{visited.has('checks') && <PageChecks {...props}/>}</div>
+--- a/apps/inspection-page/src/v2/component-layout.ts
++++ b/apps/inspection-page/src/v2/component-layout.ts
+@@ -27,6 +27,12 @@
+   latest.current = callbacks;
+   const [requestedScope, setRequestedScope] = useState<string | null>(null);
+   const surface = useRef<ReturnType<typeof createBrowserComponentExploration> | null>(null);
++  const [inventoryReads, setInventoryReads] = useState<readonly {scope: PageV2Scope}[]>([]);
++  const alive = useRef(false);
++  useEffect(() => {
++    alive.current = true;
++    return () => {alive.current = false;};
++  }, []);
+   const desiredSelection = useRef(presentation.selectedId);
+   desiredSelection.current = presentation.selectedId;
+   const deliveredSelection = useRef<{
+@@ -94,9 +100,15 @@
+         !!target.closest("[data-dancingai-page-tools]"),
+       cancel: stop,
+       async readInventory(technical) {
+-        const result = await read({ kind: "inventory", technical });
+-        if (result.kind !== "inventory") throw new Error("组件布局数据无法验证");
+-        return result;
++        const pending = {scope: scope!};
++        if (alive.current) setInventoryReads(previous => [...previous, pending]);
++        try {
++          const result = await read({ kind: "inventory", technical });
++          if (result.kind !== "inventory") throw new Error("组件布局数据无法验证");
++          return result;
++        } finally {
++          if (alive.current) setInventoryReads(previous => previous.filter(value => value !== pending));
++        }
+       },
+       async readSummary(componentId) {
+         const result = await read({ kind: "summary", componentId });
+@@ -131,6 +143,7 @@
+     surface.current?.setCompact(presentation.compact ?? false);
+   }, [mounted, presentation.compact]);
+   return {
++    reading: inventoryReads.some(value => value.scope === scope),
+     enabled,
+     available,
+     stop,
+--- a/apps/inspection-page/src/context-workspace/inspection-panel.tsx
++++ b/apps/inspection-page/src/context-workspace/inspection-panel.tsx
+@@ -16,6 +16,7 @@
+ import { RuntimeWorkspace } from "../v2/investigation/presentation/workspace.js";
+ import type { PageV2Scope } from "../v2/contracts.js";
+ import { useComponentLayout } from "../v2/component-layout.js";
++import {useSelectionReadiness} from "./selection-readiness.js";
+ import {
+   InspectionCopyActions,
+   type InspectionActionHandle,
+@@ -76,6 +77,14 @@
+   const pickEpoch = useRef(0);
+   const selectedId = snapshot.componentId ?? undefined;
+   const picking = snapshot.task === "inspect-selecting";
++  // cancelReview publishes idle before the original summary is restored below.
++  // Keep that transition from admitting an unselected inventory in between.
++  const restoringSelection = !picking && wasSelecting.current && snapshot.task === "idle" && !!previousSelection.current;
++  const selectionBusy = !!snapshot.busy || restoringSelection;
++  const selectionReads = useSelectionReadiness(scope, selectedId, {
++    open, picking, compact, busy: selectionBusy,
++    details: !!snapshot.component && snapshot.component.id === selectedId,
++  });
+   function cancelPick() {
+     if (!ownedPick.current && controller.getSnapshot().task !== "inspect-selecting") return;
+     pickEpoch.current++;
+@@ -96,7 +105,7 @@
+   const layout = useComponentLayout(
+     scope,
+     document,
+-    picking || !open,
++    picking || !open || selectionBusy || selectionReads.waiting,
+     {
+       onSelect: (id) => {
+         if (!scope?.isCurrent()) return;
+@@ -129,8 +138,10 @@
+     }
+   }, [selectedId]);
+   useEffect(() => {
+-    if (!open || picking || !selectedId || !scope?.isCurrent()) return;
++    if (!open || picking || selectionBusy || !selectedId || !scope?.isCurrent()) return;
+     let current = true;
++    const report = selectionReads.highlight;
++    report(true);
+     void scope.transport
+       .request({
+         method: "overlay.highlight_component",
+@@ -140,11 +151,12 @@
+       .catch((reason) => {
+         if (current && scope.isCurrent())
+           setNotice(reason instanceof Error ? reason.message : "当前页面无法高亮该组件。");
+-      });
++      })
++      .finally(() => {if (current && scope.isCurrent()) report(false);});
+     return () => {
+       current = false;
+     };
+-  }, [selectedId, scope, open, picking]);
++  }, [selectedId, scope, open, picking, selectionBusy, selectionReads.highlight]);
+   useEffect(() => {
+     if (!picking && wasSelecting.current) {
+       wasSelecting.current = false;
+@@ -325,6 +337,13 @@
+         <div className="dv-inspection-picking" role="status">
+           移动指针高亮组件，点击页面对象选择；按 Esc 取消。
+         </div>
++      )}
++      {open && (selectionBusy || selectionReads.waiting || picking) && (
++        <p className="dv-muted" role="status" aria-label="组件读取进度">
++          {layout.reading
++            ? "上一轮结构读取仍待结果；新的结构读取已暂停。"
++            : picking ? "完整结构已暂停。" : "正在读取选中对象；完整结构随后加载。"}
++        </p>
+       )}
+       {error && (
+         <p role="alert" className="dv-error">
+@@ -395,10 +414,12 @@
+                 </IconButton>
+               )}
+             </header>
+-            {open && !compact && !picking && taskProps && (
++            {open && !compact && !picking && !selectionBusy && selected.id === selectedId && taskProps && (
+               <RuntimeWorkspace
+                 key={`details:${taskProps.scope.key}:${selected.id}`}
+                 {...taskProps}
++                onDetailActivity={selectionReads.detail}
++                onStateActivity={selectionReads.state}
+                 {...(designContext ? { designContext } : {})}
+               />
+             )}
+--- a/apps/inspection-page/.docs/context-workspace.md
++++ b/apps/inspection-page/.docs/context-workspace.md
+@@ -306,3 +306,29 @@
+ `.local/service-feedback-final/files/`; this presentation follow-up does not repeat
+ the unchanged SQLite recovery scenario. No remote Runtime authorization claim or
+ installed-profile change follows from these isolated local tests.
++
++
++## Selected-object reads before the next full inventory
++
++The Panel admits the next full tree only after the current selected object's
++visible detail/state reads and required highlight have actually terminated. It
++receives loading/settlement from those existing readers; summary alone is not
++completion, and error remains a visible terminal result. Compact mode still does
++not mount hidden detail/state. Real scope/ID/open/picker/busy changes withdraw old
++activity callbacks. The idle-to-summary cancellation recovery is also gated; it
++does not start an unselected inventory between those states. A missing summary
++does not require invisible readers; the original empty/error state remains and
++the tree is still reachable. First terminals latch for that phase, so manual
++rereads do not clear and reload the tree. This is Page-local admission, not Runtime concurrency or a
++second request owner. The tree remains available after those terminals, with its
++original fresh/guard/factory selection semantics.
++
++Disabling a surface only withdraws publication. A full inventory already sent
++through the existing public transport cannot be cancelled by Page; it may still
++hold Runtime's serial slot. The progress text reports its unresolved transport Promise. Settlement/timeout
++alone is not an acknowledgement that the remote handler has stopped. Selected requests may wait behind it, but a subsequent Page inventory is
++not enabled ahead of their terminals. Close/scope/auth and late-response guards
++remain; no global disconnect, fake cancellation, retry, fixed delay or changed
++observation mode is used. Eliminating that earlier wait requires an owner-scoped
++read-cancellation contract from the transport/relay owners; it is not claimed by
++this Page correction. Total inventory membership/geometry CPU is unchanged.

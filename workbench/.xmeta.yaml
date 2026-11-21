@@ -1,0 +1,40 @@
+schema: package
+description: Shared Workbench for current file feedback, fixed sharing, independent history and project Inspection.
+artifacts:
+  - {kind: proposal, path: ../.controller/proposals/workbench-workspaces.md, description: 6237九入口实际能力盘点、导航收敛与分期补齐建议。}
+  - {kind: design, path: ./.docs/workspace-blocks.design.md, description: 工作区收敛的具名业务Block、操作状态、原生调用与后端前置设计。}
+  - {kind: design, path: ./prototype/workspace-review/README.md, description: 收敛版静态可操作原型、共同场景及宽窄屏走查证据。}
+  - {kind: design, path: ../uiux/sitemap.json, description: Workbench九入口正式Sitemap；Layout/Block/Component定义与页面slot编排，不替代宿主路由或原生契约。}
+  - {kind: design, path: ../uiux/systems/product/workbench-composition.design.md, description: 全站具名Layout/Block/关键组件及parts、实际源码/共享设计系统消费与隐藏状态映射。}
+  - {kind: planning, path: ../.controller/workbench-redesign/uiux-alignment.delivery.md, description: 新UIUX方法补齐及Context同fixture契约Mock到实际组件的追加闭环。}
+  - {kind: source, path: ./src/service-feedback/contexts/context-view.contract.ts, description: Context目录/读者/六侧面纯展示props及直接派生既有FeedbackClient两读的port；生产数据仍归原准入。}
+  - {kind: source, path: ./src/service-feedback/contexts/context-mock.ts, description: 同源v2材料fixture的native读取Mock、construction/reset/generation与实际调用记录，仅供独立设计预览。}
+  - {kind: usage, path: ./context-preview/README.md, description: 独立同fixture参考/实际Context组件预览，监听0.0.0.0:6210；不切换既有产品资产。}
+  - {kind: model, path: ./.docs/domain-model.md, description: 九入口领域关系、原生合同、profile准入、完整调用供给及Source文本条件保存边界。}
+  - {kind: design, path: ./.docs/experience.md, description: 正式service/local九入口、共享布局、反馈与文件连续性、原地址和恢复边界；下文历史证据保留各自范围。}
+  - {kind: test, path: ./test/assembly, description: 本轮重构的隔离真实产品启动、service/local业务走查及受影响宽窄屏几何；不操作用户实例。}
+  - {kind: evidence, path: ./evidence/assembly, description: 重构真实产品原件与结果；失败基线、最终候选及接收边界由组装Task和体验review区分。}
+  - {kind: source, path: ./src/App.tsx, description: Same-origin host lifetime, current feedback and explicit independent project admission.}
+  - {kind: source, path: src/.archive/FeedbackPage.tsx, description: Historical Project feedback UI snapshot; replaced by current-feedback and independent history.}
+  - {kind: source, path: src/.archive/ObservationPage.tsx, description: Historical observation page snapshot; current Inspection lives in experience and inspection.}
+  - {kind: source, path: ./src/navigation.ts, description: Pure host route parsing preserving original locators and current selection.}
+  - {kind: style, path: ./src/workbench.css, description: Current host layout and presentation resources.}
+  - {kind: test, path: test/.archive/browser.mjs, description: Historical shared-host campaign recipe; no current producer entry.}
+  - {kind: test, path: test/.archive/legacy-browser.mjs, description: Historical V1 Page campaign recipe; fixed original evidence remains separate.}
+  - {kind: evidence, path: ./.docs/evidence, description: Original browser checks and screenshots with their historical scope limits.}
+  - {kind: source, path: ./src/resources/navigation.ts, description: Pure original resource locator parsing for explicit history.}
+  - {kind: test, path: test/.archive/resources.mjs, description: Historical common/V1 resource campaign recipe; current materials use current-feedback.}
+  - {kind: source, path: ./src/verification/navigation.ts, description: Pure original human-verification locator parsing.}
+  - {kind: source, path: src/.archive/selection-pane.ts, description: Historical pane implementation snapshot; current host owns navigation and focus.}
+  - {kind: test, path: test/.archive/verification.mjs, description: Historical human-verification recipe; current decisions and independent history have separate entries.}
+  - {kind: directory, path: ./src/inspection, description: Exact local Runtime admission and common Review/Issue/investigation composition.}
+  - {kind: document, path: ./.docs/inspection-authoring.md, description: Authoring authority, pinned drafts and recovery lifetime.}
+  - {kind: document, path: ./.docs/component-investigation.md, description: Explicit component operations, visual evidence and Audit composition.}
+  - {kind: test, path: test/authoring/.archive/browser.mjs, description: Historical mixed authoring recipe; effective Inspection assertions migrated to inspection-current.}
+  - {kind: directory, path: ./src/current-feedback, description: Current collection and object details with materials and fixed sharing.}
+  - {kind: directory, path: ./src/experience, description: Current host shell and independent history, journal and retained Inspection routes.}
+  - {kind: directory, path: ./test/inspection-current, description: Five current independent Inspection browser campaigns and explicit Console candidate selection.}
+  - {kind: usage, path: ./README.md, description: Unified service/local Workbench commands and explicit source configuration.}
+  - {kind: directory, path: ./local, description: Internal local file, review, historical reading and recovery profile; root-owned build and lifetime.}
+  - {kind: design, path: ./prototype/README.md, description: 管理后台资源体系与九入口交互重构候选；0.0.0.0:6198 独立样本原型及浏览器走查证据。}
+  - {kind: planning, path: ../.controller/workbench-redesign/workbench-redesign.delivery.md, description: 已认可原型的设计系统封装、领域合同与正式后台组装交付。}

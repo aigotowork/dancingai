@@ -1,0 +1,9 @@
+schema: feedback-resource
+location:
+  file: ./evidence/0d025cf6-4dd8-4fa4-9158-1ad2b8345057/4.png
+description: screenshot-page
+digest: sha256:e7e136a29c88de32f0a774254fbe8f2adc42f5bb6c9be77e4fb9bccd7feb5744
+mediaType: image/png
+byteLength: 50542
+created_at: 2026-10-06T19:18:56.185Z
+content: ""

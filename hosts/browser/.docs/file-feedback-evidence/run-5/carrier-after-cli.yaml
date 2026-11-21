@@ -1,0 +1,157 @@
+schema: feedback-collection
+comments:
+  c100:
+    target:
+      kind: resource
+      ref: ./page-286caa76-d91b-4868-8ccb-8cbe95e9c471.yaml
+    status: addressed
+    resources:
+      - ./page-286caa76-d91b-4868-8ccb-8cbe95e9c471.yaml
+      - ./material-286caa76-d91b-4868-8ccb-8cbe95e9c471-0.yaml
+      - ./material-286caa76-d91b-4868-8ccb-8cbe95e9c471-1.yaml
+    pageFeedback:
+      document:
+        documentId: 8A0E3C5F46633C1008303DAE288EE465
+        url: http://127.0.0.1:54813/
+      observation:
+        capturedAt: 2026-10-06T18:52:16.762Z
+        selection:
+          kind: text
+          revisionKey: page
+          selectors:
+            - css: html:nth-of-type(1) > body:nth-of-type(1) > h1:nth-of-type(1)
+              type: dom
+            - exact: 普通网页原始文本
+              type: text-quote
+            - coordinate: viewport-css-px
+              height: 56
+              type: rect
+              width: 320
+              x: 68
+              y: 94.796875
+          sourceCapabilities:
+            - text
+            - element
+            - dom
+            - text-quote
+            - rect
+            - inline-text
+        facts:
+          resource:
+            addresses:
+              - kind: url
+                redactions: []
+                value: http://127.0.0.1:54813/
+            kind: web-page
+            label: 文件反馈普通网页
+          revisions:
+            - availability: partial
+              capturedAt: 2026-10-06T18:52:16.762Z
+              gaps:
+                - canContinue: true
+                  code: full-revision-unavailable
+                  description: Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.
+                  severity: warning
+              identity:
+                kind: web
+                loadedAt: 2026-10-06T18:52:15.179Z
+                title: 文件反馈普通网页
+                url: http://127.0.0.1:54813/
+                viewport:
+                  devicePixelRatio: 1
+                  height: 1271
+                  scrollX: 0
+                  scrollY: 0
+                  width: 814
+              revisionKey: page
+            - availability: partial
+              capturedAt: 2026-10-06T18:52:16.861Z
+              gaps:
+                - canContinue: true
+                  code: full-revision-unavailable
+                  description: One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.
+                  severity: warning
+              identity:
+                kind: web
+                loadedAt: 2026-10-06T18:52:15.179Z
+                title: 文件反馈普通网页
+                url: http://127.0.0.1:54813/
+                viewport:
+                  devicePixelRatio: 1
+                  height: 1271
+                  scrollX: 0
+                  scrollY: 0
+                  width: 814
+              revisionKey: feedback-screenshot
+          evidence:
+            - capturedAt: 2026-10-06T18:52:16.762Z
+              completeness: bounded
+              content:
+                kind: inline-text
+                text: 普通网页原始文本
+              evidenceKey: selected-text
+              mediaType: text/plain;charset=utf-8
+              redactions: []
+              revisionKey: page
+              role: primary
+              state: inline
+            - bytes:
+                byteLength: 44212
+                digest:
+                  algorithm: sha256
+                  value: f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9
+                normalization:
+                  kind: none
+                redactions: []
+                representation:
+                  kind: binary
+              capturedAt: 2026-10-06T18:52:16.861Z
+              completeness: bounded
+              evidenceKey: feedback-screenshot
+              mediaType: image/png
+              redactions: []
+              revisionKey: feedback-screenshot
+              role: context
+              state: acquired
+          gaps:
+            - canContinue: true
+              code: full-revision-unavailable
+              description: Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired.
+              severity: warning
+            - canContinue: true
+              code: selector-missing
+              description: Optional Web SDK identity unavailable (missing-sdk); ordinary Browser facts are preserved.
+              severity: info
+            - canContinue: true
+              code: full-revision-unavailable
+              description: One visible viewport observation only; no full-page history or atomic DOM/pixel guarantee. Frame pixels do not establish frame DOM access.
+              severity: warning
+          sourceMapping: unavailable
+      materials:
+        - name: observation
+          state: saved
+          path: ./evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/0.json
+          mediaType: application/json
+          digest: sha256:281b01927160fdf3a72ba4b3b481721d1bedd26b7d875e995ff81f7e30b8d81a
+          byteLength: 4719
+          resource: ./material-286caa76-d91b-4868-8ccb-8cbe95e9c471-0.yaml
+        - name: feedback-screenshot.png
+          state: saved
+          path: ./evidence/286caa76-d91b-4868-8ccb-8cbe95e9c471/1.png
+          mediaType: image/png
+          digest: sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9
+          byteLength: 44212
+          resource: ./material-286caa76-d91b-4868-8ccb-8cbe95e9c471-1.yaml
+      gaps: []
+      referenceBase: target-resource
+    created_at: 2026-10-06T18:52:17.199Z
+    content: 普通页面文件意见：按钮反馈不明确。
+    next_reply: 2
+    replies:
+      r1:
+        reply_to: ./comments.yaml#comments/c100
+        thread: ./comments.yaml#comments/c100
+        sequence: 1
+        created_at: 2026-10-06T18:52:21.346Z
+        content: Agent 已离线修复，保留原截图。
+next_comment: 101

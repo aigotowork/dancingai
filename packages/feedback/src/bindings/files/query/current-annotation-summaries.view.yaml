@@ -1,0 +1,43 @@
+name: current-annotation-summaries
+description: Bounded annotation summaries with checked endpoint identity and no complete relation payload.
+parameters:
+  target: {type: string}
+  mode: {type: string, enum: [all, file, project, context, directory, subtree]}
+  limit: {type: integer, minimum: 1, default: 50}
+query:
+  op: sql
+  limit: {$param: limit}
+  parameters: {target: {$param: target}, mode: {$param: mode}}
+  sql: |
+    WITH checked AS (
+      SELECT a.*, t.to_path,
+        CASE WHEN t.data IS NULL THEN 'invalid_annotation_target'
+          WHEN json_extract(t.data, '$.resolution') <> 'resolved' THEN NULL
+          WHEN a.target_kind IS NULL THEN 'wrong_target_kind'
+          WHEN a.target_kind IN ('file','directory') AND (r.kind IS NULL OR r.kind <> a.target_kind) THEN 'wrong_target_kind'
+          WHEN a.target_kind = 'resource' AND (r.kind IS NULL OR r.kind <> 'file'
+            OR coalesce(json_extract(r.metadata, '$.schema'), '') <> 'feedback-resource' OR coalesce(r.model, '') <> 'supported') THEN 'wrong_reference_schema'
+        END AS target_issue,
+        coalesce(json_extract(t.data, '$.resolution'), 'invalid') AS observed_resolution
+      FROM "current-summary-data" a
+      LEFT JOIN "current-edges" t ON t.from_path = a.path AND t.relation = 'feedback-annotation.target'
+      LEFT JOIN "current-endpoints" r ON r.path = t.to_path
+      WHERE a.kind = 'file' AND a.schema = 'feedback-annotation' AND (
+        :mode = 'all'
+        OR (:mode = 'file' AND a.target_kind = 'file' AND t.to_path = :target)
+        OR (:mode = 'project' AND a.target_kind = 'directory' AND t.to_path = '.')
+        OR (:mode = 'directory' AND a.target_kind = 'directory' AND t.to_path = :target)
+        OR (:mode = 'subtree' AND a.target_kind = 'directory' AND t.to_path IS NOT NULL
+          AND (:target = '.' OR t.to_path = :target OR instr(t.to_path, :target || '/') = 1))
+        OR (:mode = 'context' AND (
+          (a.target_kind = 'file' AND t.to_path = :target)
+          OR (a.target_kind = 'directory' AND (t.to_path = '.' OR instr(:target,t.to_path || '/') = 1)))))
+    )
+    SELECT path, carrier, kind, model, fingerprint, schema, title, title_omitted, description, description_omitted, status, status_omitted, author, author_omitted, role, role_omitted, created_at, created_at_omitted, preview, preview_truncated, preview_omitted, resource_count, target_kind, target_ref, target_ref_omitted,
+      CASE WHEN target_issue IS NOT NULL THEN 'invalid' ELSE observed_resolution END AS target_resolution,
+      target_issue,
+      CASE WHEN target_issue IS NULL AND observed_resolution = 'resolved' AND length(CAST(to_path AS BLOB)) <= 16384 THEN to_path END AS target_address,
+      CASE WHEN target_issue IS NULL AND observed_resolution = 'resolved' AND length(CAST(to_path AS BLOB)) > 16384 THEN 1 ELSE 0 END AS target_address_omitted,
+      CASE WHEN :mode = 'all' THEN NULL WHEN target_kind = 'directory' THEN 'scope' ELSE 'direct' END AS applicability
+    FROM checked
+    ORDER BY coalesce(applicability, ''), path

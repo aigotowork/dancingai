@@ -1,0 +1,12 @@
+"schemaVersion": 1
+"items":
+  - "key": "[\"page-project\",\"208c852c-7cdf-4993-b390-4cb8f461a596\",\"6750c21f-72b5-4f21-ada7-47ae301e62ae\"]"
+    "value":
+      "digest": "sha256:4c4f0f7fdf64d7836c18c3339e8aba87a7a8dd9d47f3441b785b5f7b79081d10"
+      "mediaType": "application/json"
+      "byteLength": 1807
+      "representation":
+        "kind": "text"
+        "encoding": "utf-8"
+        "newline": "none"
+        "bom": false

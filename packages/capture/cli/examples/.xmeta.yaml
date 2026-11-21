@@ -1,0 +1,5 @@
+schema: package
+description: Small native import example and immutable synthetic fixed Packet bundles for offline inspection.
+artifacts:
+  - {kind: example, path: ./native, description: Native manifest.json and its exact resource.txt attachment demonstrate explicit file import input.}
+  - {kind: example, path: ./packet, description: README routes to the versioned normal/gap/corrupt bundle map and explains expected inspector outcomes.}

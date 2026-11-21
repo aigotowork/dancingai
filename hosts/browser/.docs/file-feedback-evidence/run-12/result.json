@@ -1,0 +1,84 @@
+{
+  "status": "fail",
+  "checks": [
+    "F5 ordinary page: actual text and PNG save one native c100; root switch retains draft and disables save; double click yields one record."
+  ],
+  "errors": [],
+  "error": "Error: {\"exceptionId\":1,\"text\":\"Uncaught (in promise)\",\"lineNumber\":0,\"columnNumber\":0,\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"DOMException\",\"description\":\"NotAllowedError: Failed to execute 'readText' on 'Clipboard': Read permission denied.\",\"objectId\":\"-578063007949944806.1.1\",\"preview\":{\"type\":\"object\",\"subtype\":\"error\",\"description\":\"NotAllowedError: Failed to execute 'readText' on 'Clipboard': Read permission denied.\",\"overflow\":false,\"properties\":[{\"name\":\"stack\",\"type\":\"string\",\"value\":\"NotAllowedError: Failed to execute 'readText' on 'Clipboard': Read permission denied.\"},{\"name\":\"code\",\"type\":\"number\",\"value\":\"0\"},{\"name\":\"name\",\"type\":\"string\",\"value\":\"NotAllowedError\"},{\"name\":\"message\",\"type\":\"string\",\"value\":\"Failed to execute 'readText' on 'Clipboard': Read permission denied.\"}]}}}",
+  "panel": "文件反馈\n已连接\n127.0.0.1:51356/\n网页资料\n保存到本地目录\n选择保存根目录\nWorkspace · /private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-W70q0Y/workspace\nOther · /private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-W70q0Y/other\n应用目录\n/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-W70q0Y/workspace/.\n反馈\n意见\n检查\n反馈对象\n组件\n元素\n区域\n整页\n文字\n连接当前页 Runtime\n意见已保存到文件\n.icomments/comments.yaml#comments/c100\n路径基准：/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-W70q0Y/workspace\n\n普通页面文件意见：按钮反馈不明确。\n\n查看意见与讨论复制给 Agent再提一条\n原页面截图\n查看大图\n实际采集的原页面截图\nPNG · 814 × 1271 px\n\n读取命令已复制\n\n草稿 / 待核对\n0 项",
+  "wire": [
+    {
+      "operation": "connect"
+    },
+    {
+      "operation": "select"
+    },
+    {
+      "operation": "capture"
+    },
+    {
+      "operation": "select"
+    },
+    {
+      "operation": "select"
+    },
+    {
+      "operation": "capture"
+    },
+    {
+      "operation": "save",
+      "result": {
+        "state": "saved",
+        "address": ".icomments/comments.yaml#comments/c100",
+        "target": ".icomments/page-ffb053d7-b07b-4194-a83e-008667d3d736.yaml",
+        "materials": [
+          {
+            "name": "observation",
+            "state": "saved",
+            "path": ".icomments/evidence/ffb053d7-b07b-4194-a83e-008667d3d736/0.json",
+            "mediaType": "application/json",
+            "digest": "sha256:8ee32bc64a05f49bc404d57391da4c6591282b373f34db23c57405365615cb14",
+            "byteLength": 4719,
+            "resource": ".icomments/material-ffb053d7-b07b-4194-a83e-008667d3d736-0.yaml"
+          },
+          {
+            "name": "feedback-screenshot.png",
+            "state": "saved",
+            "path": ".icomments/evidence/ffb053d7-b07b-4194-a83e-008667d3d736/1.png",
+            "mediaType": "image/png",
+            "digest": "sha256:f76c00580eb79b148a370bf8317b76b7876d53295c51602190135e4071a3afb9",
+            "byteLength": 44212,
+            "resource": ".icomments/material-ffb053d7-b07b-4194-a83e-008667d3d736-1.yaml"
+          }
+        ],
+        "gaps": [],
+        "recipe": {
+          "address": ".icomments/comments.yaml#comments/c100",
+          "workspace": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-W70q0Y/workspace",
+          "executable": "icomment",
+          "argv": [
+            "file",
+            "get",
+            "--workspace",
+            "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-W70q0Y/workspace",
+            "--format",
+            "text",
+            "--",
+            ".icomments/comments.yaml#comments/c100"
+          ],
+          "command": "icomment file get --workspace '/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-W70q0Y/workspace' --format text -- '.icomments/comments.yaml#comments/c100'"
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "profileAndStageRemoved": true,
+    "chromeClosed": true,
+    "host": {
+      "drained": true,
+      "transportClosed": true,
+      "providersClosed": true,
+      "errors": []
+    }
+  }
+}

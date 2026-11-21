@@ -1,0 +1,35 @@
+{
+  "extends": "../../tsconfig.product.json",
+  "compilerOptions": {
+    "baseUrl": "../../..",
+    "paths": {
+      "@dancingai/api/feedback": [
+        "packages/api/src/feedback-service/client.ts"
+      ],
+      "@dancingai/feedback/contract": [
+        "packages/feedback/src/contract/index.ts"
+      ],
+      "@dancingai/feedback/contract/schemas": [
+        "packages/feedback/src/contract/schemas/index.ts"
+      ],
+      "@dancingai/feedback": [
+        "packages/feedback/src/index.ts"
+      ],
+      "@dancingai/inspection-contracts/values": [
+        "packages/inspection-contracts/src/values/index.ts"
+      ],
+      "@dancingai/inspection-contracts/protocol": [
+        "packages/inspection-contracts/src/protocol/index.ts"
+      ],
+      "@dancingai/feedback/model": [
+        "packages/feedback/src/model/model/index.ts"
+      ],
+      "@dancingai/feedback/service": [
+        "packages/feedback/src/service.ts"
+      ],
+      "@dancingai/feedback/node": [
+        "packages/feedback/src/node.ts"
+      ]
+    }
+  }
+}

@@ -1,0 +1,8 @@
+schema: package
+description: Optional page-local identity registration and bounded descriptor publication/decoding, separate from project identity and authority.
+artifacts:
+  - {kind: contract, path: ./contracts.ts, description: Shared lifecycle/descriptor types and versioned root/node attribute protocol constants.}
+  - {kind: implementation, path: ./descriptor.ts, description: Pure finite root/node/root JSON validation without DOM access or publication effects.}
+  - {kind: implementation, path: ./identity.ts, description: Document-local registration and element identity handles with explicit generation/disposal ownership.}
+  - {kind: contract, path: ./index.ts, description: Public Web SDK lifecycle and descriptor codec/publisher exports.}
+  - {kind: implementation, path: ./page-bridge.ts, description: Bounded root/node descriptor publication with registration-scoped DOM ownership and cleanup.}

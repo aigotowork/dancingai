@@ -1,0 +1,12 @@
+schema: feedback-resource
+name: observation
+mediaType: application/json
+byteLength: 7807
+digest: sha256:4024d1018390db0589390d5301b48e33f89f66f7c4f1a5ebb95e20a118b06b2f
+location:
+  file: ../attachments/e960c8475022-observation
+created_at: 2026-10-06T19:50:14.022Z
+source:
+  kind: page-material
+  purpose: evidence
+content: ""

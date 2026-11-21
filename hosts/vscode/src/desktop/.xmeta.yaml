@@ -1,0 +1,6 @@
+schema: package
+description: 当前文件反馈入口、共享User runtime政策与原未决工作的独立只读恢复。
+artifacts:
+  - {kind: source, path: ./current.ts, description: 默认根和current公共入口。}
+  - {kind: source, path: ./runtime-policy.ts, description: 明确User Node选择与有界探测。}
+  - {kind: directory, path: ./recovery, description: 原队列、计划与独立provider回执核对。}

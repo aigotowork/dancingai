@@ -1,0 +1,28 @@
+{
+  "name": "@dancingai/extension",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --config vitest.config.ts",
+    "test:browser": "node test/launcher-browser.mjs",
+    "build:capture-preview": "node scripts/build-feedback-host.mjs .artifacts/profiles/capture-preview --capture-preview",
+    "build:native": "node scripts/build-feedback-host.mjs .artifacts/profiles/native --native-current"
+  },
+  "dependencies": {
+    "@dancingai/inspection-page": "workspace:*",
+    "@dancingai/ui": "workspace:*",
+    "@dancingai/api": "workspace:*"
+  },
+  "devDependencies": {
+    "@dancingai/feedback-native": "workspace:*",
+    "@dancingai/api": "workspace:*",
+    "@types/ws": "8.18.1",
+    "ws": "8.18.3"
+  }
+}

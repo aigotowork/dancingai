@@ -1,0 +1,15 @@
+{
+  "target": {
+    "backend": "filesystem",
+    "dataDir": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/kulo-queue-reader-28oUMG/original-provider",
+    "projectId": "original-project",
+    "actor": {
+      "actorId": "original-user",
+      "kind": "user",
+      "displayName": "Original User"
+    }
+  },
+  "reference": "d628f891-fae2-4b80-b2aa-02a8c7c616af",
+  "producer": "node --test capabilities/capture/test/history-reading/queues.test.mjs",
+  "node": "v24.21.0"
+}

@@ -1,0 +1,20 @@
+schema: package
+description: "来源无关的领域类型、应用端口与纯规则实现；公开能力由 index.ts 和 fixtures 子路径导出。"
+links: [../.xmeta.yaml]
+artifacts:
+  - { kind: contract, path: ./index.ts, description: "公开领域类型、校验、状态操作与应用端口的统一导出。" }
+  - { kind: contract, path: ./types.ts, description: "不可变领域实体、品牌 ID、捕获值与领域结果的规范类型。" }
+  - { kind: contract, path: ./ports.ts, description: "应用结果、初始化、元数据事务、精确历史读取与证据存储端口的规范合同。" }
+  - { kind: implementation, path: ./ids.ts, description: "外部 ID、时间和 JSON 值的边界构造及有效性检查。" }
+  - { kind: implementation, path: ./boundary.ts, description: "将未知输入解析为封闭领域形状，并检查命令初态。" }
+  - { kind: implementation, path: ./validation.ts, description: "检查资源/版本/目标/证据关系、捕获能力与图完整性，并组装捕获草稿。" }
+  - { kind: implementation, path: ./lifecycle.ts, description: "批注工作流、位置状态、乐观版本检查与定位验证记录的纯转换。" }
+  - { kind: implementation, path: ./resolution.ts, description: "核对历史目标与实际观察版本，验证定位结果并按稳定身份选择候选。" }
+  - { kind: implementation, path: ./reviews.ts, description: "读取原固定 Packet 快照与证据摘要，保留 item/版本依据。" }
+  - { kind: implementation, path: ./mutations.ts, description: "保留原 mutation 身份、收据和结果的纯类型；没有执行器。" }
+  - { kind: implementation, path: ./source-registration.ts, description: "根据权威来源与项目成员快照执行新增来源登记的纯检查。" }
+  - { kind: contract, path: ./integrity.ts, description: "冻结字节的摘要、表示和 manifest 值及格式校验；实际字节核验由存储承担。" }
+  - { kind: implementation, path: ./canonical-json.ts, description: "生成确定性的命令语义签名表示，保留字符串与数组顺序。" }
+  - { kind: implementation, path: ./internal.ts, description: "内部错误结果构造和复制后冻结工具，不作为公共消费入口。" }
+  - { kind: fixture, path: ./fixtures.ts, description: "公开的文件、diff、网页、跨来源审阅与定位场景输入和预期。" }
+  - { kind: fixture, path: ./integrity-fixtures.ts, description: "供冻结字节测试复算 SHA-256 和长度的具名合成向量。" }

@@ -1,0 +1,31 @@
+/** @aiPurpose Verify the public model surface and compatibility aliases share domain and port declarations. */
+import type {CurrentDocument, CurrentDocumentReader, CurrentDocumentWriter, CurrentBytesStore} from '@dancingai/feedback/model';
+import type {FeedbackDocument, FeedbackReader, FeedbackWriter, FeedbackBytesStore, FeedbackRecord, FeedbackAnnotation, FeedbackResponse, FeedbackReview, FeedbackResource, FeedbackDraft, FeedbackResult, FeedbackWriteResult} from '@dancingai/feedback/model';
+import type {CurrentDocument as CompatibleDocument} from '@dancingai/feedback/model';
+import {checkCurrentRecord} from '@dancingai/feedback/model';
+import {isCurrentDecisionBasis} from '@dancingai/feedback/model/decisions';
+import {feedbackShareJson} from '@dancingai/feedback/model/sharing';
+import * as reviews from '@dancingai/feedback/model/reviews';
+import * as responses from '@dancingai/feedback/model/sharing/responses';
+import type * as importing from '@dancingai/feedback/model/importing';
+
+declare const document: CurrentDocument;
+declare const compatible: CompatibleDocument;
+declare const ports: CurrentDocumentReader & CurrentDocumentWriter & CurrentBytesStore;
+const roundTrip: CurrentDocument = compatible;
+const oldConsumer: CompatibleDocument = document;
+void [roundTrip, oldConsumer, ports, checkCurrentRecord(document), isCurrentDecisionBasis({}), feedbackShareJson, reviews, responses];
+type ImportInput = importing.CurrentImportBatch;
+declare const input: ImportInput;
+void input;
+declare const naturalPorts: FeedbackReader & FeedbackWriter & FeedbackBytesStore;
+const naturalDocument: FeedbackDocument = document;
+const originalPorts: typeof ports = naturalPorts;
+declare const annotation: FeedbackRecord<FeedbackAnnotation>;
+declare const response: FeedbackRecord<FeedbackResponse>;
+declare const review: FeedbackRecord<FeedbackReview>;
+declare const resource: FeedbackRecord<FeedbackResource>;
+const draft: FeedbackDraft = annotation;
+const result: FeedbackResult<FeedbackDocument> = {ok: true, value: naturalDocument};
+const written: FeedbackWriteResult<{address: string}> = {ok: true, value: {address: document.address}};
+void [originalPorts, response, review, resource, draft, result, written];

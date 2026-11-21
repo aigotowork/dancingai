@@ -1,0 +1,155 @@
+--- /dev/null
++++ b/apps/inspection-page/test/portable/selection-initialization.test.tsx
+@@ -0,0 +1,152 @@
++// @vitest-environment jsdom
++/** The accepted fresh-selection lifecycle, isolated for the frozen Page401 graph.
++ * Uses the real Page, reader/guard and public Overlay; only transport replies and
++ * the host controller snapshot are controlled. Native keyboard/top-layer is not
++ * claimed by this DOM fixture.
++ */
++import {act} from 'react';
++import {createRoot} from 'react-dom/client';
++import {afterEach, expect, it, vi} from 'vitest';
++import {InspectionPanel} from '../../src/context-workspace/inspection-panel.js';
++import type {PageV2Scope} from '../../src/v2/contracts.js';
++import type {PageInspectionController} from '@dancingai/inspection-page-control';
++import type {PageControlSnapshotAdapter} from '@dancingai/inspection-page-ui';
++
++Object.assign(globalThis, {IS_REACT_ACT_ENVIRONMENT: true});
++const cleanup: Array<() => void> = [];
++afterEach(async () => {
++  await act(async () => cleanup.splice(0).forEach(fn => fn()));
++  vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.clearAllMocks();
++});
++const component = {id: 'a', displayName: 'Cart', childCount: 0, useSiteId: `dus_${'a'.repeat(32)}`, flags: {}, lastSeenAt: 1, source: {file: 'src/Cart.tsx', line: 4, column: 9}};
++
++/** Exercise selection admission through the actual Page reader and Overlay surface.
++ * Only the transport reply and host controller snapshot are controlled here.
++ */
++async function mountSelection(initiallySelected = true) {
++  // Advance the original 150ms follow-up scheduler, without faking React's tasks or frames.
++  vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout']});
++  vi.stubGlobal('ResizeObserver', class {observe() {} unobserve() {} disconnect() {}});
++  const query = Element.prototype.querySelector;
++  vi.spyOn(Element.prototype, 'querySelector').mockImplementation(function(selector: string) {
++    return selector === ':popover-open' ? null : query.call(this, selector);
++  });
++  const nodes = ['a', 'b'].map(id => ({...component, id: `component_${id}`, displayName: `Cart ${id}`}));
++  const reads: Array<{resolve(value: unknown): void}> = [];
++  const request = vi.fn(async (input: {method: string; params?: Record<string, unknown>}): Promise<unknown> => {
++    if (input.method === 'get_component_exploration' && input.params?.kind === 'inventory')
++      return new Promise(resolve => reads.push({resolve}));
++    if (input.method === 'overlay.highlight_component') return {componentId: input.params?.componentId};
++    throw new Error(`Unexpected selection request ${input.method}`);
++  });
++  let current = true;
++  const scope = {key: 'selection-original', session: {id: 'selection-session'},
++    capabilities: ['component-exploration'],
++    isCurrent: () => current, transport: {request}} as unknown as PageV2Scope;
++  const host = document.createElement('div'); host.setAttribute('data-dancingai-page-tools', 'test'); document.body.append(host);
++  const root = createRoot(host), listeners = new Set<() => void>();
++  cleanup.push(() => {root.unmount(); host.remove();});
++  let snapshot = {componentId: initiallySelected ? nodes[0]!.id : null as string | null, component: initiallySelected ? nodes[0]! : null as typeof component | null,
++    task: 'inspect-result', canStartInspect: true};
++  function publish() {listeners.forEach(listener => listener());}
++  const controller = {getSnapshot: () => snapshot, async startInspect() {
++    snapshot = {...snapshot, task: 'inspect-selecting'}; publish();
++  }, cancelReview() {snapshot = {...snapshot, task: 'inspect-result'}; publish();}, async selectComponent(id: string) {
++    snapshot = {...snapshot, componentId: id, component: nodes.find(node => node.id === id) ?? null, task: 'inspect-result'}; publish();
++  }} as unknown as PageInspectionController;
++  const adapter = {getSnapshot: () => snapshot, subscribe(listener: () => void) {listeners.add(listener); return () => listeners.delete(listener);}} as unknown as PageControlSnapshotAdapter;
++  const render = async (open = true) => act(async () => root.render(<InspectionPanel scope={scope} document={document}
++    controller={controller} adapter={adapter} open={open} compact onAddLocal={() => true} onAddRetained={() => {}}/>));
++  await render();
++  const tree = () => host.querySelector<HTMLElement>('[aria-label="组件结构树"]')!;
++  const surface = () => tree().querySelector('[data-dancingai-exploration-section]');
++  const row = (id: string) => tree().querySelector<HTMLElement>(`[data-tree-node-id="${id}"]`);
++  const select = async (id: string) => act(async () => controller.selectComponent(id, 'inspect'));
++  const pick = async () => act(async () => host.querySelector<HTMLButtonElement>('[aria-label="选择 Runtime 组件"]')!.click());
++  const cancel = async () => act(async () => host.querySelector<HTMLButtonElement>('.dv-pick-cancel')!.click());
++  const advance = async () => act(async () => vi.advanceTimersByTimeAsync(151));
++  async function reply(index: number, label: string) {
++    const read = reads[index]!;
++    const inventory = {kind: 'inventory' as const, components: nodes.map(node => ({...node, displayName: `${label} ${node.id}`})), boxes: [], truncated: false};
++    await act(async () => read.resolve(inventory));
++  }
++  return {host, scope, reads, request, render, surface, row, select, pick, cancel, reply, advance,
++    revoke() {current = false;}};
++}
++
++it('accepts the first cold-open and reopened inventory with the already confirmed selection', async () => {
++  const f = await mountSelection();
++  expect(f.reads).toHaveLength(1);
++  await f.reply(0, 'First');
++  expect(f.row('component_a')?.querySelector('[aria-current="true"]')).toBeTruthy();
++  await f.advance(); expect(f.reads).toHaveLength(1);
++  const mutations: MutationRecord[] = [], observer = new MutationObserver(records => mutations.push(...records));
++  observer.observe(f.row('component_a')!, {attributes: true, childList: true, subtree: true}); cleanup.push(() => observer.disconnect());
++  await f.render();
++  expect(mutations).toHaveLength(0); expect(f.reads).toHaveLength(1);
++  const first = f.surface();
++  await f.render(false); expect(f.surface()).toBeNull();
++  await f.render(); expect(f.surface()).not.toBe(first); expect(f.reads).toHaveLength(2);
++  await f.reply(1, 'Reopened');
++  expect(f.row('component_a')?.textContent).toContain('Reopened');
++  expect(f.row('component_a')?.querySelector('[aria-current="true"]')).toBeTruthy();
++  await f.advance(); expect(f.reads).toHaveLength(2);
++});
++
++it.each(['cancel', 'choose'])('accepts the first resumed reply after picker %s without replacing its surface', async finish => {
++  const f = await mountSelection(); await f.reply(0, 'Before');
++  const original = f.surface();
++  await f.pick();
++  expect(f.row('component_a')).toBeNull(); expect(f.surface()).toBe(original);
++  if (finish === 'cancel') await f.cancel(); else await f.select('component_b');
++  expect(f.reads).toHaveLength(2);
++  await f.reply(1, 'Resumed');
++  expect(f.surface()).toBe(original);
++  const selected = finish === 'cancel' ? 'component_a' : 'component_b';
++  expect(f.row(selected)?.querySelector('[aria-current="true"]')).toBeTruthy();
++  expect(f.row(selected)?.textContent).toContain('Resumed');
++  await f.advance(); expect(f.reads).toHaveLength(2);
++});
++
++it('still discards a busy reply after a real changed selection and reads again on the same surface', async () => {
++  const f = await mountSelection(), original = f.surface();
++  await f.select('component_b'); await f.reply(0, 'Obsolete');
++  expect(f.row('component_a')).toBeNull(); expect(f.row('component_b')).toBeNull();
++  await f.advance(); expect(f.reads).toHaveLength(2);
++  await f.reply(1, 'Current');
++  expect(f.surface()).toBe(original);
++  expect(f.row('component_b')?.querySelector('[aria-current="true"]')).toBeTruthy();
++  expect(f.host.textContent).not.toContain('Obsolete');
++});
++
++it('still refreshes an unknown selected ID instead of treating a prior graph as current evidence', async () => {
++  const f = await mountSelection(); await f.reply(0, 'Initial');
++  const original = f.surface();
++  await f.select('component_missing'); await f.advance(); expect(f.reads).toHaveLength(2);
++  await f.reply(1, 'Checked');
++  expect(f.surface()).toBe(original); expect(f.row('component_missing')).toBeNull();
++  expect(f.row('component_a')?.querySelector('[aria-current="true"]')).toBeNull();
++  expect(f.row('component_b')?.textContent).toContain('Checked');
++});
++
++it('withdraws the unselected first read when a confirmed ID arrives after it began', async () => {
++  const f = await mountSelection(false), original = f.surface();
++  expect(f.reads).toHaveLength(1);
++  await f.select('component_a'); await f.reply(0, 'Before confirmation');
++  expect(f.row('component_a')).toBeNull();
++  await f.advance(); expect(f.reads).toHaveLength(2);
++  await f.reply(1, 'Confirmed');
++  expect(f.surface()).toBe(original);
++  expect(f.row('component_a')?.querySelector('[aria-current="true"]')).toBeTruthy();
++  expect(f.host.textContent).not.toContain('Before confirmation');
++});
++
++it.each(['close', 'scope'])('does not publish a held inventory after %s withdrawal', async reason => {
++  const f = await mountSelection(); expect(f.reads).toHaveLength(1);
++  if (reason === 'scope') f.revoke();
++  await f.render(reason !== 'close');
++  expect(f.surface()).toBeNull();
++  await f.reply(0, 'Withdrawn'); await f.advance();
++  expect(f.surface()).toBeNull(); expect(f.reads).toHaveLength(1);
++  expect(f.host.textContent).not.toContain('Withdrawn');
++});

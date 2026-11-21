@@ -1,0 +1,24 @@
+{
+  "status": "pass",
+  "checks": [
+    "F5 ordinary page: actual text and PNG save one native c100; root switch retains draft and disables save; double click yields one record.",
+    "F6 closed page: official CLI reads original text and replies/changes status in native file; actual Browser refresh reads same discussion and retained PNG.",
+    "F8 manual edit visible; renamed carrier is missing at original address, with no identity guessing.",
+    "F6 restarted host: explicit fresh root selection reads original comment/discussion without live page.",
+    "F5 Runtime page: actual component selection, source/state facts and preview WEBP save native c101 through C3; independent storage check finds zero Runtime Issues."
+  ],
+  "errors": [],
+  "address": ".icomments/comments.yaml#comments/c100",
+  "runtimeAddress": ".icomments/comments.yaml#comments/c101",
+  "candidate": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/apps/browser/dist-v2",
+  "cleanup": {
+    "profileAndStageRemoved": true,
+    "chromeClosed": true,
+    "host": {
+      "drained": true,
+      "transportClosed": true,
+      "providersClosed": true,
+      "errors": []
+    }
+  }
+}

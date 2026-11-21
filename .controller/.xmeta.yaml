@@ -1,0 +1,7 @@
+schema: package
+description: Project capability planning, deliveries and canonical task records.
+artifacts:
+  - {kind: roadmap, path: ./roadmap.md, description: Selected capability direction.}
+  - {kind: proposal, path: ./proposals, description: Accepted changes and their delivery links.}
+  - {kind: delivery, path: ./deliveries, description: Delivery outcomes, stages and forward task relationships.}
+  - {kind: task, path: ./tasks, description: Execution status, assignment and completion evidence.}

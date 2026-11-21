@@ -1,0 +1,39 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: var(--text-body)/var(--line-height) var(--font); color: var(--ink); background: var(--page); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: var(--text-title); letter-spacing: var(--tracking-heading); line-height: 1.4; }
+h2, h3 { font-size: var(--text-section); font-weight: var(--weight-strong); }
+a { color: var(--accent); }
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: var(--opacity-disabled); }
+svg { width: var(--icon-size); height: var(--icon-size); flex-shrink: 0; stroke-width: 1.7; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible { outline: var(--outline-width) solid var(--accent); outline-offset: var(--space-1); }
+input, textarea, select { min-width: var(--field-min); border: var(--hairline) solid var(--border); border-radius: var(--radius-small); background: var(--surface); color: var(--ink); padding: var(--space-2) var(--space-3); }
+input, select { min-height: var(--control-height); }
+input, textarea { transition: border-color var(--motion-fast), box-shadow var(--motion-fast); }
+input:focus, textarea:focus { border-color: var(--accent-line); box-shadow: var(--shadow-focus); outline: none; }
+input::placeholder, textarea::placeholder { color: var(--subtle); font-weight: normal; }
+input[readonly] { background: var(--soft); color: var(--muted); }
+input[aria-invalid=true] { border-color: var(--error); }
+.button { border: var(--hairline) solid var(--border); border-radius: var(--radius-small); background: var(--surface); color: var(--ink); padding: var(--space-2) var(--space-4); min-height: var(--control-height); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); font-size: var(--text-small); font-weight: var(--weight-medium); white-space: nowrap; transition: background var(--motion-fast), box-shadow var(--motion-fast); }
+.button:hover:not(:disabled) { background: var(--soft); border-color: var(--accent-line); }
+.button--primary { background: var(--app-accent); border-color: var(--app-accent); color: var(--surface); box-shadow: var(--shadow-button); }
+.button--primary:hover:not(:disabled) { background: color-mix(in srgb, var(--app-accent) 88%, var(--ink)); border-color: transparent; }
+.button--quiet { border-color: transparent; background: transparent; color: var(--muted); }
+.field { display: grid; gap: var(--space-2); }
+.field label { font-weight: var(--weight-medium); font-size: var(--text-small); }
+.field__hint, .muted { color: var(--muted); font-size: var(--text-small); }
+.field__hint { font-size: var(--text-caption); }
+.field__error { color: var(--error); font-size: var(--text-small); }
+.badge { display: inline-flex; align-items: center; gap: var(--space-1); border-radius: var(--radius-pill); padding: var(--space-1) var(--space-2); background: var(--soft); color: var(--muted); font-size: var(--text-micro); font-weight: var(--weight-medium); white-space: nowrap; line-height: 1.4; }
+.badge--success { color: var(--success); background: var(--success-soft); }
+.badge--success::before { content: ''; width: var(--space-1); height: var(--space-1); border-radius: var(--radius-pill); background: currentColor; }
+.panel { border: var(--hairline) solid var(--border); background: var(--surface); border-radius: var(--app-radius); padding: var(--space-5); min-width: var(--field-min); }
+.panel__header { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); margin-bottom: var(--space-5); }
+.panel__header > svg { color: var(--subtle); }
+.spinner { animation: spin var(--spinner-duration) linear infinite; }
+.eyebrow { font-size: var(--text-micro); color: var(--subtle); letter-spacing: var(--tracking-label); font-weight: var(--weight-medium); }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } .spinner { animation: none; } }

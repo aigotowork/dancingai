@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["src/**/*.ts", "vscode/src/index.ts", "vscode/src/current.ts", "vscode/src/history-reading/**/*.ts"]
+}

@@ -1,0 +1,9 @@
+schema: package
+description: Shared Sources runtime checks and public package type consumers for portable capture and host contracts.
+artifacts:
+  - {kind: test, path: ./browser-local.typecheck.ts, description: Public Browser navigation/history and typed screenshot receipt consumption.}
+  - {kind: test, path: ./contracts.typecheck.ts, description: Portable capture and explicit application binding types with invalid consumer shapes rejected.}
+  - {kind: test, path: ./observed-candidate.test.mjs, description: D-024 complete observation validation and stable B selection after candidate reordering.}
+  - {kind: test, path: ./observed-candidate.typecheck.ts, description: Observed-candidate types alongside the existing canonical Open request forms.}
+  - {kind: test, path: ./text.test.mjs, description: Exact Unicode/BOM/newline capture and byte budgets with immutable graph binding.}
+  - {kind: test, path: ./web-sdk.typecheck.ts, description: Public page identity lifecycle and descriptor protocol types across the SDK boundary.}

@@ -1,0 +1,18 @@
+schema: "module"
+description: "设计自有网页的可选身份层，用稳定元素标识和构建信息支持重排后定位。"
+artifacts:
+  - {kind: implementation, path: ./src, description: 可选页面身份生命周期、有限 JSON codec 和 DOM 发布的源码地图。}
+  - {kind: test, path: ./test, description: 纯边界检查、真实页面生命周期及 Browser/SDK 联合见证；受控页面由局部地图定位。}
+  - { kind: contract, path: ./src/index.ts, description: 可选页面身份层的公开生命周期、JSON 协议和有限预算声明。 }
+  - { kind: usage, path: ./README.md, description: 自有网页身份层的职责与上层合同入口。 }
+  - { kind: guidance, path: ./AGENTS.md, description: "页面身份层与 Browser、共享 SDK 的职责分界。" }
+  - { kind: documentation, path: .docs, description: 稳定元素身份、构建提示、注册/释放与降级行为设计。 }
+  - { kind: task, path: .controller, description: 页面身份层方案的交付与公共接口缺口。 }
+  - { kind: exploration, path: .sketches, description: 稳定元素身份与页面生命周期方案的推导。 }
+  - { kind: design, path: .docs/scenario-design.md, description: 页面注册稳定元素身份，供审阅宿主在重排后重新定位的方案。 }
+  - { kind: fixture, path: .docs/fixtures.json, description: 稳定身份、列表重排与 SDK 缺失时降级的静态样本。 }
+  - { kind: task, path: .controller/scenario.md, description: Web SDK 稳定目标身份、生命周期与消费场景设计交付。 }
+  - { kind: task, path: .controller/next-stage-planning.md, description: 本轮规划范围、公共差额、验证和新控制器最小恢复集。 }
+  - { kind: task, path: .controller/identity-lifecycle.md, description: WS-C01 的独立页面注册、元素身份及释放任务。 }
+  - { kind: task, path: .controller/descriptor-bridge.md, description: WS-C02 的有界版本化描述与页面发布任务。 }
+  - { kind: task, path: .controller/browser-integration.md, description: WS-C03 的真实 Browser 可选身份消费与过期选择验收任务。 }

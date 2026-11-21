@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "checkedAt": "2026-10-06T19:19:08.389Z",
+  "checkpoints": [
+    "01-selected-draft",
+    "02-saved",
+    "03-original-material",
+    "04-reopened-cli-reply-mobile",
+    "05-narrow",
+    "05b-narrow-reply",
+    "06-file-edit",
+    "06b-missing-address",
+    "06c-refused-draft",
+    "07-unknown",
+    "08-unknown-after-reload",
+    "09-partial-without-image"
+  ],
+  "address": ".icomments/comments.yaml#comments/c100",
+  "saveCount": 1,
+  "errors": [],
+  "limits": [
+    "Disposable Chrome, no installed user profile",
+    "No Journey Context in this scenario",
+    "Service restart covered by API owner; this scenario closes/reopens page"
+  ]
+}

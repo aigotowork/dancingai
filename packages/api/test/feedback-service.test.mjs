@@ -1,0 +1,115 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,rm,mkdir} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {createFeedback} from '@dancingai/feedback/node';
+import {createContextService} from '@dancingai/inspection-contracts/context';
+import {createLocalFeedbackApplication} from '@dancingai/api/local-feedback/node';
+import {createFeedbackServiceBinding} from '@dancingai/api/feedback/node';
+import {openFeedbackClient,discoverFeedbackService} from '@dancingai/api/feedback';
+const input = {spaceId:'one',requestId:'original',body:'Original [#2]',title:'Saved context review',contextRefs:[]};
+const uploadInput = {spaceId: 'one', requestId: 'upload-original', name: 'proof.txt', mediaType: 'text/plain', bytes: Buffer.from('evidence')};
+for (const kind of ['files','sqlite']) test(`${kind}: common HTTP creation, attachment, reply, status and immutable restart recovery`, async t => {
+  const root=await mkdtemp(join(tmpdir(),'neutral-feedback-'));
+  await mkdir(join(root,'contexts'));
+  let host, owner;
+  const setup=async()=>{
+    owner=await createFeedback({storage:kind==='files'?{kind}:{kind,database:join(root,'feedback.db')},cwd:root,workspaceRoot:root,configFile:false});
+    const feedbackService=createFeedbackServiceBinding({server:{id:'stable-server',name:'Feedback'},actor:async req=>req.headers.authorization==='Bearer secret'?{id:'alice'}:undefined,spaces:[{id:'one',name:'Product',feedback:owner,directory:'.'}]});
+    host=await createLocalFeedbackApplication({roots:[],feedbackService});
+    const origin=await host.start();
+    const client=await openFeedbackClient({origin,serverId:'stable-server',headers:{authorization:'Bearer secret'}});
+    assert.equal(client.discovery.endpoint, origin + '/');
+    return {origin,client};
+  };
+  t.after(async()=>{await host?.close();await owner?.close();await rm(root,{recursive:true,force:true});});
+  let f=await setup();
+  const contexts=createContextService({resources:owner,directory:'contexts'});
+  const retained=await contexts.importCapture({capture:{snapshot:{kind:'component',basis:'runtime',page:{url:'https://example.test',title:'Subject'},capturedAt:'2026-10-30T12:00:00.000Z',component:{id:'button',displayName:'Save'},scope:{sessionId:'runtime-original'},state:{count:3},gaps:[]}}});
+  assert.equal(retained.state,'saved',JSON.stringify(retained));
+  contexts.stopAdmission();await contexts.whenDrained();
+  const collection=await f.client.listContexts({spaceId:'one'});assert.equal(collection.items.length,1);assert.deepEqual(collection.items[0],retained.reference);assert.equal(collection.complete,true);
+  assert.equal((await f.client.readContext({spaceId:'one',resourceAddress:retained.reference.resourceAddress,lane:'state'})).state,'available');
+  await assert.rejects(f.client.listContexts({spaceId:'other'}));
+  assert.equal((await f.client.readContext({spaceId:'one',resourceAddress:'outside/context.yaml'})).state,'unavailable');
+  const uploaded = await f.client.uploadAttachment(uploadInput);
+  assert.equal(uploaded.state, 'saved', JSON.stringify(uploaded));
+  const attachmentRefs = [{resourceId: uploaded.attachment.resourceId}];
+  const original={...input,contextRefs:[{markerId:2,reference:retained.reference}], attachmentRefs};
+  await assert.rejects(()=>discoverFeedbackService({origin:f.origin}));
+  const [saved,repeated]=await Promise.all([f.client.createFeedback(original),f.client.createFeedback(original)]);
+  assert.equal(saved.state,'saved',JSON.stringify(saved)); assert.deepEqual(repeated,saved);
+  assert.equal((await f.client.createFeedback({...original,body:'changed'})).state,'refused');
+  assert.equal((await f.client.createFeedback({...original,title:'Changed title'})).state,'refused');
+  const record=await f.client.readFeedback({spaceId:'one',feedbackId:saved.feedbackId});
+  assert.equal(record.record.record.content.trim(),input.body);assert.deepEqual(record.record.record.metadata.feedbackService.contextRefs,original.contextRefs);
+  assert.equal(record.record.record.metadata.title, input.title);
+  const resources=await owner.resources(saved.feedbackId);assert.equal(resources.ok,true);assert.equal(resources.value.items.length,1);assert.equal(record.attachments.complete,true);assert.equal(record.attachments.items.length,1);
+  if(kind==='files')assert.notEqual(record.record.record.metadata.resources[0],record.attachments.items[0].resourceId);
+  const downloaded=await f.client.readAttachment({spaceId:'one',feedbackId:saved.feedbackId,resourceId:record.attachments.items[0].resourceId});assert.equal(Buffer.from(downloaded.bytesBase64,'base64').toString(),'evidence');
+  const attachment=await owner.readResource(resources.value.items[0].address,{owner:saved.feedbackId});assert.equal(attachment.ok,true);assert.equal(Buffer.from(attachment.value.bytes).toString(),'evidence');
+  assert.equal((await f.client.reply({spaceId:'one',feedbackId:saved.feedbackId,requestId:'reply',body:'Reply',attachmentRefs})).state,'saved');
+  const discussion=await f.client.readFeedback({spaceId:'one',feedbackId:saved.feedbackId});assert.equal(discussion.discussion.responses.items.length,1);
+  assert.equal((await f.client.reply({spaceId:'one',feedbackId:saved.feedbackId,requestId:'reply-text',body:'Text-only next reply'})).state,'saved');
+  const afterText=await f.client.readFeedback({spaceId:'one',feedbackId:saved.feedbackId});assert.equal(afterText.discussion.responses.items.length,2);assert.ok(afterText.discussion.responses.items.some(item=>item.read.record?.content==='Text-only next reply'));
+  const replyResources=await owner.resources(discussion.discussion.responses.items[0].address);assert.equal(replyResources.value.items.length,1);
+  const replyRead=await f.client.readFeedback({spaceId:'one',feedbackId:discussion.discussion.responses.items[0].address});
+  assert.equal(Buffer.from((await f.client.readAttachment({spaceId:'one',feedbackId:replyRead.feedbackId,resourceId:replyRead.attachments.items[0].resourceId})).bytesBase64,'base64').toString(),'evidence');
+  assert.equal((await f.client.setStatus({spaceId:'one',feedbackId:saved.feedbackId,requestId:'status',status:'resolved'})).state,'saved');
+  assert.deepEqual(await f.client.lookupRequest({spaceId:'one',requestId:'original'}),{state:'found',result:saved});
+  const listed = await f.client.listFeedback({spaceId:'one'});
+  assert.equal(listed.items.length,1); assert.equal(listed.items[0].title, input.title); assert.equal(listed.items[0].preview.text, input.body);
+  const lossy=await openFeedbackClient({origin:f.origin,serverId:'stable-server',headers:{authorization:'Bearer secret'},fetch:async request=>{const response=await fetch(request);if(new URL(request.url).pathname.endsWith('/create'))throw new Error('response lost');return response;}});
+  const lost=await lossy.createFeedback({...original,requestId:'lost'});assert.equal(lost.state,'unknown');
+  assert.equal(lost.originalRequest.title, input.title);
+  assert.equal((await f.client.lookupRequest({spaceId:'one',requestId:'lost'})).result.state,'saved');
+  await host.close();await owner.close();f=await setup();
+  assert.deepEqual((await f.client.listContexts({spaceId:'one'})).items,[retained.reference]);
+  assert.deepEqual(await f.client.lookupRequest({spaceId:'one',requestId:'original'}),{state:'found',result:saved});
+  assert.equal((await f.client.readFeedback({spaceId:'one',feedbackId:saved.feedbackId})).record.record.metadata.status,'resolved');
+  assert.equal((await f.client.listFeedback({spaceId:'one'})).items.find(item=>item.address===saved.feedbackId).title, input.title);
+  assert.deepEqual(await f.client.lookupRequest({spaceId:'one',requestId:'missing'}),{state:'not-found'});
+});
+
+for (const kind of ['files','sqlite']) test(`${kind}: optional title validates before journal claim and retains body fallback`, async t => {
+  const root=await mkdtemp(join(tmpdir(),'feedback-title-validation-')); let host, owner;
+  t.after(async()=>{await host?.close();await owner?.close();await rm(root,{recursive:true,force:true});});
+  owner=await createFeedback({storage:kind==='files'?{kind}:{kind,database:join(root,'feedback.db')},cwd:root,workspaceRoot:root,configFile:false});
+  const feedbackService=createFeedbackServiceBinding({server:{id:'title-server',name:'Feedback'},...(kind==='sqlite'?{inspection:{mode:'local'}}:{}),actor:async req=>req.headers.authorization==='Bearer secret'?{id:'alice'}:undefined,spaces:[{id:'one',name:'Product',feedback:owner,directory:'.'}]});
+  host=await createLocalFeedbackApplication({roots:[],feedbackService}); const origin=await host.start();
+  const client=await openFeedbackClient({origin,serverId:'title-server',headers:{authorization:'Bearer secret'}});
+  assert.equal(client.discovery.protocol,'feedback-service/v5');
+  const request = value => fetch(origin+'/api/v1/feedback-service/create',{method:'POST',headers:{authorization:'Bearer secret','x-feedback-server-id':'title-server','content-type':'application/json'},body:JSON.stringify(value)});
+  const base={...input,requestId:'title-validation'};
+  for (const title of ['', '   ', 'x'.repeat(201), '😀'.repeat(201), null, 12]) assert.equal((await request({...base,title})).status,400);
+  assert.deepEqual(await client.lookupRequest({spaceId:'one',requestId:base.requestId}),{state:'not-found'});
+  const exactTitle='😀'.repeat(200), titled=await client.createFeedback({...base,title:exactTitle}); assert.equal(titled.state,'saved');
+  const {title:_title,...withoutTitle}=base;
+  const untitled=await client.createFeedback({...withoutTitle,requestId:'no-title'}); assert.equal(untitled.state,'saved');
+  const listed=(await client.listFeedback({spaceId:'one'})).items;
+  assert.equal(listed.find(item=>item.address===titled.feedbackId).title,exactTitle);
+  const fallback=listed.find(item=>item.address===untitled.feedbackId); assert.equal(fallback.title,undefined); assert.equal(fallback.preview.text,input.body);
+  const record=await client.readFeedback({spaceId:'one',feedbackId:untitled.feedbackId}); assert.equal(record.record.record.metadata.title,undefined); assert.equal(record.record.record.content.trim(),input.body);
+});
+
+for (const kind of ['files','sqlite']) test(`${kind}: partial attachment failure stays unknown and never replays after restart`,async t=>{
+ const root=await mkdtemp(join(tmpdir(),'neutral-unknown-'));let owner,host,writes=0;
+ const setup=async(fail)=>{owner=await createFeedback({storage:kind==='files'?{kind}:{kind,database:join(root,'f.db')},cwd:root,workspaceRoot:root,configFile:false});
+ const feedback=fail?{...owner,async importResource(value){writes++;await owner.importResource(value);return {ok:false,effect:'partial',steps:[],error:{code:'io_error',message:'ack lost'}};}}:owner;
+ host=await createLocalFeedbackApplication({roots:[],feedbackService:createFeedbackServiceBinding({server:{id:'s',name:'S'},actor:async()=>({id:'a'}),spaces:[{id:'one',name:'One',feedback,directory:'.'}]})});
+ return openFeedbackClient({origin:await host.start(),serverId:'s'});};
+ t.after(async()=>{await host?.close();await owner?.close();await rm(root,{recursive:true,force:true});});
+ let client=await setup(true);const result=await client.uploadAttachment(uploadInput);assert.equal(result.state,'unknown');assert.deepEqual(await client.uploadAttachment(uploadInput),result);assert.equal(writes,1);
+ await host.close();await owner.close();client=await setup(false);assert.deepEqual((await client.lookupAttachmentUpload({spaceId:'one',requestId:uploadInput.requestId})).result,result);assert.deepEqual(await client.uploadAttachment(uploadInput),result);assert.equal((await client.listFeedback({spaceId:'one'})).items.length,0);
+});
+
+test('client rejects wrong server, malformed or mismatched mutation replies without replay',async()=>{
+ const discovery={protocol:'feedback-service/v5',endpoint:'https://service.example/',profile:'feedback-only',server:{id:'s',name:'S'},actor:{id:'a'},spaces:[]};
+ for(const body of [{state:'saved',serverId:'other',spaceId:'one',feedbackId:'f'}, {state:'saved'}, {state:'unknown',originalRequest:{...input,requestId:'changed'}}]){
+  let effects=0;
+  const c=await openFeedbackClient({origin:'https://service.example',serverId:'s',fetch:async req=>{if(new URL(req.url).pathname.endsWith('/discovery'))return Response.json(discovery);effects++;return Response.json(body,{headers:{'x-feedback-request-id':input.requestId}});}});
+  assert.deepEqual(await c.createFeedback(input),{state:'unknown',originalRequest:input});assert.equal(effects,1);
+ }
+ await assert.rejects(openFeedbackClient({origin:'https://service.example',serverId:'old',fetch:async()=>Response.json(discovery)}),/identity/);
+});

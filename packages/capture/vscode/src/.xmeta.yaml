@@ -1,0 +1,18 @@
+schema: package
+description: Desktop VSCode acquisition and native review UI with explicit project ports and durable original-intent recovery.
+artifacts:
+  - {kind: implementation, path: ./capture-template-form.ts, description: Native capture-form inputs retaining cancelled/invalid working values without saving.}
+  - {kind: implementation, path: ./capture-templates.ts, description: Two built-in versioned forms and validation/generation of retained structured fields and body text.}
+  - {kind: implementation, path: ./delivery.ts, description: Exclusive local queue for immutable capture bytes and associations with original-key dispatch/recovery.}
+  - {kind: implementation, path: ./extension.ts, description: Native preview and project host activation with command/view lifetime and restricted-workspace acquisition.}
+  - {kind: implementation, path: ./git-capture.ts, description: Maps explicit Git side/hunk selection into multi-revision capture facts and the existing save UI.}
+  - {kind: implementation, path: ./git-comparison.ts, description: Opens owned Git comparisons and freezes proven side/hunk selection capabilities.}
+  - {kind: implementation, path: ./git-history.ts, description: Reconstructs native dual-side history from verified exact-basis context-owned evidence.}
+  - {kind: contract, path: ./host-contract.ts, description: Consumer-owned project acquisition/session/action injection types for desktop composition.}
+  - {kind: contract, path: ./index.ts, description: Public desktop exports and ordinary-text adapter with frozen editor selection validity checks.}
+  - {kind: implementation, path: ./native-review.ts, description: Native Review list and Comments with exact historical selection and explicit Product-owned actions.}
+  - {kind: implementation, path: ./navigation.ts, description: Exact readonly history and retained current-buffer observations with explicit resource association.}
+  - {kind: implementation, path: ./project-session.ts, description: Trusted association and editable Comments with local intent confirmation and injected project lifecycle.}
+  - {kind: implementation, path: ./storage-location.ts, description: Narrow file/vscode-userdata path bridge and actual extension-storage byte verification.}
+  - {kind: contract, path: ./workflow-contract.ts, description: Optional human workflow port keeping original response provenance and Product journal authority.}
+  - {kind: implementation, path: ./workflow-review.ts, description: Native independent processing and human decision controls with original-reference recovery.}

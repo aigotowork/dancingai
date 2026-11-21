@@ -1,0 +1,1 @@
+{"status":"fixture-failed","reason":"Initial diagonal-gradient synthetic page PNG exceeded canonical screenshot base64 limit; validator correctly withheld that image. Fixture switched to compact PNG; no production limit change."}

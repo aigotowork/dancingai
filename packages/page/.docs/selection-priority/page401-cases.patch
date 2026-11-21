@@ -1,0 +1,278 @@
+--- /dev/null
++++ b/apps/inspection-page/test/portable/selection-priority.test.tsx
+@@ -0,0 +1,275 @@
++// @vitest-environment jsdom
++/** Exercise Page admission using its real readers/guards and public Overlay.
++ * Only RPC replies and controller snapshots are controlled; no Runtime producer,
++ * serial-executor preemption or native focus behavior is simulated here.
++ */
++import {act} from 'react';
++import {createRoot} from 'react-dom/client';
++import {afterEach, expect, it, vi} from 'vitest';
++import type {PageInspectionController} from '@dancingai/inspection-page-control';
++import type {PageControlSnapshotAdapter} from '@dancingai/inspection-page-ui';
++import {InspectionPanel} from '../../src/context-workspace/inspection-panel.js';
++import type {PageV2Scope} from '../../src/v2/contracts.js';
++
++Object.assign(globalThis, {IS_REACT_ACT_ENVIRONMENT: true});
++const cleanup: Array<() => void> = [];
++afterEach(async () => {
++  await act(async () => cleanup.splice(0).forEach(fn => fn()));
++  vi.useRealTimers();
++  vi.unstubAllGlobals();
++  vi.restoreAllMocks();
++});
++type Channel = 'detail' | 'state' | 'highlight' | 'inventory';
++type Reply = {channel: Channel; id: string | undefined; resolve(value: unknown): void; reject(error: Error): void};
++const nodes = ['a', 'b'].map(id => ({
++  id: `component_${id}`, displayName: `Cart ${id}`, childCount: 0,
++  useSiteId: `dus_${id.repeat(32)}`, flags: {}, lastSeenAt: 1,
++}));
++async function mount(initiallySelected = true, compact = false) {
++  vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout']});
++  vi.stubGlobal('ResizeObserver', class {observe() {} unobserve() {} disconnect() {}});
++  // jsdom lacks native Popover; these DOM-only bindings are not opened by this suite.
++  // Native top-layer/focus remain the integration browser's responsibility.
++  const popover = ['showPopover', 'hidePopover'] as const;
++  const originals = popover.map(name => Object.getOwnPropertyDescriptor(HTMLElement.prototype, name));
++  for (const name of popover) Object.defineProperty(HTMLElement.prototype, name, {configurable: true, value() {}});
++  cleanup.push(() => popover.forEach((name, index) => {
++    const descriptor = originals[index];
++    if (descriptor) Object.defineProperty(HTMLElement.prototype, name, descriptor);
++    else Reflect.deleteProperty(HTMLElement.prototype, name);
++  }));
++  const query = Element.prototype.querySelector;
++  vi.spyOn(Element.prototype, 'querySelector').mockImplementation(function (selector: string) {
++    return selector === ':popover-open' ? null : query.call(this, selector);
++  });
++  const replies: Reply[] = [];
++  const request = vi.fn(async (input: {method: string; params?: Record<string, unknown>}) => {
++    const channel = input.method === 'get_component_state' ? 'state'
++      : input.method === 'overlay.highlight_component' ? 'highlight'
++      : input.method === 'get_component_exploration' ? input.params?.kind : undefined;
++    if (!['detail', 'state', 'highlight', 'inventory'].includes(channel as string))
++      throw new Error(`Unexpected request ${input.method}`);
++    return new Promise<unknown>((resolve, reject) => replies.push({
++      channel: channel as Channel, id: input.params?.componentId as string | undefined, resolve, reject,
++    }));
++  });
++  let current = true;
++  let scope = {
++    key: 'priority-original', session: {id: 'priority-session'}, capabilities: ['component-exploration'],
++    isCurrent: () => current, transport: {request},
++  } as unknown as PageV2Scope;
++  let snapshot = {
++    componentId: initiallySelected ? nodes[0]!.id : (null as string | null),
++    component: initiallySelected ? nodes[0]! : (null as typeof nodes[number] | null),
++    task: initiallySelected ? 'inspect-result' : 'idle', busy: false, canStartInspect: true,
++  };
++  const listeners = new Set<() => void>();
++  function publish(change: Partial<typeof snapshot>) {
++    snapshot = {...snapshot, ...change};
++    listeners.forEach(fn => fn());
++  }
++  const selectedCalls: string[] = [];
++  const controller = {
++    getSnapshot: () => snapshot,
++    async startInspect() {publish({task: 'inspect-selecting', componentId: null, component: null});},
++    cancelReview() {publish({task: 'idle', componentId: null, component: null});},
++    async selectComponent(id: string) {
++      selectedCalls.push(id);
++      // The real controller publishes busy while preparing/reading summary.
++      // Completion is controlled separately, never treated as detail/state completion.
++      publish({task: 'idle', busy: true, componentId: null, component: null});
++    },
++  } as unknown as PageInspectionController;
++  const adapter = {
++    getSnapshot: () => snapshot,
++    subscribe(listener: () => void) {listeners.add(listener); return () => listeners.delete(listener);},
++  } as unknown as PageControlSnapshotAdapter;
++  const host = document.createElement('div');
++  host.setAttribute('data-dancingai-page-tools', 'test');
++  document.body.append(host);
++  const root = createRoot(host);
++  cleanup.push(() => {root.unmount(); host.remove();});
++  let opened = true, small = compact;
++  async function render(open = opened, compact = small) {
++    opened = open; small = compact;
++    await act(async () => root.render(<InspectionPanel scope={scope} document={document}
++      controller={controller} adapter={adapter} open={open} compact={compact}
++      onAddLocal={() => true} onAddRetained={() => {}}/>));
++  }
++  await render();
++  const calls = (channel: Channel) => replies.filter(reply => reply.channel === channel);
++  const row = (id: string) => host.querySelector<HTMLElement>(`[data-tree-node-id="${id}"]`);
++  const progress = () => host.querySelector('[aria-label="组件读取进度"]')?.textContent;
++  function value(reply: Reply, label: string) {
++    if (reply.channel === 'highlight') return {componentId: reply.id};
++    if (reply.channel === 'detail') return {kind: 'detail', componentId: reply.id, capturedAt: 1,
++      props: {status: 'found', value: {label}}, dom: {status: 'found', value: {roots: [], truncated: false, gaps: []}}};
++    if (reply.channel === 'state') return {status: 'found', componentId: reply.id,
++      snapshot: {componentId: reply.id, capturedAt: 1, hooks: [{index: 0, value: label}]}, cacheStatus: 'miss', adapterErrors: []};
++    return {kind: 'inventory', components: nodes.map(node => ({...node, displayName: `${label} ${node.id}`})), boxes: [], truncated: false};
++  }
++  async function reply(channel: Channel, index = 0, label = 'Current') {
++    const pending = calls(channel)[index]!;
++    await act(async () => pending.resolve(value(pending, label)));
++  }
++  const finish = async (index = 0) => {
++    await reply('detail', index); await reply('state', index); await reply('highlight', index);
++  };
++  const select = async (id: string) => act(async () => controller.selectComponent(id, 'inspect'));
++  const summary = async (id: string) => act(async () => publish({
++    task: 'inspect-result', busy: false, componentId: id, component: nodes.find(node => node.id === id) ?? null,
++  }));
++  const pick = async () => act(async () => host.querySelector<HTMLButtonElement>('[aria-label="选择 Runtime 组件"]')!.click());
++  const cancel = async () => act(async () => host.querySelector<HTMLButtonElement>('.dv-pick-cancel')!.click());
++  const advance = async () => act(async () => vi.advanceTimersByTimeAsync(151));
++  return {host, replies, calls, row, progress, request, render, reply, finish, select, summary, pick, cancel, advance, selectedCalls,
++    async fail(channel: Channel, malformed = false) {
++      await act(async () => malformed ? calls(channel)[0]!.resolve({wrong: true}) : calls(channel)[0]!.reject(new Error('Read denied')));
++    },
++    revoke() {current = false;},
++    replaceScope() {
++      current = false;
++      scope = {...scope, key: 'priority-new-session', session: {id: 'priority-session-new'}, isCurrent: () => true};
++    },
++  };
++}
++
++it.each(['detail', 'state', 'highlight'] as const)('does not admit inventory until the actual %s terminal, even with a confirmed summary', async held => {
++  const f = await mount();
++  expect(f.calls('detail')).toHaveLength(1);
++  expect(f.calls('state')).toHaveLength(1);
++  expect(f.calls('highlight')).toHaveLength(1);
++  expect(f.calls('inventory')).toHaveLength(0);
++  for (const channel of ['detail', 'state', 'highlight'] as const)
++    if (channel !== held) await f.reply(channel);
++  expect(f.calls('inventory')).toHaveLength(0);
++  expect(f.progress()).toContain('正在读取选中对象');
++  await f.reply(held);
++  expect(f.calls('inventory')).toHaveLength(1);
++  expect(f.progress()).toBeUndefined();
++  await f.reply('inventory');
++  expect(f.row('component_a')?.querySelector('[aria-current="true"]')).toBeTruthy();
++});
++
++it('shows real read/guard errors and still makes the full tree reachable after terminals', async () => {
++  const f = await mount();
++  await f.fail('detail', true);
++  await f.fail('state');
++  expect(f.host.textContent).toContain('组件结构数据无法验证');
++  expect(f.host.textContent).toContain('Read denied');
++  expect(f.calls('inventory')).toHaveLength(0);
++  await f.reply('highlight');
++  expect(f.calls('inventory')).toHaveLength(1);
++  await f.reply('inventory');
++  expect(f.row('component_b')).toBeTruthy();
++});
++
++it('requires fresh visible terminals after close/reopen and rejects the earlier phase completions', async () => {
++  const f = await mount();
++  await f.render(false);
++  await f.render(true);
++  expect(f.calls('detail')).toHaveLength(2);
++  expect(f.calls('state')).toHaveLength(2);
++  await f.finish(0);
++  expect(f.calls('inventory')).toHaveLength(0);
++  expect(f.progress()).toContain('正在读取选中对象');
++  await f.finish(1);
++  expect(f.calls('inventory')).toHaveLength(1);
++});
++
++it('does not let old ID replies release a newer selected subject or its summary-pending stage', async () => {
++  const f = await mount();
++  await f.select('component_b');
++  expect(f.calls('inventory')).toHaveLength(0);
++  await f.finish(0);
++  expect(f.calls('inventory')).toHaveLength(0);
++  await f.summary('component_b');
++  expect(f.calls('detail')[1]!.id).toBe('component_b');
++  expect(f.calls('inventory')).toHaveLength(0);
++  await f.finish(1);
++  expect(f.calls('inventory')).toHaveLength(1);
++  await f.reply('inventory');
++  expect(f.row('component_b')?.querySelector('[aria-current="true"]')).toBeTruthy();
++  expect(f.host.textContent).not.toContain('Cart a');
++});
++
++it('withdraws an already sent inventory across picker/cancel, reports it honestly, and gates its successor', async () => {
++  const f = await mount();
++  await f.finish();
++  expect(f.calls('inventory')).toHaveLength(1);
++  await f.pick();
++  expect(f.progress()).toContain('上一轮结构读取仍待结果');
++  expect(f.calls('inventory')).toHaveLength(1);
++  await f.cancel();
++  expect(f.selectedCalls).toEqual(['component_a']);
++  expect(f.calls('inventory')).toHaveLength(1);
++  await f.reply('inventory', 0, 'Withdrawn');
++  await f.advance();
++  expect(f.host.textContent).not.toContain('Withdrawn');
++  expect(f.calls('inventory')).toHaveLength(1);
++  await f.summary('component_a');
++  expect(f.calls('inventory')).toHaveLength(1);
++  await f.finish(1);
++  await f.advance();
++  expect(f.calls('inventory')).toHaveLength(2);
++  await f.reply('inventory', 1, 'Restored');
++  expect(f.row('component_a')?.querySelector('[aria-current="true"]')).toBeTruthy();
++});
++
++it.each(['close', 'revoke', 'session'] as const)('cannot release or recreate a withdrawn phase after %s', async reason => {
++  const f = await mount();
++  if (reason === 'revoke') f.revoke();
++  if (reason === 'session') f.replaceScope();
++  await f.render(reason !== 'close');
++  await f.finish(0);
++  await f.advance();
++  expect(f.calls('inventory')).toHaveLength(0);
++  if (reason === 'session') {
++    await f.finish(1);
++    expect(f.calls('inventory')).toHaveLength(1);
++  } else expect(f.row('component_a')).toBeNull();
++});
++
++it('does not force invisible detail/state in compact mode, but reads them when disclosed', async () => {
++  const f = await mount(true, true);
++  expect(f.calls('detail')).toHaveLength(0);
++  expect(f.calls('state')).toHaveLength(0);
++  expect(f.calls('inventory')).toHaveLength(0);
++  await f.reply('highlight');
++  expect(f.calls('inventory')).toHaveLength(1);
++  await f.reply('inventory');
++  await f.render(true, false);
++  expect(f.calls('detail')).toHaveLength(1);
++  expect(f.calls('state')).toHaveLength(1);
++  expect(f.calls('inventory')).toHaveLength(1);
++  await f.reply('detail'); await f.reply('state'); await f.reply('highlight', 1);
++  expect(f.calls('inventory')).toHaveLength(2);
++});
++
++it('keeps unselected browsing and an unavailable selected summary reachable', async () => {
++  const f = await mount(false);
++  expect(f.calls('inventory')).toHaveLength(1);
++  expect(f.calls('detail')).toHaveLength(0);
++  await f.reply('inventory');
++  expect(f.row('component_b')).toBeTruthy();
++  await f.select('component_missing');
++  await f.summary('component_missing');
++  expect(f.calls('detail')).toHaveLength(0);
++  await f.reply('highlight');
++  await f.advance();
++  expect(f.calls('inventory')).toHaveLength(2);
++  await f.reply('inventory', 1);
++  expect(f.row('component_a')?.querySelector('[aria-current="true"]')).toBeNull();
++});
++
++it('does not reload the tree on unchanged renders or explicit rereads of the same subject', async () => {
++  const f = await mount();
++  await f.finish(); await f.reply('inventory');
++  await f.render();
++  await act(async () => f.host.querySelector<HTMLButtonElement>('[aria-label="重新读取状态"]')!.click());
++  expect(f.calls('state')).toHaveLength(2);
++  expect(f.row('component_a')?.querySelector('[aria-current="true"]')).toBeTruthy();
++  await f.reply('state', 1);
++  await f.advance();
++  expect(f.calls('inventory')).toHaveLength(1);
++});

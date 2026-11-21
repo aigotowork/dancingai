@@ -1,0 +1,15 @@
+schema: package
+description: 共同反馈用例、显式存储绑定及独立原格式读取的公共源码地图。
+artifacts:
+  - {kind: contract, path: ./index.ts, description: 当前借用service与原scope/target纯类型。}
+  - {kind: contract, path: ./scope.ts, description: 原完整Project/Actor纯声明的唯一来源。}
+  - {kind: contract, path: ./target.ts, description: 原始存储与项目身份绑定。}
+  - {kind: contract, path: ./service.ts, description: 通用Service与查询/资料合同的公开入口。}
+  - {kind: contract, path: ./node.ts, description: 显式选择文件或SQLite的创建入口与配置类型。}
+  - {kind: directory, path: ./services, description: 借用领域端口与策略的通用业务实现。}
+  - {kind: directory, path: ./composition, description: 后端选择与共同资源接纳/关闭。}
+  - {kind: directory, path: ./bindings/files, description: 文件地址与放置策略、直接读取和xschema查询装配。}
+  - {kind: directory, path: ./bindings/sqlite, description: SQLite逻辑键、查询与BLOB装配；独立有限目标源读取。}
+  - {kind: directory, path: ./inline, description: 内嵌解析与编辑计划。}
+  - {kind: directory, path: ./history-reading, description: 显式原provider与固定资料的独立只读能力。}
+  - {kind: directory, path: ./intent-history, description: 原计划、sidecar和receipt观察，不执行。}

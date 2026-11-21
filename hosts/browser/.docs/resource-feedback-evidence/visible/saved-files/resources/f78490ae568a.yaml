@@ -1,0 +1,12 @@
+schema: feedback-resource
+name: parent
+mediaType: image/webp
+byteLength: 9210
+digest: sha256:b756eb9a885fc51751953b63c81219fd16e33a0a018dfbdd4c24e24b2dd3c02a
+location:
+  file: ../attachments/f78490ae568a-parent
+created_at: 2026-10-06T19:55:14.466Z
+source:
+  kind: page-material
+  purpose: evidence
+content: ""

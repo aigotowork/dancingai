@@ -1,0 +1,12 @@
+schema: feedback-resource
+name: feedback-screenshot.png
+mediaType: image/png
+byteLength: 41876
+digest: sha256:100daddf969a04ec392396138af5a9f9e608f2672ba7ae4034e3970ee7e64333
+location:
+  file: ../attachments/e5427f76c5e8-feedback-screenshot.png
+created_at: 2026-10-07T12:18:11.373Z
+source:
+  kind: page-material
+  purpose: evidence
+content: ""

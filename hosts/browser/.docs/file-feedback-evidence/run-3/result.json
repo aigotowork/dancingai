@@ -1,0 +1,19 @@
+{
+  "status": "fail",
+  "checks": [
+    "F5 ordinary page: actual text and PNG save one native c100; root switch retains draft and disables save; double click yields one record."
+  ],
+  "errors": [],
+  "error": "Error: Command failed: /Volumes/xdisk/MacMiniStorage/home/nvm/versions/node/v24.21.0/bin/node /Volumes/xdisk/MacMiniStorage/code/projects/my-harness/apps/feedback-cli/dist/local/cli.js file get --workspace /private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-Bgu7gB/workspace --format text -- .icomments/comments.yaml#comments/c100\n",
+  "panel": "文件反馈\n已连接\n127.0.0.1:50412/\n网页资料\n保存到本地目录\n选择保存根目录\nWorkspace · /private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-Bgu7gB/workspace\nOther · /private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-Bgu7gB/other\n应用目录\n/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-file-feedback-Bgu7gB/workspace/.\n反馈\n意见\n检查\n反馈对象\n组件\n元素\n区域\n整页\n文字\n连接当前页 Runtime\n意见已保存到文件\n.icomments/comments.yaml#comments/c100\n\n普通页面文件意见：按钮反馈不明确。\n\n查看意见与讨论复制给 Agent再提一条\n原页面截图\n查看大图\n实际采集的原页面截图\nPNG · 814 × 1271 px\n\n可手动选择并复制读取命令\n\n草稿 / 待核对\n0 项",
+  "cleanup": {
+    "profileAndStageRemoved": true,
+    "chromeClosed": true,
+    "host": {
+      "drained": true,
+      "transportClosed": true,
+      "providersClosed": true,
+      "errors": []
+    }
+  }
+}

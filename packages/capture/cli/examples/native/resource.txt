@@ -1,0 +1,3 @@
+# Review
+Stable resource IDs survive file moves.
+Next step: import.

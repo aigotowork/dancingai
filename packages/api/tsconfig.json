@@ -1,0 +1,59 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "emitDeclarationOnly": false,
+    "rootDir": "src",
+    "outDir": "dist",
+    "types": [
+      "node",
+      "react"
+    ]
+  },
+  "files": [
+    "src/context/client.ts",
+    "src/context/links.ts",
+    "src/context/node.ts",
+    "src/current-feedback/client.ts",
+    "src/current-feedback/node.ts",
+    "src/events/index.ts",
+    "src/feedback-history/client.ts",
+    "src/feedback-history/node.ts",
+    "src/feedback-service/client.ts",
+    "src/feedback-service/node.ts",
+    "src/feedback-service/source-builds.ts",
+    "src/index.ts",
+    "src/inspection/server/index.ts",
+    "src/inspection/transport/index.ts",
+    "src/local-feedback/client.ts",
+    "src/local-feedback/node.ts",
+    "src/local-source/client.ts",
+    "src/local-source/node.ts",
+    "src/page-review-workflow/current/index.ts",
+    "src/page-review-workflow/current/prepare.ts",
+    "src/page-review/current/client.ts",
+    "src/page-review/current/node.ts",
+    "src/page-review/legacy-recovery/client.ts",
+    "src/sdk/client.ts",
+    "src/sdk/contract.ts",
+    "src/sdk/node.ts",
+    "src/sdk/watch.ts",
+    "src/service/index.ts",
+    "src/service/build-source.ts",
+    "src/service/fetch.ts",
+    "src/hosted/contract.ts"
+  ]
+}

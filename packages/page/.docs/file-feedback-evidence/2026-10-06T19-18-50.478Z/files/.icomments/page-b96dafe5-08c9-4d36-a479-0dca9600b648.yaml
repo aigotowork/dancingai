@@ -1,0 +1,117 @@
+schema: feedback-resource
+location:
+  uri: http://127.0.0.1:58736/?dai-p=review
+description: Original page selection
+pageDocument:
+  documentId: 1d55e737-a408-481f-8484-7bdb193bdafd
+  url: http://127.0.0.1:58736/?dai-p=review
+observation:
+  capturedAt: 2026-10-06T19:19:07.877Z
+  selection:
+    selectionId: page_issue_1_mux2b8s8_1
+    target:
+      type: page
+      anchor: 订单页面
+    selectedAt: 1791314347832
+  runtime:
+    projectId: native-page-runtime
+    sessionId: session_5c921b19eb4047008b6eaead5889a091
+    route: /
+    url: http://127.0.0.1:58736/?dai-p=review
+    previewId: preview_55fba2d321f44e73af24734fac2fcfc2
+  facts:
+    severity: bug
+    referenceImages: []
+    state:
+      status: unavailable
+      reason: not-requested
+    visual:
+      status: unavailable
+      reason: not-requested
+    timeline:
+      status: captured
+      capturedAt: 1791314347877
+      value:
+        - id: network_1
+          type: network
+          timestamp: 1791314347572
+          payload:
+            durationMs: 2
+            finishedAt: 1791314347574
+            id: network_1
+            method: POST
+            outcome: succeeded
+            startedAt: 1791314347572
+            status: 200
+            statusText: OK
+            transport: fetch
+            url: http://127.0.0.1:58737/api/v1/local-feedback/session
+        - id: network_2
+          type: network
+          timestamp: 1791314347575
+          payload:
+            durationMs: 3
+            finishedAt: 1791314347578
+            id: network_2
+            method: POST
+            outcome: succeeded
+            startedAt: 1791314347575
+            status: 200
+            statusText: OK
+            transport: fetch
+            url: http://127.0.0.1:58737/api/v1/local-feedback/rpc
+        - id: interaction_3
+          type: interaction
+          timestamp: 1791314347814
+          payload:
+            id: interaction_3
+            pointerButton: 0
+            target:
+              tagName: div
+            timestamp: 1791314347814
+            type: pointer-down
+        - id: interaction_4
+          type: interaction
+          timestamp: 1791314347814
+          payload:
+            id: interaction_4
+            pointerButton: 0
+            target:
+              tagName: div
+            timestamp: 1791314347814
+            type: click
+        - id: interaction_5
+          type: interaction
+          timestamp: 1791314347823
+          payload:
+            id: interaction_5
+            target:
+              tagName: div
+            timestamp: 1791314347823
+            type: input
+        - id: interaction_6
+          type: interaction
+          timestamp: 1791314347862
+          payload:
+            id: interaction_6
+            pointerButton: 0
+            target:
+              tagName: div
+            timestamp: 1791314347862
+            type: pointer-down
+        - id: interaction_7
+          type: interaction
+          timestamp: 1791314347862
+          payload:
+            id: interaction_7
+            pointerButton: 0
+            target:
+              tagName: div
+            timestamp: 1791314347862
+            type: click
+    screenshots:
+      - role: page
+        status: unavailable
+        reason: capture-unsupported
+created_at: 2026-10-06T19:19:07.894Z
+content: Page target and original observation; current discussion belongs to the Annotation.

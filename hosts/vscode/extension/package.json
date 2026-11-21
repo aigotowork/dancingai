@@ -1,0 +1,1284 @@
+{
+  "version": "0.0.0",
+  "private": true,
+  "engines": {
+    "vscode": "^1.137.0"
+  },
+  "extensionKind": [
+    "ui"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "仅预览用户明确选中的文字，不捕获周边或整份文档。"
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "本切片仅验证本地桌面普通文件和未命名文本。"
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "icomment.previewSelection",
+        "title": "临时预览所选文字（查看承接去向）",
+        "category": "iComment 原工作",
+        "enablement": "icomment.history.available"
+      },
+      {
+        "command": "icomment.previewWholeDocument",
+        "title": "临时预览整个文件（查看承接去向）",
+        "category": "iComment 原工作",
+        "enablement": "icomment.history.available"
+      },
+      {
+        "command": "icomment.associateLocalProject",
+        "title": "记录本机关联（待核验）（查看承接去向）",
+        "category": "iComment 原工作",
+        "enablement": "icomment.history.available"
+      },
+      {
+        "command": "icomment.captureLocalSelection",
+        "title": "捕获选区并编辑本机批注（查看承接去向）",
+        "category": "iComment 原工作",
+        "enablement": "icomment.history.available"
+      },
+      {
+        "command": "icomment.setCaptureBody",
+        "title": "更新正文（查看承接去向）",
+        "category": "iComment 原工作",
+        "enablement": "icomment.history.available"
+      },
+      {
+        "command": "icomment.saveLocalCapture",
+        "title": "确认本机保存（查看承接去向）",
+        "category": "iComment 原工作",
+        "enablement": "icomment.history.available"
+      },
+      {
+        "command": "icomment.showLocalCaptureQueue",
+        "title": "查看本机待确认（查看承接去向）",
+        "category": "iComment 原工作",
+        "enablement": "icomment.history.available"
+      },
+      {
+        "command": "icomment.recoverLocalCaptureLock",
+        "title": "检查并恢复已退出进程的队列锁（查看承接去向）",
+        "category": "iComment 原工作",
+        "enablement": "icomment.history.available"
+      },
+      {
+        "command": "icomment.connectProject",
+        "title": "核验或登记项目来源（查看承接去向）",
+        "category": "iComment 原工作",
+        "enablement": "icomment.history.available"
+      },
+      {
+        "command": "icomment.deliverCapture",
+        "title": "保存或恢复原捕获计划（查看承接去向）",
+        "category": "iComment 原工作",
+        "enablement": "icomment.history.available"
+      },
+      {
+        "command": "icomment.nativeReview.open",
+        "title": "打开原生 Review（查看承接去向）",
+        "enablement": "icomment.history.available",
+        "category": "iComment 原工作"
+      },
+      {
+        "command": "icomment.nativeReview.refresh",
+        "title": "刷新当前 Review（查看承接去向）",
+        "enablement": "icomment.history.available",
+        "category": "iComment 原工作"
+      },
+      {
+        "command": "icomment.nativeReview.showHistory",
+        "title": "打开精确历史（查看承接去向）",
+        "enablement": "icomment.history.available",
+        "category": "iComment 原工作"
+      },
+      {
+        "command": "icomment.nativeReview.editBody",
+        "title": "编辑批注正文（查看承接去向）",
+        "enablement": "icomment.history.available",
+        "category": "iComment 原工作"
+      },
+      {
+        "command": "icomment.nativeReview.reply",
+        "title": "回复当前讨论（查看承接去向）",
+        "enablement": "icomment.history.available",
+        "category": "iComment 原工作"
+      },
+      {
+        "command": "icomment.nativeReview.chooseMembers",
+        "title": "确认 Review 成员（查看承接去向）",
+        "enablement": "icomment.history.available",
+        "category": "iComment 原工作"
+      },
+      {
+        "command": "icomment.nativeReview.submit",
+        "title": "提交当前 Review（查看承接去向）",
+        "enablement": "icomment.history.available",
+        "category": "iComment 原工作"
+      },
+      {
+        "command": "icomment.nativeReview.startNextRound",
+        "title": "开始下一轮 Review（查看承接去向）",
+        "enablement": "icomment.history.available",
+        "category": "iComment 原工作"
+      },
+      {
+        "command": "icomment.nativeReview.recoverPending",
+        "title": "查询原 Review 动作结果（查看承接去向）",
+        "enablement": "icomment.history.available",
+        "category": "iComment 原工作"
+      },
+      {
+        "command": "icomment.openAnnotationHistory",
+        "title": "打开精确批注历史（查看承接去向）",
+        "category": "iComment 原工作",
+        "enablement": "icomment.history.available"
+      },
+      {
+        "command": "icomment.associateCurrentAnnotationResource",
+        "title": "明确关联当前资源文档（查看承接去向）",
+        "enablement": "icomment.history.available",
+        "category": "iComment 原工作"
+      },
+      {
+        "command": "icomment.openCurrentAnnotationResource",
+        "title": "打开当前资源（不定位）（查看承接去向）",
+        "category": "iComment 原工作",
+        "enablement": "icomment.history.available"
+      },
+      {
+        "command": "icomment.chooseCurrentAnnotationCandidate",
+        "title": "明确选择当前候选（查看承接去向）",
+        "category": "iComment 原工作",
+        "enablement": "icomment.history.available"
+      },
+      {
+        "command": "icomment.desktop.close",
+        "title": "关闭桌面会话并等待退出",
+        "category": "iComment 历史",
+        "enablement": "icomment.history.available"
+      },
+      {
+        "command": "icomment.files.start",
+        "title": "开始阅读与评论",
+        "category": "iComment",
+        "icon": "$(comment)",
+        "enablement": "isWorkspaceTrusted && icomment.review.readiness != closing && icomment.review.readiness != closed"
+      },
+      {
+        "command": "icomment.files.selectWorkspace",
+        "title": "选择评审范围",
+        "category": "iComment",
+        "icon": "$(folder-opened)",
+        "enablement": "isWorkspaceTrusted && icomment.review.readiness != closing && icomment.review.readiness != closed"
+      },
+      {
+        "command": "icomment.files.create",
+        "title": "添加评论",
+        "category": "iComment",
+        "icon": "$(comment-add)",
+        "enablement": "isWorkspaceTrusted && icomment.review.hasSelection && icomment.review.readiness != closing && icomment.review.readiness != closed"
+      },
+      {
+        "command": "icomment.files.createWhole",
+        "title": "评论整个文件",
+        "category": "iComment",
+        "icon": "$(comment-add)",
+        "enablement": "isWorkspaceTrusted && (resourceScheme == file || resourceScheme == untitled) && icomment.review.readiness != closing && icomment.review.readiness != closed"
+      },
+      {
+        "command": "icomment.files.createDirectory",
+        "title": "评论此目录",
+        "category": "iComment",
+        "icon": "$(comment-add)",
+        "enablement": "isWorkspaceTrusted && icomment.review.readiness != closing && icomment.review.readiness != closed"
+      },
+      {
+        "command": "icomment.files.createProject",
+        "title": "评论整个项目",
+        "category": "iComment",
+        "icon": "$(comment-add)",
+        "enablement": "isWorkspaceTrusted && icomment.review.readiness != closing && icomment.review.readiness != closed"
+      },
+      {
+        "command": "icomment.files.list",
+        "title": "查看文件意见",
+        "category": "iComment",
+        "icon": "$(comment)",
+        "enablement": "isWorkspaceTrusted && icomment.review.readiness != closing && icomment.review.readiness != closed"
+      },
+      {
+        "command": "icomment.files.refresh",
+        "title": "刷新意见",
+        "category": "iComment",
+        "icon": "$(refresh)",
+        "enablement": "icomment.review.readiness == ready"
+      },
+      {
+        "command": "icomment.files.openOpinion",
+        "title": "打开意见与回复",
+        "category": "iComment",
+        "icon": "$(comment)",
+        "enablement": "icomment.review.readiness == ready"
+      },
+      {
+        "command": "icomment.files.openRecord",
+        "title": "打开意见原文件",
+        "category": "iComment",
+        "icon": "$(go-to-file)",
+        "enablement": "icomment.review.readiness == ready"
+      },
+      {
+        "command": "icomment.files.showAll",
+        "title": "查看全部意见",
+        "category": "iComment",
+        "icon": "$(list-unordered)",
+        "enablement": "icomment.review.readiness == ready"
+      },
+      {
+        "command": "icomment.files.loadMore",
+        "title": "加载更多",
+        "category": "iComment",
+        "enablement": "icomment.review.readiness == ready && icomment.review.allMore"
+      },
+      {
+        "command": "icomment.files.settings",
+        "title": "设置",
+        "category": "iComment",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "icomment.files.setupRuntime",
+        "title": "设置运行环境",
+        "category": "iComment",
+        "icon": "$(tools)"
+      },
+      {
+        "command": "icomment.files.scopeSettings",
+        "title": "设置评审范围与保存方式",
+        "category": "iComment",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "icomment.files.help",
+        "title": "阅读与评论入门",
+        "category": "iComment",
+        "icon": "$(question)"
+      },
+      {
+        "command": "icomment.files.close",
+        "title": "关闭评审会话",
+        "category": "iComment",
+        "enablement": "icomment.review.readiness == ready"
+      },
+      {
+        "command": "icomment.files.comment.save",
+        "title": "保存评论",
+        "category": "iComment",
+        "icon": "$(check)"
+      },
+      {
+        "command": "icomment.files.comment.reply",
+        "title": "回复",
+        "category": "iComment",
+        "icon": "$(comment)"
+      },
+      {
+        "command": "icomment.files.comment.expand",
+        "title": "展开编辑",
+        "category": "iComment",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "icomment.files.comment.status",
+        "title": "更新状态",
+        "category": "iComment",
+        "icon": "$(checklist)"
+      },
+      {
+        "command": "icomment.files.comment.openRecord",
+        "title": "打开意见原文件",
+        "category": "iComment",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "icomment.files.draft.save",
+        "title": "保存评论",
+        "category": "iComment",
+        "icon": "$(check)",
+        "enablement": "icomment.review.longDraft"
+      },
+      {
+        "command": "icomment.files.draft.return",
+        "title": "返回原文讨论",
+        "category": "iComment",
+        "icon": "$(arrow-left)",
+        "enablement": "icomment.review.longDraft"
+      },
+      {
+        "command": "icomment.inline.start",
+        "title": "阅读文件内评论",
+        "category": "iComment",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "icomment.inline.create",
+        "title": "添加文件内评论",
+        "category": "iComment",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "icomment.inline.createWhole",
+        "title": "评论整个文件（文件内）",
+        "category": "iComment",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "icomment.inline.open",
+        "title": "打开文件内讨论",
+        "category": "iComment",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "icomment.inline.save",
+        "title": "写入原文",
+        "category": "iComment",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "icomment.inline.reply",
+        "title": "写入回复",
+        "category": "iComment",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "icomment.inline.status",
+        "title": "更新状态",
+        "category": "iComment",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "icomment.inline.source",
+        "title": "查看评论源码",
+        "category": "iComment",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "icomment.inline.expand",
+        "title": "展开编辑",
+        "category": "iComment",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "icomment.inline.draft.save",
+        "title": "保存当前草稿",
+        "category": "iComment",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "icomment.inline.draft.return",
+        "title": "返回原文讨论（保留草稿）",
+        "category": "iComment",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "icomment.inline.useInline",
+        "title": "独立保存 ▾",
+        "category": "iComment",
+        "enablement": "isWorkspaceTrusted",
+        "shortTitle": "独立保存 ▾"
+      },
+      {
+        "command": "icomment.inline.useSeparate",
+        "title": "文件内 ▾",
+        "category": "iComment",
+        "enablement": "isWorkspaceTrusted",
+        "shortTitle": "文件内 ▾"
+      },
+      {
+        "command": "icomment.inline.saveSeparate",
+        "title": "保存评论",
+        "category": "iComment",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "icomment.files.showLog",
+        "title": "打开运行日志",
+        "category": "iComment",
+        "icon": "$(output)"
+      },
+      {
+        "command": "icomment.files.comment.replyMessage",
+        "title": "回复这条消息",
+        "category": "iComment",
+        "icon": "$(reply)"
+      },
+      {
+        "command": "icomment.inline.replyMessage",
+        "title": "回复这条消息",
+        "category": "iComment",
+        "icon": "$(reply)"
+      },
+      {
+        "command": "icomment.files.comment.openMessageRecord",
+        "title": "打开消息原文件",
+        "category": "iComment",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "icomment.files.copyReadingRecipe",
+        "title": "复制 Agent 读取命令",
+        "category": "iComment",
+        "icon": "$(copy)",
+        "enablement": "icomment.review.readiness == ready"
+      },
+      {
+        "command": "icomment.files.comment.copyReadingRecipe",
+        "title": "复制 Agent 读取命令",
+        "category": "iComment",
+        "icon": "$(copy)",
+        "enablement": "icomment.review.readiness == ready"
+      },
+      {
+        "command": "icomment.files.git.open",
+        "title": "打开 Git 比较",
+        "category": "iComment",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "icomment.files.git.comment",
+        "title": "评论 Git 双侧与 hunk",
+        "category": "iComment",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "icomment.files.originals",
+        "title": "查看保存的原材料",
+        "category": "iComment",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "icomment.files.git.original",
+        "title": "查看保存的 Git 双侧",
+        "category": "iComment",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "icomment.files.comment.copyDraft",
+        "title": "复制原草稿与保存结果",
+        "category": "iComment",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "icomment.recovery.open",
+        "title": "读取原未决工作",
+        "category": "iComment 原工作"
+      },
+      {
+        "command": "icomment.recovery.list",
+        "title": "查看已选原工作",
+        "category": "iComment 原工作"
+      },
+      {
+        "command": "icomment.recovery.receipt",
+        "title": "核对原回执",
+        "category": "iComment 原工作"
+      },
+      {
+        "command": "icomment.recovery.help",
+        "title": "新工作与历史去向",
+        "category": "iComment 原工作"
+      },
+      {
+        "command": "icomment.recovery.material",
+        "title": "读取原材料",
+        "category": "iComment 原工作"
+      },
+      {
+        "command": "icomment.recovery.associations",
+        "title": "读取原关联与登记",
+        "category": "iComment 原工作"
+      },
+      {
+        "command": "icomment.workflow.selectResponse",
+        "title": "选择原答复（查看承接去向）",
+        "category": "iComment 原工作"
+      },
+      {
+        "command": "icomment.workflow.process",
+        "title": "原处理声明（查看承接去向）",
+        "category": "iComment 原工作"
+      },
+      {
+        "command": "icomment.workflow.verify",
+        "title": "原人工核对（查看承接去向）",
+        "category": "iComment 原工作"
+      },
+      {
+        "command": "icomment.workflow.reopen",
+        "title": "原重新打开（查看承接去向）",
+        "category": "iComment 原工作"
+      },
+      {
+        "command": "icomment.workflow.recover",
+        "title": "原处理结果恢复（查看承接去向）",
+        "category": "iComment 原工作"
+      },
+      {
+        "command": "icomment.files.copyContext",
+        "title": "复制所选上下文",
+        "category": "iComment",
+        "icon": "$(copy)",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "icomment.files.comment.copyContext",
+        "title": "复制评论上下文",
+        "category": "iComment",
+        "icon": "$(copy)",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "icomment.inline.copyContext",
+        "title": "复制评论上下文",
+        "category": "iComment",
+        "icon": "$(copy)",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "icomment.feedback.setCredential",
+        "title": "设置 Feedback HTTP 凭据",
+        "category": "iComment"
+      }
+    ],
+    "menus": {
+      "comments/commentThread/context": [
+        {
+          "command": "icomment.nativeReview.showHistory",
+          "when": "icomment.history.available && commentController == icomment-native-review && commentThread == icomment-native-review-thread",
+          "group": "navigation@1"
+        },
+        {
+          "command": "icomment.nativeReview.editBody",
+          "when": "icomment.history.available && commentController == icomment-native-review && commentThread == icomment-native-review-thread",
+          "group": "navigation@2"
+        },
+        {
+          "command": "icomment.nativeReview.reply",
+          "when": "icomment.history.available && commentController == icomment-native-review && commentThread == icomment-native-review-thread",
+          "group": "navigation@3"
+        },
+        {
+          "command": "icomment.setCaptureBody",
+          "when": "icomment.history.available && commentController == icomment-local-capture && commentThread == icomment-local-draft",
+          "group": "inline"
+        },
+        {
+          "command": "icomment.saveLocalCapture",
+          "when": "icomment.history.available && commentController == icomment-local-capture && commentThread == icomment-local-draft",
+          "group": "navigation"
+        },
+        {
+          "command": "icomment.files.comment.save",
+          "when": "commentController == icomment-current-review && commentThread == current-draft",
+          "group": "inline@1"
+        },
+        {
+          "command": "icomment.files.comment.reply",
+          "when": "commentController == icomment-current-review && commentThread == current-discussion",
+          "group": "inline@1"
+        },
+        {
+          "command": "icomment.files.comment.expand",
+          "when": "commentController == icomment-current-review && (commentThread == current-draft || commentThread == current-discussion)",
+          "group": "inline@2"
+        },
+        {
+          "command": "icomment.inline.save",
+          "when": "commentController == icomment-inline && commentThread == inline-draft",
+          "group": "inline@1"
+        },
+        {
+          "command": "icomment.inline.reply",
+          "when": "commentController == icomment-inline && commentThread == inline-discussion",
+          "group": "inline@1"
+        },
+        {
+          "command": "icomment.inline.saveSeparate",
+          "when": "commentController == icomment-inline && commentThread == inline-draft-separate",
+          "group": "inline@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "icomment.nativeReview.showHistory",
+          "when": "false"
+        },
+        {
+          "command": "icomment.nativeReview.editBody",
+          "when": "false"
+        },
+        {
+          "command": "icomment.nativeReview.reply",
+          "when": "false"
+        },
+        {
+          "command": "icomment.setCaptureBody",
+          "when": "false"
+        },
+        {
+          "command": "icomment.saveLocalCapture",
+          "when": "false"
+        },
+        {
+          "command": "icomment.openAnnotationHistory",
+          "when": "false"
+        },
+        {
+          "command": "icomment.openCurrentAnnotationResource",
+          "when": "false"
+        },
+        {
+          "command": "icomment.chooseCurrentAnnotationCandidate",
+          "when": "false"
+        },
+        {
+          "command": "icomment.previewSelection",
+          "when": "icomment.history.available"
+        },
+        {
+          "command": "icomment.previewWholeDocument",
+          "when": "icomment.history.available"
+        },
+        {
+          "command": "icomment.associateLocalProject",
+          "when": "icomment.history.available"
+        },
+        {
+          "command": "icomment.captureLocalSelection",
+          "when": "icomment.history.available"
+        },
+        {
+          "command": "icomment.showLocalCaptureQueue",
+          "when": "icomment.history.available"
+        },
+        {
+          "command": "icomment.recoverLocalCaptureLock",
+          "when": "icomment.history.available"
+        },
+        {
+          "command": "icomment.connectProject",
+          "when": "icomment.history.available"
+        },
+        {
+          "command": "icomment.deliverCapture",
+          "when": "icomment.history.available"
+        },
+        {
+          "command": "icomment.nativeReview.open",
+          "when": "icomment.history.available"
+        },
+        {
+          "command": "icomment.nativeReview.refresh",
+          "when": "icomment.history.available"
+        },
+        {
+          "command": "icomment.nativeReview.chooseMembers",
+          "when": "icomment.history.available"
+        },
+        {
+          "command": "icomment.nativeReview.submit",
+          "when": "icomment.history.available"
+        },
+        {
+          "command": "icomment.nativeReview.startNextRound",
+          "when": "icomment.history.available"
+        },
+        {
+          "command": "icomment.nativeReview.recoverPending",
+          "when": "icomment.history.available"
+        },
+        {
+          "command": "icomment.associateCurrentAnnotationResource",
+          "when": "icomment.history.available"
+        },
+        {
+          "command": "icomment.desktop.close",
+          "when": "icomment.history.available"
+        },
+        {
+          "command": "icomment.files.loadMore",
+          "when": "false"
+        },
+        {
+          "command": "icomment.files.scopeSettings",
+          "when": "false"
+        },
+        {
+          "command": "icomment.files.comment.save",
+          "when": "false"
+        },
+        {
+          "command": "icomment.files.comment.reply",
+          "when": "false"
+        },
+        {
+          "command": "icomment.files.comment.expand",
+          "when": "false"
+        },
+        {
+          "command": "icomment.files.comment.status",
+          "when": "false"
+        },
+        {
+          "command": "icomment.files.comment.openRecord",
+          "when": "false"
+        },
+        {
+          "command": "icomment.files.draft.save",
+          "when": "false"
+        },
+        {
+          "command": "icomment.files.draft.return",
+          "when": "false"
+        },
+        {
+          "command": "icomment.inline.open",
+          "when": "false"
+        },
+        {
+          "command": "icomment.inline.save",
+          "when": "false"
+        },
+        {
+          "command": "icomment.inline.reply",
+          "when": "false"
+        },
+        {
+          "command": "icomment.inline.status",
+          "when": "false"
+        },
+        {
+          "command": "icomment.inline.source",
+          "when": "false"
+        },
+        {
+          "command": "icomment.inline.expand",
+          "when": "false"
+        },
+        {
+          "command": "icomment.inline.draft.save",
+          "when": "false"
+        },
+        {
+          "command": "icomment.inline.draft.return",
+          "when": "false"
+        },
+        {
+          "command": "icomment.inline.useInline",
+          "when": "false"
+        },
+        {
+          "command": "icomment.inline.useSeparate",
+          "when": "false"
+        },
+        {
+          "command": "icomment.inline.saveSeparate",
+          "when": "false"
+        },
+        {
+          "command": "icomment.files.comment.openMessageRecord",
+          "when": "false"
+        },
+        {
+          "command": "icomment.files.comment.copyReadingRecipe",
+          "when": "false"
+        },
+        {
+          "command": "icomment.files.comment.copyDraft",
+          "when": "false"
+        },
+        {
+          "command": "icomment.files.comment.copyContext",
+          "when": "false"
+        },
+        {
+          "command": "icomment.inline.copyContext",
+          "when": "false"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "icomment.files.create",
+          "when": "isWorkspaceTrusted && (resourceScheme == file || resourceScheme == untitled) && editorHasSelection",
+          "group": "icomment@1"
+        },
+        {
+          "command": "icomment.files.createWhole",
+          "when": "isWorkspaceTrusted && (resourceScheme == file || resourceScheme == untitled) && !editorHasSelection",
+          "group": "icomment@1"
+        },
+        {
+          "command": "icomment.files.list",
+          "when": "isWorkspaceTrusted && resourceScheme == file",
+          "group": "icomment@2"
+        },
+        {
+          "command": "icomment.inline.create",
+          "when": "isWorkspaceTrusted && resourceScheme == file && resourceLangId == markdown && editorHasSelection",
+          "group": "icomment@3"
+        },
+        {
+          "command": "icomment.inline.createWhole",
+          "when": "isWorkspaceTrusted && resourceScheme == file && resourceLangId == markdown && !editorHasSelection",
+          "group": "icomment@3"
+        },
+        {
+          "command": "icomment.files.copyContext",
+          "when": "isWorkspaceTrusted && (resourceScheme == file || resourceScheme == untitled)",
+          "group": "icomment@0"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "icomment.files.create",
+          "when": "view == icomment.review && icomment.review.readiness == ready && icomment.review.hasSelection",
+          "group": "navigation@1"
+        },
+        {
+          "command": "icomment.files.refresh",
+          "when": "view == icomment.review && icomment.review.readiness == ready",
+          "group": "navigation@2"
+        },
+        {
+          "command": "icomment.files.settings",
+          "when": "view == icomment.review",
+          "group": "navigation@3"
+        },
+        {
+          "command": "icomment.files.selectWorkspace",
+          "when": "view == icomment.review",
+          "group": "scope@1"
+        },
+        {
+          "command": "icomment.files.createProject",
+          "when": "view == icomment.review && icomment.review.readiness == ready",
+          "group": "scope@2"
+        },
+        {
+          "command": "icomment.files.help",
+          "when": "view == icomment.review",
+          "group": "help@1"
+        },
+        {
+          "command": "icomment.files.showLog",
+          "when": "view == icomment.review",
+          "group": "help@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "icomment.files.openRecord",
+          "when": "view == icomment.review && viewItem == review.opinion",
+          "group": "inline@1"
+        },
+        {
+          "command": "icomment.files.openRecord",
+          "when": "view == icomment.review && viewItem == review.record",
+          "group": "inline@1"
+        },
+        {
+          "command": "icomment.files.createProject",
+          "when": "view == icomment.review && viewItem == review.scope",
+          "group": "navigation@1"
+        },
+        {
+          "command": "icomment.files.selectWorkspace",
+          "when": "view == icomment.review && viewItem == review.scope",
+          "group": "navigation@2"
+        },
+        {
+          "command": "icomment.files.scopeSettings",
+          "when": "view == icomment.review && viewItem == review.scope",
+          "group": "inline@1"
+        },
+        {
+          "command": "icomment.files.copyReadingRecipe",
+          "when": "view == icomment.review && (viewItem == review.opinion || viewItem == review.record)",
+          "group": "inline@2"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "icomment.files.list",
+          "when": "isWorkspaceTrusted && resourceScheme == file",
+          "group": "icomment@1"
+        },
+        {
+          "command": "icomment.files.createWhole",
+          "when": "isWorkspaceTrusted && (resourceScheme == file || resourceScheme == untitled)",
+          "group": "icomment@2"
+        },
+        {
+          "command": "icomment.files.draft.save",
+          "when": "icomment.review.longDraft",
+          "group": "navigation@1"
+        },
+        {
+          "command": "icomment.files.draft.return",
+          "when": "icomment.review.longDraft",
+          "group": "navigation@2"
+        },
+        {
+          "command": "icomment.inline.start",
+          "when": "isWorkspaceTrusted && resourceScheme == file && resourceLangId == markdown && true",
+          "group": "icomment@3"
+        },
+        {
+          "command": "icomment.inline.draft.save",
+          "when": "icomment.inline.longDraft",
+          "group": "navigation@1"
+        },
+        {
+          "command": "icomment.inline.draft.return",
+          "when": "icomment.inline.longDraft",
+          "group": "navigation@1"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "icomment.files.createWhole",
+          "when": "isWorkspaceTrusted && resourceScheme == file && !explorerResourceIsFolder",
+          "group": "icomment@1"
+        },
+        {
+          "command": "icomment.files.createDirectory",
+          "when": "isWorkspaceTrusted && resourceScheme == file && explorerResourceIsFolder",
+          "group": "icomment@1"
+        },
+        {
+          "command": "icomment.files.list",
+          "when": "isWorkspaceTrusted && resourceScheme == file && !explorerResourceIsFolder",
+          "group": "icomment@2"
+        }
+      ],
+      "comments/commentThread/title": [
+        {
+          "command": "icomment.files.comment.expand",
+          "when": "commentController == icomment-current-review",
+          "group": "navigation@1"
+        },
+        {
+          "command": "icomment.files.comment.status",
+          "when": "commentController == icomment-current-review && commentThread == current-discussion",
+          "group": "navigation@2"
+        },
+        {
+          "command": "icomment.files.comment.openRecord",
+          "when": "commentController == icomment-current-review && commentThread == current-discussion",
+          "group": "navigation@3"
+        },
+        {
+          "command": "icomment.inline.expand",
+          "when": "commentController == icomment-inline",
+          "group": "navigation@1"
+        },
+        {
+          "command": "icomment.inline.status",
+          "when": "commentController == icomment-inline && commentThread == inline-discussion",
+          "group": "navigation@2"
+        },
+        {
+          "command": "icomment.inline.source",
+          "when": "commentController == icomment-inline && commentThread == inline-discussion",
+          "group": "navigation@3"
+        },
+        {
+          "command": "icomment.inline.useInline",
+          "when": "commentController == icomment-inline && commentThread == inline-draft-separate",
+          "group": "navigation@0"
+        },
+        {
+          "command": "icomment.inline.useSeparate",
+          "when": "commentController == icomment-inline && commentThread == inline-draft",
+          "group": "navigation@0"
+        },
+        {
+          "command": "icomment.files.comment.copyReadingRecipe",
+          "when": "commentController == icomment-current-review && commentThread == current-discussion",
+          "group": "navigation@4"
+        },
+        {
+          "command": "icomment.files.comment.copyDraft",
+          "when": "commentController == icomment-current-review && commentThread == current-draft",
+          "group": "inline@4"
+        },
+        {
+          "command": "icomment.files.comment.copyContext",
+          "when": "commentController == icomment-current-review && commentThread == current-discussion",
+          "group": "navigation@0"
+        },
+        {
+          "command": "icomment.inline.copyContext",
+          "when": "commentController == icomment-inline && commentThread == inline-discussion",
+          "group": "navigation@0"
+        }
+      ],
+      "comments/comment/context": [
+        {
+          "command": "icomment.files.comment.replyMessage",
+          "when": "commentController == icomment-current-review && comment == current-message",
+          "group": "inline@1"
+        },
+        {
+          "command": "icomment.files.comment.openMessageRecord",
+          "when": "commentController == icomment-current-review && comment == current-message",
+          "group": "inline@2"
+        },
+        {
+          "command": "icomment.inline.replyMessage",
+          "when": "commentController == icomment-inline && comment == inline-message",
+          "group": "inline@1"
+        },
+        {
+          "command": "icomment.files.comment.copyContext",
+          "when": "commentController == icomment-current-review && comment == current-message",
+          "group": "inline@0"
+        },
+        {
+          "command": "icomment.inline.copyContext",
+          "when": "commentController == icomment-inline && comment == inline-message",
+          "group": "inline@0"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "iComment",
+      "properties": {
+        "icomment.desktop.policy": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "default": null,
+          "scope": "application",
+          "markdownDescription": "历史发行的保留 User 配置。当前入口不读取此配置，也不开启旧写运行。使用“iComment 原工作: 读取原未决工作”选择原目录或关闭副本。",
+          "additionalProperties": false,
+          "required": [
+            "runtimeExecutable",
+            "storage",
+            "limits",
+            "capturePolicy",
+            "actions"
+          ],
+          "properties": {
+            "runtimeExecutable": {
+              "type": "string"
+            },
+            "storage": {
+              "type": "object"
+            },
+            "limits": {
+              "type": "object"
+            },
+            "capturePolicy": {
+              "type": "object"
+            },
+            "actions": {
+              "type": "object"
+            }
+          },
+          "tags": [
+            "advanced"
+          ]
+        },
+        "icomment.files.runtimeExecutable": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "markdownDescription": "可留空，首次读取或独立保存时自动检测系统/PATH 中可用的 Node ≥24.21.0 <25，不自动写入设置。填写绝对路径可覆盖自动检测；只采用本机 User 设置。文件内评论无需 Node。"
+        },
+        "icomment.defaultCommentMode": {
+          "type": "string",
+          "default": "separate",
+          "scope": "resource",
+          "markdownDescription": "Markdown 普通“添加评论”的默认保存方式；评论框可逐条切换。已有讨论及回复不迁移。",
+          "enum": [
+            "separate",
+            "inline"
+          ],
+          "enumDescriptions": [
+            "独立文件保存",
+            "写入 Markdown 原文"
+          ]
+        },
+        "icomment.files.reviewRoot": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "markdownDescription": "留空使用当前文件所属工作区；文件在工作区外时使用原文件目录。可指定绝对路径或相对当前工作区的目录。选择范围无需先配置 Node。"
+        },
+        "icomment.files.saveLocation": {
+          "type": "string",
+          "default": "project",
+          "scope": "resource",
+          "markdownDescription": "新独立评论的保存位置。默认沿用项目 .icomment.yaml；没有项目配置时保存到目标旁 .icomments。显式设置只影响后续评论。",
+          "enum": [
+            "project",
+            "nearby",
+            "central",
+            "hidden"
+          ],
+          "enumDescriptions": [
+            "项目规则（无配置时目标旁 .icomments）",
+            "目标旁 .icomments",
+            "评审范围根目录的 .icomments",
+            "目标旁隐藏文件 .icomment-*"
+          ]
+        },
+        "icomment.files.saveDirectory": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "markdownDescription": "可选自定义评论目录（相对保存位置锚点），留空沿用上面的保存方式。"
+        },
+        "icomment.files.filenamePrefix": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "markdownDescription": "可选文件名前缀；选择隐藏文件时默认 .icomment-。留空沿用所选保存方式或项目规则。"
+        },
+        "icomment.files.format": {
+          "type": "string",
+          "default": "auto",
+          "scope": "resource",
+          "markdownDescription": "默认自动：短评论合并 YAML，短回复放入所属讨论；超过阈值使用独立 Markdown。未显式设置时沿用项目规则。",
+          "enum": [
+            "auto",
+            "yaml",
+            "markdown"
+          ]
+        },
+        "icomment.files.scan.include": {
+          "type": "array",
+          "default": [
+            "."
+          ],
+          "scope": "resource",
+          "markdownDescription": "读取独立评论的范围内路径，默认整个评审范围；与新评论的保存位置分别生效。",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "icomment.files.scan.exclude": {
+          "type": "array",
+          "default": [],
+          "scope": "resource",
+          "markdownDescription": "读取时排除的范围内路径。显式配置任一扫描选项时，整组扫描选项覆盖项目 scan 规则。",
+          "items": {
+            "type": "string"
+          }
+        },
+        "icomment.files.scan.ignore": {
+          "type": "string",
+          "default": "standard",
+          "scope": "resource",
+          "markdownDescription": "是否使用标准忽略规则；默认 standard。",
+          "enum": [
+            "standard",
+            "none"
+          ]
+        },
+        "icomment.files.markdownThreshold": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 500,
+          "scope": "resource",
+          "markdownDescription": "自动格式下超过此词数使用独立 Markdown。中文按 Unicode 词边界计数。已有记录不自动迁移。"
+        },
+        "icomment.files.author": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "markdownDescription": "新评论和回复的默认署名，两种模式共用；留空使用本机系统用户名。旧消息不变。"
+        },
+        "icomment.files.role": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "markdownDescription": "可选的消息角色标签，例如用户、Agent、评审者。仅用于描述，不代表权限。"
+        },
+        "icomment.feedback.provider": {
+          "type": "string",
+          "enum": [
+            "files",
+            "http"
+          ],
+          "default": "files",
+          "scope": "resource",
+          "markdownDescription": "评论数据来源。files 使用本地文件；http 使用同一原生 Feedback 契约的远程项目 gateway。"
+        },
+        "icomment.feedback.endpoint": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "markdownDescription": "HTTP 服务根地址或挂载地址，例如 https://example.com/dancingai。凭据使用“设置 Feedback HTTP 凭据”命令保存。"
+        },
+        "icomment.feedback.projectId": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "markdownDescription": "服务原生 gateway 中的项目 ID。评审范围是本地源码目录，必须与远程项目采用相同的相对源码路径。"
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "icomment",
+          "title": "iComment",
+          "icon": "assets/review.svg"
+        }
+      ]
+    },
+    "views": {
+      "icomment": [
+        {
+          "id": "icomment.review",
+          "name": "阅读与评论",
+          "contextualTitle": "iComment",
+          "visibility": "visible"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "icomment.review",
+        "when": "!icomment.review.readiness || icomment.review.readiness == idle",
+        "contents": "阅读时留下意见，回来继续讨论。\n[开始阅读与评论](command:icomment.files.start)\n默认使用当前目录，并自动检测 Node；可在[Settings](command:icomment.files.settings)调整。\n[阅读与评论入门](command:icomment.files.help)\nMarkdown 可直接[阅读文件内评论](command:icomment.inline.start)，无需设置运行环境。\n[读取原未决工作](command:icomment.recovery.open) · [新工作与历史去向](command:icomment.recovery.help)"
+      },
+      {
+        "view": "icomment.review",
+        "when": "icomment.review.readiness == closed",
+        "contents": "本次评审会话已关闭。\n[重新加载窗口](command:workbench.action.reloadWindow)"
+      }
+    ]
+  },
+  "name": "icomment-desktop-local",
+  "displayName": "iComment 阅读与评论",
+  "description": "在原文旁留下评论、回复和状态；使用普通文件保存反馈。",
+  "publisher": "icomment",
+  "main": "./extension.cjs",
+  "dependencies": {
+    "@dancingai/editor": "file:.."
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ]
+}

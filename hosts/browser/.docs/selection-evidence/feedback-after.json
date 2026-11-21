@@ -1,0 +1,44 @@
+{
+  "sampledAt": "2026-10-06T05:10:47.151Z",
+  "originalFeedbackUnchanged": true,
+  "projects": [
+    {
+      "projectId": "c356e76b-ae57-4927-8d15-30cd44151349",
+      "originalProjectAndSourcesUnchanged": true,
+      "originalSourceCount": 3,
+      "annotations": [
+        {
+          "annotationId": "e4789fac-2223-4e00-8921-701ea631fdf8",
+          "version": 1,
+          "targetRevisionId": "bb8c4399-cd89-4d54-9a3a-9fab4720c09a",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "projectId": "95bfdecc-c26b-47c2-b392-05b55dfc820d",
+      "originalProjectAndSourcesUnchanged": true,
+      "originalSourceCount": 3,
+      "annotations": [
+        {
+          "annotationId": "b898d52e-69de-49fb-a14c-e5f663f86c5b",
+          "version": 1,
+          "targetRevisionId": "820663b3-ae5b-4a88-966f-55cbbb84744e",
+          "unchanged": true
+        },
+        {
+          "annotationId": "bc45fcb4-da8e-4682-8373-2db25a952a3b",
+          "version": 1,
+          "targetRevisionId": "a657f2e4-d8d3-440c-90ff-f779029a78f0",
+          "unchanged": true
+        },
+        {
+          "annotationId": "1dd21af2-8233-4137-ba5a-4bf2ab72bb89",
+          "version": 1,
+          "targetRevisionId": "13484404-f2df-4710-b7ca-3a47d577fd0b",
+          "unchanged": true
+        }
+      ]
+    }
+  ]
+}

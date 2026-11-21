@@ -1,0 +1,62 @@
+[
+  {
+    "source": "../my-harness/.tools/inspection-development/examples/incident-triage/src/incident/IncidentConsole.tsx",
+    "destination": "packages/vite-plugin/test/fixtures/incident-triage/src/incident/IncidentConsole.tsx",
+    "sha256": "698df5819d4fa8132e7fb23ef821f4cb4de021328dfebda67060aec81f4dc04f"
+  },
+  {
+    "source": "../my-harness/.tools/inspection-development/examples/incident-triage/src/incident/domain.ts",
+    "destination": "packages/vite-plugin/test/fixtures/incident-triage/src/incident/domain.ts",
+    "sha256": "5e45b93c18321df113a2bb0989241e57b56b26ba4643579b4b2729fbf50d0cb9"
+  },
+  {
+    "source": "../my-harness/.tools/inspection-development/examples/incident-triage/src/incident/incident-workflow.ts",
+    "destination": "packages/vite-plugin/test/fixtures/incident-triage/src/incident/incident-workflow.ts",
+    "sha256": "e034330139a1a526ad92f59ca4c53e8767b586268a8dca8c0d841ae1356a4ca7"
+  },
+  {
+    "source": "../my-harness/.tools/inspection-development/examples/incident-triage/src/incident/action-owner.ts",
+    "destination": "packages/vite-plugin/test/fixtures/incident-triage/src/incident/action-owner.ts",
+    "sha256": "94e770ab916e4bc350d1a42d63940d6ab9a924a5fa457d966345f2d5e616c594"
+  },
+  {
+    "source": "../my-harness/.tools/inspection-development/examples/incident-triage/src/incident/public-actions.ts",
+    "destination": "packages/vite-plugin/test/fixtures/incident-triage/src/incident/public-actions.ts",
+    "sha256": "8b5427b83f3f778a9bd72805b0d8f81aa32c2052da43aeff6269fd97f4d538d0"
+  },
+  {
+    "source": "../my-harness/.tools/inspection-development/examples/incident-triage/src/incident/service.ts",
+    "destination": "packages/vite-plugin/test/fixtures/incident-triage/src/incident/service.ts",
+    "sha256": "4b8a631e1ddc326818348db496587feadda610e3ee50daad11bafb1b8cab5ab8"
+  },
+  {
+    "source": "../my-harness/.tools/inspection-development/examples/refund-resolution/src/business/RefundForm.tsx",
+    "destination": "packages/vite-plugin/test/fixtures/refund-resolution/src/business/RefundForm.tsx",
+    "sha256": "0553d8b8f89b4cbe88909f403b8cfbf4b1f63bbcd890fd5e145b95ed67360a7e"
+  },
+  {
+    "source": "../my-harness/.tools/inspection-development/examples/refund-resolution/src/business/refund-service.ts",
+    "destination": "packages/vite-plugin/test/fixtures/refund-resolution/src/business/refund-service.ts",
+    "sha256": "b2f26e4756f3b34639fbdb1d8bb6f7800c17857beca9ae4eaf0aaa4cd42bdb41"
+  },
+  {
+    "source": "../my-harness/.tools/inspection-development/examples/refund-resolution/src/business/PaymentTimeline.tsx",
+    "destination": "packages/vite-plugin/test/fixtures/refund-resolution/src/business/PaymentTimeline.tsx",
+    "sha256": "c321101f12a746229fb49143cff1c34ded32c9fdbf742d9c9fb046f7923b7e46"
+  },
+  {
+    "source": "../my-harness/.tools/inspection-development/examples/refund-resolution/src/business/RefundSummary.tsx",
+    "destination": "packages/vite-plugin/test/fixtures/refund-resolution/src/business/RefundSummary.tsx",
+    "sha256": "cf2067e2307ece07a31cf6e6faf6ab7ecc0ccdbd865a9c09fffd380297f178a5"
+  },
+  {
+    "source": "../my-harness/.tools/inspection-development/examples/refund-resolution/src/business/refund-domain.ts",
+    "destination": "packages/vite-plugin/test/fixtures/refund-resolution/src/business/refund-domain.ts",
+    "sha256": "811438dd1a18c85a02538087d1e48ee1ff6496d9fc718ce4ac687bb691e7c386"
+  },
+  {
+    "source": "../my-harness/.tools/inspection-development/examples/refund-resolution/src/business/RefundCasePage.tsx",
+    "destination": "packages/vite-plugin/test/fixtures/refund-resolution/src/business/RefundCasePage.tsx",
+    "sha256": "cb5254f103e09fcadd9c5c505de4a6d3558bbbf464667d10fabd4cdd96ca692a"
+  }
+]

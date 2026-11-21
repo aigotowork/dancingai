@@ -1,0 +1,337 @@
+{
+  "database": {
+    "name": "harness-browser-capture-v1",
+    "version": 1,
+    "stores": {
+      "intents": {
+        "keyPath": "intent.id"
+      },
+      "actions": {
+        "keyPath": "reference"
+      }
+    }
+  },
+  "records": [
+    {
+      "intent": {
+        "version": 1,
+        "id": "d425fff4-9be4-4d9b-8ddf-327cad01ff97",
+        "profileId": "browser-retirement-frozen-source",
+        "target": {
+          "backend": "filesystem",
+          "dataDir": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/original-browser-producer-aVN4VP/old-provider",
+          "projectId": "original-project",
+          "actor": {
+            "actorId": "original-user",
+            "kind": "user",
+            "displayName": "Original user"
+          }
+        },
+        "source": {
+          "sourceId": "original-browser",
+          "projectId": "original-project",
+          "sourceType": "browser",
+          "sourceVersion": "0.0.0",
+          "externalIdentity": "original-browser",
+          "label": "Browser",
+          "profile": {
+            "sourceType": "browser",
+            "version": "1",
+            "targetKinds": [
+              "text",
+              "element"
+            ],
+            "selectorTypes": [
+              "dom",
+              "text-quote",
+              "rect",
+              "custom"
+            ],
+            "evidenceKinds": [
+              "inline-text"
+            ],
+            "canResolve": true,
+            "canCaptureFullRevision": false
+          },
+          "status": "active",
+          "createdAt": "2026-10-10T17:44:55.218Z"
+        },
+        "key": {
+          "operation": "submitCapture",
+          "projectId": "original-project",
+          "actorId": "original-user",
+          "clientMutationId": "d425fff4-9be4-4d9b-8ddf-327cad01ff97"
+        },
+        "facts": {
+          "captureId": "29b642b0-9717-4f71-a0c2-2570d2747ddc",
+          "capturedAt": "2026-10-10T17:44:54.947Z",
+          "source": {
+            "sourceType": "browser",
+            "sourceVersion": "0.0.0",
+            "capabilities": [
+              "text",
+              "element",
+              "dom",
+              "text-quote",
+              "rect",
+              "inline-text"
+            ]
+          },
+          "resourceHint": {
+            "kind": "web-page",
+            "label": "Original recovery fixture",
+            "addresses": [
+              {
+                "kind": "url",
+                "value": "http://127.0.0.1:54479/original",
+                "redactions": []
+              }
+            ]
+          },
+          "revisionFacts": [
+            {
+              "revisionKey": "page",
+              "capturedAt": "2026-10-10T17:44:54.947Z",
+              "availability": "partial",
+              "gaps": [
+                {
+                  "code": "full-revision-unavailable",
+                  "severity": "warning",
+                  "canContinue": true,
+                  "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired."
+                }
+              ],
+              "identity": {
+                "kind": "web",
+                "url": "http://127.0.0.1:54479/original",
+                "title": "Original recovery fixture",
+                "loadedAt": "2026-10-10T17:44:54.896Z",
+                "viewport": {
+                  "width": 1280,
+                  "height": 720,
+                  "devicePixelRatio": 1,
+                  "scrollX": 0,
+                  "scrollY": 0
+                }
+              }
+            }
+          ],
+          "targetFact": {
+            "revisionKey": "page",
+            "kind": "element",
+            "selectors": [
+              {
+                "type": "dom",
+                "css": "html:nth-of-type(1) > body:nth-of-type(1)"
+              },
+              {
+                "type": "text-quote",
+                "exact": "原页面需要保留的原文字。"
+              },
+              {
+                "type": "rect",
+                "x": 8,
+                "y": 8,
+                "width": 1264,
+                "height": 696,
+                "coordinate": "viewport-css-px"
+              }
+            ],
+            "sourceCapabilities": [
+              "text",
+              "element",
+              "dom",
+              "text-quote",
+              "rect",
+              "inline-text"
+            ]
+          },
+          "evidenceFacts": [
+            {
+              "evidenceKey": "selected-text",
+              "revisionKey": "page",
+              "role": "primary",
+              "mediaType": "text/plain;charset=utf-8",
+              "state": "inline",
+              "completeness": "bounded",
+              "content": {
+                "kind": "inline-text",
+                "text": "原页面需要保留的原文字。"
+              },
+              "capturedAt": "2026-10-10T17:44:54.947Z",
+              "redactions": []
+            }
+          ],
+          "gaps": [
+            {
+              "code": "full-revision-unavailable",
+              "severity": "warning",
+              "canContinue": true,
+              "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired."
+            },
+            {
+              "code": "selector-missing",
+              "severity": "info",
+              "canContinue": true,
+              "description": "Optional Web SDK identity unavailable (missing-sdk); ordinary Browser facts are preserved."
+            }
+          ],
+          "attachments": []
+        },
+        "createdAt": "2026-10-10T17:44:55.218Z",
+        "request": {
+          "clientMutationId": "d425fff4-9be4-4d9b-8ddf-327cad01ff97",
+          "graph": {
+            "captureId": "29b642b0-9717-4f71-a0c2-2570d2747ddc",
+            "source": {
+              "sourceType": "browser",
+              "sourceVersion": "0.0.0",
+              "capabilities": [
+                "text",
+                "element",
+                "dom",
+                "text-quote",
+                "rect",
+                "inline-text"
+              ],
+              "sourceId": "original-browser"
+            },
+            "resourceHint": {
+              "kind": "web-page",
+              "label": "Original recovery fixture",
+              "addresses": [
+                {
+                  "kind": "url",
+                  "value": "http://127.0.0.1:54479/original",
+                  "redactions": []
+                }
+              ],
+              "sourceId": "original-browser"
+            },
+            "revisions": [
+              {
+                "revisionKey": "page",
+                "capturedAt": "2026-10-10T17:44:54.947Z",
+                "availability": "partial",
+                "gaps": [
+                  {
+                    "code": "full-revision-unavailable",
+                    "severity": "warning",
+                    "canContinue": true,
+                    "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired."
+                  }
+                ],
+                "identity": {
+                  "kind": "web",
+                  "url": "http://127.0.0.1:54479/original",
+                  "title": "Original recovery fixture",
+                  "loadedAt": "2026-10-10T17:44:54.896Z",
+                  "viewport": {
+                    "width": 1280,
+                    "height": 720,
+                    "devicePixelRatio": 1,
+                    "scrollX": 0,
+                    "scrollY": 0
+                  }
+                }
+              }
+            ],
+            "target": {
+              "revisionKey": "page",
+              "kind": "element",
+              "selectors": [
+                {
+                  "type": "dom",
+                  "css": "html:nth-of-type(1) > body:nth-of-type(1)"
+                },
+                {
+                  "type": "text-quote",
+                  "exact": "原页面需要保留的原文字。"
+                },
+                {
+                  "type": "rect",
+                  "x": 8,
+                  "y": 8,
+                  "width": 1264,
+                  "height": 696,
+                  "coordinate": "viewport-css-px"
+                }
+              ],
+              "sourceCapabilities": [
+                "text",
+                "element",
+                "dom",
+                "text-quote",
+                "rect",
+                "inline-text"
+              ]
+            },
+            "evidence": [
+              {
+                "evidenceKey": "selected-text",
+                "revisionKey": "page",
+                "role": "primary",
+                "mediaType": "text/plain;charset=utf-8",
+                "state": "inline",
+                "completeness": "bounded",
+                "content": {
+                  "kind": "inline-text",
+                  "text": "原页面需要保留的原文字。"
+                },
+                "capturedAt": "2026-10-10T17:44:54.947Z",
+                "redactions": []
+              }
+            ],
+            "gaps": [
+              {
+                "code": "full-revision-unavailable",
+                "severity": "warning",
+                "canContinue": true,
+                "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired."
+              },
+              {
+                "code": "selector-missing",
+                "severity": "info",
+                "canContinue": true,
+                "description": "Optional Web SDK identity unavailable (missing-sdk); ordinary Browser facts are preserved."
+              }
+            ]
+          },
+          "resourceChoice": {
+            "kind": "create-new"
+          },
+          "body": {
+            "text": "旧反馈原正文"
+          },
+          "acceptedMissingEvidenceKeys": [],
+          "acceptedGaps": [
+            {
+              "code": "full-revision-unavailable",
+              "severity": "warning",
+              "canContinue": true,
+              "description": "Only the selected top-document DOM text was frozen; page history, styles, shadow/frame interiors and screenshots were not acquired."
+            },
+            {
+              "code": "selector-missing",
+              "severity": "info",
+              "canContinue": true,
+              "description": "Optional Web SDK identity unavailable (missing-sdk); ordinary Browser facts are preserved."
+            }
+          ],
+          "stages": []
+        }
+      },
+      "revision": 2,
+      "delivery": {
+        "status": "unknown",
+        "stages": [],
+        "reason": "Lost original Browser reply after commit"
+      },
+      "retainedBytes": 5693
+    }
+  ],
+  "actions": [],
+  "submitCount": 1,
+  "pageOrigin": "http://127.0.0.1:54479",
+  "extensionId": "ojojfbnnfnodapelmimkemhclgkgdobk"
+}

@@ -1,0 +1,24 @@
+{
+  "description": "材料页Layout/UI Block程序化对照试点；真实产品与原型内容不同，像素差异不等于设计失败。",
+  "viewport": {"width": 1440, "height": 1000},
+  "reference": {"url": "http://192.168.2.178:6198/#/contexts", "ready": ".context-reader .evidence-preview"},
+  "candidate": {"url": "http://192.168.2.178:6202/dancingai/ui/#/contexts?space=assembly", "ready": ".product-context-browser .hui-media-frame img"},
+  "pixels": {"shift": 4, "tolerance": 24},
+  "regions": [
+    {
+      "id": "contexts-workspace", "kind": "layout",
+      "reference": {"selector": ":is([data-ui-layout='contexts-workspace'], .context-layout)", "component": "workbench/prototype/src/resources.tsx#ContextCatalogueLayout"},
+      "candidate": {"selector": ":is([data-ui-layout='contexts-workspace'], .product-context-browser)", "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextCatalogueLayout"}
+    },
+    {
+      "id": "context-directory", "kind": "block", "parent": "contexts-workspace",
+      "reference": {"selector": ":is([data-ui-block='context-directory'], .context-layout > .panel:first-child)", "component": "workbench/prototype/src/resources.tsx#ContextDirectory"},
+      "candidate": {"selector": ":is([data-ui-block='context-directory'], .product-context-browser .hui-list-pane > .hui-panel)", "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextDirectory"}
+    },
+    {
+      "id": "context-reader", "kind": "block", "parent": "contexts-workspace",
+      "reference": {"selector": ":is([data-ui-block='context-reader'], .context-layout > .panel:last-child)", "component": "workbench/prototype/src/resources.tsx#ContextReader"},
+      "candidate": {"selector": ":is([data-ui-block='context-reader'], .product-context-browser .hui-detail-pane > .hui-panel)", "component": "workbench/src/service-feedback/ContextBrowser.tsx#ContextReader"}
+    }
+  ]
+}

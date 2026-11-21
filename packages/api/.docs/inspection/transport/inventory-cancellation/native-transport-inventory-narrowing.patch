@@ -1,0 +1,75 @@
+--- a/capabilities/inspection/client-transport/src/websocket.ts
++++ b/capabilities/inspection/client-transport/src/websocket.ts
+@@ -1,5 +1,6 @@
+ import {
+   AUTHENTICATION_DEADLINE_MS,
++  type ComponentExplorationParams,
+   isJsonValue,
+   isComponentExplorationParams,
+   isSaasMethod,
+@@ -288,11 +289,13 @@
+         ),
+       );
+     const signal = options?.signal;
++    const inventoryParams =
++      signal && request.method === RPC_METHODS.getComponentExploration
++        ? readInventoryParams(request.params)
++        : undefined;
+     if (
+       signal &&
+-      (request.method !== RPC_METHODS.getComponentExploration ||
+-        !isComponentExplorationParams(request.params) ||
+-        request.params.kind !== "inventory" ||
++      (inventoryParams === undefined ||
+         typeof request.sessionId !== "string" ||
+         request.sessionId.trim() !== request.sessionId ||
+         !request.sessionId ||
+@@ -322,10 +325,7 @@
+         );
+       }
+     }
+-    const technical =
+-      signal && isComponentExplorationParams(request.params) && request.params.kind === "inventory"
+-        ? request.params.technical
+-        : undefined;
++    const technical = inventoryParams?.technical;
+     const id = `devtools_${++this.#requestSequence}`;
+     const envelope: RpcRequest = {
+       id,
+@@ -672,6 +672,14 @@
+   }
+ }
+ 
++/** Validate untrusted inventory independently of the caller's generic method subset. */
++function readInventoryParams(
++  value: unknown,
++): Extract<ComponentExplorationParams, { kind: "inventory" }> | undefined {
++  if (!isComponentExplorationParams(value) || value.kind !== "inventory") return undefined;
++  return value;
++}
++
+ function normalizeWebSocketUrl(value: string): string {
+   let url: URL;
+   try {
+--- a/capabilities/inspection/client-transport/test/inventory-cancellation.test.ts
++++ b/capabilities/inspection/client-transport/test/inventory-cancellation.test.ts
+@@ -108,6 +108,19 @@
+       expect(socket().frame(0)).toMatchObject(inventory);
+       socket().reply(socket().frame(0).id, result);
+       await expect(legacy).resolves.toEqual(result);
++      for (const technical of [false, true]) {
++        const index = socket().sent.length;
++        const pending = transport.request(
++          { ...inventory, params: { kind: "inventory", technical } },
++          { signal: active.signal },
++        );
++        expect(socket().frame(index)).toMatchObject({
++          method: RPC_METHODS.getCancellableComponentInventory,
++          params: { requestKey: expect.any(String), technical },
++        });
++        socket().reply(socket().frame(index).id, result);
++        await expect(pending).resolves.toEqual(result);
++      }
+     } finally {
+       transport.dispose();
+     }

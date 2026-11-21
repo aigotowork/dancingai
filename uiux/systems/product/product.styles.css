@@ -1,0 +1,69 @@
+/* Scene-only compositions; canonical components/tokens come from @dancingai/ui. */
+.product-system { --product-board-height: 900px; --product-preview-gap: var(--hui-space-large); }
+.product-system .product-board { block-size: min(var(--product-board-height), 100dvh); min-inline-size: 0; }
+.product-system .product-board > .hui-workbench-shell { block-size: 100%; }
+.product-system .product-topbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--hui-space-small); min-inline-size: 0; inline-size: 100%; }
+.product-system .product-topbar .hui-collection-toolbar { border: 0; padding: 0; align-items: center; }
+.product-system .product-topbar .hui-search-field { flex: 1; }
+.product-system .product-settings { display: grid; gap: var(--product-preview-gap); padding: var(--hui-space-medium); overflow-wrap: anywhere; }
+.product-system .product-header-settings { display: flex; align-items: center; gap: var(--hui-space-medium); }
+.product-system .product-header-settings .hui-label { font-size: var(--hui-font-caption); }
+.product-system .product-swatches { display: flex; flex-wrap: wrap; gap: var(--hui-space-small); }
+.product-system .product-swatches > span { padding: var(--hui-space-small); border-radius: var(--hui-radius); }
+.product-system .product-swatch-accent { background: var(--hui-accent); color: var(--hui-on-accent); }
+.product-system .product-swatch-selected { background: var(--hui-selected); color: var(--hui-text); }
+.product-system .product-swatch-warning { background: var(--hui-warning-surface); color: var(--hui-warning); }
+.product-system .product-discussion { display: grid; gap: var(--hui-space-large); }
+.product-system .product-reading h3 { margin-block: 0 var(--hui-space-small); font-size: var(--hui-font-body); }
+.product-system .product-thread { padding-block-start: var(--hui-space-large); border-block-start: var(--hui-hairline) solid var(--hui-border); }
+.product-system .product-controls { display: grid; gap: var(--hui-space-large); padding: var(--hui-space-large); }
+.product-system .product-slot { display: grid; place-items: center; padding: var(--hui-space-section); min-block-size: var(--hui-composer-height); color: var(--hui-muted); border: var(--hui-hairline) dashed var(--hui-input-border); border-radius: var(--hui-radius); }
+.product-system .product-empty-layout { block-size: min(var(--product-board-height), 100dvh); padding: var(--hui-space-large); }
+.product-system .product-brand { display: grid; gap: var(--hui-space-tight); padding: var(--hui-space-medium) var(--hui-space-small) var(--hui-space-section); }
+.product-system .product-brand strong { font-size: var(--hui-font-subject); }
+.product-system .product-brand small { font-size: var(--hui-font-caption); color: var(--hui-muted); }
+/* The installed UIUX host has broad native-input selectors. This preview-only adapter maps
+   their roles to canonical hui roles, leaving the host shell and production CSS independent.
+   See ../../.inbox/preview-style-leak.feedback.md; remove when the host scopes its fields. */
+.product-system :is(.product-board,.product-controls,.product-empty-layout,.product-catalogue,.product-capabilities,.product-actual-context-scene) {
+  --wb-surface: var(--hui-surface);
+  --wb-text: var(--hui-text);
+  --wb-line-color: var(--hui-input-border);
+  --wb-radius-sm: var(--hui-radius);
+  --wb-space-xs: var(--hui-space-tight);
+  --wb-space-sm: var(--hui-space-small);
+}
+.product-system :is(.product-board,.product-controls,.product-empty-layout,.product-catalogue,.product-capabilities,.product-actual-context-scene) .hui-input[aria-invalid="true"] { --wb-line-color: var(--hui-danger); }
+/* Host settings follow host brightness while the scene keeps its independent product theme. */
+.product-system .product-header-settings { --hui-text: var(--wb-text); --hui-surface: var(--wb-surface); --hui-border: var(--wb-line-color); --hui-input-border: var(--wb-line-color); color: var(--wb-text); }
+.product-system .product-settings { color: var(--wb-text); }
+
+/* Scene-owned composition/fixtures; shared reader and panel geometry remain canonical. */
+.product-system { --product-method-padding: var(--hui-space-medium); }
+.product-system .product-catalogue { --hui-page-padding: var(--hui-space-large); block-size: min(var(--product-board-height), 100dvh); padding: 0; background: var(--hui-canvas); min-inline-size: 0; }
+.product-system .product-directory-rows { flex: 1; min-block-size: 0; overflow: auto; }
+.product-system .product-catalogue .hui-collection-toolbar > .hui-search-field { flex: 1; }
+.product-system .product-actual-context-scene { display:flex; flex-direction:column; block-size:min(var(--product-board-height),100dvh); min-inline-size:0; background:var(--hui-canvas); }
+.product-system .product-actual-context-controls { display:flex; align-items:center; flex-wrap:wrap; gap:var(--hui-space-small); padding:var(--hui-space-small); }
+.product-system .product-actual-context-stage { min-block-size:0; flex:1; padding:var(--hui-space-small); }
+.product-system .product-actual-context-stage > .product-context-browser { block-size:100%; }
+.product-system .product-capabilities { padding: var(--hui-space-large); background: var(--hui-canvas); min-inline-size: 0; }
+.product-system .product-methods { border-collapse: collapse; inline-size: 100%; font-size: var(--hui-font-meta); }
+.product-system .product-methods caption { text-align: start; color: var(--hui-muted); padding: var(--product-method-padding) var(--hui-space-large); }
+.product-system .product-methods :is(th,td) { padding: var(--product-method-padding) var(--hui-space-large); text-align: start; border-block-start: var(--hui-hairline) solid var(--hui-border); }
+.product-system .product-methods th { color: var(--hui-muted); font-weight: var(--hui-weight-semibold); background: var(--hui-canvas); }
+.product-system .product-methods td small { display: block; color: var(--hui-muted); }
+.product-system .product-feedback-flow { --product-feedback-flow-height: 900px; display:flex; flex-direction:column; min-inline-size:0; block-size:min(var(--product-feedback-flow-height),100dvh); background:var(--hui-canvas); }
+.product-system .product-feedback-flow>.product-topbar { padding:var(--hui-space-small); }
+.product-system .product-feedback-flow-frame { flex:1; min-block-size:0; inline-size:100%; border:var(--hui-hairline) solid var(--hui-border); border-radius:var(--hui-radius); background:var(--hui-surface); }
+
+/* Scene frame only; panel containment and values remain owned by @dancingai/ui. */
+.product-tool-scene { --product-tool-scene-height: 480px; padding: var(--hui-space-small); }
+.product-tool-scene-controls { display:flex; flex-wrap:wrap; gap:var(--hui-space-small); margin-block-end:var(--hui-space-small); }
+.product-tool-scene-panel { display:flex; inline-size:min(100%,var(--hui-studio-float-width)); block-size:var(--product-tool-scene-height); border:var(--hui-hairline) solid var(--hui-border); border-radius:var(--hui-radius); overflow:hidden; }
+.product-tool-scene-heading { display:flex; align-items:center; gap:var(--hui-space-small); min-block-size:var(--hui-studio-panel-header); padding-inline:var(--hui-studio-pad); border-block-end:var(--hui-hairline) solid var(--hui-border); }
+.product-tool-scene-heading small { color:var(--hui-muted); }
+.product-tool-scene-reader { padding:var(--hui-studio-pad); min-inline-size:0; }
+.product-tool-scene-detail { white-space:pre-wrap; overflow-wrap:anywhere; }
+
+.product-continuity-scene { display:grid; gap:var(--hui-space-small); padding:var(--hui-space-medium); min-width:0; }

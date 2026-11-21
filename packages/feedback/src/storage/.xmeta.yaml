@@ -1,0 +1,10 @@
+schema: package
+description: Feedback文件与SQLite实现，共用固定分享字节；原历史配置保留纯类型。
+links: [../.xmeta.yaml]
+artifacts:
+  - {kind: contract, path: ./index.ts, description: 原历史配置与handle纯类型；无provider工厂。}
+  - {kind: contract, path: ./options.ts, description: 原StorageOptions与LocalMetadataOptions单源纯声明。}
+  - {kind: package, path: "./files", description: 当前直接文件存储、配置、引用与固定分享。}
+  - {kind: package, path: ./sqlite, description: 独立SQLite记录/BLOB存储、有限库存与连接寿命。}
+  - {kind: package, path: ./sharing, description: 借入字节存储的固定manifest/asset编解码、验证和效果结果。}
+  - {kind: package, path: ./inline, description: 纯Markdown内嵌解析与编码。}

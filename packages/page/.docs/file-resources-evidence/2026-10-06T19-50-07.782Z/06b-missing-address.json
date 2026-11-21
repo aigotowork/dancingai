@@ -1,0 +1,285 @@
+{
+  "text": "d\n指\n布局\n说\n当前关注\n整个页面\n\n订单页面\n\n改选对象\n框选区域\n整个页面\n反馈\n对象详情\n检查\n回看\n保存目录\n页面测试目录 / .\n文件路径基准\n刷新目录与讨论\n返回目录列表\n\n已读取所选范围 · 关联尚未完整核对\n\n此目录暂无意见。\n\n原意见与当前讨论\n\n.icomments/comments.yaml#comments/c100\n\n复制给 Agent\n\nAgent 读取命令\n\n原地址未读取到，请核对文件与读取范围；不会猜测改名后的身份。\n\n读取诊断\n保存的目标与现场信息\n当前回复\n\n原地址未读取到，请核对文件与读取范围；不会猜测改名后的身份。\n\n读取诊断\n退出工具\n━━\n页面内 · v2\n当前页面已就绪",
+  "width": 320,
+  "scrollWidth": 320,
+  "state": {
+    "phase": "controlling",
+    "sessionLabel": "订单页面 - session_163c415a1c664252acf5699c43abad5a",
+    "targetLabel": "整个页面",
+    "annotation": "",
+    "severity": "bug",
+    "canSubmit": false,
+    "busy": false,
+    "message": "Selection ready for annotation; interaction control released",
+    "task": "review-draft",
+    "control": "none",
+    "componentId": null,
+    "selection": {
+      "selectionId": "page_issue_1_mux3fe7t_1",
+      "target": {
+        "type": "page",
+        "anchor": "订单页面"
+      },
+      "selectedAt": 1791316221113
+    },
+    "component": null,
+    "capturePlan": {
+      "status": "available",
+      "plan": {
+        "policyRevision": "review-issue-capture/v1",
+        "evaluatedAt": 1791316221120,
+        "target": {
+          "selectionKind": "page"
+        },
+        "lanes": {
+          "state": {
+            "intent": "not-requested",
+            "readiness": "unknown",
+            "semantics": "snapshot"
+          },
+          "visual": {
+            "intent": "not-requested",
+            "readiness": "unknown",
+            "semantics": "snapshot"
+          },
+          "screenshot": {
+            "intent": "requested",
+            "readiness": "ready",
+            "semantics": "snapshot"
+          },
+          "operation": {
+            "intent": "not-requested",
+            "readiness": "unknown",
+            "semantics": "recent-terminal-history"
+          },
+          "browser": {
+            "intent": "requested",
+            "readiness": "ready",
+            "semantics": "causal-history"
+          },
+          "anomaly": {
+            "intent": "requested",
+            "readiness": "unavailable",
+            "semantics": "derived-history",
+            "reason": "not-available"
+          },
+          "diff": {
+            "intent": "requested",
+            "readiness": "unavailable",
+            "semantics": "derived-history",
+            "reason": "not-available"
+          },
+          "timeline": {
+            "intent": "requested",
+            "readiness": "ready",
+            "semantics": "causal-history"
+          }
+        },
+        "history": {
+          "mode": "causal-default",
+          "anchor": "capture-start",
+          "lookbackMs": 120000,
+          "scope": "current-page",
+          "limit": 200
+        }
+      }
+    },
+    "capturePlanLoading": false,
+    "capturePlanError": null,
+    "capabilities": [
+      "runtime-info",
+      "component-index",
+      "adapters",
+      "bounded-interaction-control",
+      "component-at-point",
+      "component-exploration",
+      "component-operations",
+      "detect_review_anomalies",
+      "get_audit_run",
+      "get_review_context",
+      "hook-state",
+      "interaction-control",
+      "issue-screenshot",
+      "overlay-inspect",
+      "promote_issue",
+      "prove_runtime_document",
+      "review-capture-preview",
+      "review-issue-capture-plan",
+      "review-issues",
+      "run_component_audit",
+      "run_page_audit",
+      "style-attribution",
+      "timeline",
+      "visual-anomalies",
+      "visual-comparison",
+      "visual-context"
+    ],
+    "issueId": null,
+    "issueOutcome": null,
+    "receipt": null,
+    "includeScreenshot": true,
+    "frozenInput": null,
+    "readState": {
+      "status": "idle"
+    },
+    "canRead": false,
+    "retryMode": null,
+    "canStartInspect": true,
+    "canStartReview": true,
+    "canRetryInspect": false,
+    "canRetryReview": false,
+    "canDiscard": true
+  },
+  "controls": [
+    {
+      "role": "BUTTON",
+      "label": "拖动工具；方向键调整位置",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "ddancingai",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "查看连接状态",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "指",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "组件布局",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "说",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "收起面板",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "透视被遮挡的页面（按住）",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "工具设置",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "改选对象",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "框选区域",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "整个页面",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "搜索组件",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "反馈",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "对象详情",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "检查",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "回看",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "问题",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "建议",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "疑问",
+      "disabled": false
+    },
+    {
+      "role": "TEXTAREA",
+      "label": "反馈正文",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "添加参考图",
+      "disabled": false
+    },
+    {
+      "role": "INPUT",
+      "label": "添加参考图片",
+      "disabled": false
+    },
+    {
+      "role": "INPUT",
+      "label": "",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "刷新目录与讨论",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "返回目录列表",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "复制给 Agent",
+      "disabled": false
+    },
+    {
+      "role": "TEXTAREA",
+      "label": "Agent 读取命令",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "退出工具",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "调整面板高度",
+      "disabled": false
+    }
+  ]
+}

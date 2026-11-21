@@ -1,0 +1,11 @@
+{
+  "waitedForReset": true,
+  "beforeBar": {
+    "outer": "<div class=\"\" style=\"position: fixed; top: 0px; left: 0px; height: 2px; background: transparent; z-index: 2147483647; width: 100%;\"><div class=\"\" style=\"height: 100%; background: var(--muted-foreground); transition: 500ms; width: 100%; opacity: 1;\"><div style=\"box-shadow: 0 0 10px var(--muted-foreground), 0 0 10px var(--muted-foreground); width: 5%; opacity: 1; position: absolute; height: 100%; transition: 500ms; transform: rotate(2deg) translate(0px, -2px); left: 90%;\"></div></div></div>",
+    "at": 1791317509387
+  },
+  "afterBar": {
+    "outer": "<div class=\"\" style=\"position: fixed; top: 0px; left: 0px; height: 2px; background: transparent; z-index: 2147483647; width: 100%;\"><div class=\"\" style=\"height: 100%; background: var(--muted-foreground); width: 0%; opacity: 1; color: var(--muted-foreground);\"><div style=\"box-shadow: 0 0 10px var(--muted-foreground), 0 0 10px var(--muted-foreground); width: 5%; opacity: 1; position: absolute; height: 100%; transform: rotate(2deg) translate(0px, -2px); left: -5.5%;\"></div></div></div>",
+    "at": 1791317510294
+  }
+}

@@ -1,0 +1,19 @@
+schema: "module"
+description: "设计浏览器页面审阅：选择文字、元素或区域，保留历史证据并重新定位。"
+artifacts:
+  - {kind: implementation, path: ./src, description: Browser 捕获、候选观察、截图及独立项目宿主；局部地图区分事实与项目恢复。}
+  - {kind: implementation, path: ../../../apps/browser/feedback-host, description: MV3 激活、isolated world、临时审阅及可信项目界面的实际装配入口。}
+  - {kind: test, path: ./test, description: 纯函数、受控项目及显式真实 Chrome 检查；局部地图区分运行层次和 fixtures。}
+  - { kind: usage, path: ./README.md, description: 页面审阅方案的职责与上层合同入口。 }
+  - { kind: guidance, path: ./AGENTS.md, description: "浏览器宿主采集的职责与共享 SDK 消费规则。" }
+  - { kind: documentation, path: .docs, description: 页面选择、文本/截图证据、重新定位与离线恢复方案。 }
+  - { kind: task, path: .controller, description: 页面审阅方案的交付、宿主限制与接口缺口。 }
+  - { kind: exploration, path: .sketches, description: 浏览器采集方案的推导与宿主 API 依据。 }
+  - { kind: design, path: .docs/browser-review-scenario.md, description: 页面审阅的选择、采集、预览、同步与历史回看流程。 }
+  - { kind: fixture, path: .docs/fixtures, description: 页面审阅正常、失败与离线流程的静态样本。 }
+  - { kind: task, path: .controller/scenario.md, description: Browser 页面审阅、历史证据与宿主能力场景设计交付。 }
+  - {kind: task, path: .controller/next-stage-planning.md, description: 本轮 Browser 规划的权限、真实 Task 树、公共依赖和检查证据。}
+  - {kind: implementation, path: ./src/index.ts, description: 顶层 HTTP(S) 文本/元素捕获适配器与本地 session 入口。}
+  - {kind: implementation, path: ../../../apps/browser/feedback-host/manifest.json, description: activeTab 驱动的 MV3 扩展与诚实临时预览。}
+  - {kind: test, path: ./test/capture.test.mjs, description: 便携 facts、实际公共绑定、字节预算和不变性。}
+  - {kind: test, path: ../../../apps/browser/test/feedback/capture-host.test.mjs, description: 隔离 Chrome 扩展加载、权限、失效、UI 与清理证据。}

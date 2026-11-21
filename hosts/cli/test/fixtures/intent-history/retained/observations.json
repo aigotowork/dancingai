@@ -1,0 +1,1193 @@
+{
+  "sqlite": {
+    "root": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/commands-intent-history-JxVvg9",
+    "f": {
+      "project": {
+        "projectId": "fixture-project",
+        "name": "Gate A synthetic project",
+        "members": [
+          {
+            "actor": {
+              "actorId": "fixture-user",
+              "kind": "user",
+              "displayName": "Fixture author"
+            },
+            "role": "member"
+          }
+        ],
+        "sourceIds": [
+          "fixture-editor"
+        ],
+        "resourceIds": [],
+        "createdBy": {
+          "actorId": "fixture-user",
+          "kind": "user",
+          "displayName": "Fixture author"
+        },
+        "createdAt": "2026-09-22T01:00:00.000Z"
+      },
+      "source": {
+        "sourceId": "fixture-editor",
+        "projectId": "fixture-project",
+        "sourceType": "editor-fixture",
+        "sourceVersion": "fixture-1",
+        "label": "editor-fixture",
+        "externalIdentity": "fixture:editor-fixture",
+        "profile": {
+          "targetKinds": [
+            "text"
+          ],
+          "selectorTypes": [
+            "text-quote",
+            "line-range"
+          ],
+          "evidenceKinds": [
+            "inline-text"
+          ],
+          "canResolve": true,
+          "canCaptureFullRevision": true,
+          "sourceType": "editor-fixture",
+          "version": "fixture-1"
+        },
+        "status": "active",
+        "createdAt": "2026-09-22T01:00:00.000Z"
+      },
+      "review": {
+        "reviewId": "review-p3",
+        "projectId": "fixture-project",
+        "title": "P3 review",
+        "status": "draft",
+        "annotationIds": [],
+        "createdBy": {
+          "actorId": "fixture-user",
+          "kind": "user",
+          "displayName": "Fixture author"
+        },
+        "createdAt": "2026-09-22T01:00:00.000Z",
+        "version": 1
+      },
+      "annotations": [
+        {
+          "annotationId": "annotation-p3-0",
+          "projectId": "fixture-project",
+          "target": {
+            "targetId": "target-unsaved",
+            "resourceId": "fixture-unsaved-file",
+            "revisionId": "revision-buffer-v2",
+            "kind": "text",
+            "selectors": [
+              {
+                "type": "text-quote",
+                "exact": "const total = 2;"
+              },
+              {
+                "type": "line-range",
+                "startLine": 1,
+                "endLine": 1,
+                "side": "single"
+              }
+            ],
+            "capturedLabel": "Unsaved total",
+            "sourceCapabilities": [
+              "buffer",
+              "text"
+            ]
+          },
+          "body": {
+            "bodyVersionId": "body-p3-0",
+            "text": "Historical body 0",
+            "createdAt": "2026-09-22T01:00:00.000Z",
+            "createdBy": {
+              "actorId": "fixture-user",
+              "kind": "user",
+              "displayName": "Fixture author"
+            }
+          },
+          "evidenceIds": [
+            "evidence-unsaved-buffer"
+          ],
+          "threadId": "thread-p3-0",
+          "labels": [],
+          "workflow": "draft",
+          "locationStatus": "captured",
+          "createdBy": {
+            "actorId": "fixture-user",
+            "kind": "user",
+            "displayName": "Fixture author"
+          },
+          "createdAt": "2026-09-22T01:00:00.000Z",
+          "version": 1
+        },
+        {
+          "annotationId": "annotation-p3-1",
+          "projectId": "fixture-project",
+          "target": {
+            "targetId": "target-unsaved",
+            "resourceId": "fixture-unsaved-file",
+            "revisionId": "revision-buffer-v2",
+            "kind": "text",
+            "selectors": [
+              {
+                "type": "text-quote",
+                "exact": "const total = 2;"
+              },
+              {
+                "type": "line-range",
+                "startLine": 1,
+                "endLine": 1,
+                "side": "single"
+              }
+            ],
+            "capturedLabel": "Unsaved total",
+            "sourceCapabilities": [
+              "buffer",
+              "text"
+            ]
+          },
+          "body": {
+            "bodyVersionId": "body-p3-1",
+            "text": "Historical body 1",
+            "createdAt": "2026-09-22T01:00:00.000Z",
+            "createdBy": {
+              "actorId": "fixture-user",
+              "kind": "user",
+              "displayName": "Fixture author"
+            }
+          },
+          "evidenceIds": [
+            "evidence-unsaved-buffer"
+          ],
+          "threadId": "thread-p3-1",
+          "labels": [],
+          "workflow": "draft",
+          "locationStatus": "captured",
+          "createdBy": {
+            "actorId": "fixture-user",
+            "kind": "user",
+            "displayName": "Fixture author"
+          },
+          "createdAt": "2026-09-22T01:00:00.000Z",
+          "version": 1
+        },
+        {
+          "annotationId": "annotation-p3-2",
+          "projectId": "fixture-project",
+          "target": {
+            "targetId": "target-unsaved",
+            "resourceId": "fixture-unsaved-file",
+            "revisionId": "revision-buffer-v2",
+            "kind": "text",
+            "selectors": [
+              {
+                "type": "text-quote",
+                "exact": "const total = 2;"
+              },
+              {
+                "type": "line-range",
+                "startLine": 1,
+                "endLine": 1,
+                "side": "single"
+              }
+            ],
+            "capturedLabel": "Unsaved total",
+            "sourceCapabilities": [
+              "buffer",
+              "text"
+            ]
+          },
+          "body": {
+            "bodyVersionId": "body-p3-2",
+            "text": "Historical body 2",
+            "createdAt": "2026-09-22T01:00:00.000Z",
+            "createdBy": {
+              "actorId": "fixture-user",
+              "kind": "user",
+              "displayName": "Fixture author"
+            }
+          },
+          "evidenceIds": [
+            "evidence-unsaved-buffer"
+          ],
+          "threadId": "thread-p3-2",
+          "labels": [],
+          "workflow": "draft",
+          "locationStatus": "captured",
+          "createdBy": {
+            "actorId": "fixture-user",
+            "kind": "user",
+            "displayName": "Fixture author"
+          },
+          "createdAt": "2026-09-22T01:00:00.000Z",
+          "version": 1
+        }
+      ],
+      "threads": [
+        {
+          "threadId": "thread-p3-0",
+          "projectId": "fixture-project",
+          "annotationId": "annotation-p3-0",
+          "version": 1,
+          "messages": []
+        },
+        {
+          "threadId": "thread-p3-1",
+          "projectId": "fixture-project",
+          "annotationId": "annotation-p3-1",
+          "version": 1,
+          "messages": []
+        },
+        {
+          "threadId": "thread-p3-2",
+          "projectId": "fixture-project",
+          "annotationId": "annotation-p3-2",
+          "version": 1,
+          "messages": []
+        }
+      ],
+      "resources": [
+        {
+          "projectId": "fixture-project",
+          "resourceId": "fixture-unsaved-file",
+          "kind": "file",
+          "canonicalKey": "fixture-workspace:src/total.ts",
+          "label": "src/total.ts",
+          "aliases": [
+            {
+              "sourceId": "fixture-editor",
+              "value": "src/total.ts"
+            }
+          ],
+          "createdAt": "2026-09-22T01:00:00.000Z"
+        }
+      ],
+      "revisions": [
+        {
+          "revisionId": "revision-buffer-v2",
+          "resourceId": "fixture-unsaved-file",
+          "sourceId": "fixture-editor",
+          "capturedAt": "2026-09-22T01:00:00.000Z",
+          "identity": {
+            "kind": "file",
+            "workspaceId": "fixture-workspace",
+            "relativePath": "src/total.ts",
+            "dirtyState": "modified",
+            "contentRef": {
+              "evidenceId": "evidence-unsaved-buffer",
+              "revisionId": "revision-buffer-v2"
+            }
+          },
+          "availability": "available",
+          "gaps": []
+        }
+      ],
+      "evidence": [
+        {
+          "evidenceId": "evidence-unsaved-buffer",
+          "revisionId": "revision-buffer-v2",
+          "role": "primary",
+          "mediaType": "text/typescript",
+          "content": {
+            "kind": "inline-text",
+            "text": "const total = 2;\n"
+          },
+          "completeness": "complete",
+          "capturedAt": "2026-09-22T01:00:00.000Z"
+        }
+      ],
+      "scope": {
+        "projectId": "fixture-project",
+        "actor": {
+          "actorId": "fixture-user",
+          "kind": "user",
+          "displayName": "Fixture author"
+        }
+      }
+    },
+    "config": {
+      "schemaVersion": "icomment.local/1",
+      "dataDir": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/commands-intent-history-JxVvg9/provider",
+      "actor": {
+        "actorId": "fixture-user",
+        "kind": "user",
+        "displayName": "Fixture author"
+      },
+      "project": {
+        "name": "Gate A synthetic project",
+        "members": [
+          {
+            "actor": {
+              "actorId": "fixture-user",
+              "kind": "user",
+              "displayName": "Fixture author"
+            },
+            "role": "member"
+          }
+        ]
+      },
+      "source": {
+        "rootDirectory": "/",
+        "label": "Original",
+        "externalIdentity": "cli-history"
+      },
+      "reviewTitle": "P3 review",
+      "storage": {
+        "backend": "sqlite",
+        "receiptRetentionMs": 3600000,
+        "querySnapshotRetentionMs": 3600000,
+        "busyTimeoutMs": 2000,
+        "stageRetentionMs": 3600000
+      }
+    },
+    "configPath": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/commands-intent-history-JxVvg9/config.json",
+    "session": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/commands-intent-history-JxVvg9/arbitrary-session-name.json",
+    "processing": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/commands-intent-history-JxVvg9/work-in-progress.json",
+    "processingPlan": {
+      "schema": "icomment/product-plan/1",
+      "scope": {
+        "projectId": "fixture-project",
+        "actor": {
+          "actorId": "fixture-user",
+          "kind": "user",
+          "displayName": "Fixture author"
+        }
+      },
+      "operation": "transitionAnnotation",
+      "request": {
+        "annotationId": "annotation-p3-0",
+        "expectedVersion": 2,
+        "action": "start-processing",
+        "clientMutationId": "a0ec6738-b5d7-4a70-bd72-ce61d38730ad"
+      },
+      "requestSignature": "{\"action\":\"start-processing\",\"annotationId\":\"annotation-p3-0\",\"expectedVersion\":2}",
+      "location": {
+        "backend": "sqlite",
+        "dataDir": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/commands-intent-history-JxVvg9/provider",
+        "sourceRootDirectory": "/"
+      }
+    },
+    "response": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/commands-intent-history-JxVvg9/external-review-response.json",
+    "responsePlan": {
+      "schema": "icomment/product-plan/1",
+      "scope": {
+        "projectId": "fixture-project",
+        "actor": {
+          "actorId": "fixture-user",
+          "kind": "user",
+          "displayName": "Fixture author"
+        }
+      },
+      "operation": "appendMessage",
+      "request": {
+        "threadId": "thread-p3-0",
+        "expectedVersion": 1,
+        "kind": "processing-note",
+        "text": "Original external proposal",
+        "evidenceIds": [],
+        "basis": {
+          "packetId": "234a90cb-56dc-47bc-b941-a04fdfba506d",
+          "itemId": "item-annotation-p3-0",
+          "annotationVersion": 2
+        },
+        "clientMutationId": "df61ad7c-3d25-4bd5-851a-55f3b9b7ce77"
+      },
+      "requestSignature": "{\"basis\":{\"annotationVersion\":2,\"itemId\":\"item-annotation-p3-0\",\"packetId\":\"234a90cb-56dc-47bc-b941-a04fdfba506d\"},\"evidenceIds\":[],\"expectedVersion\":1,\"kind\":\"processing-note\",\"text\":\"Original external proposal\",\"threadId\":\"thread-p3-0\"}",
+      "location": {
+        "backend": "sqlite",
+        "dataDir": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/commands-intent-history-JxVvg9/provider",
+        "sourceRootDirectory": "/"
+      }
+    },
+    "unknown": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/commands-intent-history-JxVvg9/never-dispatched.json",
+    "copy": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/commands-intent-history-JxVvg9/provider",
+    "packet": {
+      "packetId": "234a90cb-56dc-47bc-b941-a04fdfba506d",
+      "projectId": "fixture-project",
+      "reviewId": "review-p3",
+      "itemIds": [
+        "item-annotation-p3-0",
+        "item-annotation-p3-1",
+        "item-annotation-p3-2"
+      ],
+      "createdAt": "2026-10-10T17:28:20.880Z",
+      "sourceSnapshot": [
+        {
+          "annotationId": "annotation-p3-0",
+          "version": 2,
+          "targetRevisionId": "revision-buffer-v2"
+        },
+        {
+          "annotationId": "annotation-p3-1",
+          "version": 2,
+          "targetRevisionId": "revision-buffer-v2"
+        },
+        {
+          "annotationId": "annotation-p3-2",
+          "version": 2,
+          "targetRevisionId": "revision-buffer-v2"
+        }
+      ],
+      "schemaVersion": "packet/1",
+      "readPolicy": "hybrid",
+      "gaps": []
+    },
+    "originalThread": {
+      "threadId": "thread-p3-0",
+      "projectId": "fixture-project",
+      "annotationId": "annotation-p3-0",
+      "version": 2,
+      "messages": [
+        {
+          "messageId": "0c5f31f3-c27f-4afd-9d0d-58803f78d50b",
+          "threadId": "thread-p3-0",
+          "author": {
+            "actorId": "fixture-user",
+            "kind": "user",
+            "displayName": "Fixture author"
+          },
+          "kind": "processing-note",
+          "text": "Original external proposal",
+          "createdAt": "2026-10-10T17:28:20.925Z",
+          "evidenceIds": [],
+          "basedOn": [
+            {
+              "packetId": "234a90cb-56dc-47bc-b941-a04fdfba506d",
+              "annotationVersion": 2
+            }
+          ]
+        }
+      ]
+    },
+    "originalProject": {
+      "createdAt": "2026-09-22T01:00:00.000Z",
+      "createdBy": {
+        "actorId": "fixture-user",
+        "displayName": "Fixture author",
+        "kind": "user"
+      },
+      "members": [
+        {
+          "actor": {
+            "actorId": "fixture-user",
+            "displayName": "Fixture author",
+            "kind": "user"
+          },
+          "role": "member"
+        }
+      ],
+      "name": "Gate A synthetic project",
+      "projectId": "fixture-project",
+      "resourceIds": [
+        "fixture-unsaved-file"
+      ],
+      "sourceIds": [
+        "fixture-editor"
+      ]
+    }
+  },
+  "filesystem": {
+    "root": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/commands-intent-history-CSm3HP",
+    "f": {
+      "project": {
+        "projectId": "fixture-project",
+        "name": "Gate A synthetic project",
+        "members": [
+          {
+            "actor": {
+              "actorId": "fixture-user",
+              "kind": "user",
+              "displayName": "Fixture author"
+            },
+            "role": "member"
+          }
+        ],
+        "sourceIds": [
+          "fixture-editor"
+        ],
+        "resourceIds": [],
+        "createdBy": {
+          "actorId": "fixture-user",
+          "kind": "user",
+          "displayName": "Fixture author"
+        },
+        "createdAt": "2026-09-22T01:00:00.000Z"
+      },
+      "source": {
+        "sourceId": "fixture-editor",
+        "projectId": "fixture-project",
+        "sourceType": "editor-fixture",
+        "sourceVersion": "fixture-1",
+        "label": "editor-fixture",
+        "externalIdentity": "fixture:editor-fixture",
+        "profile": {
+          "targetKinds": [
+            "text"
+          ],
+          "selectorTypes": [
+            "text-quote",
+            "line-range"
+          ],
+          "evidenceKinds": [
+            "inline-text"
+          ],
+          "canResolve": true,
+          "canCaptureFullRevision": true,
+          "sourceType": "editor-fixture",
+          "version": "fixture-1"
+        },
+        "status": "active",
+        "createdAt": "2026-09-22T01:00:00.000Z"
+      },
+      "review": {
+        "reviewId": "review-p3",
+        "projectId": "fixture-project",
+        "title": "P3 review",
+        "status": "draft",
+        "annotationIds": [],
+        "createdBy": {
+          "actorId": "fixture-user",
+          "kind": "user",
+          "displayName": "Fixture author"
+        },
+        "createdAt": "2026-09-22T01:00:00.000Z",
+        "version": 1
+      },
+      "annotations": [
+        {
+          "annotationId": "annotation-p3-0",
+          "projectId": "fixture-project",
+          "target": {
+            "targetId": "target-unsaved",
+            "resourceId": "fixture-unsaved-file",
+            "revisionId": "revision-buffer-v2",
+            "kind": "text",
+            "selectors": [
+              {
+                "type": "text-quote",
+                "exact": "const total = 2;"
+              },
+              {
+                "type": "line-range",
+                "startLine": 1,
+                "endLine": 1,
+                "side": "single"
+              }
+            ],
+            "capturedLabel": "Unsaved total",
+            "sourceCapabilities": [
+              "buffer",
+              "text"
+            ]
+          },
+          "body": {
+            "bodyVersionId": "body-p3-0",
+            "text": "Historical body 0",
+            "createdAt": "2026-09-22T01:00:00.000Z",
+            "createdBy": {
+              "actorId": "fixture-user",
+              "kind": "user",
+              "displayName": "Fixture author"
+            }
+          },
+          "evidenceIds": [
+            "evidence-unsaved-buffer"
+          ],
+          "threadId": "thread-p3-0",
+          "labels": [],
+          "workflow": "draft",
+          "locationStatus": "captured",
+          "createdBy": {
+            "actorId": "fixture-user",
+            "kind": "user",
+            "displayName": "Fixture author"
+          },
+          "createdAt": "2026-09-22T01:00:00.000Z",
+          "version": 1
+        },
+        {
+          "annotationId": "annotation-p3-1",
+          "projectId": "fixture-project",
+          "target": {
+            "targetId": "target-unsaved",
+            "resourceId": "fixture-unsaved-file",
+            "revisionId": "revision-buffer-v2",
+            "kind": "text",
+            "selectors": [
+              {
+                "type": "text-quote",
+                "exact": "const total = 2;"
+              },
+              {
+                "type": "line-range",
+                "startLine": 1,
+                "endLine": 1,
+                "side": "single"
+              }
+            ],
+            "capturedLabel": "Unsaved total",
+            "sourceCapabilities": [
+              "buffer",
+              "text"
+            ]
+          },
+          "body": {
+            "bodyVersionId": "body-p3-1",
+            "text": "Historical body 1",
+            "createdAt": "2026-09-22T01:00:00.000Z",
+            "createdBy": {
+              "actorId": "fixture-user",
+              "kind": "user",
+              "displayName": "Fixture author"
+            }
+          },
+          "evidenceIds": [
+            "evidence-unsaved-buffer"
+          ],
+          "threadId": "thread-p3-1",
+          "labels": [],
+          "workflow": "draft",
+          "locationStatus": "captured",
+          "createdBy": {
+            "actorId": "fixture-user",
+            "kind": "user",
+            "displayName": "Fixture author"
+          },
+          "createdAt": "2026-09-22T01:00:00.000Z",
+          "version": 1
+        },
+        {
+          "annotationId": "annotation-p3-2",
+          "projectId": "fixture-project",
+          "target": {
+            "targetId": "target-unsaved",
+            "resourceId": "fixture-unsaved-file",
+            "revisionId": "revision-buffer-v2",
+            "kind": "text",
+            "selectors": [
+              {
+                "type": "text-quote",
+                "exact": "const total = 2;"
+              },
+              {
+                "type": "line-range",
+                "startLine": 1,
+                "endLine": 1,
+                "side": "single"
+              }
+            ],
+            "capturedLabel": "Unsaved total",
+            "sourceCapabilities": [
+              "buffer",
+              "text"
+            ]
+          },
+          "body": {
+            "bodyVersionId": "body-p3-2",
+            "text": "Historical body 2",
+            "createdAt": "2026-09-22T01:00:00.000Z",
+            "createdBy": {
+              "actorId": "fixture-user",
+              "kind": "user",
+              "displayName": "Fixture author"
+            }
+          },
+          "evidenceIds": [
+            "evidence-unsaved-buffer"
+          ],
+          "threadId": "thread-p3-2",
+          "labels": [],
+          "workflow": "draft",
+          "locationStatus": "captured",
+          "createdBy": {
+            "actorId": "fixture-user",
+            "kind": "user",
+            "displayName": "Fixture author"
+          },
+          "createdAt": "2026-09-22T01:00:00.000Z",
+          "version": 1
+        }
+      ],
+      "threads": [
+        {
+          "threadId": "thread-p3-0",
+          "projectId": "fixture-project",
+          "annotationId": "annotation-p3-0",
+          "version": 1,
+          "messages": []
+        },
+        {
+          "threadId": "thread-p3-1",
+          "projectId": "fixture-project",
+          "annotationId": "annotation-p3-1",
+          "version": 1,
+          "messages": []
+        },
+        {
+          "threadId": "thread-p3-2",
+          "projectId": "fixture-project",
+          "annotationId": "annotation-p3-2",
+          "version": 1,
+          "messages": []
+        }
+      ],
+      "resources": [
+        {
+          "projectId": "fixture-project",
+          "resourceId": "fixture-unsaved-file",
+          "kind": "file",
+          "canonicalKey": "fixture-workspace:src/total.ts",
+          "label": "src/total.ts",
+          "aliases": [
+            {
+              "sourceId": "fixture-editor",
+              "value": "src/total.ts"
+            }
+          ],
+          "createdAt": "2026-09-22T01:00:00.000Z"
+        }
+      ],
+      "revisions": [
+        {
+          "revisionId": "revision-buffer-v2",
+          "resourceId": "fixture-unsaved-file",
+          "sourceId": "fixture-editor",
+          "capturedAt": "2026-09-22T01:00:00.000Z",
+          "identity": {
+            "kind": "file",
+            "workspaceId": "fixture-workspace",
+            "relativePath": "src/total.ts",
+            "dirtyState": "modified",
+            "contentRef": {
+              "evidenceId": "evidence-unsaved-buffer",
+              "revisionId": "revision-buffer-v2"
+            }
+          },
+          "availability": "available",
+          "gaps": []
+        }
+      ],
+      "evidence": [
+        {
+          "evidenceId": "evidence-unsaved-buffer",
+          "revisionId": "revision-buffer-v2",
+          "role": "primary",
+          "mediaType": "text/typescript",
+          "content": {
+            "kind": "inline-text",
+            "text": "const total = 2;\n"
+          },
+          "completeness": "complete",
+          "capturedAt": "2026-09-22T01:00:00.000Z"
+        }
+      ],
+      "scope": {
+        "projectId": "fixture-project",
+        "actor": {
+          "actorId": "fixture-user",
+          "kind": "user",
+          "displayName": "Fixture author"
+        }
+      }
+    },
+    "config": {
+      "schemaVersion": "icomment.local/1",
+      "dataDir": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/commands-intent-history-CSm3HP/provider",
+      "actor": {
+        "actorId": "fixture-user",
+        "kind": "user",
+        "displayName": "Fixture author"
+      },
+      "project": {
+        "name": "Gate A synthetic project",
+        "members": [
+          {
+            "actor": {
+              "actorId": "fixture-user",
+              "kind": "user",
+              "displayName": "Fixture author"
+            },
+            "role": "member"
+          }
+        ]
+      },
+      "source": {
+        "rootDirectory": "/",
+        "label": "Original",
+        "externalIdentity": "cli-history"
+      },
+      "reviewTitle": "P3 review",
+      "storage": {
+        "backend": "filesystem",
+        "receiptRetentionMs": 3600000,
+        "querySnapshotRetentionMs": 3600000,
+        "busyTimeoutMs": 2000,
+        "stageRetentionMs": 3600000
+      }
+    },
+    "configPath": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/commands-intent-history-CSm3HP/config.json",
+    "session": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/commands-intent-history-CSm3HP/arbitrary-session-name.json",
+    "processing": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/commands-intent-history-CSm3HP/work-in-progress.json",
+    "processingPlan": {
+      "schema": "icomment/product-plan/1",
+      "scope": {
+        "projectId": "fixture-project",
+        "actor": {
+          "actorId": "fixture-user",
+          "kind": "user",
+          "displayName": "Fixture author"
+        }
+      },
+      "operation": "transitionAnnotation",
+      "request": {
+        "annotationId": "annotation-p3-0",
+        "expectedVersion": 2,
+        "action": "start-processing",
+        "clientMutationId": "102a6aa5-cb58-4a99-a202-2d431ab7448b"
+      },
+      "requestSignature": "{\"action\":\"start-processing\",\"annotationId\":\"annotation-p3-0\",\"expectedVersion\":2}",
+      "location": {
+        "backend": "filesystem",
+        "dataDir": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/commands-intent-history-CSm3HP/provider",
+        "sourceRootDirectory": "/"
+      }
+    },
+    "response": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/commands-intent-history-CSm3HP/external-review-response.json",
+    "responsePlan": {
+      "schema": "icomment/product-plan/1",
+      "scope": {
+        "projectId": "fixture-project",
+        "actor": {
+          "actorId": "fixture-user",
+          "kind": "user",
+          "displayName": "Fixture author"
+        }
+      },
+      "operation": "appendMessage",
+      "request": {
+        "threadId": "thread-p3-0",
+        "expectedVersion": 1,
+        "kind": "processing-note",
+        "text": "Original external proposal",
+        "evidenceIds": [],
+        "basis": {
+          "packetId": "80b193e7-e3c9-4e01-af67-d9ccc136f985",
+          "itemId": "item-annotation-p3-0",
+          "annotationVersion": 2
+        },
+        "clientMutationId": "0758f255-b018-4404-b0ea-49d7793ac367"
+      },
+      "requestSignature": "{\"basis\":{\"annotationVersion\":2,\"itemId\":\"item-annotation-p3-0\",\"packetId\":\"80b193e7-e3c9-4e01-af67-d9ccc136f985\"},\"evidenceIds\":[],\"expectedVersion\":1,\"kind\":\"processing-note\",\"text\":\"Original external proposal\",\"threadId\":\"thread-p3-0\"}",
+      "location": {
+        "backend": "filesystem",
+        "dataDir": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/commands-intent-history-CSm3HP/provider",
+        "sourceRootDirectory": "/"
+      }
+    },
+    "unknown": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/commands-intent-history-CSm3HP/never-dispatched.json",
+    "copy": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/commands-intent-history-CSm3HP/provider",
+    "packet": {
+      "packetId": "80b193e7-e3c9-4e01-af67-d9ccc136f985",
+      "projectId": "fixture-project",
+      "reviewId": "review-p3",
+      "itemIds": [
+        "item-annotation-p3-0",
+        "item-annotation-p3-1",
+        "item-annotation-p3-2"
+      ],
+      "createdAt": "2026-10-10T17:28:21.549Z",
+      "sourceSnapshot": [
+        {
+          "annotationId": "annotation-p3-0",
+          "version": 2,
+          "targetRevisionId": "revision-buffer-v2"
+        },
+        {
+          "annotationId": "annotation-p3-1",
+          "version": 2,
+          "targetRevisionId": "revision-buffer-v2"
+        },
+        {
+          "annotationId": "annotation-p3-2",
+          "version": 2,
+          "targetRevisionId": "revision-buffer-v2"
+        }
+      ],
+      "schemaVersion": "packet/1",
+      "readPolicy": "hybrid",
+      "gaps": []
+    },
+    "originalThread": {
+      "threadId": "thread-p3-0",
+      "projectId": "fixture-project",
+      "annotationId": "annotation-p3-0",
+      "version": 2,
+      "messages": [
+        {
+          "messageId": "69e52f7d-290a-49cb-96bf-728cb3ccf54b",
+          "threadId": "thread-p3-0",
+          "author": {
+            "actorId": "fixture-user",
+            "kind": "user",
+            "displayName": "Fixture author"
+          },
+          "kind": "processing-note",
+          "text": "Original external proposal",
+          "createdAt": "2026-10-10T17:28:21.944Z",
+          "evidenceIds": [],
+          "basedOn": [
+            {
+              "packetId": "80b193e7-e3c9-4e01-af67-d9ccc136f985",
+              "annotationVersion": 2
+            }
+          ]
+        }
+      ]
+    },
+    "originalProject": {
+      "createdAt": "2026-09-22T01:00:00.000Z",
+      "createdBy": {
+        "actorId": "fixture-user",
+        "displayName": "Fixture author",
+        "kind": "user"
+      },
+      "members": [
+        {
+          "actor": {
+            "actorId": "fixture-user",
+            "displayName": "Fixture author",
+            "kind": "user"
+          },
+          "role": "member"
+        }
+      ],
+      "name": "Gate A synthetic project",
+      "projectId": "fixture-project",
+      "resourceIds": [
+        "fixture-unsaved-file"
+      ],
+      "sourceIds": [
+        "fixture-editor"
+      ]
+    }
+  },
+  "capture": {
+    "root": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/cli-capture-history-OLpGc9",
+    "original": {
+      "intent": {
+        "attachments": [
+          {
+            "evidenceKey": "text",
+            "manifest": {
+              "byteLength": 21,
+              "digest": "sha256:956950dea0f8dc6feb5e5283dea894ba052a9958cd2a6100ed7ece036d06b09d",
+              "mediaType": "text/plain",
+              "representation": {
+                "bom": true,
+                "encoding": "utf-8",
+                "kind": "text",
+                "newline": "crlf"
+              }
+            },
+            "bytes": {
+              "0": 239,
+              "1": 187,
+              "2": 191,
+              "3": 229,
+              "4": 142,
+              "5": 159,
+              "6": 67,
+              "7": 97,
+              "8": 112,
+              "9": 116,
+              "10": 117,
+              "11": 114,
+              "12": 101,
+              "13": 32,
+              "14": 98,
+              "15": 121,
+              "16": 116,
+              "17": 101,
+              "18": 115,
+              "19": 13,
+              "20": 10
+            }
+          }
+        ],
+        "id": "capture-command",
+        "key": {
+          "actorId": "capture-user",
+          "clientMutationId": "capture-command",
+          "operation": "submitCapture",
+          "projectId": "capture-project"
+        },
+        "request": {
+          "acceptedGaps": [],
+          "acceptedMissingEvidenceKeys": [],
+          "body": {
+            "text": "Original comment"
+          },
+          "clientMutationId": "capture-command",
+          "graph": {
+            "captureId": "local-capture",
+            "evidence": [
+              {
+                "bytes": {
+                  "byteLength": 21,
+                  "digest": {
+                    "algorithm": "sha256",
+                    "value": "956950dea0f8dc6feb5e5283dea894ba052a9958cd2a6100ed7ece036d06b09d"
+                  },
+                  "normalization": {
+                    "kind": "none"
+                  },
+                  "redactions": [],
+                  "representation": {
+                    "bom": true,
+                    "encoding": "utf-8",
+                    "kind": "text",
+                    "newline": "crlf"
+                  }
+                },
+                "capturedAt": "2026-09-22T02:00:00.000Z",
+                "completeness": "complete",
+                "evidenceKey": "text",
+                "mediaType": "text/plain",
+                "revisionKey": "base",
+                "role": "primary",
+                "state": "acquired"
+              }
+            ],
+            "gaps": [],
+            "resourceHint": {
+              "addresses": [
+                {
+                  "kind": "path",
+                  "redactions": [],
+                  "value": "same.txt"
+                }
+              ],
+              "kind": "file",
+              "label": "Original",
+              "sourceId": "capture-source"
+            },
+            "revisions": [
+              {
+                "availability": "available",
+                "capturedAt": "2026-09-22T02:00:00.000Z",
+                "gaps": [],
+                "identity": {
+                  "kind": "snapshot",
+                  "mediaType": "text/plain",
+                  "snapshotEvidenceKey": "text"
+                },
+                "revisionKey": "base"
+              }
+            ],
+            "source": {
+              "capabilities": [
+                "capture.text"
+              ],
+              "sourceId": "capture-source",
+              "sourceType": "cli.bundle",
+              "sourceVersion": "0.0.0"
+            },
+            "target": {
+              "kind": "text",
+              "revisionKey": "base",
+              "selectors": [
+                {
+                  "exact": "你好😀\r\n",
+                  "type": "text-quote"
+                },
+                {
+                  "end": 6,
+                  "start": 0,
+                  "type": "text-position",
+                  "unit": "utf16"
+                }
+              ],
+              "sourceCapabilities": [
+                "capture.text"
+              ]
+            },
+            "textRepresentation": {
+              "description": "Exact UTF-8",
+              "evidenceKey": "text",
+              "unit": "utf16"
+            }
+          },
+          "resourceChoice": {
+            "kind": "create-new"
+          },
+          "stages": []
+        },
+        "target": {
+          "actor": {
+            "actorId": "capture-user",
+            "kind": "user"
+          },
+          "backend": "sqlite",
+          "dataDir": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/cli-capture-history-OLpGc9/provider",
+          "projectId": "capture-project"
+        }
+      },
+      "revision": 0,
+      "delivery": {
+        "status": "prepared"
+      },
+      "digest": "sha256:811f0f1dfd723e5b6348f0d482ec4ab223aa495585def38abe86eabaaa896cd9"
+    },
+    "bytes": [
+      239,
+      187,
+      191,
+      229,
+      142,
+      159,
+      67,
+      97,
+      112,
+      116,
+      117,
+      114,
+      101,
+      32,
+      98,
+      121,
+      116,
+      101,
+      115,
+      13,
+      10
+    ]
+  },
+  "batch": {
+    "root": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/cli-json-import-history-bZLRDn",
+    "bytes": [
+      239,
+      187,
+      191,
+      111,
+      114,
+      105,
+      103,
+      105,
+      110,
+      97,
+      108,
+      32,
+      74,
+      83,
+      79,
+      78,
+      32,
+      105,
+      109,
+      112,
+      111,
+      114,
+      116,
+      13,
+      10
+    ]
+  }
+}

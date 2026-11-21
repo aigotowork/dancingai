@@ -1,0 +1,307 @@
+"schemaVersion": 1
+"items":
+  - "projectId": "fixture-project"
+    "kind": "annotation"
+    "id": "annotation-p3-0"
+    "version": 1
+    "value":
+      "annotationId": "annotation-p3-0"
+      "projectId": "fixture-project"
+      "target":
+        "targetId": "target-unsaved"
+        "resourceId": "fixture-unsaved-file"
+        "revisionId": "revision-buffer-v2"
+        "kind": "text"
+        "selectors":
+          - "type": "text-quote"
+            "exact": "const total = 2;"
+          - "type": "line-range"
+            "startLine": 1
+            "endLine": 1
+            "side": "single"
+        "capturedLabel": "Unsaved total"
+        "sourceCapabilities":
+          - "buffer"
+          - "text"
+      "body":
+        "bodyVersionId": "body-p3-0"
+        "text": "Historical body 0"
+        "createdAt": "2026-09-22T01:00:00.000Z"
+        "createdBy":
+          "actorId": "fixture-user"
+          "kind": "user"
+          "displayName": "Fixture author"
+      "evidenceIds":
+        - "evidence-unsaved-buffer"
+      "threadId": "thread-p3-0"
+      "labels": []
+      "workflow": "draft"
+      "locationStatus": "captured"
+      "createdBy":
+        "actorId": "fixture-user"
+        "kind": "user"
+        "displayName": "Fixture author"
+      "createdAt": "2026-09-22T01:00:00.000Z"
+      "version": 1
+  - "projectId": "fixture-project"
+    "kind": "annotation"
+    "id": "annotation-p3-1"
+    "version": 1
+    "value":
+      "annotationId": "annotation-p3-1"
+      "projectId": "fixture-project"
+      "target":
+        "targetId": "target-unsaved"
+        "resourceId": "fixture-unsaved-file"
+        "revisionId": "revision-buffer-v2"
+        "kind": "text"
+        "selectors":
+          - "type": "text-quote"
+            "exact": "const total = 2;"
+          - "type": "line-range"
+            "startLine": 1
+            "endLine": 1
+            "side": "single"
+        "capturedLabel": "Unsaved total"
+        "sourceCapabilities":
+          - "buffer"
+          - "text"
+      "body":
+        "bodyVersionId": "body-p3-1"
+        "text": "Historical body 1"
+        "createdAt": "2026-09-22T01:00:00.000Z"
+        "createdBy":
+          "actorId": "fixture-user"
+          "kind": "user"
+          "displayName": "Fixture author"
+      "evidenceIds":
+        - "evidence-unsaved-buffer"
+      "threadId": "thread-p3-1"
+      "labels": []
+      "workflow": "draft"
+      "locationStatus": "captured"
+      "createdBy":
+        "actorId": "fixture-user"
+        "kind": "user"
+        "displayName": "Fixture author"
+      "createdAt": "2026-09-22T01:00:00.000Z"
+      "version": 1
+  - "projectId": "fixture-project"
+    "kind": "annotation"
+    "id": "annotation-p3-2"
+    "version": 1
+    "value":
+      "annotationId": "annotation-p3-2"
+      "projectId": "fixture-project"
+      "target":
+        "targetId": "target-unsaved"
+        "resourceId": "fixture-unsaved-file"
+        "revisionId": "revision-buffer-v2"
+        "kind": "text"
+        "selectors":
+          - "type": "text-quote"
+            "exact": "const total = 2;"
+          - "type": "line-range"
+            "startLine": 1
+            "endLine": 1
+            "side": "single"
+        "capturedLabel": "Unsaved total"
+        "sourceCapabilities":
+          - "buffer"
+          - "text"
+      "body":
+        "bodyVersionId": "body-p3-2"
+        "text": "Historical body 2"
+        "createdAt": "2026-09-22T01:00:00.000Z"
+        "createdBy":
+          "actorId": "fixture-user"
+          "kind": "user"
+          "displayName": "Fixture author"
+      "evidenceIds":
+        - "evidence-unsaved-buffer"
+      "threadId": "thread-p3-2"
+      "labels": []
+      "workflow": "draft"
+      "locationStatus": "captured"
+      "createdBy":
+        "actorId": "fixture-user"
+        "kind": "user"
+        "displayName": "Fixture author"
+      "createdAt": "2026-09-22T01:00:00.000Z"
+      "version": 1
+  - "projectId": "fixture-project"
+    "kind": "annotation"
+    "id": "annotation-p3-0"
+    "version": 2
+    "value":
+      "annotationId": "annotation-p3-0"
+      "projectId": "fixture-project"
+      "target":
+        "targetId": "target-unsaved"
+        "resourceId": "fixture-unsaved-file"
+        "revisionId": "revision-buffer-v2"
+        "kind": "text"
+        "selectors":
+          - "type": "text-quote"
+            "exact": "const total = 2;"
+          - "type": "line-range"
+            "startLine": 1
+            "endLine": 1
+            "side": "single"
+        "capturedLabel": "Unsaved total"
+        "sourceCapabilities":
+          - "buffer"
+          - "text"
+      "body":
+        "bodyVersionId": "body-p3-0"
+        "text": "Historical body 0"
+        "createdAt": "2026-09-22T01:00:00.000Z"
+        "createdBy":
+          "actorId": "fixture-user"
+          "kind": "user"
+          "displayName": "Fixture author"
+      "evidenceIds":
+        - "evidence-unsaved-buffer"
+      "threadId": "thread-p3-0"
+      "labels": []
+      "workflow": "submitted"
+      "locationStatus": "captured"
+      "createdBy":
+        "actorId": "fixture-user"
+        "kind": "user"
+        "displayName": "Fixture author"
+      "createdAt": "2026-09-22T01:00:00.000Z"
+      "version": 2
+      "reviewId": "review-p3"
+  - "projectId": "fixture-project"
+    "kind": "annotation"
+    "id": "annotation-p3-1"
+    "version": 2
+    "value":
+      "annotationId": "annotation-p3-1"
+      "projectId": "fixture-project"
+      "target":
+        "targetId": "target-unsaved"
+        "resourceId": "fixture-unsaved-file"
+        "revisionId": "revision-buffer-v2"
+        "kind": "text"
+        "selectors":
+          - "type": "text-quote"
+            "exact": "const total = 2;"
+          - "type": "line-range"
+            "startLine": 1
+            "endLine": 1
+            "side": "single"
+        "capturedLabel": "Unsaved total"
+        "sourceCapabilities":
+          - "buffer"
+          - "text"
+      "body":
+        "bodyVersionId": "body-p3-1"
+        "text": "Historical body 1"
+        "createdAt": "2026-09-22T01:00:00.000Z"
+        "createdBy":
+          "actorId": "fixture-user"
+          "kind": "user"
+          "displayName": "Fixture author"
+      "evidenceIds":
+        - "evidence-unsaved-buffer"
+      "threadId": "thread-p3-1"
+      "labels": []
+      "workflow": "submitted"
+      "locationStatus": "captured"
+      "createdBy":
+        "actorId": "fixture-user"
+        "kind": "user"
+        "displayName": "Fixture author"
+      "createdAt": "2026-09-22T01:00:00.000Z"
+      "version": 2
+      "reviewId": "review-p3"
+  - "projectId": "fixture-project"
+    "kind": "annotation"
+    "id": "annotation-p3-2"
+    "version": 2
+    "value":
+      "annotationId": "annotation-p3-2"
+      "projectId": "fixture-project"
+      "target":
+        "targetId": "target-unsaved"
+        "resourceId": "fixture-unsaved-file"
+        "revisionId": "revision-buffer-v2"
+        "kind": "text"
+        "selectors":
+          - "type": "text-quote"
+            "exact": "const total = 2;"
+          - "type": "line-range"
+            "startLine": 1
+            "endLine": 1
+            "side": "single"
+        "capturedLabel": "Unsaved total"
+        "sourceCapabilities":
+          - "buffer"
+          - "text"
+      "body":
+        "bodyVersionId": "body-p3-2"
+        "text": "Historical body 2"
+        "createdAt": "2026-09-22T01:00:00.000Z"
+        "createdBy":
+          "actorId": "fixture-user"
+          "kind": "user"
+          "displayName": "Fixture author"
+      "evidenceIds":
+        - "evidence-unsaved-buffer"
+      "threadId": "thread-p3-2"
+      "labels": []
+      "workflow": "submitted"
+      "locationStatus": "captured"
+      "createdBy":
+        "actorId": "fixture-user"
+        "kind": "user"
+        "displayName": "Fixture author"
+      "createdAt": "2026-09-22T01:00:00.000Z"
+      "version": 2
+      "reviewId": "review-p3"
+  - "projectId": "fixture-project"
+    "kind": "annotation"
+    "id": "annotation-p3-0"
+    "version": 3
+    "value":
+      "annotationId": "annotation-p3-0"
+      "projectId": "fixture-project"
+      "target":
+        "targetId": "target-unsaved"
+        "resourceId": "fixture-unsaved-file"
+        "revisionId": "revision-buffer-v2"
+        "kind": "text"
+        "selectors":
+          - "type": "text-quote"
+            "exact": "const total = 2;"
+          - "type": "line-range"
+            "startLine": 1
+            "endLine": 1
+            "side": "single"
+        "capturedLabel": "Unsaved total"
+        "sourceCapabilities":
+          - "buffer"
+          - "text"
+      "body":
+        "bodyVersionId": "body-p3-0"
+        "text": "Historical body 0"
+        "createdAt": "2026-09-22T01:00:00.000Z"
+        "createdBy":
+          "actorId": "fixture-user"
+          "kind": "user"
+          "displayName": "Fixture author"
+      "evidenceIds":
+        - "evidence-unsaved-buffer"
+      "threadId": "thread-p3-0"
+      "labels": []
+      "workflow": "in-progress"
+      "locationStatus": "captured"
+      "createdBy":
+        "actorId": "fixture-user"
+        "kind": "user"
+        "displayName": "Fixture author"
+      "createdAt": "2026-09-22T01:00:00.000Z"
+      "version": 3
+      "reviewId": "review-p3"

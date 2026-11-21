@@ -1,0 +1,4 @@
+type: feedback-response
+relations:
+  reply-to: {field: [reply_to], cardinality: one}
+  output: {field: [outputs], cardinality: many}

@@ -1,0 +1,72 @@
+{
+  "cliImage": {
+    "mode": "current-files",
+    "command": "file resource import",
+    "workspace": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-resources-HIPbSL/workspace",
+    "context": {
+      "cwd": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/apps/browser",
+      "localDirectory": "."
+    },
+    "result": {
+      "ok": true,
+      "value": {
+        "address": ".icomments/resources/41bf3ac0b48f.yaml",
+        "record": {
+          "address": ".icomments/resources/41bf3ac0b48f.yaml",
+          "content": "",
+          "metadata": {
+            "schema": "feedback-resource",
+            "name": "user-reference.png",
+            "mediaType": "image/png",
+            "byteLength": 21918,
+            "digest": "sha256:1be4f6dfad6333ada718a3afd694046c03b9e29112235411261956337757bab6",
+            "location": {
+              "file": "../attachments/41bf3ac0b48f-user-reference.png"
+            },
+            "created_at": "2026-10-06T19:55:07.104Z"
+          }
+        },
+        "location": {
+          "kind": "file",
+          "file": ".icomments/attachments/41bf3ac0b48f-user-reference.png"
+        },
+        "localPath": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-resources-HIPbSL/workspace/.icomments/attachments/41bf3ac0b48f-user-reference.png"
+      },
+      "steps": [
+        {
+          "kind": "bytes",
+          "address": ".icomments/attachments/41bf3ac0b48f-user-reference.png",
+          "effect": "saved"
+        },
+        {
+          "kind": "resource",
+          "address": ".icomments/resources/41bf3ac0b48f.yaml",
+          "effect": "saved"
+        }
+      ]
+    }
+  },
+  "reply": {
+    "mode": "current-files",
+    "command": "file reply",
+    "workspace": "/private/var/folders/yp/4wpv16ds18nb43fth2cbzl5h0000gn/T/browser-resources-HIPbSL/workspace",
+    "context": {
+      "cwd": "/Volumes/xdisk/MacMiniStorage/code/projects/my-harness/apps/browser",
+      "localDirectory": "."
+    },
+    "result": {
+      "steps": [
+        {
+          "operation": "reply",
+          "address": ".icomments/comments.yaml#comments/c100/replies/r1",
+          "result": {
+            "ok": true,
+            "value": {
+              "address": ".icomments/comments.yaml#comments/c100/replies/r1"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

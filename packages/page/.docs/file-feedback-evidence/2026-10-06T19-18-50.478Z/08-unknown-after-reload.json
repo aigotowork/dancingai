@@ -1,0 +1,173 @@
+{
+  "text": "d\ndancingai\n指\n布局\n说\n当前关注\nRegion 310 x 190 in OrderCard\n\n来自上一个页面 · 请重新确认对象\n\n改选对象\n框选区域\n整个页面\n反馈\n对象详情\n检查\n回看\n保存目录\n页面测试目录 / .\n文件路径基准\n保存结果待核对\n\n读取原目录核对已保存内容；不会重复发送。\n\n原提交正文\n\n区域保存的响应未知时，不应重发。\n\n查看目录反馈\n已核对，开始新草稿\n退出工具\n━━\n页面内 · v2\n当前页面已就绪",
+  "width": 420,
+  "scrollWidth": 430,
+  "state": {
+    "phase": "ready",
+    "sessionLabel": "订单页面 - session_5c921b19eb4047008b6eaead5889a091",
+    "targetLabel": null,
+    "annotation": "区域保存的响应未知时，不应重发。",
+    "severity": "bug",
+    "canSubmit": false,
+    "busy": false,
+    "message": "Ready for Pick or Review",
+    "task": "idle",
+    "control": "none",
+    "componentId": null,
+    "selection": null,
+    "component": null,
+    "capturePlan": null,
+    "capturePlanLoading": false,
+    "capturePlanError": null,
+    "capabilities": [
+      "runtime-info",
+      "component-index",
+      "adapters",
+      "bounded-interaction-control",
+      "component-at-point",
+      "component-exploration",
+      "component-operations",
+      "detect_review_anomalies",
+      "get_audit_run",
+      "get_review_context",
+      "hook-state",
+      "interaction-control",
+      "issue-screenshot",
+      "overlay-inspect",
+      "promote_issue",
+      "prove_runtime_document",
+      "review-capture-preview",
+      "review-issue-capture-plan",
+      "review-issues",
+      "run_component_audit",
+      "run_page_audit",
+      "style-attribution",
+      "timeline",
+      "visual-anomalies",
+      "visual-comparison",
+      "visual-context"
+    ],
+    "issueId": null,
+    "issueOutcome": null,
+    "receipt": null,
+    "includeScreenshot": true,
+    "frozenInput": null,
+    "readState": {
+      "status": "idle"
+    },
+    "canRead": false,
+    "retryMode": null,
+    "canStartInspect": true,
+    "canStartReview": true,
+    "canRetryInspect": false,
+    "canRetryReview": false,
+    "canDiscard": false
+  },
+  "controls": [
+    {
+      "role": "BUTTON",
+      "label": "拖动工具；方向键调整位置",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "ddancingai",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "查看连接状态",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "指",
+      "disabled": true
+    },
+    {
+      "role": "BUTTON",
+      "label": "组件布局",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "说",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "收起面板",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "透视被遮挡的页面（按住）",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "工具设置",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "改选对象",
+      "disabled": true
+    },
+    {
+      "role": "BUTTON",
+      "label": "框选区域",
+      "disabled": true
+    },
+    {
+      "role": "BUTTON",
+      "label": "整个页面",
+      "disabled": true
+    },
+    {
+      "role": "BUTTON",
+      "label": "搜索组件",
+      "disabled": true
+    },
+    {
+      "role": "BUTTON",
+      "label": "反馈",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "对象详情",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "检查",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "回看",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "查看目录反馈",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "已核对，开始新草稿",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "退出工具",
+      "disabled": false
+    },
+    {
+      "role": "BUTTON",
+      "label": "调整面板高度",
+      "disabled": false
+    }
+  ]
+}

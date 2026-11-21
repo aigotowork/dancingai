@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "icomment.packet-export/1",
+  "scope": "packet-read-view",
+  "packet": {
+    "packetId": "packet-cross-source",
+    "projectId": "fixture-project",
+    "reviewId": "review-cross-source",
+    "itemIds": [
+      "item-annotation-unsaved",
+      "item-annotation-deleted",
+      "item-annotation-page"
+    ],
+    "createdAt": "2026-09-22T01:00:00.000Z",
+    "sourceSnapshot": [
+      {
+        "annotationId": "annotation-unsaved",
+        "version": 2,
+        "targetRevisionId": "revision-buffer-v2"
+      },
+      {
+        "annotationId": "annotation-deleted",
+        "version": 2,
+        "targetRevisionId": "revision-deleted-base"
+      },
+      {
+        "annotationId": "annotation-page",
+        "version": 2,
+        "targetRevisionId": "revision-dynamic-page"
+      }
+    ],
+    "schemaVersion": "packet/1",
+    "readPolicy": "hybrid"
+  },
+  "producer": {
+    "name": "@icomment/sources",
+    "version": "0.0.0"
+  },
+  "exportId": "synthetic-bundle-v1",
+  "observedAt": "2026-09-24T00:00:00.000Z",
+  "scopeCompleteness": "partial",
+  "files": [
+    {
+      "path": "bytes/000000-000000.bin",
+      "mediaType": "text/typescript",
+      "byteLength": 29,
+      "digest": "sha256:55810060bc57597edb2dd82d08d34c2c3c8486889189c80788f0a0aa06ea7a86"
+    },
+    {
+      "path": "slots.json",
+      "mediaType": "application/json",
+      "byteLength": 6655,
+      "digest": "sha256:22aca0c77d98a0a3822e8998928d791124f559bf8984c7f81706bfa2459bbbf4"
+    },
+    {
+      "path": "evidence.json",
+      "mediaType": "application/json",
+      "byteLength": 1959,
+      "digest": "sha256:6d1b27acb34678862f1390369bb9d1155032ae08becc4a3e0a2954f9314c54ee"
+    },
+    {
+      "path": "REVIEW.md",
+      "mediaType": "text/markdown; charset=utf-8",
+      "byteLength": 10352,
+      "digest": "sha256:daff8af03ba196a8a1e5feb3287f4d386d88f647607cca78a5a3231e076fb84c"
+    }
+  ]
+}
