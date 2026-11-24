@@ -1,5 +1,6 @@
 /** @aiPurpose Protect automatic, scoped material loading and cancellation on reader replacement. */
 import React,{act} from 'react';
+import {ServiceConnectionError} from '@dancingai/api/feedback';
 import {newAttachment} from '../../src/service-feedback/conversations/attachment-drafts';
 import {createRoot,type Root} from 'react-dom/client';
 import {afterEach,describe,expect,it,vi} from 'vitest';
@@ -66,10 +67,10 @@ describe('feedback materials',()=>{
   expect(host.querySelector('img')).not.toBeNull();expect(host.textContent).not.toContain('检查现场 ·');
  });
  it('loads only queue summaries on landing, without reading feedback, conversations, contexts or attachments',async()=>{
-  const read=vi.fn(),owner=admission(read),readFeedback=vi.fn(),readConversation=vi.fn(),listContexts=vi.fn();
-  Object.assign(owner.client,{discovery:{server:{id:'test-server'},actor:{id:'tester'},spaces:[{id:'space-a',capabilities:{create:false,reply:false,setStatus:false}}]},listFeedback:vi.fn().mockResolvedValue({items:[],complete:true}),readFeedback,readConversation,listContexts});
+  const read=vi.fn(),owner=admission(read),readFeedbackSubject=vi.fn(),readConversationMembers=vi.fn(),listContexts=vi.fn();
+  Object.assign(owner.client,{discovery:{server:{id:'test-server'},actor:{id:'tester'},spaces:[{id:'space-a',capabilities:{create:false,reply:false,setStatus:false}}]},listFeedback:vi.fn().mockResolvedValue({items:[],complete:true}),readFeedbackSubject,readConversationMembers,listContexts});
   await act(async()=>mount().render(<ProductFeedback admission={owner} location={{...location,feedbackId:''}}/>));
-  expect(owner.client.listFeedback).toHaveBeenCalledOnce();expect(readFeedback).not.toHaveBeenCalled();expect(readConversation).not.toHaveBeenCalled();expect(listContexts).not.toHaveBeenCalled();expect(read).not.toHaveBeenCalled();
+  expect(owner.client.listFeedback).toHaveBeenCalledOnce();expect(readFeedbackSubject).not.toHaveBeenCalled();expect(readConversationMembers).not.toHaveBeenCalled();expect(listContexts).not.toHaveBeenCalled();expect(read).not.toHaveBeenCalled();
  });
  it('shows the selected body and materials while replies load independently',async()=>{
   const readAttachment=vi.fn().mockResolvedValue({name:'saved.png',mediaType:'image/png',bytesBase64:'aA=='}),owner=admission(readAttachment);
@@ -92,19 +93,32 @@ describe('feedback materials',()=>{
   expect(readFeedbackSubject).toHaveBeenCalledOnce();
   expect(readFeedback).not.toHaveBeenCalled();
  });
+ it.each(['feedback-subject','conversation-members'])('shows an explicit 404 in %s without a full read',async(lane)=>{
+  const owner=feedbackOwner(), error=new ServiceConnectionError(404,'not-found');
+  const readFeedback=vi.fn(), readConversation=vi.fn(), readFeedbackSubject=vi.fn().mockRejectedValue(error),
+    readConversationMembers=vi.fn().mockRejectedValue(error);
+  Object.assign(owner.client,{readFeedback,readConversation,readFeedbackSubject,readConversationMembers});
+  const selected=lane==='feedback-subject' ? location : {...location,collection:'conversations' as const,conversationId:'review-a'};
+  await act(async()=>mount().render(<ProductFeedback admission={owner} location={selected}/>));
+  expect(host.textContent).toContain('404');
+  expect(lane==='feedback-subject'?readFeedbackSubject:readConversationMembers).toHaveBeenCalledOnce();
+  expect(readFeedback).not.toHaveBeenCalled();
+  expect(readConversation).not.toHaveBeenCalled();
+  expect(owner.client.readFeedbackDiscussion).not.toHaveBeenCalled();
+ });
  it('selects a conversation member by its real address and keeps the reader when that same member is explicitly selected',async()=>{
-  const owner=admission(vi.fn()),readFeedback=vi.fn().mockResolvedValue({...withContexts([]),feedbackId:'annotation-a',discussion:{responses:{items:[],coverage:{complete:true},relations:{validity:'valid'}}}}),member={address:'annotation-a',metadata:{schema:'feedback-annotation'},content:'Member feedback'};
-  Object.assign(owner.client,{discovery:{server:{id:'test-server'},actor:{id:'tester'},spaces:[{id:'space-a',capabilities:{create:false,reply:false,setStatus:false}}]},listConversations:vi.fn().mockResolvedValue({items:[]}),readFeedback,readConversation:vi.fn().mockResolvedValue({ok:true,value:{review:{address:'conversation-a',metadata:{schema:'feedback-review'},content:''},members:{items:[{position:0,ref:'annotation-a',read:{state:'valid',record:member}}],coverage:{complete:true},relations:{validity:'valid'}},progress:{open:1,addressed:0,resolved:0}}})});
+  const owner=admission(vi.fn()),readFeedbackSubject=vi.fn().mockResolvedValue({...withContexts([]),feedbackId:'annotation-a'}),member={address:'annotation-a',metadata:{schema:'feedback-annotation'},content:'Member feedback'};
+  Object.assign(owner.client,{discovery:{server:{id:'test-server'},actor:{id:'tester'},spaces:[{id:'space-a',capabilities:{create:false,reply:false,setStatus:false}}]},listConversations:vi.fn().mockResolvedValue({items:[]}),readFeedbackDiscussion:vi.fn(async ({feedbackId})=>({feedbackId,...discussions})),readFeedbackSubject,readConversationMembers:vi.fn().mockResolvedValue({ok:true,value:{review:{address:'conversation-a',metadata:{schema:'feedback-review'},content:''},members:{items:[{position:0,ref:'annotation-a',read:{state:'valid',record:member}}],coverage:{complete:true},relations:{validity:'valid'}},progress:{open:1,addressed:0,resolved:0}}})});
   const conversationLocation={...location,collection:'conversations' as const,conversationId:'conversation-a',feedbackId:''};
   await act(async()=>mount().render(<ProductFeedback admission={owner} location={conversationLocation}/>));
-  expect(readFeedback).toHaveBeenCalledOnce();expect(readFeedback.mock.calls[0][0].feedbackId).toBe('annotation-a');expect(host.querySelector('[aria-label="会话内评论"]')).toBeNull();
+  expect(readFeedbackSubject).toHaveBeenCalledOnce();expect(readFeedbackSubject.mock.calls[0][0].feedbackId).toBe('annotation-a');expect(host.querySelector('[aria-label="会话内评论"]')).toBeNull();
   const subject=host.querySelector('[data-ui-block="feedback-subject"]')!;
   expect(subject.querySelector('.conversation-context strong')).toBeNull();
   expect(subject.querySelector('.conversation-context')?.textContent).toContain('待处理 1');
   expect(subject.querySelector('.subject-kicker')).toBeNull();
   expect(subject.textContent).not.toContain('annotation-a');
   await act(async()=>root!.render(<ProductFeedback admission={owner} location={{...conversationLocation,feedbackId:'annotation-a'}}/>));
-  expect(readFeedback).toHaveBeenCalledOnce();
+  expect(readFeedbackSubject).toHaveBeenCalledOnce();
  });
 
  it('copies an exact feedback deep link and Agent context, changes status directly, and replies with only an attachment',async()=>{
@@ -112,10 +126,10 @@ describe('feedback materials',()=>{
   const uploadAttachment=vi.fn(async({requestId,name,mediaType,bytes})=>({state:'saved',serverId:'test-server',spaceId:'space-a',requestId,
     attachment:{resourceId:'uploaded/reply-only',name,mediaType,byteLength:bytes.byteLength}}));
   Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText}});
-  Object.assign(owner,{endpoint:'http://example.com/dancingai/'});
-  const source={...withContexts([attachment]),feedbackId:'annotation-actions',discussion:{responses:{items:[],coverage:{complete:true},relations:{validity:'valid'}}}};
-  const readFeedback=vi.fn().mockResolvedValue(source);
-  Object.assign(owner.client,{discovery:{server:{id:'test-server'},actor:{id:'tester'},spaces:[{id:'space-a',capabilities:{create:false,reply:true,setStatus:true,attachmentUpload:true}}]},listFeedback:vi.fn().mockResolvedValue({items:[]}),readFeedback,setStatus,reply,uploadAttachment});
+  Object.assign(owner,{endpoint:'https://example.com/dancingai/'});
+  const source={...withContexts([attachment]),feedbackId:'annotation-actions'};
+  const readFeedbackSubject=vi.fn().mockResolvedValue(source);
+  Object.assign(owner.client,{discovery:{server:{id:'test-server'},actor:{id:'tester'},spaces:[{id:'space-a',capabilities:{create:false,reply:true,setStatus:true,attachmentUpload:true}}]},listFeedback:vi.fn().mockResolvedValue({items:[]}),readFeedbackDiscussion:vi.fn(async ({feedbackId})=>({feedbackId,...discussions})),readFeedbackSubject,setStatus,reply,uploadAttachment});
   const target={...location,feedbackId:'annotation-actions'};
   await act(async()=>mount().render(<ProductFeedback admission={owner} location={target}/>));
   expect(host.textContent).not.toContain('复制、下载与原文');expect(host.textContent).not.toContain('回复自身材料');expect(host.textContent).not.toContain('更多操作');expect(host.querySelector('.evidence-rail')).toBeNull();
@@ -161,27 +175,28 @@ function feedbackOwner(capabilities:Partial<{create:boolean;reply:boolean;setSta
   listFeedback:vi.fn().mockResolvedValue({items:[],complete:true}),
   listConversations:vi.fn().mockResolvedValue({items:[],coverage:{complete:true},relations:{validity:'valid'}}),
   listContexts:vi.fn().mockResolvedValue({items:[],complete:true}),
+  readFeedbackDiscussion:vi.fn(async ({feedbackId})=>({feedbackId,...discussions})),
  });
  return owner;
 }
 const byText=(text:string)=>Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find(button=>button.textContent===text)!;
 const byLabel=(label:string)=>host.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!;
 function originalSubject(address:string,attachments:typeof attachment[]=[]) {
- return {...withContexts(attachments),feedbackId:address,discussion:discussions};
+ return {...withContexts(attachments),feedbackId:address};
 }
 
 describe('admitted feedback workbench',()=>{
  it('opens the exact linked material, closes back to the original control, and keeps the same reply draft',async()=>{
   const owner=feedbackOwner({reply:true}),address='annotation-deep-link',resource='contexts/.icomments/resources/context-b.yaml';
-  const readFeedback=vi.fn().mockResolvedValue(originalSubject(address,[attachment])),readContext=vi.fn().mockResolvedValue({state:'unavailable',resourceAddress:resource,lane:'summary',message:'not visible'});
-  Object.assign(owner.client,{readFeedback,readContext});
+  const readFeedbackSubject=vi.fn().mockResolvedValue(originalSubject(address,[attachment])),readContext=vi.fn().mockResolvedValue({state:'unavailable',resourceAddress:resource,lane:'summary',message:'not visible'});
+  Object.assign(owner.client,{readFeedbackSubject,readContext});
   const target={...location,feedbackId:address};
   await act(async()=>mount().render(<ProductFeedback admission={owner} location={target}/>));
   const draftKey=JSON.stringify([owner.namespace,'space-a',address]);
   await act(async()=>feedbackEditors.set(draftKey,{...feedbackEditors.get(draftKey),body:'Keep my original draft'}));
   const opener=byLabel('现场与关联');await act(async()=>opener.focus());
   await act(async()=>root!.render(<ProductFeedback admission={owner} location={{...target,resource}} contextFallback={<p>Compatibility reader</p>}/>));
-  expect(readFeedback).toHaveBeenCalledOnce();
+  expect(readFeedbackSubject).toHaveBeenCalledOnce();
   expect(readContext).toHaveBeenCalledOnce();
   expect(readContext.mock.calls[0][0]).toMatchObject({spaceId:'space-a',resourceAddress:resource});
   expect(owner.client.readAttachment).not.toHaveBeenCalled();
@@ -196,15 +211,15 @@ describe('admitted feedback workbench',()=>{
   expect(readContext).toHaveBeenCalledOnce();
   await act(async()=>root!.render(<ProductFeedback admission={owner} location={target}/>));
   expect(host.querySelector('textarea')?.value).toBe('Keep my original draft');
-  expect(readFeedback).toHaveBeenCalledOnce();
+  expect(readFeedbackSubject).toHaveBeenCalledOnce();
  });
 
  it('distinguishes partial queue coverage and failure, and does not let read-only views write',async()=>{
   const owner=feedbackOwner();
   const address='annotation-read-only';
-  const readFeedback=vi.fn().mockResolvedValue(originalSubject(address)),observeDecision=vi.fn().mockResolvedValue({ok:false,error:{message:'Cannot read this basis'}}),
+  const readFeedbackSubject=vi.fn().mockResolvedValue(originalSubject(address)),observeDecision=vi.fn().mockResolvedValue({ok:false,error:{message:'Cannot read this basis'}}),
     reply=vi.fn(),setStatus=vi.fn(),submitFeedback=vi.fn(),reportHandling=vi.fn();
-  Object.assign(owner.client,{readFeedback,observeDecision,reply,setStatus,submitFeedback,reportHandling,
+  Object.assign(owner.client,{readFeedbackSubject,observeDecision,reply,setStatus,submitFeedback,reportHandling,
     listFeedback:vi.fn().mockResolvedValueOnce({items:[],complete:false}).mockRejectedValueOnce(Error('Queue offline'))});
   await act(async()=>mount().render(<ProductFeedback admission={owner} location={{...location,feedbackId:address}}/>));
   expect(host.textContent).toContain('覆盖不完整');
@@ -218,7 +233,7 @@ describe('admitted feedback workbench',()=>{
   expect(observeDecision).toHaveBeenCalledOnce();
   expect(host.textContent).toContain('Cannot read this basis');
   expect(byText('报告已处理')).toBeUndefined();
-  await act(async()=>byText('刷新').click());
+  await act(async()=>byLabel('刷新反馈').click());
   expect(host.querySelector('.queue-scroll [role=alert]')?.textContent).toContain('Queue offline');
   for(const mutation of [reply,setStatus,submitFeedback,reportHandling])expect(mutation).not.toHaveBeenCalled();
  });
@@ -228,8 +243,8 @@ describe('admitted feedback workbench',()=>{
   const reply=vi.fn().mockRejectedValue(Error('connection lost')),lookupRequest=vi.fn()
     .mockResolvedValueOnce({state:'not-found'})
     .mockResolvedValueOnce({state:'found',result:{state:'saved',serverId:'other-server',spaceId:'space-a',feedbackId:address}})
-    .mockResolvedValueOnce({state:'found',result:{state:'saved',serverId:'test-server',spaceId:'space-a',feedbackId:address}});
-  Object.assign(owner.client,{reply,lookupRequest,readFeedback:vi.fn(({feedbackId})=>Promise.resolve(originalSubject(feedbackId)))});
+    .mockImplementationOnce(async()=>({state:'found',result:{state:'saved',serverId:'test-server',spaceId:'space-a',feedbackId:address,originalRequest:reply.mock.calls[0][0]}}));
+  Object.assign(owner.client,{reply,lookupRequest,readFeedbackSubject:vi.fn(({feedbackId})=>Promise.resolve(originalSubject(feedbackId)))});
   await act(async()=>mount().render(<ProductFeedback admission={owner} location={target}/>));
   const key=JSON.stringify([owner.namespace,'space-a',address]),file={...newAttachment({name:'original.txt',mediaType:'text/plain',bytes:Uint8Array.of(0,255)}),upload:{state:'saved' as const,resourceId:'uploaded/original'}};
   await act(async()=>feedbackEditors.set(key,{...feedbackEditors.get(key),body:'Original text',attachments:[file]}));
@@ -257,9 +272,10 @@ describe('admitted feedback workbench',()=>{
   const second={...attachment,name:'second.png',resourceId:'second-resource'};
   const source=originalSubject(address,[attachment,second]), response=originalSubject(responseAddress,[second]);
   const discussion={responses:{...discussions.responses,items:[{address:responseAddress,read:{state:'valid',record:{address:responseAddress,content:'Original reply',metadata:{schema:'feedback-response'}}}}]}};
-  const readFeedback=vi.fn(async({feedbackId})=>feedbackId===address?{...source,discussion}:response);
+  const readFeedbackSubject=vi.fn(async({feedbackId})=>feedbackId===address?source:response);
+  const readFeedbackDiscussion=vi.fn().mockResolvedValue({feedbackId:address,...discussion});
   const readAttachment=vi.fn(async()=>({name:'saved.png',mediaType:'image/png',bytesBase64:'aA=='}));
-  Object.assign(owner.client,{readFeedback,readAttachment});
+  Object.assign(owner.client,{readFeedbackSubject,readFeedbackDiscussion,readAttachment});
   await act(async()=>mount().render(<ProductFeedback admission={owner} location={{...location,feedbackId:address}}/>));
   expect(readAttachment).not.toHaveBeenCalled();
   await act(async()=>byLabel('现场与关联').click());
@@ -267,7 +283,7 @@ describe('admitted feedback workbench',()=>{
   await act(async()=>byLabel('关闭证据检查器').click());
   const disclosure=host.querySelector<HTMLDetailsElement>('.comment details')!;
   await act(async()=>{disclosure.open=true;disclosure.dispatchEvent(new Event('toggle'));});
-  expect(readFeedback.mock.calls.map(([input])=>input.feedbackId)).toEqual([address,responseAddress]);
+  expect(readFeedbackSubject.mock.calls.map(([input])=>input.feedbackId)).toEqual([address,responseAddress]);
   expect(readAttachment.mock.calls.at(-1)?.[0]).toEqual({spaceId:'space-a',feedbackId:responseAddress,resourceId:'second-resource'});
  });
 
@@ -276,7 +292,7 @@ describe('admitted feedback workbench',()=>{
   const review='reviews/组 #1?.yaml',annotation='comments/意见 #2?.yaml';
   const target={...location,collection:'conversations' as const,conversationId:review,feedbackId:'prior'};
   const member={address:'prior',metadata:{schema:'feedback-annotation'},content:'Prior feedback'};
-  const readConversation=vi.fn().mockResolvedValue({ok:true,value:{review:{address:review,metadata:{schema:'feedback-review'},content:''},
+  const readConversationMembers=vi.fn().mockResolvedValue({ok:true,value:{review:{address:review,metadata:{schema:'feedback-review'},content:''},
     members:{items:[{position:0,ref:'prior',read:{state:'valid',record:member}}],coverage:{complete:true},relations:{validity:'valid'}},
     progress:{open:1,addressed:0,resolved:0}}});
   const submitFeedback=vi.fn(async(input)=>{
@@ -286,7 +302,7 @@ describe('admitted feedback workbench',()=>{
       {kind:'conversation',effect:'saved',id:row.clientId,address:review},
     ]}}};
   });
-  Object.assign(owner.client,{readConversation,readFeedback:vi.fn().mockResolvedValue(originalSubject('prior')),submitFeedback});
+  Object.assign(owner.client,{readConversationMembers,readFeedbackSubject:vi.fn().mockResolvedValue(originalSubject('prior')),submitFeedback});
   await act(async()=>mount().render(<ProductFeedback admission={owner} location={target}/>));
   expect(byText('追加评论').disabled).toBe(true);
   owner.client.discovery.spaces[0].capabilities.create=true;

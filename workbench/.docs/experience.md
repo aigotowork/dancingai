@@ -23,7 +23,7 @@
 
 模态和抽屉以 200ms 滑入或淡入，离开立即释放焦点，减少动态效果时直接呈现；去掉空态弹跳、保留加载占位及稳定状态。反馈整体仍使用队列、阅读、回复和证据四个区域。选中记录、原请求核对与各项权限继续由既有调用者持有。
 
-浏览器回归入口为 [craft.browser.mjs](../test/assembly/craft.browser.mjs)，接受显式 `PREVIEW_STATE`、可选 `EVIDENCE_DIR`。对同一隔离样本比较 1440、768、390、320px，核对键盘、回焦、草稿、只读、材料返回、菜单断点和减少动态效果。兼容入口按样本实际提供的状态走查；不以未配置 provider 代替已准入应用的操作验收。站点仍固定浅色，本轮不加入全局主题、图表或新业务能力。
+当前候选的浏览器回归由[服务部署验收](../../deploy/cloudflare/e2e.test.mjs)、[现行受控场景](../feedback-preview/README.md)与 [focused 本机验证](../local/test/focused.test.mjs)覆盖。下面旧 assembly 配方与原证据属于历史记录。
 
 实测 30 个浏览器检查点没有页面脚本错误或整页横向溢出；320×640 的反馈正文滚动区由 171px 增至 220px，390×844 由 375px 增至 424px，均保留回复和材料入口。源码版本另以原生 API 发布两个隔离版本，验证 320px 的版本筛选、清除和键盘横向滚动。产品构建及领域投影检查通过。完整 Reading Room 跨发布采集用例未通过：候选运行分别遇到版本读取或跨页反馈入口超时，修改前包的对照运行也遇到 Chrome 响应体读取失败；范围化的版本 UI 验证不替代这条用例。
 
@@ -57,7 +57,7 @@ NativeInspection用一个容器Panel承载原页面选择和当前canonical Inve
 
 九入口的实际Block/公共组件/consumer/代表状态映射与用户拒收后的诊断见[coverage-repair](../evidence/assembly/coverage-repair/diagnosis.md)。全页稳定载入/选中/边界的视觉证据独立于原业务通过结果，不再以route可达扩张为设计接收。
 
-正式产品的隔离启动/浏览器走查位于 `test/assembly/preview.mjs`、`test/assembly/walkthrough.mjs`；当前执行结果与宽窄原件见 `evidence/assembly/` 和[组装 Task](../../.controller/workbench-redesign/tasks/assembly.task.md)。下文保留此前调用模型和历史证据；其中旧三入口外壳及抽屉尺寸已由上述 canonical 布局取代。
+历史隔离走查保存于 `test/assembly/`；其中旧选项和路由的预期以原版本为准。当前验收使用上方现行入口。
 
 # 统一资源工作区
 

@@ -18,6 +18,7 @@ import {createHash} from 'node:crypto';
 import {crc32, deflateSync} from 'node:zlib';
 import {externalPage, verifyProjectOnboarding} from '../project-onboarding.mjs';
 import {verifyDeployment} from './verify-deployment.mjs';
+import {assertStagedFeedback} from '../../workbench/test/service-feedback/staged-host.mjs';
 import {collectWorkbenchSource, publishWorkbenchSource} from './publish-workbench-source.mjs';
 
 const require = createRequire(import.meta.url);
@@ -323,6 +324,13 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
     assert.deepEqual(Buffer.from((await client.readAttachment({spaceId, feedbackId, resourceId})).bytesBase64, 'base64'), proof);
     const reply = await client.reply({spaceId, feedbackId, requestId: 'worker-reply', body: 'Original Worker reply', attachmentRefs: [{resourceId}]});
     assert.equal(reply.state, 'saved', JSON.stringify(reply));
+    await t.test('staged Workbench reads use the admitted D1/R2 project', async () => {
+      const conversationId = saved.result.value.steps.find(step => step.kind === 'conversation').address;
+      await assertStagedFeedback(client, {spaceId, conversationId, feedbackId, replyId: reply.responseId,
+        body: submit.conversations[0].comments[0].body, resourceIds: [resourceId, nearLimit.attachment.resourceId]});
+      await assert.rejects(() => other.readFeedbackSubject({spaceId: 'other', feedbackId}), {status: 404});
+      await assert.rejects(() => other.readFeedbackDiscussion({spaceId: 'other', feedbackId}), {status: 404});
+    });
     const status = await client.setStatus({spaceId, feedbackId, requestId: 'worker-status', status: 'closed'});
     assert.equal(status.state, 'saved', JSON.stringify(status));
 
@@ -376,7 +384,13 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
     const browser = await chromium.launch({headless: true, executablePath: process.env.CHROME_EXECUTABLE ?? '/usr/bin/google-chrome', args: ['--no-sandbox']});
     try {
       const page = await browser.newPage();
-      const modulesFailed = [], pageErrors = [];
+      const modulesFailed = [], pageErrors = [], workbenchReads = [];
+      const readNames = new Set(['feedback', 'feedback-subject', 'feedback-discussion', 'conversation', 'conversation-members', 'attachments']);
+      page.on('request', request => {
+        const path = new URL(request.url()).pathname;
+        const name = path.split('/').at(-1);
+        if (request.url().startsWith(url('')) && readNames.has(name)) workbenchReads.push(name);
+      });
       page.on('pageerror', error => pageErrors.push(error.message));
       page.on('response', response => {
         if (new URL(response.url()).pathname.startsWith('/ui/assets/') && response.status() >= 400) modulesFailed.push(response.url());
@@ -397,6 +411,19 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
         await page.locator('#' + projectControls.connect).click();
         await page.getByText('Worker test conversation', {exact: true}).first().click({timeout: 30000});
         await page.getByText('Worker original feedback', {exact: true}).first().waitFor({timeout: 20000});
+        await page.getByText('Original Worker reply', {exact: true}).waitFor({timeout: 20000});
+        assert.deepEqual(workbenchReads, ['conversation-members', 'feedback-subject', 'feedback-discussion']);
+        const originalHash = new URL(page.url()).hash;
+        const obsolete = '#/service-inspection?space=' + spaceId + '&feedback=' + encodeURIComponent(feedbackId);
+        await page.setViewportSize({width:390,height:844});
+        await page.evaluate(hash=>{location.hash=hash;},obsolete);
+        await page.getByRole('heading',{name:'工作台入口已不可用'}).waitFor();
+        assert.equal(new URL(page.url()).hash,obsolete);
+        assert.equal(workbenchReads.length,3);
+        await page.evaluate(hash=>{location.hash=hash;},originalHash);
+        await page.getByRole('heading',{name:'Worker original feedback',exact:true}).waitFor();
+        await page.getByText('Original Worker reply',{exact:true}).waitFor();
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
       } catch (error) {
         t.diagnostic(JSON.stringify({pageErrors, modulesFailed, visibleText: (await page.locator('body').innerText()).replaceAll(token, '[redacted]').slice(0, 3000)}));
         throw error;

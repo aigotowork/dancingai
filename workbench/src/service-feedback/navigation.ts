@@ -5,22 +5,11 @@ type WorkbenchFeedbackFilter = Omit<FeedbackCollectionFilter,'queue'> & {queue: 
 
 /** @aiPurpose Recognize only the current shell routes. @aiUsage Reject unknown hashes before opening any resource view. */
 export function isServiceHash(hash: string) {
-  return ['', '#', '#/'].includes(hash) || /^#\/(overview|feedback|contexts|service-inspection|files|history|recovery|source-builds|resources|connections)(?:\?|$)/.test(hash);
-}
-
-/** Preserve the original scope and an explicit history intent, never a document or feedback ID. */
-export function retiredInspectionDestination(hash: string): string | undefined {
-  const [path, query] = hash.split('?', 2);
-  if (path !== '#/service-inspection') return;
-  const params = new URLSearchParams(query), scope = new URLSearchParams();
-  const spaceId = params.get('space');
-  if (spaceId) scope.set('space', spaceId);
-  return `#/${params.get('view') === 'history' ? 'history' : 'feedback'}${scope.size ? '?' + scope : ''}`;
+  return ['', '#', '#/'].includes(hash) || /^#\/(overview|feedback|contexts|files|history|recovery|source-builds|resources|connections)(?:\?|$)/.test(hash);
 }
 
 /** @aiPurpose Decode literal resource addresses without interpreting them as paths. @aiUsage Admission must independently authorize the selected space and address. */
 export function serviceLocation(hash: string) {
-  hash = retiredInspectionDestination(hash) ?? hash;
   const split = hash.indexOf('?'), path = split < 0 ? hash : hash.slice(0, split), params = new URLSearchParams(split < 0 ? '' : hash.slice(split + 1));
   const queue = params.get('queue') ?? 'all';
   return {

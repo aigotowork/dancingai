@@ -5,7 +5,7 @@ import '@dancingai/ui/styles.css';
 import {WorkbenchFrame} from '../../../workbench/src/experience/WorkbenchFrame';
 import {SelfInspection} from '../../../workbench/src/experience/SelfInspection';
 import {ServiceBoundary, ServiceConnection, useService} from '../../../workbench/src/service-feedback/admission';
-import {ServiceWorkbench, ServiceScope} from '../../../workbench/src/service-feedback/ServiceWorkbench';
+import {ServiceWorkbench, ServiceScope} from './ServiceWorkbench';
 import {isServiceHash, serviceHref, serviceLocation, type ServiceLocation} from '../../../workbench/src/service-feedback/navigation';
 
 /** @aiPurpose Compose the current service shell. @aiUsage Mount once; admission replacement resets route memory and all resource views. */
