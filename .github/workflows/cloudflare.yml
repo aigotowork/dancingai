@@ -103,14 +103,18 @@ jobs:
           DANCINGAI_SOURCE_BUILD_TOKEN: ${{ secrets.DANCINGAI_SOURCE_BUILD_TOKEN }}
         run: |
           python3 - <<'PYTHON_CONFIG'
-          import json, os, tomllib
+          import json, os, re, tomllib
           with open(os.environ['WRANGLER_CONFIG'], 'rb') as f:
               config = tomllib.load(f)
           env = os.environ['WRANGLER_ENV']
           variables = (config['env'][env] if env else config)['vars']
           project = variables.get('WORKBENCH_FEEDBACK_PROJECT_ID', '')
-          if (env == 'dev' and project != 'xdancingai') or (project and not os.environ.get('DANCINGAI_SOURCE_BUILD_TOKEN')):
-              raise SystemExit('Configure the Workbench feedback project and its DANCINGAI_SOURCE_BUILD_TOKEN environment secret.')
+          if not re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,63}', project) or (env == 'dev' and project != 'xdancingai'):
+              raise SystemExit('Configure the required Workbench Source Map project for the deployment environment.')
+          if not env and project in ('xdancingai', 'reading-room'):
+              raise SystemExit('Select a dedicated production Source Map project, separate from the dev and Reading Room projects.')
+          if not os.environ.get('DANCINGAI_SOURCE_BUILD_TOKEN', '').strip():
+              raise SystemExit('Set DANCINGAI_SOURCE_BUILD_TOKEN to the configured project manage credential in this environment.')
           endpoint = variables['PUBLIC_ORIGIN'] + variables.get('BASE_PATH', '/')
           server = json.loads(variables['PROJECTS_CONFIG'])['server']['id']
           with open(os.environ['GITHUB_ENV'], 'a') as f:
@@ -118,6 +122,18 @@ jobs:
               print(f'DANCINGAI_VERIFY_SELF_PROJECT={project}', file=f)
               print(f'SERVER_ID={server}', file=f)
           PYTHON_CONFIG
+      - name: Verify live Source Map project admission before migration
+        env:
+          DANCINGAI_SOURCE_BUILD_TOKEN: ${{ secrets.DANCINGAI_SOURCE_BUILD_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          DANCINGAI_SOURCE_MAP_BOOTSTRAP_VERSION: ${{ vars.DANCINGAI_SOURCE_MAP_BOOTSTRAP_VERSION }}
+        run: |
+          set -euo pipefail
+          if [[ "$WRANGLER_ENV" == '' && -n "$DANCINGAI_SOURCE_MAP_BOOTSTRAP_VERSION" ]]; then
+            DANCINGAI_CURRENT_WORKER_DEPLOYMENTS="$(pnpm exec wrangler deployments list --config "$WRANGLER_CONFIG" --env='' --json)"
+            export DANCINGAI_CURRENT_WORKER_DEPLOYMENTS
+          fi
+          node deploy/cloudflare/verify-source-release.mjs
       - name: Apply D1 migrations and deploy
         id: deploy-worker
         env:
@@ -131,7 +147,6 @@ jobs:
           pnpm exec wrangler deploy --autoconfig=false --config "$WRANGLER_CONFIG" --env="$WRANGLER_ENV" --message "GitHub $DANCINGAI_RELEASE_SHA"
       - name: Publish the Workbench source build privately
         id: publish-source-build
-        if: env.DANCINGAI_VERIFY_SELF_PROJECT != ''
         env:
           DANCINGAI_SOURCE_BUILD_TOKEN: ${{ secrets.DANCINGAI_SOURCE_BUILD_TOKEN }}
         run: node deploy/cloudflare/publish-workbench-source.mjs
