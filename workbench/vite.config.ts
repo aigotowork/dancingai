@@ -14,8 +14,9 @@ export default defineConfig(({command}) => {
     base: './',
     define: {'import.meta.env.DANCINGAI_ENDPOINT': JSON.stringify(endpoint ?? null), 'import.meta.env.DANCINGAI_WORKBENCH_BUILD_ID': JSON.stringify(buildId ?? null)},
     plugins: [
-      dancingAI({includeInBuild: true, projectId: 'workbench-self', ...(command === 'serve' && endpoint ? {endpoint} : {})}),
+      // Capture original JSX before the Runtime transform inserts its preamble.
       objectSources({sourceRoot: '..', htmlElements: true, includeInBuild: true}),
+      dancingAI({includeInBuild: true, projectId: 'workbench-self', ...(command === 'serve' && endpoint ? {endpoint} : {})}),
       react(),
       tailwindcss(),
     ],
