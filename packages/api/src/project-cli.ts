@@ -53,7 +53,7 @@ async function runProjectCli(argv: string[], signal: AbortSignal) {
   return runContractCli(argv, {commands, executable: 'node dancingai-v5.mjs', profile: 'project', signal,
     async openConnection(values, env) {
       const {feedback, project, request} = await openProject(values, env, {signal}).catch(error => {
-        if (error?.status === 401 && !env.DANCINGAI_TOKEN && !values['token-env'] && !values['connection-config'] && !env.DANCINGAI_CONNECTION_CONFIG && !env.FEEDBACK_TOKEN)
+        if (error?.status === 401 && !env.DANCINGAI_TOKEN && !values['token-env'] && !values['connection-config'] && !env.DANCINGAI_CONNECTION_CONFIG)
           throw Object.assign(new Error('No project credential supplied. Inject DANCINGAI_TOKEN in the private environment of this CLI process. The webpage script can be installed without it.'), {code:'missing-project-token',status:401});
         throw error;
       });

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp, mkdir, readFile, rm, symlink, writeFile} from 'node:fs/promises';
+import {mkdtemp, mkdir, readFile, realpath, rm, symlink, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createLocalFeedbackApplication} from '../dist/local-feedback/node.js';
@@ -71,13 +71,28 @@ test('large unrelated files never widen direct post-save reads or hide external 
 });
 
 test('two clients share one native Annotation, real material, CLI reply/status and restart reads', async t => {
-  const f = await fixture(t), selected = await f.bind();
+  const f = await fixture(t);
+  let wire;
+  const client = await openLocalFeedbackClient({origin: f.origin, clientOrigin: pageOrigin, fetch: async (url, init) => {
+    const response = await fetch(url, init);
+    if (JSON.parse(init.body).method === 'save') wire = await response.clone().json();
+    return response;
+  }});
+  const selected = await client.bind({rootId: client.session.roots[0].rootId, directory: 'admin', document: {documentId: 'document-one', url: pageOrigin + '/settings'}});
   const saved = await selected.save(intent('save-1'));
   assert.equal(saved.state, 'saved', JSON.stringify(saved));
   assert.match(saved.address, /^admin\/\.icomments\/comments\.yaml#comments\/c100$/);
   assert.equal(saved.gaps.length, 1);
-  assert.equal(saved.recipe.executable, 'icomment');
-  assert.match(saved.recipe.command, /icomment file get/);
+  // The original v2 success decoder requires this exact wire literal.
+  assert.equal(wire.protocol, 'local-feedback/v2');
+  assert.equal(wire.result.state, 'saved');
+  assert.equal(wire.result.recipe.executable, 'icomment');
+  assert.match(wire.result.recipe.command, /^icomment file get /);
+  assert.equal(saved.recipe.executable, 'dancingai');
+  assert.equal(saved.recipe.command, 'dancingai' + wire.result.recipe.command.slice('icomment'.length));
+  assert.deepEqual(saved.recipe.argv, wire.result.recipe.argv);
+  assert.equal(saved.recipe.address, saved.address);
+  assert.equal(saved.recipe.workspace, await realpath(f.root));
   const content = await readFile(join(f.root, 'admin/.icomments/comments.yaml'), 'utf8');
   assert.match(content, /Save button overlaps/);
   const list = await selected.list({scope: 'directory'});
@@ -207,7 +222,7 @@ test('Admin-root save retains the same target, materials and discussion from par
   const bytes = await reader.readResource({address, resource: screenshot.address});
   assert.equal(Buffer.from(bytes.value.base64, 'base64').toString(), 'actual acquired bytes');
   const {execFile} = await import('node:child_process'), {promisify} = await import('node:util');
-  const cli = new URL('../../feedback-cli/dist/local/cli.js', import.meta.url);
+  const cli = new URL('../../../hosts/cli/src/cli.mjs', import.meta.url);
   const command = await promisify(execFile)(process.execPath, [cli.pathname, 'file', 'get', '--workspace', parent, '--format', 'json', '--', address], {maxBuffer: 4 * 1024 * 1024});
   assert.match(command.stdout, /Save button overlaps/);
   const parentFiles = await createFeedback({storage: {kind: 'files'}, cwd: parent, workspaceRoot: parent});

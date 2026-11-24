@@ -5,8 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const entry = fileURLToPath(new URL('../../dist/local/cli.js', import.meta.url));
-export const cleanEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('ICOMMENT_')));
+export const entry = fileURLToPath(new URL('../../src/cli.mjs', import.meta.url));
+export const cleanEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(?:ICOMMENT_|DANCINGAI_|FEEDBACK_(?:ENDPOINT|TOKEN)$)/.test(key)));
 export async function workspace(t) {
   const base = await mkdtemp(join(tmpdir(), 'feedback-current-cli-'));
   await mkdir(join(base, 'workspace'));

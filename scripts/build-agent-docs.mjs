@@ -14,12 +14,8 @@ const entries = new Map([
   ['packages/api/docs/feedback-service.md', 'docs/api/feedback-service.md'],
   ['packages/api/docs/context.md', 'docs/api/context.md'],
 ]);
-// Old documentation entry paths still link to the same canonical published guide.
-const destinations = new Map([...entries,
-  ['packages/page/docs/agents/global-inspection.md', 'docs/guides/global-inspection.md'],
-  ['packages/api/docs/agents/feedback-workflow.md', 'docs/guides/feedback-workflow.md'],
-  ['packages/api/protocol/feedback-service.json', 'docs/api/feedback.openapi.json'],
-]);
+// The package-local protocol copy has one canonical published URL.
+const destinations = new Map([...entries, ['packages/api/protocol/feedback-service.json', 'docs/api/feedback.openapi.json']]);
 const files = [];
 for (const [source, path] of entries) {
   let body = await readFile(new URL(source, root), 'utf8');

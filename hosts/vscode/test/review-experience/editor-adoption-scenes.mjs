@@ -25,7 +25,7 @@ try{
  const dirtyMaterials=await materials(dirtyAddress);assert.equal(dirtyMaterials[0].text,dirty);assert.equal(dirtyMaterials[0].source.dirty,true);assert.equal(await readFile(source,'utf8'),'one\nindex value\nlast\n');
  await checkpoint('adoption-dirty','Dirty selection and full original buffer saved; disk remains index value.');
  await bridge('answers',{values:[{index:0}]});await commands('icomment.files.originals');const originalUri=(await bridge('facts')).active;assert.equal((await bridge('document',{uri:originalUri})).text,dirty);
- const cli=fileURLToPath(new URL('../../../feedback-cli/dist/local/cli.js',import.meta.url));
+ const cli=fileURLToPath(new URL('../../../cli/src/cli.mjs',import.meta.url));
  const cliRead=await promisify(execFile)(run.node,[cli,...createFileFeedbackReadRecipe({workspace:run.workspace,address:dirtyAddress}).argv]);assert.match(cliRead.stdout,/Dirty original feedback/);await writeFile(join(run.evidence,'adoption-cli-read.txt'),cliRead.stdout);
  await promisify(execFile)(run.node,[cli,'file','resource','export',dirtyMaterials[0].address,'--workspace',run.workspace,'--output',join(run.evidence,'cli-original.txt')]);assert.equal(await readFile(join(run.evidence,'cli-original.txt'),'utf8'),dirty);
  await bridge('untitled',{text:'Untitled original\nquote here\n',exact:'quote here'});await commands('icomment.files.create');await enterComment(c,'Untitled feedback.');

@@ -4,10 +4,10 @@
 
 | 要完成的任务 | 先读 |
 | --- | --- |
-| 发现对象来源和关系、用 describe 理解真实对象、直接执行 JS 并沿返回对象继续探索 | [全局 Inspection 门面](global-inspection.md)，入口 `window.dancingai.inspection` |
+| 发现对象来源和关系、用 describe 理解真实对象、直接执行 JS 并沿返回对象继续探索 | [全局 Inspection 门面](../../../../docs/guides/global-inspection.md)，入口 `window.dancingai.inspection` |
 | 使用 JSON 合同读取页面、调用已有 React operation、采集图片或保存 Notes | [Page 对象句柄](object-handles.md)，入口 `window.dancingai.page` |
 
-原生对象在 `inspection.objects`；根 `dancingai.objects` 仍是 Page JSON 别名，两套句柄不可互换。第三方 provider 可独立注册并被 Inspection 发现，不代表已自动接入 Page JSON、旧 UI 或 Notes。
+原生对象使用 `dancingai.inspection.objects`；Page JSON 使用 `dancingai.page.objects`。两套句柄不可互换。第三方 provider 可独立注册并被 Inspection 发现，不代表已自动接入 Page JSON、旧 UI 或 Notes。
 
 本目录是 Page JSON 的详细使用入口，项目统一发现入口为 [docs/llms.txt](../../../../docs/llms.txt)：
 

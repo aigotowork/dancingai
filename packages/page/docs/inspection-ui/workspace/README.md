@@ -52,10 +52,7 @@ await reader.commands.selectRetainedIssue(issueId);
 reader.dispose(); // clears readable state, suppresses pending results; never closes borrowed I/O
 ```
 
-A host chooses one real admission policy:
-
-- **Legacy local RPC:** current live `EvidenceScope`; `createLegacyHistoryReadPort` validates the original persistent-recovery guards and authorization. The host excludes authenticated transport, owns current-session resets and revokes access when that live authorization disappears. No-live authenticated Review history remains separate.
-- **Configured common local project:** `{kind: "local-project", projectId, instanceId, authorityId}` from the verified API/workflow session. Its adapter uses the existing project-bound catalogue and retained reader. Original Runtime liveness is not a prerequisite. A stale instance response revokes the reader; reopening is an explicit host operation.
+For a configured common local project, use `{kind: "local-project", projectId, instanceId, authorityId}` from the verified API/workflow session. Its adapter uses the existing project-bound catalogue and retained reader. Original Runtime liveness is not a prerequisite. A stale instance response revokes the reader; reopening is an explicit host operation.
 
 The `HistoryResult` mapped type reuses canonical persistent read outcomes while substituting the explicit admission field; it is an in-process scene contract, not a second RPC protocol. Hosts validate wire schemas, canonical payloads, exact query and identity before returning. The feature also fences admission, selected original scope, request object, query, Issue and loaded summary revision before publication. Ten pages of fifty, duplicate Issue revisions, repeated cursors and prior-results-on-error follow the original behavior. Revision changes require refreshing/reselecting, never silent substitution.
 

@@ -8,7 +8,7 @@
 
 Markdown 文件内评论已提供：见[使用说明](docs/inline.md)，无需独立 Node，评论与回复随原文保存；[设计与后续范围](../../products/.docs/inline-feedback.md)。
 
-当前公共入口为 `@dancingai/editor/current`（默认根同义）与 `@dancingai/editor/recovery`。原队列/计划通过[只读原工作恢复](docs/original-work.md)承接，不再由旧 User policy 启动 Project 写运行。旧命令显示新的真实入口。
+当前公共入口为 `@dancingai/editor/current`（默认根同义）与 `@dancingai/editor/recovery`。在命令面板选择「iComment 原工作: 读取原未决工作」，可[只读恢复原队列或计划](docs/original-work.md)。查看新工作入口可选择「新工作与历史去向」。
 
 原 composition、旧计划助手和专属测试已按精确历史源码快照清单归档，已退出当前build/test；历史流程见 [desktop-session](docs/desktop-session.md)。原固定发行与原样本字节保留，当前恢复只读取已冻结的真实资料。
 

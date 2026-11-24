@@ -35,10 +35,10 @@ Agent、CLI 或其他编辑器可直接修改普通记录。返回当前材料�
 Comments 讨论标题或侧栏意见行提供 **复制 Agent 读取命令**。复制先核对原记录仍可读，再使用正式 CLI 的公共配方；命令保留所选评审根目录和完整载体地址，不要求登记 Project，也不依赖原 Editor/Browser 会话在线。例如：
 
 ```sh
-icomment file get --workspace '/absolute/review-root' --format text -- 'docs/.icomments/comments.yaml#comments/c100'
+dancingai file get --workspace '/absolute/review-root' --format text -- 'docs/.icomments/comments.yaml#comments/c100'
 ```
 
-该命令使用正式 `icomment` CLI；源码开发可用 `node apps/feedback-cli/dist/local/cli.js` 加相同 `file ...` 参数运行。复制不会执行命令、回复或改状态。原文件已删除/损坏或评审范围已切换时拒绝复制；同号记录不会跨目录猜测。Agent 使用正式 `icomment file reply` 回复后，点 **刷新意见** 读取同一讨论；状态仍需单独更新。
+该命令使用正式 `dancingai` CLI；源码开发可用 `node hosts/cli/src/cli.mjs` 加相同 `file ...` 参数运行。复制不会执行命令、回复或改状态。原文件已删除/损坏或评审范围已切换时拒绝复制；同号记录不会跨目录猜测。Agent 使用正式 `dancingai file reply` 回复后，点 **刷新意见** 读取同一讨论；状态仍需单独更新。
 
 **评论整个文件** 使用被点击的文件。Explorer 目录菜单 **评论此目录** 和命令面板 **评论整个项目** 创建范围意见，在单独的范围讨论文档中显示，不挂到材料的假行号。默认根目录取当前文件所在 workspace；独立文件使用其父目录，多根歧义才询问。侧栏菜单 **选择评审范围** 可以明确切换。旧范围的草稿保留，但不能写入新范围。
 

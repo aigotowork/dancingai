@@ -1,11 +1,11 @@
 # 当前批量来源导入
 
-用 `icomment file import` 把明确的 native 来源意见及原材料保存为普通反馈文件。无需Project、Source注册或init；原意图恢复另见 [历史读取](intent-history.md)。
+用 `dancingai file import` 把明确的 native 来源意见及原材料保存为普通反馈文件。无需Project、Source注册或init；原意图恢复另见 [历史读取](intent-history.md)。
 
 ```sh
-icomment file import preview --workspace /work --directory imports --source-root /source --input /source/native.json
+dancingai file import preview --workspace /work --directory imports --source-root /source --input /source/native.json
 # 查看items、缺口、目标地址及version后明确确认：
-icomment file import submit --workspace /work --directory imports --source-root /source --input /source/native.json --expected-version sha256:PREVIEW_VERSION
+dancingai file import submit --workspace /work --directory imports --source-root /source --input /source/native.json --expected-version sha256:PREVIEW_VERSION
 ```
 
 输入仍使用 [Capture native格式](../../../capabilities/capture/cli/.docs/native-input.md)：`schemaVersion=icomment.native/1`，明确provider/collection与各record的externalRecordId、resource.externalId、revision.externalId、正文和text.path/digest/byteLength。CLI调用公开Capture reader，不复制格式或解析器。外部材料根必须明确选择；材料路径相对native文件目录，不能越过准入范围。元信息最多1MiB、1000条记录、每材料8MiB、整批64MiB，超限拒绝而非截断。

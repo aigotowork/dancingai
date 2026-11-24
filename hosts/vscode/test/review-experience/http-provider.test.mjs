@@ -67,7 +67,7 @@ for (const storage of ['files', 'sqlite']) test(`HTTP ${storage} serves the comp
   await conformance(provider, join(f.local, 'source.txt'), async command => {
     // Execute the copied shell command through the actual unified CLI host.
     const cli = fileURLToPath(new URL('../../../cli/src/cli.mjs', import.meta.url));
-    const {stdout} = await promisify(execFile)('/bin/sh', ['-c', 'icomment() { "$RECIPE_NODE" "$RECIPE_CLI" "$@"; }; ' + command], {
+    const {stdout} = await promisify(execFile)('/bin/sh', ['-c', 'dancingai() { "$RECIPE_NODE" "$RECIPE_CLI" "$@"; }; ' + command], {
       env: {...process.env, RECIPE_NODE: process.execPath, RECIPE_CLI: cli, DANCINGAI_TOKEN: 'test-credential'},
     });
     assert.equal(JSON.parse(stdout).items[0].record.content, 'Review this selection.');

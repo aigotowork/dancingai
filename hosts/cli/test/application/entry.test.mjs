@@ -6,15 +6,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-test('the real npm-style binary symlink dispatches help while public import stays inert', async t => {
-  const root = await mkdtemp(join(tmpdir(), 'feedback-cli-bin-'));
-  t.after(() => rm(root, { recursive: true, force: true }));
-  const entry = fileURLToPath(import.meta.resolve('@dancingai/cli-host/cli'));
-  const link = join(root, 'icomment'); await symlink(entry, link);
-  const result = spawnSync(process.execPath, [link, '--help'], { encoding: 'utf8', timeout: 5000 });
-  assert.equal(result.status, 0, result.stderr); assert.match(result.stdout, /^icomment: explicit local file review/);
+test('the public local implementation and application imports stay inert', async () => {
   const before = process.listenerCount('SIGINT');
-  const application = await import('@dancingai/cli-host');
+  const [application, local] = await Promise.all([import('@dancingai/cli-host'), import('@dancingai/cli-host/cli')]);
+  assert.equal(typeof local.main, 'function');
   assert.equal(typeof application.main, 'function'); assert.equal(process.listenerCount('SIGINT'), before);
 });
 
@@ -32,7 +27,8 @@ test('unified binary symlink offers service and local help without configuration
   t.after(() => rm(root, {recursive: true, force: true}));
   const entry = fileURLToPath(new URL('../../src/cli.mjs', import.meta.url));
   const link = join(root, 'dancingai'); await symlink(entry, link);
-  for (const [args, expected] of [[['--help'], /runtime sessions/], [['local','--help'], /explicit local file review/], [['file','--help'], /workspace/]]) {
+  for (const [args, expected] of [[['--help'], /runtime sessions/], [['local','--help'], /explicit local file review/],
+    [['local','--workspace','/unused','file','--help'], /Usage: dancingai file/], [['file','--help'], /Usage: dancingai file/]]) {
     const result = spawnSync(process.execPath, [link, ...args], {encoding: 'utf8', timeout: 10000});
     assert.equal(result.status, 0, result.stderr); assert.match(result.stdout, expected);
   }

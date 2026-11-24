@@ -12,11 +12,11 @@ links: [./local-cli.md, ../src/packet-review/index.ts, ../../../capabilities/cap
 
 | 目的 | 调用 | 结果 |
 | --- | --- | --- |
-| 核验包而不创建页面 | icomment packet inspect --bundle /absolute/bundle | 原公共核验报告 |
-| 生成交互审阅页面 | icomment packet review --bundle /absolute/bundle --output /absolute/review.html | 新建单个自包含 HTML；完整返回 0，合法 partial 返回 2 |
-| 限制读取量 | icomment packet review --bundle /absolute/bundle --output /absolute/review.html --max-bytes 1048576 | 超过 1 MiB 的包拒绝，不截断 |
+| 核验包而不创建页面 | dancingai local packet inspect --bundle /absolute/bundle | 原公共核验报告 |
+| 生成交互审阅页面 | dancingai local packet review --bundle /absolute/bundle --output /absolute/review.html | 新建单个自包含 HTML；完整返回 0，合法 partial 返回 2 |
+| 限制读取量 | dancingai local packet review --bundle /absolute/bundle --output /absolute/review.html --max-bytes 1048576 | 超过 1 MiB 的包拒绝，不截断 |
 
-工作区直接入口为 node hosts/cli/dist/local/cli.js，后接上述 packet 子命令。运行后手动打开报告中的 outputFile；命令不自动启动浏览器。
+从仓库根测试时可用 `pnpm cli` 代替 `dancingai`。运行后手动打开报告中的 outputFile；命令不自动启动浏览器。
 
 ## 参数
 

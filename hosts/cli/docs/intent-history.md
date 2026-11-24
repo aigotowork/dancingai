@@ -1,17 +1,17 @@
 # 原意图与历史资料读取
 
-新反馈使用 `icomment file`，不需要 Project 初始化。这里的命令读取已经保存的旧资料，不执行旧计划、不更新派发/结果 sidecar，也不把未知操作转换成当前反馈。
+新反馈使用 `dancingai file`，不需要 Project 初始化。这里的命令读取已经保存的旧资料，不执行旧计划、不更新派发/结果 sidecar，也不把未知操作转换成当前反馈。
 
 | 用户工作 | 命令 |
 | --- | --- |
-| 只检查原 Product 计划/派发/结果 | `icomment recover --config ORIGINAL_CONFIG --plan ORIGINAL_PLAN --plan-only` |
-| 同时观察原 provider 一致闭合副本的收据 | `icomment recover --config ORIGINAL_CONFIG --plan ORIGINAL_PLAN --history-source CLOSED_COPY` |
-| 原 Capture SQLite 意图/附件/交付状态 | `icomment recover capture --config ORIGINAL_CONFIG --session ORIGINAL_INIT --journal CLOSED_JOURNAL --reference ORIGINAL_ID --history-source CLOSED_PROVIDER` |
-| 原项目、Review、Thread | `icomment project` / `review get --review ID` / `thread get --thread ID`，每项加 `--config C --session S [--history-source CLOSED_COPY]` |
-| 原 Annotation head | `icomment annotation get --annotation ID --config C --session S [--history-source CLOSED_COPY]` |
+| 只检查原 Product 计划/派发/结果 | `dancingai local recover --config ORIGINAL_CONFIG --plan ORIGINAL_PLAN --plan-only` |
+| 同时观察原 provider 一致闭合副本的收据 | `dancingai local recover --config ORIGINAL_CONFIG --plan ORIGINAL_PLAN --history-source CLOSED_COPY` |
+| 原 Capture SQLite 意图/附件/交付状态 | `dancingai local recover capture --config ORIGINAL_CONFIG --session ORIGINAL_INIT --journal CLOSED_JOURNAL --reference ORIGINAL_ID --history-source CLOSED_PROVIDER` |
+| 原项目、Review、Thread | `dancingai local project` / `dancingai local review get --review ID` / `dancingai local thread get --thread ID`，每项加 `--config C --session S [--history-source CLOSED_COPY]` |
+| 原 Annotation head | `dancingai local annotation get --annotation ID --config C --session S [--history-source CLOSED_COPY]` |
 | 原 Annotation 精确历史版本 | 上一项另加 `--version N --revision ORIGINAL_REVISION_ID`；不存在不回退 |
-| 原列表 | `icomment list --config C --session S [--history-source CLOSED_COPY] [--review ID] [--resource ID] [--workflow STATE] [--page-size N]` |
-| 原固定 Packet | `icomment packet read/evidence/export --config C --session S [--history-source CLOSED_COPY] ...`，其原协议见 [用法](local-cli.md) |
+| 原列表 | `dancingai local list --config C --session S [--history-source CLOSED_COPY] [--review ID] [--resource ID] [--workflow STATE] [--page-size N]` |
+| 原固定 Packet | `dancingai local packet read` / `dancingai local packet evidence` / `dancingai local packet export`；各用 `--config C --session S [--history-source CLOSED_COPY]` 和命令所需的标识，其原协议见 [用法](local-cli.md) |
 
 所有配置、计划、session、journal、history-source 均是绝对路径。计划文件可以任意命名，父目录可以含其他文件；只读取指定 plan 及其原 sidecars。配置完整 Actor、backend、dataDir、source root 必须与原计划相同。原 source root 仍须存在，不能借更改原配置冒充原身份。`--history-source` 只指定读取副本，不替换原操作目标。省略它时读取 config.dataDir；不存在不创建。SQLite 必须已关闭并 checkpoint 的一致副本，reader 不修理、checkpoint 或打开写 provider。
 
@@ -46,6 +46,6 @@ stdout 的 `reportVersion=icomment.intent-inspection/1` 输出本机 record 和�
 
 ## 原 Sources JSON batch
 
-`icomment recover import --config ORIGINAL_CONFIG --session ORIGINAL_INIT --journal CLOSED_BATCH --item INDEX [--history-source CLOSED_PROVIDER | --plan-only]` 使用独立 Sources JSON reader。INDEX 是原零起始顺序，必须明确给出；ENV 为 `ICOMMENT_RECOVERY_ITEM`。config/session/journal/预算/plan-only同前表，item不读取文件名推导。
+`dancingai local recover import --config ORIGINAL_CONFIG --session ORIGINAL_INIT --journal CLOSED_BATCH --item INDEX [--history-source CLOSED_PROVIDER | --plan-only]` 使用独立 Sources JSON reader。INDEX 是原零起始顺序，必须明确给出；ENV 为 `ICOMMENT_RECOVERY_ITEM`。config/session/journal/预算/plan-only同前表，item不读取文件名推导。
 
 它完整核对原 `plan.json`、`delivery.json` 和冻结附件，拒绝 writer lock/未知条目或缺失/变坏字节；只输出所选 item 的核验字节（base64）及原manifest，不读已经变化或删除的原输入。原batch未编码backend/dataDir，因此结果明确 `targetEvidence=host-supplied`：完整target来自原config/init，不能声称JSON中有它没有保存的字段。sourceBinding/profile还须匹配原初始化。provider观察单列，不改delivery，不调用resume。

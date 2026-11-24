@@ -68,7 +68,7 @@ test('CLI explicit basis, processing, human confirmation/reopen and stale refusa
 test('every new help works before config/input; invalid grammar causes no effects', async t => {
   const {run, root} = await workspace(t);
   const routes = ['review', 'review create', 'review members', 'review get', 'share', 'share preview', 'share submit', 'share inspect', 'share html', 'share asset', 'share responses-preview', 'share responses-import', 'handling', 'handling observe', 'handling report', 'handling decide', 'handling read', 'handling compare'];
-  for (const route of routes) assert.match(run([...route.split(' '), '--help'], {env: {ICOMMENT_FILE_CONFIG: '/missing', ICOMMENT_FILE_FORMAT: 'bad'}}), /Usage: icomment file/);
+  for (const route of routes) assert.match(run([...route.split(' '), '--help'], {env: {ICOMMENT_FILE_CONFIG: '/missing', ICOMMENT_FILE_FORMAT: 'bad'}}), /Usage: dancingai file/);
   const before = await readdir(root);
   run(['share', 'submit', '--review', 'a.md', '--member', 'b.md', '--output', 'share.json', '--title', 'Invalid'], {code: 1});
   run(['handling', 'decide', '--basis', 'missing.json', '--path', 'decision.md', '--author', 'Human', '--body', 'Reason', '--choice', 'guess'], {code: 1});

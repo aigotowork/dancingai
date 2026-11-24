@@ -12,7 +12,7 @@ pnpm build:hosts cli
 pnpm cli --help
 ```
 
-本地文件和原历史命令也由同一应用提供，见[统一入口](../../README.md)。`dancingai` 和 `icomment service` 使用相同合同命令实现。以下连接与授权约束保持有效。
+本地文件和原历史命令也由同一应用提供，见[统一入口](../../README.md)。`dancingai` 和 `dancingai service` 使用相同合同命令实现。连接使用显式地址、`DANCINGAI_ENDPOINT` / `DANCINGAI_ORIGIN` 或连接配置。凭据使用 `DANCINGAI_TOKEN`、连接配置或 `--token-env NAME`。旧 `FEEDBACK_ENDPOINT` / `FEEDBACK_TOKEN` 不再自动读取；若调用方仍用旧凭据变量名，可显式传 `--token-env FEEDBACK_TOKEN`。
 
 ## 当前反馈 watch
 
@@ -182,7 +182,7 @@ dancingai --connection local --connection-config @connection.json feedback recor
 dancingai --connection remote --origin https://central.example --project PROJECT feedback records read --address notes/note.md
 ```
 
-两条命令使用同一实现；`icomment service` 复用相同命令宿主。原 `icomment file` 的输入/文本适配也可选择 remote，详见[当前反馈命令](../current-files.md)。
+两条命令使用同一实现；`dancingai service` 复用相同命令宿主。`dancingai file` 的输入/文本适配也可选择 remote，详见[当前反馈命令](../current-files.md)。
 
 ## 检查
 

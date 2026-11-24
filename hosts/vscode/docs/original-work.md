@@ -1,6 +1,6 @@
 # 读取原工作
 
-当前扩展默认使用新文件反馈。`icomment.desktop.policy` 仅作为历史配置保留，不会启动原 Project 写运行。旧命令转入承接说明，原目录不迁移、不清理。
+当前扩展默认使用新文件反馈。`icomment.desktop.policy` 仅作为历史配置保留，不会启动原 Project 写运行。原目录保持原位。命令面板中的 **iComment 原工作: 新工作与历史去向** 提供后续操作说明。
 
 从命令面板执行 **iComment 原工作: 读取原未决工作**，显式选择本扩展原目录或一个完整关闭副本：
 
@@ -11,6 +11,6 @@
 
 打开完整原操作后，可执行 **核对原回执**。选择原 provider 的关闭、checkpointed 副本并确认完整原目标；读取使用独立 Node ≥24.21.0 <25，User runtime 设置与当前文件模式共用，或有界自动检测。本机旧 dataDir 只保留为历史身份，不自动访问它。SQLite 未完成 WAL/journal 不会被修复。
 
-新普通文件、dirty、Untitled 和 Git 评论使用[当前 Editor](current-files.md)及[原材料](editor-originals.md)。编辑/回复可在 Editor 或 `icomment files edit/reply` 继续；评审成员与下一轮使用 Workbench 评审或 `files review create/members/get`；固定提交分享使用 `files share preview/submit/inspect/html`；处理与人的核对使用 `files handling observe/report/decide/read/compare`。所有 CLI 显式选择 `--workspace`。旧历史原版本使用 Workbench 历史入口的 source/project/kind/id/version。
+新普通文件、dirty、Untitled 和 Git 评论使用[当前 Editor](current-files.md)及[原材料](editor-originals.md)。终端操作可用 `dancingai file discussion RECORD --workspace DIR` 读取原意见及回复；用 [`dancingai file review` 和 `dancingai file share`](../../cli/docs/review-sharing.md) 组织、固定与核验评审。连接工作区的命令显式选择 `--workspace`；离线核验只读取指定文件。旧历史原版本使用 Workbench 历史入口的 source/project/kind/id/version，或者用 [`dancingai local recover`](../../cli/docs/intent-history.md) 核对原请求。
 
 正常源码 build 只编译 current/recovery；原writer与专属recipe/test已按不执行的历史快照清单归档，正常检查只复制冻结的真实原样本。原固定发行不改写。关闭扩展会停止新读取、等待已接受读取并释放只读视图与独立进程。

@@ -5,7 +5,6 @@ export type DancingaiPageClient = PageCapabilityHost['client'] & Pick<PageCapabi
 declare module '@dancingai/inspection/client' {
   interface DancingaiNamespace {
     readonly page?: DancingaiPageClient;
-    readonly objects?: DancingaiPageClient['objects'];
     readonly describe?: DancingaiPageClient['describe'];
     readonly invoke?: DancingaiPageClient['invoke'];
     readonly getStatus?: DancingaiPageClient['getStatus'];
@@ -24,7 +23,7 @@ export function getDancingaiPageClient(view?: Window | null): DancingaiPageClien
 
 const publicationSlot = Symbol.for('@dancingai/page-capabilities/publication/1');
 type Publication = {namespace: NonNullable<Window['dancingai']>; original: boolean; entries: DancingaiPageClient[]; published: Set<string>};
-function aliases(facade: DancingaiPageClient) {return {page: facade, objects: facade.objects, describe: facade.describe, invoke: facade.invoke, getStatus: facade.getStatus, whenReady: facade.whenReady, subscribe: facade.subscribe, html: facade.html, css: facade.css, notes: facade.notes, resources: facade.resources, panels: facade.panels, events: facade.events};}
+function aliases(facade: DancingaiPageClient) {return {page: facade, describe: facade.describe, invoke: facade.invoke, getStatus: facade.getStatus, whenReady: facade.whenReady, subscribe: facade.subscribe, html: facade.html, css: facade.css, notes: facade.notes, resources: facade.resources, panels: facade.panels, events: facade.events};}
 
 export function publishPageCapabilityClient(document: Document, host: PageCapabilityHost): () => void {
   const view = document.defaultView!;

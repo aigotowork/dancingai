@@ -14,15 +14,15 @@ export function createFileFeedbackReadRecipe(input) {
       if (connection[field] !== undefined) args.push(flag, connection[field]);
     }
     for (const value of args) if (typeof value !== 'string' || !value.trim() || value.includes('\0')) throw new TypeError('Invalid remote reading configuration');
-    // The unified host reserves `file` for local files; remote reads use the
-    // canonical native contract command. JSON preserves option-looking IDs.
+    // Remote handoff uses the native contract command to preserve admission options.
+    // JSON preserves option-looking IDs.
     const argv = ['service', 'feedback', 'records', 'read', ...args, '--input', JSON.stringify({address: input.address})];
-    return {...input, storage, executable: 'icomment', argv, command: 'icomment ' + argv.map(quote).join(' ')};
+    return {...input, storage, executable: 'dancingai', argv, command: 'dancingai ' + argv.map(quote).join(' ')};
   }
   const storageArgs = storage.kind === 'sqlite' ? ['--storage', 'sqlite', '--database', storage.database] : ['--storage', 'files'];
   const storageCommand = storage.kind === 'sqlite' ? ` --storage sqlite --database ${quote(storage.database)}` : ' --storage files';
   const argv = ['file', 'get', ...storageArgs, '--workspace', input.workspace, '--format', 'text', '--', input.address];
-  return {...input, storage, executable: 'icomment', argv,
-    command: `icomment file get${storageCommand} --workspace ${quote(input.workspace)} --format text -- ${quote(input.address)}`};
+  return {...input, storage, executable: 'dancingai', argv,
+    command: `dancingai file get${storageCommand} --workspace ${quote(input.workspace)} --format text -- ${quote(input.address)}`};
 }
 function quote(value) { return `'${value.replaceAll("'", "'\\''")}'`; }
