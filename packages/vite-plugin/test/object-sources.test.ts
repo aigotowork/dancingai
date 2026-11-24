@@ -1,5 +1,6 @@
 /** @aiPurpose Test original source injection, alias binding and untouched production defaults. */
 import {expect, it} from 'vitest';
+import MagicString from 'magic-string';
 import {transformObjectSources, objectSources} from '../src/object-sources.js';
 it('injects original locations for imported aliases and preserves render metadata', () => {
  const source=`import {defineObjectSource as mark} from '@dancingai/inspection/objects';\nconst mesh = mark(new Mesh());\nmark(mesh, {kind:'render'});\nfunction other(mark: Function) { mark({}); }`;
@@ -24,4 +25,14 @@ it('optionally records named React definitions before minification without injec
  expect(result.code).toContain('"file":"src/Card.tsx","line":1,"column":7,"kind":"definition","name":"Card"');
  expect(result.code).toContain('__dancingaiSourceDefinition(MemoCard,');
  expect(result.code).not.toContain('__dancingaiSourceDefinition(lower,');
+});
+
+it('keeps original JSX line and column after a preceding Vite transform', () => {
+ const id='/app/src/Card.tsx', source='export function Card() {\n  return <button>Feedback</button>;\n}';
+ const previous=new MagicString(source).prepend('const runtime = true;\n').appendLeft(source.indexOf('  return'), '    ');
+ const plugin=objectSources({htmlElements:true, includeInBuild:true});
+ (plugin.configResolved as Function)({root:'/app',command:'build'});
+ const {handler}=plugin.transform as {handler:Function};
+ const result=handler.call({getCombinedSourcemap:()=>previous.generateMap({source:id,hires:true})}, previous.toString(), id);
+ expect(result.code).toContain(JSON.stringify(JSON.stringify({file:'src/Card.tsx',line:2,column:9})));
 });
