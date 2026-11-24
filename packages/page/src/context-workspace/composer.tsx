@@ -46,7 +46,7 @@ export function ContextComposerPanel({document, subject, presentation = "standar
   const callbacks = useRef({onBrowse, onClose, submission, canSwitch, presentation});
   callbacks.current = {onBrowse, onClose, submission, canSwitch, presentation};
   const [persistence] = useState(() => suppliedPersistence ?? createContextPersistence(document, !subject, persistenceKey));
-  const [ideas] = useState(() => suppliedIdeas ?? createPageIdeaPersistence(document, !subject, persistenceKey));
+  const [ideas] = useState(() => suppliedIdeas ?? createPageIdeaPersistence(document, !subject, persistenceKey, !suppliedPersistence));
   useEffect(() => {
     if (existing) {
       const mounted = existing.composer();

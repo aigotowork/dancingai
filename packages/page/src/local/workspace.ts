@@ -56,7 +56,7 @@ export function createLocalPageWorkspace(document: Document, options: MountLocal
       container: editorContainer,
       presentation: "standard",
       persistence: options.persistence ?? createContextPersistence(document, persistent),
-      ideas: options.ideas ?? createPageIdeaPersistence(document, persistent),
+      ideas: options.ideas ?? createPageIdeaPersistence(document, persistent, undefined, !options.persistence),
       submission: {
         history: {
           subscribeScope(listener) {

@@ -40,18 +40,28 @@ export function FileHandoff({options, address}: {options: PageFileFeedbackOption
 
 /** @aiPurpose Show independently known Annotation and material effects. @aiUsage Unknown offers read-only checking; a new draft requires explicit acknowledgement. */
 export function FileSubmissionResult({controller, state, draftText, onHistory, onNew, allowUnknownAcknowledgement = true}: {allowUnknownAcknowledgement?: boolean; controller: PageFileFeedbackController; state: PageFileFeedbackState; draftText: string; onHistory: (address?: string) => void; onNew: () => void}) {
+	const [recoveryStatus, setRecoveryStatus] = useState("");
 	const pending = state.phase === "saving" || state.phase === "preparing";
+	const receipt = state.conversationReceipt;
+	const receiptObservation = receipt?.state === "returned" ? receipt.result : receipt?.state === "refused" ? receipt.message : receipt?.state;
 	return <section className="dv-section dv-file-result" aria-label="文件保存结果">
 		<h2>{state.phase === "saved" ? "反馈已保存" : state.phase === "partial" ? "部分内容已保存" : state.phase === "unknown" ? "保存结果待核对" : state.phase === "refused" ? "意见未保存" : "正在保存"}</h2>
 		<p role="status">{state.message}</p>
 		{draftText && state.phase !== "saved" && <details open={state.phase === "unknown" || undefined}><summary>原提交正文</summary><p className="dv-pre">{draftText}</p></details>}
-		{state.address && <><strong className="dv-badge">{shortKey(state.address)}</strong><p className="dv-code">{state.address}</p><FileHandoff options={controller.options} address={state.address}/>{controller.options.onOpenFeedback && <Button onClick={() => controller.options.onOpenFeedback?.(state.address!)}>在 Workbench 继续</Button>}</>}
+		{state.originalRequestId && state.phase !== "saved" && <p>原请求：<code>{state.originalRequestId}</code></p>}
+		{state.address && state.originalOnly && <p>原地址：<code>{state.address}</code></p>}
+		{state.address && !state.originalOnly && <><strong className="dv-badge">{shortKey(state.address)}</strong><p className="dv-code">{state.address}</p><FileHandoff options={controller.options} address={state.address}/>{controller.options.onOpenFeedback && <Button onClick={() => controller.options.onOpenFeedback?.(state.address!)}>在 Workbench 继续</Button>}</>}
 		{state.result && <><h3>已供给的材料</h3><ul>{state.result.materials.map((item, index) => <li key={index}>{materialName(item.name)}：{item.state === "saved" ? `已保存 (${item.byteLength} 字节)` : item.reason}</li>)}</ul>{state.result.gaps.map((gap, index) => <p key={index} className="dv-warning">{gap}</p>)}</>}
 		{state.conversationIds?.map(address => <article key={address}><p>会话：<code>{address}</code></p><FileHandoff options={controller.options} address={address}/>{controller.options.onOpenFeedback && <Button onClick={() => controller.options.onOpenFeedback?.(address)}>在 Workbench 继续</Button>}</article>)}
-		{state.conversationReceipt && <details open={state.phase === 'partial' || state.phase === 'unknown'}><summary>原提交逐项结果</summary><pre>{JSON.stringify(state.conversationReceipt, null, 2)}</pre></details>}
-		{state.conversationReceipt && ['partial', 'unknown'].includes(state.phase) && <Button onClick={() => void controller.recoverComposition()}>核对原请求</Button>}
+		{state.conversationReceipt && <details open={state.phase === 'partial' || state.phase === 'unknown'}><summary>原提交逐项结果</summary><pre>{JSON.stringify(receiptObservation, null, 2)}</pre></details>}
+		{state.canLookupOriginal && state.current && ['partial', 'unknown'].includes(state.phase) && <Button onClick={() => {
+      setRecoveryStatus('正在核对原请求…');
+      void controller.recoverComposition().then(result => setRecoveryStatus(result.state === 'saved' ? '原请求已确认。' : result.message));
+    }}>核对原请求</Button>}
+    {state.hasOriginalFile && <Button variant="quiet" onClick={() => {if (!controller.exportOriginal()) setRecoveryStatus('无法下载原请求记录，请保留此页面。');}}>下载原请求记录</Button>}
+    {recoveryStatus && <p role="status">{recoveryStatus}</p>}
 		{!state.storageAvailable && <p className="dv-warning">本标签页无法保留恢复信息，请复制正文和地址后再退出。</p>}
-		<div className="dv-actions">{pending ? <Button onClick={controller.cancel}>{state.phase === "preparing" ? "取消采集" : "停止等待"}</Button> : <><Button onClick={() => onHistory(state.address)}>查看目录反馈</Button>{state.phase !== 'partial' && (state.phase !== "unknown" || allowUnknownAcknowledgement) && <Button onClick={onNew}>{state.phase === "unknown" ? "已核对，开始新草稿" : "再提一条"}</Button>}</>}</div>
+		<div className="dv-actions">{pending ? <Button onClick={controller.cancel}>{state.phase === "preparing" ? "取消采集" : "停止等待"}</Button> : <><Button onClick={() => onHistory(state.originalOnly ? undefined : state.address)}>查看目录反馈</Button>{state.phase !== 'partial' && (state.phase !== "unknown" || allowUnknownAcknowledgement && !state.originalOnly) && <Button onClick={onNew}>{state.phase === "unknown" ? "已核对，开始新草稿" : "再提一条"}</Button>}</>}</div>
 	</section>;
 }
 
