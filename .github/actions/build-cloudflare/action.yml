@@ -30,7 +30,8 @@ runs:
       env:
         DANCINGAI_WORKER_REQUIRE_SOURCE_MAPS: '1'
       run: |
-        export CHROME_EXECUTABLE="$(command -v google-chrome)"
+        CHROME_EXECUTABLE="$(command -v google-chrome)" || { echo 'Google Chrome is required for Worker acceptance.' >&2; exit 1; }
+        export CHROME_EXECUTABLE
         "$CHROME_EXECUTABLE" --version
         node --test packages/api/test/account-service.test.mjs packages/api/test/hosted/project-agent-journey.test.mjs deploy/cloudflare/e2e.test.mjs
     - name: Validate Worker bundle

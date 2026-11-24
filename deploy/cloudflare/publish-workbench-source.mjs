@@ -12,6 +12,12 @@ import {collectSourceBuild, publishSourceBuild} from '../../scripts/publish-sour
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 
+// Rolldown can emit runtime helpers and import-only facades with no source positions to map.
+function isGeneratedOnlyScript(name, code) {
+  return /^(?:preload-helper|rolldown-runtime)-[\w-]+\.js$/.test(name) ||
+    /^(?:\s*import\s*["']\.\/[\w.-]+\.js["'];\s*)+$/.test(code);
+}
+
 export async function readWorkbenchSourceCandidate({endpoint, projectId, buildId, output = bundledWorkbenchDirectory(), commit}) {
   const layout = createServiceLayout(endpoint);
   const assetsBase = layout.origin + layout.uiAssetsPath, assets = join(output, 'assets');
@@ -19,7 +25,6 @@ export async function readWorkbenchSourceCandidate({endpoint, projectId, buildId
   const names = new Set(entries.filter(entry => entry.isFile()).map(entry => entry.name));
   const files = [...names].filter(name => name.endsWith('.js')).sort();
   assert.ok(files.length, 'Missing Workbench JavaScript candidate: ' + assets);
-  for (const name of files) assert.ok(names.has(name + '.map'), 'Missing hidden Workbench map: ' + name + '.map');
   for (const name of names) {
     if (name.endsWith('.js.map')) assert.ok(names.has(name.slice(0, -4)), 'Missing JavaScript for Workbench map: ' + name);
   }
@@ -27,9 +32,11 @@ export async function readWorkbenchSourceCandidate({endpoint, projectId, buildId
   let foundBuildId = false;
   for (const name of files) {
     const bytes = await readFile(join(assets, name));
+    const code = bytes.toString('utf8');
     assert.ok(bytes.length, 'Empty Workbench script: ' + name);
-    assert.doesNotMatch(bytes.toString('utf8'), /^\s*\/\/[#@]\s*sourceMappingURL=|\/\*[#@]\s*sourceMappingURL=/m, 'Workbench map must be hidden: ' + name);
-    foundBuildId ||= bytes.includes(JSON.stringify(buildId));
+    assert.ok(names.has(name + '.map') || isGeneratedOnlyScript(name, code), 'Missing hidden Workbench map: ' + name + '.map');
+    assert.doesNotMatch(code, /^\s*\/\/[#@]\s*sourceMappingURL=|\/\*[#@]\s*sourceMappingURL=/m, 'Workbench map must be hidden: ' + name);
+    foundBuildId ||= ['"', "'", '`'].some(quote => code.includes(quote + buildId + quote));
     scripts.push({url: new URL(encodeURIComponent(name), assetsBase).href, sha256: sha256(bytes)});
   }
   assert.ok(foundBuildId, 'Workbench JavaScript does not contain build ID ' + buildId);

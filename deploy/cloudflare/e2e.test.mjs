@@ -689,7 +689,10 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
           if (useDefault) assert.equal(await address.inputValue(), destination);
           else await address.fill(destination);
           await ui('#page-feedback-project-token').fill(credential);
-          await ui('#page-feedback-connect').click();
+          await Promise.all([
+            page.waitForResponse(response => response.url() === destination + 'api/v1/feedback-service/discovery' && response.ok()),
+            ui('#page-feedback-connect').click(),
+          ]);
           await ui('#page-feedback-connection button').filter({hasText: '断开连接'}).waitFor();
           await page.keyboard.press('Escape');
         }
@@ -751,7 +754,7 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
           assert.deepEqual(generatedMarker.evidence, position);
           assert.equal(jsxMarker.evidence.kind, 'original');
           assert.equal(jsxMarker.evidence.basis, 'application');
-          assert.equal(jsxMarker.evidence.location.file, jsx.location.file);
+          assert.deepEqual(jsxMarker.evidence.location, jsx.location);
           const overrideReadback = await otherManager.readFeedbackSourcePositions({feedbackId: override.feedbackId});
           assert.deepEqual(overrideReadback.positions, [
             {markerId: generatedMarker.markerId, outcome: {state: 'no-build'}},
