@@ -55,10 +55,16 @@ async function pressure() {
   return {load:loadavg(),cpu:files[0],memory:files[1],io:files[2]};
 }
 
-async function sample(browser, ui, paths, scenario) {
+async function sample(browser, ui, {paths, replyIds, missing}, scenario) {
   const page = await browser.newPage({viewport:{width:1440,height:1000}});
   const failures = [];
+  const received = new Map();
   page.on('pageerror',error=>failures.push(error.message));
+  page.on('response', response => {
+    const path = new URL(response.url()).pathname;
+    const operation = path.split('/').at(-1);
+    if (path.includes('/api/v1/feedback-service/') && ['conversation-members','feedback-discussion'].includes(operation)) received.set(operation,response);
+  });
   await page.addInitScript(()=>{
     const marks = {start:0};
     window.workbenchReadMarks = marks;
@@ -78,7 +84,7 @@ async function sample(browser, ui, paths, scenario) {
     await expect(page.locator('.discussion .comment')).toHaveCount(8,{timeout:30000});
     await expect(page.getByText('讨论未完整读取',{exact:true})).toBeVisible();
   };
-  async function results(detail) {
+  async function results(detail, warm = false) {
     assert.deepEqual(failures,[]);
     const result = await page.evaluate(()=>{
       const {start,...marks} = window.workbenchReadMarks;
@@ -91,6 +97,14 @@ async function sample(browser, ui, paths, scenario) {
       assert.ok(result.marks.subject>=0 && result.marks.discussion>=result.marks.subject,result.marks);
       const staged = ['conversation-members','feedback-subject','feedback-discussion'];
       assert.deepEqual(result.requests.filter(row=>[...staged,'feedback','conversation'].includes(row.operation)).map(row=>row.operation),staged);
+      const {value} = await received.get('conversation-members').json();
+      const unresolved = value.members.items.find(item=>item.ref===missing);
+      assert.equal(unresolved?.read.state,'unavailable');
+      assert.equal(unresolved.relation.resolution,'missing');
+      const {responses} = await received.get('feedback-discussion').json();
+      assert.equal(responses.coverage.complete,false);
+      assert.deepEqual(responses.items.map(item=>[item.address,item.read.state]),replyIds.map(id=>[id,'valid']));
+      if (warm) delete result.marks.queue; // This already visible queue was never timed on the second navigation.
     } else {
       assert.ok(result.marks.queue>=0,result.marks);
       const expected = scenario==='annotations'?'list':'conversations';
@@ -108,6 +122,7 @@ async function sample(browser, ui, paths, scenario) {
     if (!detail) return {cold,navigationAt};
     await page.evaluate(route=>{location.hash=route;},paths.conversations);
     await heading.waitFor({state:'detached'});
+    received.clear();
     await page.evaluate(route=>{
       const marks = window.workbenchReadMarks;
       delete marks.subject; delete marks.discussion;
@@ -116,7 +131,7 @@ async function sample(browser, ui, paths, scenario) {
       location.hash=route;
     },paths.selected);
     await detailReady();
-    return {cold,navigationAt,warm:await results(true)};
+    return {cold,navigationAt,warm:await results(true,true)};
   } finally {await page.close();}
 }
 
@@ -157,7 +172,7 @@ async function run() {
         try {
           const [{ui}] = await Promise.race([once(child,'message',{signal:AbortSignal.timeout(20000)}),exited.then(([code])=>{throw Error('Listener exited '+code);})]);
           const startupMs = performance.now()-start;
-          const {cold,warm,navigationAt} = await sample(browser,ui,manifest.paths,scenario);
+          const {cold,warm,navigationAt} = await sample(browser,ui,manifest,scenario);
           const after = await pressure();
           rows.push({round,version,scenario,state:'new-process',startupMs,startupToNavigationMs:navigationAt-start,before,...cold,after});
           if (warm) rows.push({round,version,scenario,state:'same-page',before,...warm,after});

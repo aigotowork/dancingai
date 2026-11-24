@@ -66,6 +66,14 @@ test('discussion observation withholds its complete result if a hydrated or obse
   }}), {state:'changed'}, 'path admission is rechecked after consuming a cached observation');
 });
 
+test('a new discussion observation recognizes a parent that was previously missing', async t => {
+  const {owner, selection, write} = await fixture(t);
+  const address = 'branches/missing.yaml', candidates = selection(address);
+  assert.deepEqual(await owner.observeDiscussionAncestors(candidates, {admits: () => true}), {state:'observed', accepted:[]});
+  await write('missing.yaml', reply('root.yaml'));
+  assert.deepEqual(await owner.observeDiscussionAncestors(candidates, {admits: () => true}), {state:'observed', accepted:[address]});
+});
+
 test('discussion observation keeps stricter authority and abort failures distinct from unsupported input', async t => {
   const {owner, selection, first} = await fixture(t), candidates = selection(first);
   const reason = new Error('Original authority withdrawn'), control = new AbortController();

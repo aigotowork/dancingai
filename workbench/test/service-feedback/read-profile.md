@@ -10,7 +10,7 @@ node workbench/test/service-feedback/profile-browser.mjs /tmp/new-workbench-file
   /absolute/baseline-assets /absolute/candidate-assets /tmp/new-workbench-browser-profile.json
 ```
 
-The browser recipe alternates builds across five pairs. It tests the independent comment list, and a conversation deep link to an exact member. It records request duration and first byte, and elapsed time until the queue, subject and discussion enter the DOM. The dedicated files binding uses its development memory index; the second browser in each run reuses the service process. Host load and pressure are recorded. A separate direct HTTP probe compared fresh and restarted development service processes, and warm calls. The default development host does not keep its memory index when it restarts.
+The original browser measurement below alternated builds across five pairs. It tested the independent comment list and a conversation deep link to an exact member. It recorded request duration and first byte, and elapsed time until the queue, subject and discussion entered the DOM. The dedicated files binding uses its development memory index; the second browser in each run reused the service process. A separate direct HTTP probe compared fresh and restarted development service processes, and warm calls. The default development host does not keep its memory index when it restarts.
 
 2026-11-24, dev `7d3a4d118` vs. Workbench candidate `3db0f29`, Node 24.22.2. All durations below are ms, median and maximum of five. Independent list is a distinct request from the default conversation list.
 
@@ -41,4 +41,28 @@ These measurements do not support enabling persistence in the development profil
 
 ## Paired host and UI candidates
 
-For changes in the Feedback read layer, set both `WORKBENCH_BASELINE_RUNTIME` and `WORKBENCH_CANDIDATE_RUNTIME` to their independent built checkouts. For a Workbench-only change, use the same runtime in both arms. Never mix base source with candidate distributions. The browser recipe defaults to 12 pairs and opens the normal conversation queue, independent comment queue, and exact member deep link. Warm discussion navigation stays in the same page and waits until all eight replies are visible. The report preserves errors, pair order, host pressure, request counts, startup and page timings. Run `node workbench/test/service-feedback/profile-report.mjs NEW_REPORT.json` for median, nearest-rank p90 and paired differences.
+For changes in the Feedback read layer, set both `WORKBENCH_BASELINE_RUNTIME` and `WORKBENCH_CANDIDATE_RUNTIME` to their independent built checkouts. For a Workbench-only change, use the same runtime in both arms. Never mix base source with candidate distributions. The browser recipe defaults to 12 pairs and opens the normal conversation queue, independent comment queue, and exact member deep link. Set `WORKBENCH_PROFILE_SCENARIOS=selected` to isolate discussion. Warm discussion navigation stays in the same page and waits until all eight replies are visible. The script checks the original reply addresses and order, the missing member, and discussion coverage against the actual page responses. The report preserves errors, pair order, host pressure, request counts, startup and page timings. Run `node workbench/test/service-feedback/profile-report.mjs NEW_REPORT.json` for median, nearest-rank p90 and paired differences.
+
+On 2026-11-25, `366dfcc` compared the one-discovery Workbench with Dev `2af2de1`, both against the Dev server. Each fresh connection went from two discoveries to one in all 12 pairs and all three paths. The separate hosted SQLite browser test passed wrong-token rejection and project switching with a deliberately late response. These results support request reduction; they do not meet the first-open speed gate of 15% and 200 ms on both the default queue and selected subject, with lower p90:
+
+| Browser marks, ms | Dev p50 / p90 | One discovery p50 / p90 |
+| --- | ---: | ---: |
+| Cold default queue | 1,936 / 2,205 | 1,780 / 2,445 |
+| Cold independent comment queue | 4,431 / 4,788 | 4,346 / 7,229 |
+| Cold selected subject | 1,997 / 2,106 | 1,962 / 2,252 |
+
+The independent comment tail was also higher in the list HTTP request. Its paired median was 12 ms slower for HTTP and 9 ms faster for the visible queue. Some slow pairs overlapped host pressure; no samples were dropped. This run recorded host startup separately but predates recording the gap from host ready to page navigation, so it does not establish startup-to-usable latency. The private xschema experiment remains separate: the visible upstream source accepted a SourceBinding that the pinned distribution rejects, so neither the pin nor the lockfile was changed.
+
+The staged files discussion comparison used the same one-discovery UI in both arms, Dev `2af2de1` as the server baseline and `f7a964e` as the server candidate. Both used a memory index, source cache off, and a new tmpfs copy of the 79-carrier fixture per fresh process. All 12 pairs completed. Warm marks are measured from returning to the selected subject in the same page, with no new discovery.
+
+| Files discussion deep link, ms | Baseline p50 / p90 | Candidate p50 / p90 |
+| --- | ---: | ---: |
+| Cold discussion HTTP | 4,533 / 4,650 | 3,365 / 3,428 |
+| Cold discussion visible | 6,530 / 6,624 | 5,300 / 5,397 |
+| Warm discussion HTTP | 1,448 / 1,585 | 403 / 472 |
+| Warm discussion visible | 1,743 / 1,952 | 704 / 764 |
+| Cold queue visible | 1,827 / 1,895 | 1,788 / 1,852 |
+| Cold subject visible | 1,926 / 1,997 | 1,875 / 1,959 |
+| Warm subject visible | 279 / 323 | 278 / 316 |
+
+Cold discussion HTTP improved 25.8% (1,168 ms between medians, 1,135 ms median within pairs), and warm HTTP 72.2% (1,045 ms, 1,034 ms within pairs). Both cleared the discussion gates. A separate untimed acceptance comparison replayed both cold and warm paths with the exact address, order, missing member and coverage assertions. The native ancestry trace on the same storage medium measured 974 → 44 ms median, preserving 44 logical authorization checks and eliminating 52 redundant API record reads. The optimization applies to the staged files discussion; the full read and SQLite/D1 discussion paths do not use it. The cold index preparation remains outside this change.
