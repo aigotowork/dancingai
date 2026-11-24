@@ -4,7 +4,7 @@ import {resolveClassHandle, resolveObjectRefHandle} from "../operation/PublicObj
 import {readObjectSources} from '../../objects/sources.js';
 import type {ObjectSourceLocation} from '../../objects/contracts.js';
 import type {SerializedValue} from '@dancingai/inspection-contracts/values';
-import {installReactCommitBridge} from '../compatibility/react-19-1-1/bridge.js';
+import {installReactCommitBridge, type ReactCommitRootSignal, type ReactRendererEvidence} from '../compatibility/react-19-1-1/bridge.js';
 import {isCredibleFiberLike, isObjectLike, validFiberLinks, type FiberLike, MAX_FIBER_NODES} from '../compatibility/react-19-1-1/FiberLayout.js';
 import {ReactRootDiscovery} from '../component/ReactRootDiscovery.js';
 import {serializeComponentProps} from '../component/component-props.js';
@@ -35,12 +35,20 @@ export interface BrowserReactDetail {
 }
 
 /** Reads committed roots afresh; never mutates Fiber, synthesizes source markers or invokes application code. */
-export function createBrowserReactObserver(document: Document, options: {excludeRoot?(container: Element): boolean} = {}) {
+export function createBrowserReactObserver(document: Document, options: {
+  excludeRoot?(container: Element): boolean;
+  onRendererCommit?(signal: ReactCommitRootSignal, renderer: ReactRendererEvidence): void;
+} = {}) {
   let disposed=false, sequence=0;
   const ids=new WeakMap<object,string>();
   let fibers=new Map<string,FiberLike>(), components=new Map<string,BrowserReactComponent>();
   let hosts=new Map<Element,string>();
-  const bridge=installReactCommitBridge(signal=>discovery?.recordCommit(signal),()=>{},document);
+  const bridge=installReactCommitBridge(signal=>{
+    discovery.recordCommit(signal);
+    if (!signal || !options.onRendererCommit) return;
+    const renderer = bridge.evidence.find(entry => String(entry.rendererId) === String(signal.rendererId));
+    if (renderer) options.onRendererCommit(signal, renderer);
+  },()=>{},document);
   const discovery=new ReactRootDiscovery(bridge);
   function idFor(fiber: FiberLike) {
     let id=ids.get(fiber)??(isObjectLike(fiber.alternate)?ids.get(fiber.alternate):undefined);
@@ -146,7 +154,7 @@ function toolNode(value: unknown): boolean {
     ?isInspectionToolNode(value as Node)
     :isObjectLike(value)&&'nodeType'in value&&isInspectionToolNode(value as Node);
 }
-function componentName(fiber: FiberLike): string | undefined {
+export function componentName(fiber: FiberLike): string | undefined {
   if (![0,1,11,14,15].includes(Number(fiber.tag))) return;
   let type=data(fiber,'type');
   for (let depth=0;depth<4;depth++) {
@@ -158,7 +166,7 @@ function componentName(fiber: FiberLike): string | undefined {
 }
 
 /** Read only explicit build metadata from the actual component type or memo/forwardRef wrapper. */
-function componentSource(fiber: FiberLike): ObjectSourceLocation | undefined {
+export function componentSource(fiber: FiberLike): ObjectSourceLocation | undefined {
  for(const candidate of [data(fiber,'type'),data(fiber,'elementType')]) {
   let type=candidate;
   for(let depth=0;depth<4;depth++) {

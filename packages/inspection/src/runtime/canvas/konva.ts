@@ -1,5 +1,6 @@
 import {createObjectAdapter, viewportBox} from './objects.js';
 import {registerCanvasScene} from './registry.js';
+import type {CanvasScene} from './contracts.js';
 import type {Rect} from '@dancingai/inspection-contracts/values';
 
 /** Public Konva Node/Stage methods only; no runtime dependency on Konva. */
@@ -12,7 +13,14 @@ export interface InspectableKonvaStage extends KonvaNode {
   container(): HTMLDivElement; content: HTMLDivElement; width(): number; height(): number;
   getIntersection(point: {x: number; y: number}): KonvaNode | null;
 }
-export function inspectKonva(stage: InspectableKonvaStage, options: {label?: string} = {}) {
+const reactKonvaStage = Symbol.for('@dancingai/canvas/linked-react-konva-stage/v1');
+
+/** Only the exact Stage supplied by the opted-in application can match a commit root. */
+export function linkedReactKonvaStage(scene: CanvasScene): object | undefined {
+  return scene.adapter.kind === 'konva' ? Reflect.get(scene.adapter, reactKonvaStage) : undefined;
+}
+
+export function inspectKonva(stage: InspectableKonvaStage, options: {label?: string; linkReactOwner?: boolean} = {}) {
   const element = stage.content;
   const adapter = createObjectAdapter<KonvaNode>({kind: 'konva', element,
     current: () => element.isConnected && stage.content === element && stage.container().contains(element),
@@ -37,5 +45,6 @@ export function inspectKonva(stage: InspectableKonvaStage, options: {label?: str
       if (stage.width() * stage.height() > 16_000_000) throw Error('Canvas image exceeds pixel budget');
       return stage.toDataURL({pixelRatio: 1});
     }});
+  if (options.linkReactOwner === true) Object.defineProperty(adapter, reactKonvaStage, {value: stage});
   return registerCanvasScene(adapter, options);
 }

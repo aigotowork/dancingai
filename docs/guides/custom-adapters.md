@@ -115,6 +115,8 @@ const connection = connectExample(document);
 
 可选视觉能力放在每个 `inspect` 结果的 `capabilities` 中：`bounds()`、`highlight()`、`capture()`、`captureScene()`、`exportObject()`。截图函数可异步，返回 `{dataUrl, scope, capturedAt, gaps}`，其中 scope 为 object、scene 或 viewport。`highlight()` 返回带 dispose 的租约。不具备的能力省略，不返回伪造结果。
 
+Canvas 2D 的点选应使用应用的实际绘制顺序：从最后绘制的对象向前查找，让上层图形先匹配；先检查画布在此视口坐标未被遮挡。回传当前 provider 中真实存在的模型 ID，点到空白时返回无命中。绘制模型与像素必须同步，不能把遍历结构或外框本身当成命中证据。在现有 Runtime 来源使用准星，只有命中才拦截业务点击。
+
 Canvas 2D 的场景截图可以使用 `canvas.toDataURL('image/png')`，scope 必须是 scene；跨源污染会使导出失败。简单轴对齐画布可按 `canvas.getBoundingClientRect()` 与像素宽高换算边界，注意边框、缩放和偏移；旋转/倾斜不能只用比例换算。Cocos 的世界坐标/UITransform 包围盒不能直接当浏览器坐标，要结合 Camera、Canvas 缩放和 Y 轴方向。WebGL 截图由应用在正确的渲染阶段实现，不保证任意时刻 toDataURL 都有有效像素。
 
 本仓库 [Canvas/Cocos 完整示例](../../examples/adapter-extension/README.md)含动态场景映射、绘图模型和清理代码，可在根运行 `pnpm exec vite examples/adapter-extension --config examples/adapter-extension/vite.config.mjs`，访问 5463。该链接是可选仓库参考；前面的完整模块可独立验证接口，不要求发布的文档服务提供仓库文件。
