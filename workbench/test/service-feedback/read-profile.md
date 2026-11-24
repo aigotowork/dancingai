@@ -27,3 +27,14 @@ The browser recipe alternates builds across five pairs. It tests the independent
 The same-process browser median was 634 → 620 ms for list and 1,643 → 1,758 ms for discussion. No stable speedup is established. The baseline already showed the subject separately; the consumer change removes the alternate full-read path when a split operation fails. Direct HTTP medians in the development profile were 5,537 ms (fresh), 6,141 ms (same directory after restart) and 1,565 ms (warm) for discussion; list medians were 3,720, 3,709 and 525 ms.
 
 A traced cold discussion took 6,927 ms: the first path policy open was 580 ms, query context creation 629 ms, and the response view call 3,262 ms. Within that view, maintenance took 2,830 ms, including discovery, relation validation and projection; final query work was 111 ms. The cold independent list used an indexed filter and observed all 79 carriers. In contrast, the default conversation list used a direct directory read after first path policy initialization. Warm discussion still checks the exact original replies and their ancestors. Timings overlap and cannot be added. None estimates D1 performance.
+
+The storage follow-up explicitly enabled a persistent index on the same input and compared it with the default memory index through the same provider, without HTTP. On restart, the persistent index reused its catalogue and parsed records (zero of the 79 YAML carriers reread by index maintenance), but revalidated 24 directories and 104 entries. Discussion still checked 113 relation edges and wrote 50 projection rows before the provider checked reply admission. All eight replies and the missing-target diagnostic remained; the non-Git fixture also reported the filesystem fallback.
+
+| Provider operation, median of five (ms) | Index mode | Fresh | Restart | Warm |
+| --- | --- | ---: | ---: | ---: |
+| Independent list | Persistent | 3,626 | 3,112 | 454 |
+| Independent list | Memory | 3,534 | 3,577 | 467 |
+| Discussion | Persistent | 5,649 | 5,140 | 1,453 |
+| Discussion | Memory | 5,293 | 5,175 | 1,604 |
+
+These measurements do not support enabling persistence in the development profile. A later change should isolate repeated exact reply and ancestor observations, and show unchanged authorization and coverage when a parent changes, a missing target appears, or access is withdrawn.
