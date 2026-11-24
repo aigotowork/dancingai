@@ -1,5 +1,6 @@
 /** Frozen Studio material uses exactly the scope already displayed by the panel. */
-import {readElementContext, type HtmlInspectionProvider} from '@icomment/sources/browser/context';
+import {type HtmlInspectionProvider} from '@icomment/sources/browser/context';
+import {readFeedbackElementContext} from '../service-feedback/source-positions.js';
 import {captureStructure, type ContextCapture, type ContextSnapshot, type ContextVisualRole, type InspectionProvider, type InspectionStructure} from '@dancingai/inspection-contracts/context';
 import type {PageV2Scope} from '../v2/contracts.js';
 import {withFrameContext} from '../frames/context.js';
@@ -50,7 +51,7 @@ export async function captureStudioHtmlScreenshot(provider: HtmlInspectionProvid
   const id = nodeId;
   const parent = element.parentElement;
   if (role === 'parent' && parent) provider.registerElement(parent);
-  const snapshot = readElementContext(element, {document, isPagePermitted: provider.isCurrent, isToolUiTarget: isHtmlTool});
+  const snapshot = readFeedbackElementContext(element, {document, isPagePermitted: provider.isCurrent, isToolUiTarget: isHtmlTool});
   const result = await captureHtmlVisuals(document, provider.isCurrent, {element, ...(parent ? {parent} : {}), ...(signal ? {signal} : {})}, false, [role]);
   signal?.throwIfAborted();
   if (!provider.isCurrent() || provider.resolveElement(id) !== element) throw new Error('原 HTML 对象已结束。');

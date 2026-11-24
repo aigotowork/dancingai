@@ -1,3 +1,5 @@
+import {tabSessions} from './tab-session.js';
+import {checkProject} from './check.js';
 import {createMaterialPublisher, createMaterialUploader} from '../materials.js';
 import {createContextRetention} from '../context-retention.js';
 import {canUploadAttachment} from '../upload.js';
@@ -21,6 +23,22 @@ export function mountLocalFeedbackService(host: LocalFeedbackServiceHost, option
   }
   let disposed = false, epoch = 0, admitted = false, busy = false; let url = document.location.href, connection: AbortController | undefined; let descriptor: ServiceDescriptor | undefined, client: FeedbackClient | undefined, discovery: FeedbackServiceDiscovery | undefined; let submission: Submission | undefined, releaseSubmission: (() => void) | undefined;
   let selectedEndpoint = options.endpoint;
+  const sessions = tabSessions(document);
+  const rememberEndpoint = options.endpoint && addressedProject(options.endpoint) && !options.token && !options.headers && !options.fetch &&
+    !options.expectedActorId && (!options.credentials || options.credentials === 'omit') ? options.endpoint : undefined;
+  let grant = rememberEndpoint ? sessions.read(rememberEndpoint) : undefined;
+  if (grant) headers.set('authorization', 'Bearer ' + grant.token);
+  let expiryTimer: ReturnType<typeof setTimeout> | undefined;
+  function clearGrant() {
+    clearTimeout(expiryTimer);
+    if (grant && selectedEndpoint) sessions.forget(selectedEndpoint);
+    grant = undefined;
+    headers.delete('authorization');
+  }
+  function watchExpiry() {
+    clearTimeout(expiryTimer);
+    if (grant) expiryTimer = setTimeout(() => {clearGrant(); withdraw('短期会话已到期，请重新连接。');}, Math.max(0,grant.expires - Date.now()));
+  }
   let spaceId = "", message = "", location: InspectionServiceState = { state: "locating" }; let retainedSpaces: string[] = [];
   const terminal = (result: CompositionSubmitResult) => result.state === 'saved' || result.state === 'failed';
   const listeners = new Set<() => void>();
@@ -67,6 +85,7 @@ export function mountLocalFeedbackService(host: LocalFeedbackServiceHost, option
       if (busy || locked()) throw Error('请先核对原请求或等待当前操作完成，不能更换反馈服务。');
       if (options.headers || options.credentials || options.fetch || options.expectedActorId || options.managementUrl)
         throw Error('此工作区的服务由宿主管理，请通过宿主修改服务地址。');
+      clearGrant();
       selectedEndpoint = requested;
       headers.delete('authorization');
     }
@@ -227,6 +246,7 @@ export function mountLocalFeedbackService(host: LocalFeedbackServiceHost, option
   function dispose() {
     if (disposed) return;
     disposed = true;
+    clearTimeout(expiryTimer);
     admitted = false;
     epoch++;
     connection?.abort();
@@ -237,18 +257,32 @@ export function mountLocalFeedbackService(host: LocalFeedbackServiceHost, option
     guard();
     host.signal.removeEventListener("abort", dispose);
   }
-  async function refreshConnection(endpoint?: string, token?: string) {
+  async function refreshConnection(endpoint?: string, token?: string, remember = false) {
     if (token !== undefined) {
       if (!endpoint || !addressedProject(endpoint) || options.token || options.headers) throw Error('令牌只能用于明确的项目地址。');
       const selected = parseServiceEndpoint(endpoint).url;
       if (busy || locked() && selected !== selectedEndpoint) throw Error('请先核对原项目的请求。');
+      if (remember && selected !== options.endpoint) throw Error('只能为此页面配置的项目保持连接。');
+      if (remember && (options.fetch || options.expectedActorId || options.credentials && options.credentials !== 'omit')) throw Error('此连接由宿主管理。');
+      const generation = epoch;
+      if (grant) clearGrant();
+      if (remember) {
+        busy = true; publish();
+        try {
+          const issued = await sessions.issue(selected,token,host.signal);
+          if (disposed || generation !== epoch) {sessions.forget(selected); await sessions.revoke(selected,issued.token); return;}
+          grant = issued; token = issued.token; watchExpiry();
+        } finally {if (!disposed && generation === epoch) {busy = false; publish();}}
+      }
       selectedEndpoint = selected;
       headers.set('authorization', 'Bearer ' + token);
     }
     if (token === undefined && endpoint !== undefined && current() && location.state === 'connected' && parseServiceEndpoint(endpoint).url === discovery?.endpoint) return;
     await refresh(endpoint);
+    if (grant && location.state === 'unauthorized') {clearGrant(); publish();}
     if (options.autoConnect !== false && location.state === "found" && !disposed) await connect();
   }
+  watchExpiry();
   host.signal.addEventListener("abort", dispose, { once: true });
   if (host.signal.aborted) dispose();
   else if (initiallyDisconnected) state({ state: "disconnected" }); else { publish(); void refreshConnection(); }
@@ -270,7 +304,7 @@ export function mountLocalFeedbackService(host: LocalFeedbackServiceHost, option
       if (retained.readUrl) return {...retained.result, reference: {...retained.result.reference, readUrl: retained.readUrl}};
       return {...retained.result, reference: {...retained.result.reference, service: {serverId: admission.server.id, spaceId}}};
     },
-    configuration:()=>({status:location.state,endpoint:selectedEndpoint??discovery?.endpoint??descriptor?.endpoint??'',project:!!discovery?.project,spaceId,spaces:discovery?.spaces.filter(space=>retainedSpaces.length ? retainedSpaces.includes(space.id) : space.capabilities.create && space.capabilities.attachmentUpload).map(space=>({id:space.id,name:space.name}))??[],busy,locked:locked(),message}),
+    configuration:()=>({...(rememberEndpoint ? {rememberEndpoint} : {}),...(grant ? {sessionExpires:grant.expires} : {}),status:location.state,endpoint:selectedEndpoint??discovery?.endpoint??descriptor?.endpoint??'',project:!!discovery?.project,spaceId,spaces:discovery?.spaces.filter(space=>retainedSpaces.length ? retainedSpaces.includes(space.id) : space.capabilities.create && space.capabilities.attachmentUpload).map(space=>({id:space.id,name:space.name}))??[],busy,locked:locked(),message}),
     async selectSpace(id:string){
       if(!current()||!discovery?.spaces.some(space=>space.id===id&&(space.capabilities.create && space.capabilities.attachmentUpload || retainedSpaces.includes(id))))throw Error('请先连接反馈服务并选择可用空间。');
       if(busy||journalLocked()||(retainedSpaces.length&&!retainedSpaces.includes(id)))throw Error('请先等待当前操作或核对原请求，再切换空间。');
@@ -301,6 +335,19 @@ export function mountLocalFeedbackService(host: LocalFeedbackServiceHost, option
     submitMany,
     recover,
     refresh: refreshConnection,
+    async check(endpoint, token) {
+      const selected = parseServiceEndpoint(endpoint).url;
+      const auth = new Headers();
+      if (token) auth.set('authorization','Bearer ' + token);
+      else if (selected === selectedEndpoint && headers.has('authorization')) auth.set('authorization',headers.get('authorization')!);
+      return checkProject(selected, auth, document.location.origin, host.signal);
+    },
+    async forgetSession() {
+      const previous = grant, endpoint = selectedEndpoint;
+      if (previous || !options.token && !options.headers) clearGrant();
+      withdraw('反馈服务已断开；原请求保留。');
+      if (previous && endpoint) await sessions.revoke(endpoint, previous.token);
+    },
     state: () => structuredClone(location),
     disconnect: () => withdraw("反馈服务已断开；原请求保留。"),
     dispose,

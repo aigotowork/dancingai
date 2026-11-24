@@ -1,8 +1,10 @@
-/** Stage the API package's version-matched Workbench for Workers Assets. */
+/** Stage the API package's public downloads and Workbench for Workers Assets. */
 import {mkdir, readdir, copyFile, rm, lstat, writeFile} from 'node:fs/promises';
 import {resolve, join, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {bundledWorkbenchDirectory} from '@dancingai/api/workbench/assets';
+import {BROWSER_EXTENSION_SUFFIX, PROJECT_CLI_FILENAME, PROJECT_CLI_SUFFIX} from '@dancingai/api/service/fetch';
+import {stageBrowserExtension} from './browser-extension.mjs';
 import {readAgentDocumentation} from '../../packages/api/assets/agent-docs/index.mjs';
 
 const source = process.argv[2] ? resolve(process.argv[2]) : bundledWorkbenchDirectory();
@@ -12,14 +14,21 @@ const browserFile = /\.(?:js|css|woff2?|svg|png|webp|jpg|jpeg|gif|wasm)$/;
 const files = (await readdir(assets, {withFileTypes: true})).filter(entry => entry.isFile() && browserFile.test(entry.name));
 if (!(await lstat(index)).isFile() || !files.some(entry => entry.name.endsWith('.js'))) throw new Error('Build the product Workbench before staging assets');
 const docs = await readAgentDocumentation();
+const cliSource = new URL('../../packages/api/assets/project-cli/' + PROJECT_CLI_FILENAME, import.meta.url);
+const cli = await lstat(cliSource);
+if (!cli.isFile() || !cli.size) throw new Error('Build the packaged project CLI before staging assets');
 await rm(output, {recursive: true, force: true});
 await mkdir(join(target, 'assets'), {recursive: true});
 await copyFile(index, join(target, 'index.html'));
 await copyFile(new URL('../../packages/api/assets/browser/dancingai.js', import.meta.url), join(output, 'dancingai.js'));
+const cliTarget = join(output, PROJECT_CLI_SUFFIX);
+await mkdir(dirname(cliTarget), {recursive: true});
+await copyFile(cliSource, cliTarget);
 await Promise.all(files.map(({name}) => copyFile(join(assets, name), join(target, 'assets', name))));
 for (const [path, asset] of docs) {
   const filename = join(output, path);
   await mkdir(dirname(filename), {recursive: true});
   await writeFile(filename, asset.body);
 }
+await stageBrowserExtension(join(output, BROWSER_EXTENSION_SUFFIX));
 console.log(`Staged Workbench index and ${files.length} browser assets at ${target}`);

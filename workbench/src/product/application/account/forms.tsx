@@ -1,5 +1,5 @@
 import {useRef, useState, type FormEvent, type ReactNode} from 'react';
-import {Button, Field, IconButton, Input} from '@dancingai/ui';
+import {Button, Field, IconButton, Input, Textarea} from '@dancingai/ui';
 import {Copy} from 'lucide-react';
 import {accountMessage} from './client';
 
@@ -38,22 +38,26 @@ export function AccountFormActions({action, label, children}: {action: ReturnTyp
   </>;
 }
 
-export function CopyAccountValue({label, value}: {label: string; value: string}) {
+export function CopyAccountValue({label, value, rows}: {label: string; value: string; rows?: number}) {
   const input = useRef<HTMLInputElement>(null);
-  const [state, setState] = useState('');
+  const textarea = useRef<HTMLTextAreaElement>(null);
+  const [feedback, setFeedback] = useState<{value: string; message: string}>();
   async function copy() {
-    try {await navigator.clipboard.writeText(value); setState('已复制');}
+    try {await navigator.clipboard.writeText(value); setFeedback({value, message: '已复制'});}
     catch {
-      input.current?.focus();
-      input.current?.select();
-      setState('请复制已选中的内容');
+      const field = textarea.current ?? input.current;
+      field?.focus();
+      field?.select();
+      setFeedback({value, message: '请复制已选中的内容'});
     }
   }
   return <div>
     <Field label={label}>{props => <div className="account-copy">
-      <Input {...props} readOnly value={value} ref={input} spellCheck={false}/>
+      {rows
+        ? <Textarea {...props} readOnly value={value} ref={textarea} rows={rows} spellCheck={false}/>
+        : <Input {...props} readOnly value={value} ref={input} spellCheck={false}/>}
       <IconButton label={'复制 ' + label} onClick={() => void copy()}><Copy/></IconButton>
     </div>}</Field>
-    <span className="account-copy-status" role="status">{state}</span>
+    <span className="account-copy-status" role="status">{feedback?.value === value ? feedback.message : ''}</span>
   </div>;
 }

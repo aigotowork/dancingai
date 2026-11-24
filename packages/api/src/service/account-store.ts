@@ -1,4 +1,4 @@
-import {createHash, randomBytes, timingSafeEqual, webcrypto} from 'node:crypto';
+import {createHash, randomBytes, randomInt, timingSafeEqual, webcrypto} from 'node:crypto';
 import {z} from 'zod';
 import {managedProjectsSchema, openManagedProjects, type ManagedProject, type ProjectRole} from './project-configuration.js';
 
@@ -15,6 +15,10 @@ export const accountSchema = [
   'CREATE TABLE IF NOT EXISTS acl_sessions (digest TEXT PRIMARY KEY, username TEXT NOT NULL REFERENCES acl_users(username), expires INTEGER NOT NULL)',
   'CREATE INDEX IF NOT EXISTS acl_sessions_user ON acl_sessions(username)',
   'CREATE TABLE IF NOT EXISTS acl_projects (id TEXT PRIMARY KEY, storage_id TEXT NOT NULL UNIQUE, name TEXT NOT NULL, status TEXT NOT NULL, owner TEXT NOT NULL REFERENCES acl_users(username), origins TEXT NOT NULL, inspection INTEGER NOT NULL, submit TEXT NOT NULL, manage TEXT NOT NULL, publish TEXT)',
+  'CREATE TABLE IF NOT EXISTS acl_project_submit_tokens (project TEXT PRIMARY KEY REFERENCES acl_projects(id), sealed TEXT NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS acl_submit_sessions (digest TEXT PRIMARY KEY, project TEXT NOT NULL REFERENCES acl_projects(id), origin TEXT NOT NULL, issuer TEXT NOT NULL, expires INTEGER NOT NULL)',
+  'CREATE INDEX IF NOT EXISTS acl_submit_sessions_project ON acl_submit_sessions(project)',
+  'CREATE INDEX IF NOT EXISTS acl_submit_sessions_expires ON acl_submit_sessions(expires)',
   'CREATE INDEX IF NOT EXISTS acl_projects_owner ON acl_projects(owner,id)',
 ];
 
@@ -26,6 +30,14 @@ export const updateProjectInput = z.strictObject({name: fields.name.optional(), 
 
 export const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 export const issueToken = () => randomBytes(32).toString('hex');
+const tokenAlphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+export function issueProjectToken(excludedDigests: readonly string[] = []) {
+  let token: string;
+  do {
+    token = Array.from({length:8}, () => tokenAlphabet[randomInt(tokenAlphabet.length)]).join('');
+  } while (excludedDigests.includes(digest(token)));
+  return token;
+}
 async function derive(password: string, salt: string) {
   const key = await webcrypto.subtle.importKey('raw', Buffer.from(password), 'PBKDF2', false, ['deriveBits']);
   // Workers supports at most 100,000 iterations per PBKDF2 call.
@@ -60,6 +72,7 @@ export function insertProject(project: Pick<ManagedProject, 'id'|'name'|'status'
 export interface AccountOptions {
   db: AccountDatabase; endpoint: string; configuration: unknown;
   resolveSecret(reference: string): unknown; adminPassword?: string | undefined; publication?: boolean;
+  projectTokenKey?: string | undefined;
   onProjectDisabled?(id: string): void | Promise<void>;
 }
 export async function initializeAccounts({db,configuration,adminPassword,resolveSecret}: AccountOptions) {

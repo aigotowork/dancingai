@@ -5,7 +5,7 @@ import {mountLocalInspectionPage, connectLocalInspectionService, type LocalInspe
 import {mountDancingAI} from '../react/dancingai-mount.js';
 import {bindFeedbackSourceBuild} from '../service-feedback/source-positions.js';
 import {sourceBuildSchema, type SourceBuild} from '@dancingai/api/feedback';
-import {addressedProject} from '@dancingai/api/service';
+import {PAGE_CHECK_REQUEST, PAGE_CHECK_REPLY, addressedProject} from '@dancingai/api/service';
 export {markFeedbackSource} from '../service-feedback/source-positions.js';
 
 export interface BrowserDancingAIOptions {
@@ -14,6 +14,7 @@ export interface BrowserDancingAIOptions {
   frames?: false | import('../frames/protocol.js').InspectionFrameOptions;
   /** false starts without service discovery, submission or Runtime borrowing; explicit connectService can later enable HTTP feedback. */
   service?: false;
+  /** A managed project endpoint uses project tokens independently of any browser login session. */
   endpoint?: string;
   feedbackToken?: string;
   /** Exact project and deployed artifact build, as recorded by CI. */
@@ -31,7 +32,7 @@ export interface BrowserDancingAIMount {
   dispose(): void;
 }
 const slot = Symbol.for('@dancingai/browser-mount/v1');
-interface Owner {key: string; token?: string; mode: 'local' | 'html' | 'runtime'; mount: LocalInspectionPageMount | ReturnType<typeof mountDancingAI>; releaseSource: () => void; leases: number;}
+interface Owner {key: string; token?: string; mode: 'local' | 'html' | 'runtime'; mount: LocalInspectionPageMount | ReturnType<typeof mountDancingAI>; releaseProbe: () => void; releaseSource: () => void; leases: number;}
 
 /** @aiPurpose Lease one actual Page in the page's JS realm. @aiUsage mode runtime requires the existing early instrumentation; it never invents React/source evidence. */
 export function mount(options: BrowserDancingAIOptions = {}): BrowserDancingAIMount {
@@ -49,15 +50,25 @@ export function mount(options: BrowserDancingAIOptions = {}): BrowserDancingAIMo
   let owner = Reflect.get(document, slot) as Owner | undefined;
   if (owner && (owner.key !== key || owner.token !== options.feedbackToken)) throw Error('DancingAI is already mounted with another endpoint, credential or mode; dispose existing leases first.');
   if (!owner) {
-    const mounted = mode === 'runtime' ? mountDancingAI({document, ...(options.endpoint ? {endpoint} : {}), frames: options.frames}) : mountLocalInspectionPage({document, frames: options.frames,...(options.mode==='html'?{react:false}:{}),service: options.service === false ? false : {endpoint, ...(options.feedbackToken ? {token: options.feedbackToken} : {})}, ...(options.initiallyOpen ? {initiallyOpen: true} : {})});
+    const service = options.service === false ? false : {endpoint, ...(project ? {credentials: 'omit' as const} : {}), ...(options.feedbackToken ? {token: options.feedbackToken} : {})};
+    const mounted = mode === 'runtime' ? mountDancingAI({document, ...(options.endpoint ? {endpoint} : {}), frames: options.frames}) : mountLocalInspectionPage({document, frames: options.frames,...(options.mode==='html'?{react:false}:{}),service, ...(options.initiallyOpen ? {initiallyOpen: true} : {})});
     if (mode === 'runtime' && options.initiallyOpen) mounted.open();
-    owner = {key, mode, mount: mounted, releaseSource: bindFeedbackSourceBuild(document, build), leases: 0, ...(options.feedbackToken ? {token: options.feedbackToken} : {})}; Reflect.set(document, slot, owner);
+    const probe = new AbortController();
+    if (project) void mounted.ready.then(() => {
+      view.addEventListener('message', event => {
+        const data = event.data;
+        if (event.origin !== new URL(endpoint).origin || !event.source || data?.type !== PAGE_CHECK_REQUEST ||
+          typeof data.id !== 'string' || data.id.length > 64) return;
+        (event.source as WindowProxy).postMessage({type: PAGE_CHECK_REPLY, id:data.id, matches:data.endpoint === endpoint && data.target === document.URL}, event.origin);
+      }, {signal:probe.signal});
+    }, () => {});
+    owner = {key, mode, mount: mounted, releaseProbe: () => probe.abort(), releaseSource: bindFeedbackSourceBuild(document, build), leases: 0, ...(options.feedbackToken ? {token: options.feedbackToken} : {})}; Reflect.set(document, slot, owner);
   }
   const entry = owner; entry.leases++; let disposed = false;
   const ready = entry.mount.ready.then(() => undefined);
   return {mode, ready, pick() {if (!disposed) entry.mount.pick();}, suspend() {if (!disposed) entry.mount.suspend();}, open() {if (!disposed) entry.mount.open();}, dispose() {
     if (disposed) return; disposed = true;
-    if (--entry.leases === 0) {try {entry.mount.dispose();} finally {entry.releaseSource(); if (Reflect.get(document, slot) === entry) Reflect.deleteProperty(document, slot);}}
+    if (--entry.leases === 0) {try {entry.mount.dispose();} finally {entry.releaseProbe(); entry.releaseSource(); if (Reflect.get(document, slot) === entry) Reflect.deleteProperty(document, slot);}}
   }};
 }
 

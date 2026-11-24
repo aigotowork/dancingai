@@ -4,7 +4,7 @@ import type {ContractRouterClient} from '@orpc/contract';
 import {feedbackSchemas as schemas, feedbackServiceContract} from './schema.js';
 import type {ServiceAddress} from '../service/endpoint.js';
 import type {ServiceRequestOptions} from '../service/connection.js';
-import type {PortableObservationInput, PortableObservationResult} from './observation.js';
+import type {PortableObservationInput, PortableObservationResult} from './observation-contract.js';
 export {feedbackServiceContract} from './schema.js';
 export type FeedbackServiceDiscovery = z.infer<typeof schemas.discovery> & {project?: import('./project-wire.js').ProjectDiscovery['project']};
 export type FeedbackSpace = z.infer<typeof schemas.discovery.shape.spaces.element>;

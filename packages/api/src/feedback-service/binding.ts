@@ -5,10 +5,12 @@ import {createFeedbackHttp} from './http.js';
 import type {FeedbackServiceBindingOptions, FeedbackServiceHostBinding} from './provider.js';
 export type {FeedbackServiceBindingOptions, FeedbackServiceHostBinding, FeedbackServiceSpaceConfiguration, FeedbackActor, FeedbackObservationGrant} from './provider.js';
 
-export function createFeedbackServiceBinding(options: FeedbackServiceBindingOptions): FeedbackServiceHostBinding {
+export function createFeedbackServiceBinding(options: FeedbackServiceBindingOptions): FeedbackServiceHostBinding & {interruptObservations(): void} {
   const configuration = {...options};
+  const observations = new AbortController();
   const {provider, prefix, handle} = createFeedbackHttp(configuration), origins = new Set(options.allowedOrigins ?? []);
   return {
+    interruptObservations() {observations.abort(new Error('Workbench service is stopping'));},
     bindEndpoint(value) {
       const endpoint = parseServiceEndpoint(value);
       if (createServiceLayout(endpoint).feedbackPath !== prefix || configuration.endpoint !== undefined && parseServiceEndpoint(configuration.endpoint).url !== endpoint.url) throw new TypeError('Feedback HTTP endpoint is already bound or differs from its route mount');
@@ -24,7 +26,9 @@ export function createFeedbackServiceBinding(options: FeedbackServiceBindingOpti
       const closeResponse = () => {if (!response.writableEnded && !response.writableFinished) abort();};
       request.once('aborted', abort); response.once('close', closeResponse);
       try {
-        const reply = await handle(url, nodeHttpInput(request), () => options.actor(request), controller.signal);
+        const signal = url.pathname === prefix + 'observe-current'
+          ? AbortSignal.any([observations.signal, controller.signal]) : controller.signal;
+        const reply = await handle(url, nodeHttpInput(request), () => options.actor(request), signal);
         if (reply && !controller.signal.aborted) sendNodeReply(response, reply);
         return true;
       } finally {request.removeListener('aborted', abort); response.removeListener('close', closeResponse);}

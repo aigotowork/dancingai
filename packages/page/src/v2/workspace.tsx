@@ -32,7 +32,7 @@ import type { PageV2RootOptions } from "./contracts.js";
 import { readPreferences, savePreferences, type PageMode, type SavedDraft } from "./preferences.js";
 import { CollapsedLauncher, StandardLauncher, ManagementLink, InlineSubject, type InlineTarget } from "./lightweight/controls.js";
 import { type CommentAnchor } from "./lightweight/placement.js";
-import { readElementContext } from "@icomment/sources/browser/context";
+import {readFeedbackElementContext} from '../service-feedback/source-positions.js';
 import { isHtmlTool } from "../context-workspace/html/provider.js";
 import { captureRuntimeContext } from "../context-workspace/capture.js";
 import type { PageFileFeedbackController } from "../file-feedback/controller.js";
@@ -326,7 +326,7 @@ export function Workspace({
             capture.current = abort;
             void (async () => {
               try {
-                const snapshot = kind === "html" && isFrameHtml(htmlProvider) ? await htmlProvider.readContext(id) : kind === "runtime" && originalScope ? await captureRuntimeContext(originalScope, options.document, id, abort.signal) : element ? readElementContext(element, { document: options.document, isPagePermitted: htmlProvider.isCurrent, isToolUiTarget: isHtmlTool }) : undefined;
+                const snapshot = kind === "html" && isFrameHtml(htmlProvider) ? await htmlProvider.readContext(id) : kind === "runtime" && originalScope ? await captureRuntimeContext(originalScope, options.document, id, abort.signal) : element ? readFeedbackElementContext(element, { document: options.document, isPagePermitted: htmlProvider.isCurrent, isToolUiTarget: isHtmlTool }) : undefined;
                 await Promise.resolve();
                 if (attempt !== inlineAttempt.current || abort.signal.aborted || !htmlProvider.isCurrent() || !snapshot) return;
                 setInlineTarget((current) => (current?.id === id ? { ...current, label: snapshot.kind === "component" ? snapshot.component.displayName : snapshot.element.text?.trim().slice(0, 60) || snapshot.element.tag } : current));
@@ -407,7 +407,7 @@ export function Workspace({
     if(wasInline){
       setInlineTarget({id,basis:'html',label:'正在读取对象…'});setCommentAnchor(undefined);
       const abort=new AbortController();capture.current=abort;
-      void (async()=>{try{const element=htmlProvider.resolveElement(id),snapshot=isFrameHtml(htmlProvider)?await htmlProvider.readContext(id):element?readElementContext(element,{document:options.document,isPagePermitted:htmlProvider.isCurrent,isToolUiTarget:isHtmlTool}):undefined;
+      void (async()=>{try{const element=htmlProvider.resolveElement(id),snapshot=isFrameHtml(htmlProvider)?await htmlProvider.readContext(id):element?readFeedbackElementContext(element,{document:options.document,isPagePermitted:htmlProvider.isCurrent,isToolUiTarget:isHtmlTool}):undefined;
         if(abort.signal.aborted||!htmlProvider.isCurrent()||!snapshot)return;
         setInlineTarget({id,basis:'html',label:snapshot.element.text?.trim().slice(0,60)||snapshot.element.tag});await feedbackSession.addLocal({snapshot});
       }catch(error){if(!abort.signal.aborted)setNotice(String(error));}})();

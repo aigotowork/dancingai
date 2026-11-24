@@ -6,7 +6,7 @@ import {projectIdPattern} from './projects.js';
 const secretRef = z.string().regex(/^[A-Z][A-Z0-9_]{0,127}$/);
 const name = z.string().trim().min(1).max(128);
 const MAX_MANAGED_PROJECTS = 100;
-const MAX_PROJECT_ORIGINS = 64;
+export const MAX_PROJECT_ORIGINS = 64;
 const MIN_PROJECT_SECRET_LENGTH = 32;
 const MAX_PROJECT_SECRET_LENGTH = 4096;
 const projectSecretPattern = new RegExp(`^[!-~]{${MIN_PROJECT_SECRET_LENGTH},${MAX_PROJECT_SECRET_LENGTH}}$`);
@@ -54,7 +54,8 @@ export function openManagedProjects(input: unknown, resolveSecret: (reference: s
     return [project.id, {project, feedbackActor(header: string | undefined, origin: string | undefined, publicOrigin: string) {
       const role = authorize(header, origin, publicOrigin);
       return role === 'submit' || role === 'manage' ? feedbackProjectActor(project.id, role) : undefined;
-    }, publicationSecret: () => credentials.get('publish')?.toString()}] as const;
+    }, publicationSecret: () => credentials.get('publish')?.toString(),
+    publicationRole: (header: string | undefined, publicOrigin: string) => authorize(header, undefined, publicOrigin)}] as const;
   }))};
 }
 

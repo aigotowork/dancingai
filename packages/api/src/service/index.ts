@@ -5,3 +5,4 @@ export * from './connection.js';
 export * from './discovery.js';
 export * from './projects.js';
 export type {FeedbackObservationGrant} from '../feedback-service/observation-access.js';
+export * from './page-check.js';

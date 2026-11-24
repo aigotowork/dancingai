@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 import {Button, Dialog, Surface} from '@dancingai/ui';
-import {ArrowLeft, Layers} from 'lucide-react';
+import {ArrowLeft, Download, Layers} from 'lucide-react';
 import {PageHeading, ProviderBoundary} from '../../presentation';
 import {accountConsoleHref, accountMessage, createAccountClient, isAccountUnauthorized, type AccountClient, type AccountUser} from './client';
 import {AccountFormActions, accountField, PasswordField, submitAccountForm, useAccountAction, UsernameField} from './forms';
@@ -11,8 +11,8 @@ import './account.css';
 type Session = {state: 'checking'} | {state: 'guest'; notice?: string} | {state: 'failed'; message: string} | {state: 'signed-in'; user: AccountUser};
 export type ProjectAccount = {user: AccountUser; actions: ReactNode; recheck(): void};
 
-export function AccountGate({base, project, server, children}: {
-  base: string; project: boolean; server: string; children(account: ProjectAccount): ReactNode;
+export function AccountGate({base, project, server, extensionDownload, children}: {
+  base: string; project: boolean; server: string; extensionDownload?: string | undefined; children(account: ProjectAccount): ReactNode;
 }) {
   const [session, setSession] = useState<Session>({state: 'checking'});
   const [attempt, setAttempt] = useState(0);
@@ -38,9 +38,9 @@ export function AccountGate({base, project, server, children}: {
     setSession({state: 'guest', notice});
     if (project) window.location.replace(accountConsoleHref(base));
   }, [base, project]);
-  if (session.state === 'signed-in') return <ActiveAccount key={session.user.username} base={base} project={project} server={server}
+  if (session.state === 'signed-in') return <ActiveAccount key={session.user.username} base={base} project={project} server={server} extensionDownload={extensionDownload}
     user={session.user} finish={finish} recheck={recheck}>{children}</ActiveAccount>;
-  return <AccountLayout base={base} server={server}>
+  return <AccountLayout base={base} server={server} extensionDownload={extensionDownload}>
     <main id="account-main" className="account-entry">
       {session.state === 'guest' ? <LoginForm base={base} notice={session.notice} onLogin={user => {
         if (project) window.location.replace(accountConsoleHref(base));
@@ -51,8 +51,8 @@ export function AccountGate({base, project, server, children}: {
   </AccountLayout>;
 }
 
-function ActiveAccount({base, project, server, user, children, finish, recheck}: {
-  base: string; project: boolean; server: string; user: AccountUser; children(account: ProjectAccount): ReactNode;
+function ActiveAccount({base, project, server, extensionDownload, user, children, finish, recheck}: {
+  base: string; project: boolean; server: string; extensionDownload?: string | undefined; user: AccountUser; children(account: ProjectAccount): ReactNode;
   finish(notice?: string): void; recheck(): void;
 }) {
   const api = useMemo(() => {
@@ -91,9 +91,9 @@ function ActiveAccount({base, project, server, user, children, finish, recheck}:
   const logoutError = logout.error && <span className="account-error" role="alert">{logout.error}</span>;
   if (project) return children({user, recheck: verify, actions: <div className="account-actions account-workbench-actions">
     <a className="hui-button" data-variant="quiet" href={accountConsoleHref(base)}><ArrowLeft aria-hidden="true"/>返回项目</a>
-    {logoutButton}{logoutError}
+    <ExtensionDownload href={extensionDownload}/>{logoutButton}{logoutError}
   </div>});
-  return <AccountLayout base={base} server={server} actions={<>
+  return <AccountLayout base={base} server={server} extensionDownload={extensionDownload} actions={<>
     <span className="account-identity">{user.username}</span>
     <Button variant="quiet" onClick={() => setPassword(true)}>修改密码</Button>{logoutButton}{logoutError}
   </>}>
@@ -108,11 +108,17 @@ function ActiveAccount({base, project, server, user, children, finish, recheck}:
   </AccountLayout>;
 }
 
-function AccountLayout({base, server, actions, children}: {base: string; server: string; actions?: ReactNode; children: ReactNode}) {
+function ExtensionDownload({href}: {href: string | undefined}) {
+  return href && <a className="hui-button" data-variant="quiet" href={href} download><Download aria-hidden="true"/>下载浏览器插件</a>;
+}
+
+function AccountLayout({base, server, extensionDownload, actions, children}: {
+  base: string; server: string; extensionDownload?: string | undefined; actions?: ReactNode; children: ReactNode;
+}) {
   return <Surface theme="light" density="compact" variant="workbench" className="product-presentation account-shell">
     <header className="account-header">
       <a className="account-brand" href={accountConsoleHref(base)}><Layers aria-hidden="true"/><strong>{server}</strong></a>
-      {actions && <div className="account-actions">{actions}</div>}
+      {(extensionDownload || actions) && <div className="account-actions"><ExtensionDownload href={extensionDownload}/>{actions}</div>}
     </header>
     {children}
   </Surface>;

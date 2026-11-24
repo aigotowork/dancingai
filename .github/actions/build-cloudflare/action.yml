@@ -12,14 +12,22 @@ runs:
       with:
         node-version: '24.22.2'
         package-manager-cache: false
+    - name: Identify the Workbench build
+      shell: bash
+      run: |
+        sha="$(git rev-parse HEAD)"
+        echo "DANCINGAI_RELEASE_SHA=$sha" >> "$GITHUB_ENV"
+        echo "DANCINGAI_WORKBENCH_BUILD_ID=${sha}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
     - name: Install and build
       shell: bash
       run: |
         pnpm install --frozen-lockfile
         pnpm build:deploy
-        node --test packages/api/test/account-service.test.mjs
         pnpm check:agent-docs
         node deploy/cloudflare/prepare-assets.mjs
+    - name: Verify local account and Worker journeys
+      shell: bash
+      run: node --test packages/api/test/account-service.test.mjs packages/api/test/hosted/project-agent-journey.test.mjs deploy/cloudflare/e2e.test.mjs
     - name: Validate Worker bundle
       shell: bash
       env:

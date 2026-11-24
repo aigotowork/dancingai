@@ -1,5 +1,6 @@
 /** Assemble the service Workbench from admitted scope and independently supplied tooling. */
 import {lazy, Suspense, useEffect, useRef, useState} from 'react';
+import {addressedProject, BROWSER_EXTENSION_SUFFIX} from '@dancingai/api/service';
 import {Code2, GitBranch, History, Layers, MessageSquare} from 'lucide-react';
 import {useProductAdmission} from './admission-controller';
 import {projectControls} from './project-controls';
@@ -22,27 +23,38 @@ const ProductContexts = lazy(() => import('./contexts').then(m => ({default:m.Pr
 const ProductContextReader = lazy(() => import('./contexts').then(m => ({default:m.ProductContextReader})));
 const ProductAuthenticatedHistory = lazy(() => import('./history').then(m => ({default:m.ProductAuthenticatedHistory})));
 
+function workbenchSourceBuild(endpoint: string) {
+  const projectId = addressedProject(endpoint);
+  const buildId = import.meta.env.DANCINGAI_WORKBENCH_BUILD_ID;
+  return projectId && typeof buildId === 'string' ? {projectId, buildId} : undefined;
+}
+
 export function ProductApp() {
   const [bootstrap] = useState(() => readMountedWorkbenchBootstrap(document, window.location));
   const mounted = bootstrap.state === 'ready' ? bootstrap.value : undefined;
   if (bootstrap.state === 'invalid') return <main><ProviderBoundary title="工作台入口无效" description={bootstrap.message}/></main>;
+  const accountConsole = mounted?.accounts && mounted.endpoint === mounted.managedBase;
+  const extensionDownload = mounted?.browserExtension && mounted.managedBase ? mounted.managedBase + BROWSER_EXTENSION_SUFFIX : undefined;
   return <NotificationProvider>{mounted?.accounts && mounted.managedBase
-    ? <AccountGate base={mounted.managedBase} project={mounted.endpoint !== mounted.managedBase} server={mounted.server.name}>
+    ? <AccountGate base={mounted.managedBase} project={mounted.endpoint !== mounted.managedBase} server={mounted.server.name} extensionDownload={extensionDownload}>
       {account => <ProductWorkspace bootstrap={bootstrap} account={account}/>}
     </AccountGate>
-    : <ProductWorkspace bootstrap={bootstrap}/>}</NotificationProvider>;
+    : <ProductWorkspace bootstrap={bootstrap}/>}
+    {accountConsole && mounted.selfFeedbackEndpoint && <Suspense fallback={null}><DancingAI endpoint={mounted.selfFeedbackEndpoint} sourceBuild={workbenchSourceBuild(mounted.selfFeedbackEndpoint)}/></Suspense>}
+  </NotificationProvider>;
 }
 
 type InspectionState='fallback'|'unavailable';
-function WorkbenchInspection({endpoint,onState,onMounted}:{endpoint?:string;onState(state?:InspectionState):void;onMounted(mounted:boolean):void}) {
+function WorkbenchInspection({runtimeEndpoint,feedbackEndpoint,onState,onMounted}:{runtimeEndpoint?:string;feedbackEndpoint?:string;onState(state?:InspectionState):void;onMounted(mounted:boolean):void}) {
   const [browserOnly,setBrowserOnly] = useState(false);
-  const useRuntime = !!endpoint && !browserOnly;
+  const useRuntime = !!runtimeEndpoint && !browserOnly;
   function failed() {
     if (useRuntime) setBrowserOnly(true);
     onMounted(false);
     onState(useRuntime?'fallback':'unavailable');
   }
-  return <DancingAI {...(useRuntime ? {endpoint} : {service:false as const})} renderError={()=>null} onError={failed}
+  const endpoint = useRuntime ? runtimeEndpoint : feedbackEndpoint;
+  return <DancingAI {...(endpoint ? {endpoint, sourceBuild:workbenchSourceBuild(endpoint)} : {service:false as const})} renderError={()=>null} onError={failed}
     onReady={()=>{onMounted(true);onState(browserOnly?'fallback':undefined);}}/>;
 }
 
@@ -147,8 +159,8 @@ function ProductWorkspace({bootstrap, account}: {bootstrap: BootstrapState; acco
     <Suspense fallback={<p className="workbench-inline-state" role="status">正在加载工作区…</p>}>{content}</Suspense>
   </ProductFrame>;
   return <><AdmittedServiceProvider admission={admission}>{frame}</AdmittedServiceProvider>
-    {inspectWorkbench && inspectionReady && <Suspense fallback={null}><WorkbenchInspection key={JSON.stringify([inspectionEndpoint,inspectionAttempt])}
-      endpoint={inspectionEndpoint} onState={setInspectionIssue} onMounted={setInspectionMounted}/></Suspense>}</>;
+    {inspectWorkbench && inspectionReady && <Suspense fallback={null}><WorkbenchInspection key={JSON.stringify([inspectionEndpoint,mounted?.selfFeedbackEndpoint,inspectionAttempt])}
+      runtimeEndpoint={inspectionEndpoint} feedbackEndpoint={mounted?.selfFeedbackEndpoint} onState={setInspectionIssue} onMounted={setInspectionMounted}/></Suspense>}</>;
 }
 
 function WorkspaceContent({admission,location,source,areas,settings}:{admission:ServiceAdmission; location:ServiceLocation; source:ProjectSource; areas:ReturnType<typeof workspaceAreas>; settings():void}) {

@@ -47,6 +47,7 @@
     "src/page-review/current/client.ts",
     "src/page-review/current/node.ts",
     "src/page-review/legacy-recovery/client.ts",
+    "src/project-cli.ts",
     "src/sdk/client.ts",
     "src/sdk/contract.ts",
     "src/sdk/node.ts",

@@ -11,12 +11,14 @@ export interface ObjectSourcesOptions {
   sourceRoot?: string;
   /** Record named top-level React definitions for the existing browser observer. */
   reactComponents?: boolean;
+  /** Record original JSX locations on intrinsic elements for HTML feedback. */
+  htmlElements?: boolean;
   /** Explicitly retain source associations in an inspectable build. Default: dev only. */
   includeInBuild?: boolean;
 }
 /** Recognizes imported defineObjectSource calls, including aliases, without matching shadowed names. */
-export function transformObjectSources(source: string, id: string, root: string, reactComponents = false) {
-  if ((!reactComponents && !source.includes('defineObjectSource')) || !/\.[cm]?[jt]sx?$/.test(id) || id.includes('/node_modules/')) return null;
+export function transformObjectSources(source: string, id: string, root: string, reactComponents = false, htmlElements = false) {
+  if ((!reactComponents && !htmlElements && !source.includes('defineObjectSource')) || !/\.[cm]?[jt]sx?$/.test(id) || id.includes('/node_modules/')) return null;
   const relative = path.relative(root, id).split(path.sep).join('/');
   if (relative.startsWith('../') || path.isAbsolute(relative)) return null;
   const ast = parse(source, {sourceType: 'module', plugins: ['typescript', 'jsx']}), magic = new MagicString(source);
@@ -43,33 +45,50 @@ export function transformObjectSources(source: string, id: string, root: string,
       changed = true;
     }
   }
-  traverse(ast, {CallExpression(site) {
-    const node = site.node;
-    if (!t.isIdentifier(node.callee) || node.arguments.length < 1 || node.arguments.length > 2 || !node.loc) return;
-    const binding = site.scope.getBinding(node.callee.name);
-    if (!binding?.path.isImportSpecifier()) return;
-    const specifier = binding.path.node, declaration = binding.path.parent;
-    if (!t.isImportDeclaration(declaration) || declaration.source.value !== '@dancingai/inspection/objects' || !t.isIdentifier(specifier.imported, {name: 'defineObjectSource'})) return;
-    const first = node.arguments[0]!, second = node.arguments[1];
-    if (t.isSpreadElement(first) || second && t.isSpreadElement(second)) return;
-    const location = JSON.stringify({file: relative, line: node.loc.start.line, column: node.loc.start.column, kind: 'create'});
-    if (second?.start != null && second.end != null) {
-      magic.prependLeft(second.start, `{...${location}, ...(`);
-      magic.appendLeft(second.end, ')}');
-    } else if (first.end != null) magic.appendLeft(first.end, `, ${location}`);
-    changed = true;
-  }});
+  traverse(ast, {
+    JSXOpeningElement({node}) {
+      if (!htmlElements || !t.isJSXIdentifier(node.name) || !/^[a-z]/.test(node.name.name) || !node.loc || node.end == null) return;
+      const attribute = 'data-dancingai-source';
+      if (node.attributes.some(item => t.isJSXAttribute(item) && t.isJSXIdentifier(item.name, {name: attribute}))) return;
+      const {line, column} = node.loc.start;
+      const location = JSON.stringify({file: relative, line, column});
+      magic.prependLeft(node.end - (node.selfClosing ? 2 : 1), ` ${attribute}={${JSON.stringify(location)}}`);
+      changed = true;
+    },
+    CallExpression(site) {
+      const node = site.node;
+      if (!t.isIdentifier(node.callee) || node.arguments.length < 1 || node.arguments.length > 2 || !node.loc) return;
+      const binding = site.scope.getBinding(node.callee.name);
+      if (!binding?.path.isImportSpecifier()) return;
+      const specifier = binding.path.node, declaration = binding.path.parent;
+      if (!t.isImportDeclaration(declaration) || declaration.source.value !== '@dancingai/inspection/objects' || !t.isIdentifier(specifier.imported, {name: 'defineObjectSource'})) return;
+      const first = node.arguments[0]!, second = node.arguments[1];
+      if (t.isSpreadElement(first) || second && t.isSpreadElement(second)) return;
+      const location = JSON.stringify({file: relative, line: node.loc.start.line, column: node.loc.start.column, kind: 'create'});
+      if (second?.start != null && second.end != null) {
+        magic.prependLeft(second.start, `{...${location}, ...(`);
+        magic.appendLeft(second.end, ')}');
+      } else if (first.end != null) magic.appendLeft(first.end, `, ${location}`);
+      changed = true;
+    },
+  });
   return changed ? {code: magic.toString(), map: magic.generateMap({hires: true, source: id, includeContent: true})} : null;
 }
 /** Use alongside any framework plugin; no React, Runtime service or HTML injection is required. */
 export function objectSources(options: ObjectSourcesOptions = {}): Plugin {
-  let root = '', active = false;
+  let root = '', application = '', active = false;
   return {name: 'dancingai:object-sources', enforce: 'pre',
-    configResolved(config) {root = path.resolve(config.root, options.sourceRoot ?? '.'); active = config.command === 'serve' || options.includeInBuild === true;},
+    configResolved(config) {
+      application = path.resolve(config.root) + path.sep;
+      root = path.resolve(config.root, options.sourceRoot ?? '.');
+      active = config.command === 'serve' || options.includeInBuild === true;
+    },
     resolveId(id) {if (id === 'virtual:dancingai-object-source-runtime') return '\0'+id;},
     load(id) {if (id === '\0virtual:dancingai-object-source-runtime') return `export {defineObjectSource} from ${JSON.stringify(new URL('../../inspection/dist/runtime/objects/index.js',import.meta.url).pathname)};`;},
     transform: {order: 'pre', handler(source, id) {
-      return active && !id.includes('?') ? transformObjectSources(source, id, root, options.reactComponents) : null;
+      if (!active || id.includes('?')) return null;
+      const htmlElements = options.htmlElements && id.startsWith(application) && /\.[jt]sx$/.test(id);
+      return transformObjectSources(source, id, root, options.reactComponents, htmlElements);
     }},
   };
 }

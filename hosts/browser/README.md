@@ -11,6 +11,10 @@
 
 页面工具栏可收起到圆圈，想法面板完整展开。插件不提供 Sidebar、文件工作区、独立检查界面或网络代理。服务连接仍遵循页面来源、CORS、认证和页面策略；打开工具不代表服务已连接。打开失败时扩展图标显示 `!`，悬停可查看错误；再次成功打开会清除提示。
 
+## 下载并安装
+
+在云端工作台顶栏点击「下载浏览器插件」，或[下载 dev ZIP](https://dancingai-dev.aigotowork.work/tools/dancingai-browser-extension.zip)。解压后打开 Chrome 的 `chrome://extensions/`（Edge 用 `edge://extensions/`），启用开发者模式，点击「加载已解压的扩展程序」，选择含 `manifest.json` 的目录。更新时下载新 ZIP，解压到原目录，再点「重新加载」。
+
 ## 构建与使用
 
 从根 workspace 构建：

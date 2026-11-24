@@ -1,6 +1,6 @@
 /** @aiPurpose Inspect supplied native facts and hand off component source, structure and props together. */
 import {MediaReader} from '@dancingai/ui';
-import {anchoredSourceEvidence, componentSourceEvidence} from '../service-feedback/source-positions.js';
+import {anchoredSourceEvidence, snapshotSourceEvidence} from '../service-feedback/source-positions.js';
 import {StudioTool as IconButton} from './studio-controls.js';
 import {useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react';
 import {ToolPanelTools,useToolPanelSubject} from '../v2/layouts/studio-layout.js';
@@ -88,7 +88,8 @@ export function InspectionStudioPanel({document,provider,nodeId,active,onSelect,
  useEffect(()=>{setRange(previous=>({depth:previous.depth}));},[provider.kind,provider.scopeId]);
  const projection=useMemo(()=>inventory?projectStudioStructure(inventory,range.rootId,range.depth):undefined,[inventory,range]);
  const focusLabel=inventory?.nodes.find(node=>node.id===range.rootId)?.label;
- const source=snapshot?.kind==='component'?snapshot.component.source:inventory?.nodes.find(node=>node.id===nodeId)?.source;
+ const evidence=snapshot && snapshotSourceEvidence(snapshot);
+ const source=snapshot?.kind==='component'?snapshot.component.source:evidence?.kind==='original'?evidence.location:inventory?.nodes.find(node=>node.id===nodeId)?.source;
  const label=snapshot?.kind==='component'?snapshot.component.displayName:snapshot?.kind==='element'?`<${snapshot.element.tag}>${snapshot.element.name?' · '+snapshot.element.name:''}`:inventory?.nodes.find(node=>node.id===nodeId)?.label;
  const reportSubject=useToolPanelSubject();useEffect(()=>{if(active&&label)reportSubject?.(label);},[active,label,reportSubject]);
  const rangeRef=useRef({projection,snapshot,view,range});rangeRef.current={projection,snapshot,view,range};
@@ -104,7 +105,7 @@ export function InspectionStudioPanel({document,provider,nodeId,active,onSelect,
  },[document,provider,active,view,paint,labels,projection,nodeId,range]);
  async function run(action:()=>Promise<void>){setError('');try{await action();}catch(reason){if(latest.current.active)setError(reason instanceof Error?reason.message:String(reason));}}
  function payload(value:ContextCapture){return {kind:'inspection-panel',version:1,origin:{kind:provider.kind,scopeId:provider.scopeId,nodeId,view,...(view==='structure'?{...range,scope:range.rootId?'selected':'page'}:{})},capture:value};}
- async function add(anchor:HTMLElement){await run(async()=>{const value=await currentCapture(new AbortController().signal);if(!value)return;const accepted=ports.onAddResource?await ports.onAddResource(studioResource(document,`inspection-${provider.kind}-${view}.json`,payload(value),value.snapshot.feedbackAnchor,componentSourceEvidence(value.snapshot))):await ports.onAddLocal(value);if(!accepted)throw Error('当前草稿未接纳内容，请核对。');copyNotice(anchor,'已加入当前面板内容');});}
+ async function add(anchor:HTMLElement){await run(async()=>{const value=await currentCapture(new AbortController().signal);if(!value)return;const accepted=ports.onAddResource?await ports.onAddResource(studioResource(document,`inspection-${provider.kind}-${view}.json`,payload(value),value.snapshot.feedbackAnchor,snapshotSourceEvidence(value.snapshot))):await ports.onAddLocal(value);if(!accepted)throw Error('当前草稿未接纳内容，请核对。');copyNotice(anchor,'已加入当前面板内容');});}
  async function copy(anchor:HTMLElement){await run(async()=>{const value=await currentCapture(new AbortController().signal);if(!value)return;const summary=summarizeInspectionMaterial(payload(value));const text=summary?`${summary.label}\n页面：${value.snapshot.page.url}\n${summary.content}`:view==='structure'&&value.structure?formatContextStructure(value.structure):JSON.stringify(payload(value),null,2);try{await document.defaultView!.navigator.clipboard.writeText(text);copyNotice(anchor,'已复制');}catch{setManual(text);}});}
  async function loadImage(role:ContextVisualRole){const id=nodeId;if(!id||!captureImage)return;imagePending.current?.abort();const abort=new AbortController();imagePending.current=abort;setImageCapture(undefined);setImageRole(role);setImageBusy(true);setError('');try{const value=await captureImage(id,role,abort.signal);assertCurrent(id);if(!abort.signal.aborted)setImageCapture(value);}catch(reason){if(!abort.signal.aborted)setError(reason instanceof Error?reason.message:String(reason));}finally{if(imagePending.current===abort)setImageBusy(false);}}
  const retentionProvider=useMemo<InspectionProvider>(()=>({...provider,capture:async(_id,signal)=>{const value=await currentCapture(signal??new AbortController().signal);if(!value)throw Error('当前面板内容不可用');return value;}}),[provider,nodeId,view,range,revision]);

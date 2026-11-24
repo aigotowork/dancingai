@@ -2,7 +2,8 @@ import {readFrameContext, withFrameContext} from '../frames/context.js';
 import {readInspectionPage} from '@icomment/sources/browser/context';
 /** @aiPurpose Compose one contract-bound page client over original providers, Notes owner and presentation ports. */
 import {createLocalContractClient, describeContract, type LocalContractHandlers, type OperationDescription, type ProjectionDiagnostic} from '@dancingai/service-contract';
-import {readElementContext, type HtmlInspectionProvider} from '@icomment/sources/browser/context';
+import {type HtmlInspectionProvider} from '@icomment/sources/browser/context';
+import {readFeedbackElementContext} from '../service-feedback/source-positions.js';
 import {createCssOverrideLease, createCssThemeLease, readElementCss, readPageCssTokens, type CssOverrideLease, type CssThemeLease, type CssOverride} from '@icomment/sources/browser';
 import {correlateInspectionResult, type RpcContractMethod} from '@dancingai/inspection-contracts/protocol';
 import {createBrowserReactObserver, inspectionElementFromPoint} from '@dancingai/inspection/react';
@@ -91,7 +92,7 @@ export function createPageCapabilityHost(options: PageCapabilityHostOptions): Pa
       for (const value of matches) {if (isHtmlTool(value)) continue; if (items.length >= limit) {truncated = true; break;} items.push({target: target(value), tag: value.localName, text: value.textContent?.slice(0, 256) ?? ''});}
       return {items, truncated};
     },
-    readTarget: async ({target}) => withFrameContext(document, {snapshot: readElementContext(element(target), cssOptions)}).snapshot,
+    readTarget: async ({target}) => withFrameContext(document, {snapshot: readFeedbackElementContext(element(target), cssOptions)}).snapshot,
     getTargetAtPoint: async ({x, y}) => {const value = document.elementFromPoint(x, y); return {target: value && !isHtmlTool(value) ? target(value) : null};},
     readBox: async ({target}) => {const rect = element(target).getBoundingClientRect(); return {target, box: {x: rect.x, y: rect.y, width: rect.width, height: rect.height}, capturedAt: new Date().toISOString()};},
     readAccessibility: async ({target}) => {const value = element(target); return {target, role: value.getAttribute('role'), label: value.getAttribute('aria-label'), labelledBy: value.getAttribute('aria-labelledby'), description: value.getAttribute('aria-description'), hidden: value.getAttribute('aria-hidden') === 'true' || value.hasAttribute('hidden'), disabled: value.hasAttribute('disabled') || value.getAttribute('aria-disabled') === 'true', tabIndex: 'tabIndex' in value ? Number(value.tabIndex) : -1, text: value.textContent?.slice(0, 4096) ?? '', basis: 'dom-derived'};},

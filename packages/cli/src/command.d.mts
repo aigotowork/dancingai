@@ -8,7 +8,7 @@ export type CLICommandBinding = CLICommandDescriptor & {
     stdout: {write(value: string): unknown}; stderr: {write(value: string): unknown}; stdin?: AsyncIterable<string | Uint8Array>; signal?: AbortSignal}): Promise<number>;
 };
 export function readJSONInput(spec?: string, stdin?: AsyncIterable<string | Uint8Array>): Promise<Record<string, unknown>>;
-export function commandHelp(commands: readonly CLICommandDescriptor[], executable?: string, prefix?: readonly string[]): string;
+export function commandHelp(commands: readonly CLICommandDescriptor[], executable?: string, prefix?: readonly string[], profile?: 'project'): string;
 export function runContractCli(argv: readonly string[], options: {
   commands: readonly CLICommandBinding[];
   openConnection(values: Record<string, string | boolean | undefined>, env: NodeJS.ProcessEnv): Promise<{
@@ -16,5 +16,5 @@ export function runContractCli(argv: readonly string[], options: {
   }>;
   env?: NodeJS.ProcessEnv; stdin?: AsyncIterable<string | Uint8Array>;
   stdout?: {write(value: string): unknown}; stderr?: {write(value: string): unknown};
-  executable?: string; signal?: AbortSignal;
+  executable?: string; signal?: AbortSignal; profile?: 'project';
 }): Promise<number>;

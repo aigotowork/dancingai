@@ -1,0 +1,8 @@
+#!/bin/sh
+# Git supplies: local ref, local SHA, remote ref, remote SHA.
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = refs/heads/main ]; then
+    printf '%s\n' 'Push to main refused. Release through a GitHub pull request from dev to main.' >&2
+    exit 1
+  fi
+done
