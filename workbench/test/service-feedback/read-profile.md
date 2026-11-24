@@ -38,3 +38,7 @@ The storage follow-up explicitly enabled a persistent index on the same input an
 | Discussion | Memory | 5,293 | 5,175 | 1,604 |
 
 These measurements do not support enabling persistence in the development profile. A later change should isolate repeated exact reply and ancestor observations, and show unchanged authorization and coverage when a parent changes, a missing target appears, or access is withdrawn.
+
+## Paired host and UI candidates
+
+For changes in the Feedback read layer, set both `WORKBENCH_BASELINE_RUNTIME` and `WORKBENCH_CANDIDATE_RUNTIME` to their independent built checkouts. For a Workbench-only change, use the same runtime in both arms. Never mix base source with candidate distributions. The browser recipe defaults to 12 pairs and opens the normal conversation queue, independent comment queue, and exact member deep link. Warm discussion navigation stays in the same page and waits until all eight replies are visible. The report preserves errors, pair order, host pressure, request counts, startup and page timings. Run `node workbench/test/service-feedback/profile-report.mjs NEW_REPORT.json` for median, nearest-rank p90 and paired differences.

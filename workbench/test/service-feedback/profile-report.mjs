@@ -5,13 +5,13 @@ if (!path) throw Error('Usage: node profile-report.mjs REPORT.json');
 const {rows} = JSON.parse(await readFile(path,'utf8'));
 const groups = new Map();
 const errors = rows.filter(row=>row.error);
-for (const {scenario,state,round,version,startupMs,marks,requests} of rows) {
+for (const {scenario,state,round,version,startupMs,startupToNavigationMs,marks,requests} of rows) {
   if (!marks) continue;
   const values = {};
   if (startupMs!==undefined) {
     values.startup = startupMs;
-    if (marks.queue!==undefined) values['startup to queue'] = startupMs+marks.queue;
-    if (marks.subject!==undefined) values['startup to subject'] = startupMs+marks.subject;
+    if (startupToNavigationMs!==undefined && marks.queue!==undefined) values['startup to queue'] = startupToNavigationMs+marks.queue;
+    if (startupToNavigationMs!==undefined && marks.subject!==undefined) values['startup to subject'] = startupToNavigationMs+marks.subject;
   }
   for (const [name,value] of Object.entries(marks)) values['visible '+name] = value;
   for (const {operation,elapsed} of requests) values['HTTP '+operation] = (values['HTTP '+operation] ?? 0)+elapsed;

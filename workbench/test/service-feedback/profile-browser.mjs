@@ -99,12 +99,13 @@ async function sample(browser, ui, paths, scenario) {
     return result;
   }
   try {
+    const navigationAt = performance.now();
     await page.goto(ui+paths[scenario],{waitUntil:'domcontentloaded'});
     await page.locator('.queue-scroll button:not(:disabled)').first().waitFor({timeout:30000});
     const detail = scenario==='selected';
     if (detail) await detailReady();
     const cold = await results(detail);
-    if (!detail) return {cold};
+    if (!detail) return {cold,navigationAt};
     await page.evaluate(route=>{location.hash=route;},paths.conversations);
     await heading.waitFor({state:'detached'});
     await page.evaluate(route=>{
@@ -115,7 +116,7 @@ async function sample(browser, ui, paths, scenario) {
       location.hash=route;
     },paths.selected);
     await detailReady();
-    return {cold,warm:await results(true)};
+    return {cold,navigationAt,warm:await results(true)};
   } finally {await page.close();}
 }
 
@@ -156,9 +157,9 @@ async function run() {
         try {
           const [{ui}] = await Promise.race([once(child,'message',{signal:AbortSignal.timeout(20000)}),exited.then(([code])=>{throw Error('Listener exited '+code);})]);
           const startupMs = performance.now()-start;
-          const {cold,warm} = await sample(browser,ui,manifest.paths,scenario);
+          const {cold,warm,navigationAt} = await sample(browser,ui,manifest.paths,scenario);
           const after = await pressure();
-          rows.push({round,version,scenario,state:'new-process',startupMs,before,...cold,after});
+          rows.push({round,version,scenario,state:'new-process',startupMs,startupToNavigationMs:navigationAt-start,before,...cold,after});
           if (warm) rows.push({round,version,scenario,state:'same-page',before,...warm,after});
         } catch(error) {
           rows.push({round,version,scenario,state:'new-process',before,error:String(error),after:await pressure()});
