@@ -77,3 +77,9 @@ Runtime 入口按实际业务对象显示：浏览器 React observer 发现真�
 2026-11-16 Three探索最小增强：不引入类型索引器或方法执行协议，复用公开describeInspectionObject描述hook；examples/canvas/src/three-description.ts为示例创建时的scene/group/前景Mesh补clone/add/removeFromParent参数、返回及共享资源/重挂载说明，合并原反射方法。未包装原方法、未改Three原型；新对象仍动态通过原适配器重新发现，克隆实例不自动继承说明。公开Agent指引补发现→原生clone/add→重新发现→captureScene重绘→removeFromParent撤销；已有docs正文与API打包资料同源。接入说明明确一次页面挂载、一次inspectThree注册（scene/current-camera/renderer/专用raycaster）、卸载dispose；无需逐Mesh注册/全局THREE。新建类型与持久保存仍由项目工厂和保存接口负责。真实Chrome临时实例验证公共入口全过程，新增可见、共享geometry身份正确、移除后原数量恢复，pageerror=0；不使用__threeExample业务全局、不改活动实例。验证脚本examples/test/verify-three-exploration.mjs。
 
 2026-11-17 最新Inspection集成复核（检查范围，无功能改写）：当前Page public React/browser/main graph均进入Studio，无归档旧面板。CanvasRuntime以同一ObjectInspectionPanel展示四库；独立对象与数据工作区复用同一面板。CANVAS_PACKAGES=1 node examples/test/verify-canvas-objects.mjs真实构建产物验证四库picker、结构深度/场景切换、hover高亮清理、对象/场景截图、Konva/Fabric透明导出、加入反馈材料原PNG、快捷材料及390/320px通过，pageerror=0；panel-distribution测试通过。现有5460浏览器实操：Three前景Mesh→能力→搜索add→调用代码，可见Object3D[]参数、真实实例要求和未填args阻断模板；原生describe返回effect/parameters/returns。参数增强仍仅为示例three-description.ts中显式标注的创建时对象和三方法，不等于四库自动类型反射。当前方法Dialog显示description/parameters，未单列returns；没有通用参数表单、面板执行按钮、持久保存或自动创建工厂。不得将示例增强宣称为任意Three项目自动具备。现有运行实例和数据未更改；临时构建产物验证保留.local/canvas-objects/report.json。
+
+## 原生 Canvas 2D 下一批
+
+[真实二维绘图示例](../../examples/adapter-extension/README.md)以同一应用模型供给绘制、命中和范围。通用 provider 将命中的原实例绑定到当前来源的句柄；Studio 复用准星、属性和原 Notes。重叠按最后绘制者，遮挡、空白和不支持的变换不产生选取。截图是整场景 PNG；缺少像素仍可留 JSON。没有应用模型时没有对象命中或跨刷新定位保证。
+
+后续按消费者进入。其他 React renderer 需固定版本和可验证的实例归属；复杂关系导航需正式消费者的多步任务；跨刷新定位需应用稳定键及版本核对。Next 已有 Webpack Runtime，自动对象标记需以真实 Client Component 的开发和压缩构建验证源位置。Cocos 需真实 Creator Web 项目验证 Camera、坐标及像素，编辑器跳转另需实际编辑器。Events、AgentX 接入和绘制追踪保留研究。Runtime/Vite 公开分发由发布组确认许可、闭包、SSR/宿主 React 与禁用插桩。

@@ -1,0 +1,6 @@
+.application-canvas {
+  --scene-preview-width: 320px;
+  display: block;
+  width: min(100%, var(--scene-preview-width));
+  height: auto;
+}

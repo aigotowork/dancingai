@@ -45,12 +45,16 @@ export function pickCanvas(scene: CanvasScene, selected: (id: string) => void, c
 export function pickObjectSource(document:Document,source:string,selected:(id:string)=>void,cancelled:()=>void) {
  const view=document.defaultView!,core=view.dancingai?.inspection;
  if(!core)throw Error('页面尚未发布对象来源。');
+ const generation=core.sources().find(item=>item.id===source&&item.canPick)?.generation;
+ if(generation===undefined)throw Error('原对象来源已结束或不支持点选。');
  let active=true;
+ const current=()=>view.dancingai?.inspection===core&&core.sources().some(item=>item.id===source&&item.generation===generation);
  const overlay=document.createElement('div');
  overlay.setAttribute('data-dancingai-overlay-root','object-selection');
  overlay.style.cssText='position:fixed;pointer-events:none;border:2px solid #3b82f6;background:rgb(59 130 246 / 10%);z-index:2147483000;display:none;box-sizing:border-box';
  document.documentElement.append(overlay);
  function hit(event:MouseEvent){
+  if(!current()){cancel();return;}
   if(event.composedPath().some(node=>node instanceof view.Element&&isHtmlTool(node)))return;
   return core!.hitTest(source,{x:event.clientX,y:event.clientY});
  }
@@ -59,7 +63,7 @@ export function pickObjectSource(document:Document,source:string,selected:(id:st
  function click(event:MouseEvent){try{const ref=hit(event);if(!ref)return;event.preventDefault();event.stopImmediatePropagation();dispose();selected(ref.id);}catch{cancel();}}
  function key(event:KeyboardEvent){if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();cancel();}}
  function cancel(){if(active){dispose();cancelled();}}
- const stop=core.subscribe(()=>{try{if(!core.sources().some(item=>item.id===source))cancel();}catch{cancel();}});
+ const stop=core.subscribe(()=>{try{if(!current())cancel();}catch{cancel();}});
  function dispose(){if(!active)return;active=false;stop();overlay.remove();view.removeEventListener('pointermove',move,true);view.removeEventListener('pointerdown',down,true);view.removeEventListener('click',click,true);view.removeEventListener('keydown',key,true);view.removeEventListener('pagehide',cancel);view.removeEventListener('popstate',cancel);view.removeEventListener('hashchange',cancel);}
  view.addEventListener('pointermove',move,true);view.addEventListener('pointerdown',down,true);view.addEventListener('click',click,true);view.addEventListener('keydown',key,true);view.addEventListener('pagehide',cancel);view.addEventListener('popstate',cancel);view.addEventListener('hashchange',cancel);
  return {dispose};
