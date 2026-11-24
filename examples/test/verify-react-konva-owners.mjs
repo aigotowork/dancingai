@@ -105,13 +105,21 @@ async function verify(browser, origin) {
   await page.getByRole('button', {name: '更新前景组件'}).click();
   await page.waitForFunction(handle => JSON.stringify(window.dancingai.inspection.inspect(handle).data).includes('updated-owner'), identity.frontOwner.ref);
 
-  await button('展开 Inspection').click();
-  if (!await button('选择画布对象').isVisible()) await button('React / Runtime Inspection').click();
   const sourceControl = sh('select[aria-label="检查数据来源"]');
-  if (await sourceControl.isVisible()) await sourceControl.selectOption({label: 'React Konva'});
-  await button('选择画布对象').click();
-  await page.mouse.click(identity.point.x, identity.point.y);
-  await subject(originalShape).waitFor();
+  async function openRuntime() {
+    if (await button('展开 Inspection').isVisible()) await button('展开 Inspection').click();
+    assert.equal(await page.evaluate(async () => (await window.dancingai.page.panels.open({panel: 'runtime'})).accepted), true);
+    await expect.poll(async () => await sourceControl.isVisible() || await button('选择画布对象').isVisible()).toBe(true);
+    if (await sourceControl.isVisible()) await sourceControl.selectOption(identity.front.source);
+    await button('选择画布对象').waitFor();
+  }
+  async function pickShape() {
+    await button('选择画布对象').click();
+    await page.mouse.click(identity.point.x, identity.point.y);
+    await subject(originalShape).waitFor();
+  }
+  await openRuntime();
+  await pickShape();
   assert.equal(await page.getByTestId('canvas-clicks').textContent(), '0');
   assert.equal(await page.evaluate(async () => {
     const notes = window.dancingai.page.notes, draft = await notes.read({});
@@ -125,17 +133,13 @@ async function verify(browser, origin) {
   await button('返回原对象').click();
   await subject(originalShape).waitFor();
   assert.equal(await page.evaluate(async () => (await window.dancingai.page.notes.read({})).content.body), '保留原草稿');
-  await related.waitFor();
+  await expect(tab('关系')).toHaveAttribute('aria-selected', 'true');
+  await expect(related).toBeVisible();
   await button('加入当前对象面板上下文').click();
   await expect.poll(() => page.evaluate(async () => (await window.dancingai.page.resources.list({})).items.some(item => item.name === 'inspection-object-relations.json'))).toBe(true);
   if (!await button('对象图像').isVisible()) {
-    await button('React / Runtime Inspection').click();
-    if (await sourceControl.isVisible() && await sourceControl.inputValue() !== identity.front.source) await sourceControl.selectOption(identity.front.source);
-    if (!await subject(originalShape).isVisible()) {
-      await button('选择画布对象').click();
-      await page.mouse.click(identity.point.x, identity.point.y);
-      await subject(originalShape).waitFor();
-    }
+    await openRuntime();
+    if (!await subject(originalShape).isVisible()) await pickShape();
   }
   await button('对象图像').click();
   const preview = sh('img[alt="对象图像"]');
