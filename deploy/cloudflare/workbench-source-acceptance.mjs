@@ -85,6 +85,13 @@ export async function markGeneratedWorkbenchSource(target) {
   return {kind: 'generated', script: generated[1], line: Number(generated[2]), column: Number(generated[3]) - 1};
 }
 
+async function publicationPhase(phase, body, action) {
+  try {return await action();}
+  catch (error) {
+    throw new Error(`Workbench Source Map: ${phase} failed (${Buffer.byteLength(body)} request bytes)`, {cause: error});
+  }
+}
+
 export async function verifyGeneratedWorkbenchSource({candidate, assets, generated, position, manager, submitter,
   otherManager, endpoint, token, submitToken, otherEndpoint, otherManageToken, openDetail}) {
   const {publication, scripts} = assets, {projectId, buildId, commit} = publication;
@@ -108,21 +115,30 @@ export async function verifyGeneratedWorkbenchSource({candidate, assets, generat
     await details.getByText(/等待上传此构建的映射/).waitFor();
     const originalLink = detail.url();
 
-    const publish = (target, credential, value = publication) => fetch(target + 'api/v1/source-builds', {
-      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(45_000),
-      headers: {'content-type': 'application/json', authorization: 'Bearer ' + credential}, body: JSON.stringify(value),
+    const publish = (phase, target, credential, body, expected) => publicationPhase(phase, body, async () => {
+      const response = await fetch(target + 'api/v1/source-builds', {
+        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(45_000),
+        headers: {'content-type': 'application/json', authorization: 'Bearer ' + credential}, body,
+      });
+      assert.equal(response.status, expected);
+      return response;
     });
-    assert.equal((await publish(endpoint, submitToken)).status, 401);
-    assert.equal((await publish(endpoint, otherManageToken)).status, 401);
-    assert.equal((await publish(otherEndpoint, otherManageToken)).status, 403);
-    const receipt = await publishWorkbenchSource({...candidate, token});
+    // Admission can refuse before reading the body; keep those checks independent of streamed uploads.
+    const smallest = publication.scripts.map(script => ({script, size: Buffer.byteLength(JSON.stringify(script))}))
+      .reduce((a, b) => a.size <= b.size ? a : b).script;
+    const probe = JSON.stringify({...publication, scripts: [smallest]});
+    assert.ok(Buffer.byteLength(probe) < 16 * 1024, 'Publication admission probe must fit in one small request');
+    await publish('reject submit credential', endpoint, submitToken, probe, 401);
+    await publish('reject other project credential', endpoint, otherManageToken, probe, 401);
+    await publish('reject other project build identity', otherEndpoint, otherManageToken, probe, 403);
+    const full = JSON.stringify(publication);
+    const receipt = await publicationPhase('publish full candidate', full, () => publishWorkbenchSource({...candidate, token}));
     assert.deepEqual(receipt, {...build, state: 'published', scripts: publication.scripts.length});
-    const repeated = await publish(endpoint, token);
-    assert.equal(repeated.status, 200);
+    const repeated = await publish('retry full candidate', endpoint, token, full, 200);
     assert.deepEqual(await repeated.json(), {...receipt, state: 'unchanged'});
     const changed = structuredClone(publication);
     changed.scripts[0].map.names.push('different-map-bytes');
-    assert.equal((await publish(endpoint, token, changed)).status, 409);
+    await publish('reject changed full candidate', endpoint, token, JSON.stringify(changed), 409);
 
     await assert.rejects(() => otherManager.readFeedbackSourcePositions({feedbackId}), {status: 404});
     await assert.rejects(() => submitter.readFeedbackSourcePositions({feedbackId}), {status: 403});
@@ -141,6 +157,7 @@ export async function verifyGeneratedWorkbenchSource({candidate, assets, generat
     assert.deepEqual(await generated.lookup(), generated.receipt, 'Map publication must not change the original request or receipt');
     await verifyWorkbenchScripts(scripts);
     return {buildId, commit, scripts: scripts.length, privateMaps: receipt.scripts, requestId, feedbackId,
+      publicationBytes: {admissionProbe: Buffer.byteLength(probe), full: Buffer.byteLength(full)},
       generated: {script: new URL(position.script).pathname, line: position.line, column: position.column, sha256: script.sha256},
       location, observed: ['missing-build', 'published', 'unchanged', 'conflict', 'source-map']};
   } finally {await detail.close();}
