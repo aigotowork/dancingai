@@ -17,7 +17,7 @@ runs:
       run: |
         sha="$(git rev-parse HEAD)"
         echo "DANCINGAI_RELEASE_SHA=$sha" >> "$GITHUB_ENV"
-        echo "DANCINGAI_WORKBENCH_BUILD_ID=${sha}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
+        echo "DANCINGAI_WORKBENCH_BUILD_ID=${sha}-${GITHUB_RUN_ID:?}-${GITHUB_RUN_ATTEMPT:?}" >> "$GITHUB_ENV"
     - name: Install and build
       shell: bash
       run: |
@@ -25,9 +25,14 @@ runs:
         pnpm build:deploy
         pnpm check:agent-docs
         node deploy/cloudflare/prepare-assets.mjs
-    - name: Verify local account and Worker journeys
+    - name: Verify local account, Worker and Workbench source journeys
       shell: bash
-      run: node --test packages/api/test/account-service.test.mjs packages/api/test/hosted/project-agent-journey.test.mjs deploy/cloudflare/e2e.test.mjs
+      env:
+        DANCINGAI_WORKER_REQUIRE_SOURCE_MAPS: '1'
+      run: |
+        export CHROME_EXECUTABLE="$(command -v google-chrome)"
+        "$CHROME_EXECUTABLE" --version
+        node --test packages/api/test/account-service.test.mjs packages/api/test/hosted/project-agent-journey.test.mjs deploy/cloudflare/e2e.test.mjs
     - name: Validate Worker bundle
       shell: bash
       env:

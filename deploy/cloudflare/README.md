@@ -39,6 +39,19 @@ node --test deploy/cloudflare/e2e.test.mjs
 
 Run the asset staging command above first. The check uses disposable Wrangler runtimes and persistence directories to exercise project isolation, restarts, and an account sign-in that carries through to Workbench in Chrome. With the same build ID exported during build and test, Chrome submits both a JSX location and generated coordinates. The test publishes the saved map, then reopens the historical feedback and checks the resolved file, line and column. A separate local website loads the new project's script and submits feedback; the downloaded CLI checks the receipt with the submit token and reads the saved feedback with the manage token from an empty directory. Set `CHROME_EXECUTABLE` if needed. If Wrangler cannot acquire a file watcher on a busy host, run this check with `CHOKIDAR_USEPOLLING=true`.
 
+To run the release gate locally with no cloud credentials, use a clean candidate checkout and keep the build ID unchanged through staging and the required test:
+
+```sh
+export DANCINGAI_RELEASE_SHA="$(git rev-parse HEAD)"
+export DANCINGAI_WORKBENCH_BUILD_ID="$DANCINGAI_RELEASE_SHA-source-check"
+export DANCINGAI_WORKER_REQUIRE_SOURCE_MAPS=1
+pnpm build:deploy
+node deploy/cloudflare/prepare-assets.mjs
+CHOKIDAR_USEPOLLING=true node --test deploy/cloudflare/e2e.test.mjs
+```
+
+The gate reports the original receipts and resolved coordinates for disposable projects. It fails if the hidden build inputs are missing or any corresponding public map is served. This is an isolated Worker and browser acceptance result; it does not create or read feedback on hosted dev or production.
+
 ## GitHub Actions deployments
 
 | Branch | GitHub environment | Wrangler target | Workbench |
@@ -54,7 +67,9 @@ CI publishes the private Workbench build after deployment and before the read-on
 
 Use [`wrangler.ci.toml`](wrangler.ci.toml) for hosted deployments; `wrangler.toml` is for local preview. Test has a separate Worker, D1 database, private R2 bucket, Durable Object namespace and project credentials. Production keeps its existing route and data. The two Workers use the same secret names; their values are managed separately in Cloudflare. Recurring deployments preserve these secrets.
 
-On `dev`, `WORKBENCH_FEEDBACK_PROJECT_ID = "xdancingai"` sets the default feedback destination for the account console and project Workbench pages. Keep that project active on the dev Worker. Open **Inspection → 反馈 → 反馈连接**, confirm the prefilled project URL, and enter its **submit** token. The toolbar does not use the account session or the project open in the Workbench. The setting contains only the project ID. In GitHub's `development` environment set `DANCINGAI_SOURCE_BUILD_TOKEN` to that project's current **manage** credential. To enable Workbench map publication on production, first configure a production feedback project in the top-level `[vars]` and set its own `DANCINGAI_SOURCE_BUILD_TOKEN` in the `production` environment. Deployments with a configured destination fail before deploying if the secret is absent. Store tokens in environment secrets, never in Wrangler variables or build output.
+On `dev`, `WORKBENCH_FEEDBACK_PROJECT_ID = "xdancingai"` sets the default feedback destination for the account console and project Workbench pages. Keep that project active on the dev Worker. Open **Inspection → 反馈 → 反馈连接**, confirm the prefilled project URL, and enter its **submit** token. The toolbar does not use the account session or the project open in the Workbench. The setting contains only the project ID. In GitHub's `development` environment set `DANCINGAI_SOURCE_BUILD_TOKEN` to that project's current **manage** credential.
+
+Production requires its own active Workbench feedback project in the top-level `[vars]` and its own current **manage** bearer as `DANCINGAI_SOURCE_BUILD_TOKEN` in GitHub's `production` environment. Before any migration or deployment, CI rejects missing or invalid setup and reads the protected build catalogue with that bearer. For the first cutover from an old Worker that authenticates the project but returns `unconfigured` for the catalogue, a production owner can explicitly set the temporary environment variable `DANCINGAI_SOURCE_MAP_BOOTSTRAP_VERSION` to the approved old Worker version. CI verifies that exact version serves 100% of traffic; a failed read, wrong credential, or different live version still stops the release. Remove the variable after successful deployment and catalogue readback. Store tokens in environment secrets, never in Wrangler variables or build output.
 
 The dev account host also enables [submit token recovery](../../service/docs/projects.md#recover-a-projects-submit-credential) via its existing private `DANCINGAI_PROJECT_TOKEN_KEY` binding. Project owners and admins can open **设置 → 令牌 → 查看提交令牌**. Preserve the binding across releases. Migrating `0003` and `0004` is additive; a Worker rollback does not reverse these migrations or restore rotated credentials.
 
