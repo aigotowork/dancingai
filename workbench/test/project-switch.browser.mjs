@@ -25,14 +25,29 @@ test('Workbench changes projects without carrying the selected resource across',
   browser = await chromium.launch({headless:true,executablePath:process.env.CHROME_EXECUTABLE??'/usr/bin/google-chrome',args:['--no-sandbox']});
   const page = await browser.newPage();
   const control = name => page.locator('#' + projectControls[name]);
+  const requests = [];
+  page.on('request',request=>{
+    const path = new URL(request.url()).pathname;
+    if (path.includes('/api/v1/feedback-service/')) requests.push(path);
+  });
+  const feedbackPath = (id, method) => createServiceLayout(projectEndpoint(server.endpoint,id)).feedbackPath + method;
+  const discovered = id => requests.filter(path=>path===feedbackPath(id,'discovery')).length;
   await page.goto(new URL(createServiceLayout(server.endpoint).uiPath, server.endpoint).href);
   async function connect(id, waitForList = true) {
+    const prior = discovered(id);
     await control('projectId').fill(id);
     await control('manageToken').fill(token(id.toUpperCase()+'_MANAGE'));
     await control('connect').click();
     await page.waitForURL(url=>url.pathname===createServiceLayout(projectEndpoint(server.endpoint,id)).uiPath);
     if (waitForList) await page.getByText(`${id} conversation`,{exact:true}).first().waitFor();
+    assert.equal(discovered(id)-prior,1,'each attempted project connection needs one discovery');
   }
+  await control('projectId').fill('alpha');
+  await control('manageToken').fill(token('BETA_MANAGE'));
+  await control('connect').click();
+  await page.getByText(/宿主会话已结束或访问身份未获认证/).first().waitFor();
+  assert.equal(discovered('alpha'),1);
+  assert.ok(!requests.includes(feedbackPath('alpha','conversations')));
   await connect('alpha');
   await page.getByText('alpha conversation',{exact:true}).first().click();
   await page.getByText('alpha comment',{exact:true}).first().waitFor();
