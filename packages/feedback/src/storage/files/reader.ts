@@ -163,6 +163,7 @@ export function openFileFeedbackReader(workspace: FileFeedbackWorkspace, options
   }
   return {
     observeRecord: address => run(address, () => observeRecord(address)),
+    verifyObserved: signal => run('.', () => input.verifyObserved(signal)),
     observe: address => run(address, () => observe(address)),
     read: address => run(address, async () => (await observeRecord(address)).document),
     listDirectory: (directory, selection) => run(directory, () => listDirectory(directory, selection)),

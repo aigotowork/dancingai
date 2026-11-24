@@ -1,5 +1,5 @@
 /** @aiPurpose Declare the shared Feedback facade independently of concrete file or SQLite bindings. */
-import type {FeedbackResult, FeedbackWriteResult} from '../model/model/index.js';
+import type {CurrentRecord, FeedbackResult, FeedbackWriteResult} from '../model/model/index.js';
 import type {CurrentImporting} from '../model/model/importing/index.js';
 import type {CurrentFeedbackQueries, CurrentFeedbackService, CurrentQueryResponse, CurrentRecordSummary} from './contracts.js';
 import type {CurrentDirectoryQuery, CurrentFileAnnotationInput, CurrentFileHandoff, CurrentFileReplyInput, CurrentMaterials, FeedbackRecordFormat} from './creation-contracts.js';
@@ -34,6 +34,13 @@ export interface FeedbackPaths {
   reference(owner: string, ref: string, directory?: boolean): string;
 }
 
+type DiscussionBasis = {address: string; fingerprint: string};
+/** The caller supplies exact hydrated file versions and checks project admission on every visited record. */
+export type DiscussionAncestorObserver = (
+  input: {subject: DiscussionBasis; responses: readonly DiscussionBasis[]},
+  options: {admits(record: CurrentRecord): boolean | Promise<boolean>; signal?: AbortSignal},
+) => Promise<{state: 'observed'; accepted: readonly string[]} | {state: 'strict'} | {state: 'changed'}>;
+
 /** @aiPurpose Offer one common Feedback use-case surface over borrowed resources. @aiUsage The selected owner controls admission, complete-use-case serialization, close and rebind; this contract selects no provider and a handoff contains no storage configuration. */
 export type FeedbackFacade = CurrentFileResources & {
   conversations: import('./conversation-contracts.js').FeedbackConversations;
@@ -54,4 +61,6 @@ export type FeedbackFacade = CurrentFileResources & {
   handoff(address: string, directory?: string): CurrentFileHandoff;
   materials(address: string, options?: {limit?: number; maxChars?: number}): Promise<CurrentMaterials>;
   discussionRoot(address: string, admits?: (address: string) => boolean | Promise<boolean>): Promise<FeedbackResult<string>>;
+  /** Optional files fast path: strict means use the established exact path; changed invalidates the caller's hydrated versions. */
+  observeDiscussionAncestors?: DiscussionAncestorObserver;
 };

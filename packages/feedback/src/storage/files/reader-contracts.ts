@@ -44,6 +44,7 @@ export type FileFeedbackDirectoryResult = {
 export interface FileFeedbackReader extends CurrentDocumentReader {
   /** Observe only the selected document and carrier version; member hydration does not copy sibling records or source. */
   observeRecord(address: string): Promise<CurrentResult<FileFeedbackRecordObservation>>;
+  verifyObserved(signal?: AbortSignal): Promise<CurrentResult<void>>;
   observe(address: string): Promise<CurrentResult<FileFeedbackObservation>>;
   listDirectory(directory: string, options?: FileFeedbackDirectoryOptions): Promise<CurrentResult<FileFeedbackDirectoryResult>>;
   inspect(path: string): Promise<CurrentResult<{path: string; kind: 'file' | 'directory' | 'missing'}>>;

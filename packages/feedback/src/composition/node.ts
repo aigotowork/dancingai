@@ -50,6 +50,14 @@ export async function createFeedback(input: FeedbackInput, bindings?: NodeFeedba
         return {create: guard(selected.create), createAnnotation: guard(selected.createAnnotation)};
       },
       discussionRoot: guard(value.discussionRoot), decisions: decisions(value.decisions), decisionsWithAdmission: admit => decisions(value.decisionsWithAdmission(admit)),
+      observeDiscussionAncestors: (input, options) => lifetime.run(async () => {
+        checkGeneration();
+        const signal = options.signal ? AbortSignal.any([options.signal, observationStop.signal]) : observationStop.signal;
+        const result = await value.observeDiscussionAncestors(input, {...options, signal});
+        signal.throwIfAborted();
+        checkGeneration();
+        return result;
+      }),
       importing: {preview: guard(value.importing.preview), submit: guard(value.importing.submit)},
       shareResponses: {readTarget: guard(value.shareResponses.readTarget), append: guard(value.shareResponses.append)},
       handoff(address, directory) {check(); return {...value.handoff(address, directory), storage: {kind: 'files'}};},
