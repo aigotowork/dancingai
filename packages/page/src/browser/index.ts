@@ -5,7 +5,7 @@ import {mountLocalInspectionPage, connectLocalInspectionService, type LocalInspe
 import {mountDancingAI} from '../react/dancingai-mount.js';
 import {bindFeedbackSourceBuild} from '../service-feedback/source-positions.js';
 import {sourceBuildSchema, type SourceBuild} from '@dancingai/api/feedback';
-import {PAGE_CHECK_REQUEST, PAGE_CHECK_REPLY, addressedProject} from '@dancingai/api/service';
+import {PAGE_CHECK_REQUEST, PAGE_CHECK_REPLY, addressedProject, parseServiceEndpoint} from '@dancingai/api/service';
 export {markFeedbackSource} from '../service-feedback/source-positions.js';
 
 export interface BrowserDancingAIOptions {
@@ -62,7 +62,7 @@ export function mount(options: BrowserDancingAIOptions = {}): BrowserDancingAIMo
         (event.source as WindowProxy).postMessage({type: PAGE_CHECK_REPLY, id:data.id, matches:data.endpoint === endpoint && data.target === document.URL}, event.origin);
       }, {signal:probe.signal});
     }, () => {});
-    owner = {key, mode, mount: mounted, releaseProbe: () => probe.abort(), releaseSource: bindFeedbackSourceBuild(document, build, project ? endpoint : undefined), leases: 0, ...(options.feedbackToken ? {token: options.feedbackToken} : {})}; Reflect.set(document, slot, owner);
+    owner = {key, mode, mount: mounted, releaseProbe: () => probe.abort(), releaseSource: bindFeedbackSourceBuild(document, build, project ? parseServiceEndpoint(endpoint).url : undefined), leases: 0, ...(options.feedbackToken ? {token: options.feedbackToken} : {})}; Reflect.set(document, slot, owner);
   }
   const entry = owner; entry.leases++; let disposed = false;
   const ready = entry.mount.ready.then(() => undefined);
