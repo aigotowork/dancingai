@@ -510,6 +510,9 @@ importers:
       '@dancingai/inspection-contracts':
         specifier: workspace:*
         version: link:../inspection-contracts
+      '@jridgewell/trace-mapping':
+        specifier: 0.3.31
+        version: 0.3.31
       magic-string:
         specifier: 0.30.21
         version: 0.30.21

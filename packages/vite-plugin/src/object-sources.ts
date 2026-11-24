@@ -1,9 +1,11 @@
-/** Optional, framework-neutral build instrumentation for explicit object source markers. */
+/** @aiPurpose Instrument supported objects with authored source coordinates in the configured project. */
 import {parse} from '@babel/parser';
 import traverseModule from '@babel/traverse';
 import * as t from '@babel/types';
+import {originalPositionFor, TraceMap} from '@jridgewell/trace-mapping';
 import MagicString from 'magic-string';
 import path from 'node:path';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import type {Plugin} from 'vite';
 const traverse = ((traverseModule as unknown as {default?: typeof traverseModule}).default ?? traverseModule) as typeof traverseModule;
 export interface ObjectSourcesOptions {
@@ -16,19 +18,31 @@ export interface ObjectSourcesOptions {
   /** Explicitly retain source associations in an inspectable build. Default: dev only. */
   includeInBuild?: boolean;
 }
-/** Recognizes imported defineObjectSource calls, including aliases, without matching shadowed names. */
-export function transformObjectSources(source: string, id: string, root: string, reactComponents = false, htmlElements = false) {
-  if ((!reactComponents && !htmlElements && !source.includes('defineObjectSource')) || !/\.[cm]?[jt]sx?$/.test(id) || id.includes('/node_modules/')) return null;
+type SourcePoint = {line: number; column: number};
+type SourceLocation = SourcePoint & {file: string};
+type SourceLookup = (point: SourcePoint, file: string) => SourceLocation | undefined;
+
+function projectSourceFile(id: string, root: string) {
   const relative = path.relative(root, id).split(path.sep).join('/');
-  if (relative.startsWith('../') || path.isAbsolute(relative)) return null;
+  return relative && relative !== '..' && !relative.startsWith('../') && !path.isAbsolute(relative) &&
+    !relative.split('/').includes('node_modules') ? relative : undefined;
+}
+
+/** @aiPurpose Mark intrinsic JSX and recognized object definitions/calls. @aiUsage Pass a lookup when earlier transforms changed the input. */
+export function transformObjectSources(source: string, id: string, root: string, reactComponents = false, htmlElements = false,
+  sourceAt: SourceLookup = ({line, column}, file) => ({file, line, column})) {
+  if ((!reactComponents && !htmlElements && !source.includes('defineObjectSource')) || !/\.[cm]?[jt]sx?$/.test(id) || id.includes('/node_modules/')) return null;
+  const relative = projectSourceFile(id, root);
+  if (!relative) return null;
   const ast = parse(source, {sourceType: 'module', plugins: ['typescript', 'jsx']}), magic = new MagicString(source);
   let changed = false;
   if (reactComponents) {
     const registrations: string[] = [];
-    function record(name: string, node: t.Node) {
+    const record = (name: string, node: t.Node) => {
       if (!/^[A-Z]/.test(name) || !node.loc) return;
-      registrations.push(`__dancingaiSourceDefinition(${name}, ${JSON.stringify({file:relative,line:node.loc.start.line,column:node.loc.start.column,kind:'definition',name})});`);
-    }
+      const position = sourceAt(node.loc.start, relative);
+      if (position) registrations.push(`__dancingaiSourceDefinition(${name}, ${JSON.stringify({...position, kind:'definition', name})});`);
+    };
     for (const statement of ast.program.body) {
       const node = t.isExportNamedDeclaration(statement) || t.isExportDefaultDeclaration(statement) ? statement.declaration : statement;
       if (!node) continue;
@@ -50,9 +64,9 @@ export function transformObjectSources(source: string, id: string, root: string,
       if (!htmlElements || !t.isJSXIdentifier(node.name) || !/^[a-z]/.test(node.name.name) || !node.loc || node.end == null) return;
       const attribute = 'data-dancingai-source';
       if (node.attributes.some(item => t.isJSXAttribute(item) && t.isJSXIdentifier(item.name, {name: attribute}))) return;
-      const {line, column} = node.loc.start;
-      const location = JSON.stringify({file: relative, line, column});
-      magic.prependLeft(node.end - (node.selfClosing ? 2 : 1), ` ${attribute}={${JSON.stringify(location)}}`);
+      const position = sourceAt(node.loc.start, relative);
+      if (!position) return;
+      magic.prependLeft(node.end - (node.selfClosing ? 2 : 1), ` ${attribute}={${JSON.stringify(JSON.stringify(position))}}`);
       changed = true;
     },
     CallExpression(site) {
@@ -64,7 +78,9 @@ export function transformObjectSources(source: string, id: string, root: string,
       if (!t.isImportDeclaration(declaration) || declaration.source.value !== '@dancingai/inspection/objects' || !t.isIdentifier(specifier.imported, {name: 'defineObjectSource'})) return;
       const first = node.arguments[0]!, second = node.arguments[1];
       if (t.isSpreadElement(first) || second && t.isSpreadElement(second)) return;
-      const location = JSON.stringify({file: relative, line: node.loc.start.line, column: node.loc.start.column, kind: 'create'});
+      const position = sourceAt(node.loc.start, relative);
+      if (!position) return;
+      const location = JSON.stringify({...position, kind: 'create'});
       if (second?.start != null && second.end != null) {
         magic.prependLeft(second.start, `{...${location}, ...(`);
         magic.appendLeft(second.end, ')}');
@@ -74,7 +90,7 @@ export function transformObjectSources(source: string, id: string, root: string,
   });
   return changed ? {code: magic.toString(), map: magic.generateMap({hires: true, source: id, includeContent: true})} : null;
 }
-/** Use alongside any framework plugin; no React, Runtime service or HTML injection is required. */
+/** @aiPurpose Resolve authored positions through Vite's preceding transforms. @aiUsage Register before JSX lowering. */
 export function objectSources(options: ObjectSourcesOptions = {}): Plugin {
   let root = '', application = '', active = false;
   return {name: 'dancingai:object-sources', enforce: 'pre',
@@ -88,7 +104,19 @@ export function objectSources(options: ObjectSourcesOptions = {}): Plugin {
     transform: {order: 'pre', handler(source, id) {
       if (!active || id.includes('?')) return null;
       const htmlElements = options.htmlElements && id.startsWith(application) && /\.[jt]sx$/.test(id);
-      return transformObjectSources(source, id, root, options.reactComponents, htmlElements);
+      let upstream: TraceMap | undefined;
+      return transformObjectSources(source, id, root, options.reactComponents, htmlElements, point => {
+        if (!upstream) {
+          const map = this.getCombinedSourcemap();
+          const sourceRoot = 'sourceRoot' in map && typeof map.sourceRoot === 'string' ? map.sourceRoot : undefined;
+          upstream = new TraceMap({version: 3, mappings: map.mappings, sources: map.sources, names: map.names, ...(sourceRoot ? {sourceRoot} : {})},
+            pathToFileURL(id).href);
+        }
+        const location = originalPositionFor(upstream, point);
+        if (!location.source?.startsWith('file:') || location.line === null) return;
+        const file = projectSourceFile(fileURLToPath(location.source), root);
+        if (file) return {file, line: location.line, column: location.column};
+      });
     }},
   };
 }

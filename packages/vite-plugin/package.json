@@ -26,11 +26,12 @@
     "@babel/parser": "7.29.8",
     "@babel/traverse": "7.29.8",
     "@babel/types": "7.29.8",
+    "@dancingai/api": "workspace:*",
     "@dancingai/inspection": "workspace:*",
     "@dancingai/inspection-contracts": "workspace:*",
+    "@jridgewell/trace-mapping": "0.3.31",
     "magic-string": "0.30.21",
-    "picomatch": "4.0.5",
-    "@dancingai/api": "workspace:*"
+    "picomatch": "4.0.5"
   },
   "peerDependencies": {
     "vite": ">=6.0.0"
