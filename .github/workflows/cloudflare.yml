@@ -69,6 +69,8 @@ jobs:
       - uses: ./.github/actions/build-cloudflare
         with:
           wrangler-env: ${{ github.base_ref == 'dev' && 'dev' || '' }}
+      - name: Verify Source Map release admission policy
+        run: node --test deploy/cloudflare/verify-source-release.test.mjs
 
   deploy:
     needs: release-policy
