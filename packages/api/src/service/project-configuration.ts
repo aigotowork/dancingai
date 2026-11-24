@@ -24,20 +24,28 @@ export type ManagedProjectsConfiguration = z.input<typeof managedProjectsSchema>
 export type ManagedProject = z.output<typeof managedProjectsSchema>['projects'][number];
 export type ProjectRole = 'submit' | 'manage' | 'publish';
 
+export class ManagedProjectConfigurationError extends TypeError {
+  constructor(readonly code: 'duplicate-project' | 'invalid-credential', readonly projectId: string, readonly role?: ProjectRole) {
+    super(code === 'duplicate-project' ? 'Duplicate project ID' : 'Missing, invalid or reused project credential');
+  }
+}
+
 /** Compare the secret within the selected project. Never search other projects for a grant. */
 export function openManagedProjects(input: unknown, resolveSecret: (reference: string) => unknown) {
   const {server, projects} = managedProjectsSchema.parse(input);
-  const ids = new Set<string>(), secrets = new Set<string>();
+  const ids = new Set<string>(), references = new Set<string>(), secrets = new Set<string>();
   return {server, projects: new Map(projects.map(project => {
-    if (ids.has(project.id)) throw new TypeError('Duplicate project ID');
+    if (ids.has(project.id)) throw new ManagedProjectConfigurationError('duplicate-project', project.id);
     ids.add(project.id);
     const credentials = new Map<ProjectRole, Buffer>();
     for (const role of ['submit', 'manage', 'publish'] as const) {
       const ref = project.credentials[role];
       if (!ref) continue;
+      if (references.has(ref)) throw new ManagedProjectConfigurationError('invalid-credential', project.id, role);
+      references.add(ref);
       const secret = resolveSecret(ref);
       if (typeof secret !== 'string' || !projectSecretPattern.test(secret) || secret.includes(',') || secrets.has(secret))
-        throw new TypeError('Missing, invalid or reused project credential');
+        throw new ManagedProjectConfigurationError('invalid-credential', project.id, role);
       secrets.add(secret);
       credentials.set(role, Buffer.from(secret));
     }

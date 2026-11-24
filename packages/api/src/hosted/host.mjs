@@ -6,6 +6,7 @@ import {Refusal, json} from './http.mjs';
 import {createServiceLocator} from '../service/build-source.js';
 import {createJsonLogger, protectLogger, safeErrorContext, observeRequest, requestContext, elapsed} from './logging/logger.mjs';
 export {registerHostedNativeProject} from './account-native.mjs';
+export {inspectHostedAccountMigration} from './account-migration.mjs';
 
 /** Own the central listener and transport lifetime; the listener-free composition owns providers. */
 export async function createHostedApi(options) {

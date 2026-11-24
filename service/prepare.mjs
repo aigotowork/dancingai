@@ -40,9 +40,9 @@ await writeFile(join(destination,'package.json'),JSON.stringify(manifest,null,2)
 for (const name of ['Dockerfile','.dockerignore','compose.yaml','compose.loopback.yaml']) await cp(join(root,'deploy/docker',name),join(destination,name));
 for (const name of ['run.mjs','admin.mjs','inspection-storage.mjs','smoke.mjs','bootstrap.example.json','projects.example.json']) await cp(join(root,'service',name),join(destination,name));
 await mkdir(join(destination,'scripts'));
-for (const name of ['health.mjs','access.mjs','access-smoke.mjs','check-package.mjs','feedback-bytes.mjs']) await cp(join(root,'service/scripts',name),join(destination,'scripts',name));
+for (const name of ['health.mjs','access.mjs','access-smoke.mjs','check-package.mjs','feedback-bytes.mjs','project-secrets.mjs']) await cp(join(root,'service/scripts',name),join(destination,'scripts',name));
 await mkdir(join(destination,'docs'));
-await cp(join(root,'service/docs/projects.md'),join(destination,'docs/projects.md'));
+for (const name of ['projects.md','local.md']) await cp(join(root,'service/docs',name),join(destination,'docs',name));
 const result = spawnSync('npm',['install','--package-lock-only','--ignore-scripts','--no-audit','--no-fund'],{cwd:destination,stdio:'inherit'});
 if(result.status !== 0) throw new Error('Production lock generation failed');
 await writeFile(join(destination,'production-lock-provenance.json'),JSON.stringify({node:process.version,profile:'sqlite13-production',sqlite:'13.0.3',source:'public dist/packages tarballs'},null,2)+'\n');
