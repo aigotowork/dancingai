@@ -39,6 +39,19 @@ node --test deploy/cloudflare/e2e.test.mjs
 
 Run the asset staging command above first. The check uses disposable Wrangler runtimes and persistence directories to exercise project isolation, restarts, and an account sign-in that carries through to Workbench in Chrome. With the same build ID exported during build and test, Chrome submits both a JSX location and generated coordinates. The test publishes the saved map, then reopens the historical feedback and checks the resolved file, line and column. A separate local website loads the new project's script and submits feedback; the downloaded CLI checks the receipt with the submit token and reads the saved feedback with the manage token from an empty directory. Set `CHROME_EXECUTABLE` if needed. If Wrangler cannot acquire a file watcher on a busy host, run this check with `CHOKIDAR_USEPOLLING=true`.
 
+To run the release gate locally with no cloud credentials, use a clean candidate checkout and keep the build ID unchanged through staging and the required test:
+
+```sh
+export DANCINGAI_RELEASE_SHA="$(git rev-parse HEAD)"
+export DANCINGAI_WORKBENCH_BUILD_ID="$DANCINGAI_RELEASE_SHA-source-check"
+export DANCINGAI_WORKER_REQUIRE_SOURCE_MAPS=1
+pnpm build:deploy
+node deploy/cloudflare/prepare-assets.mjs
+CHOKIDAR_USEPOLLING=true node --test deploy/cloudflare/e2e.test.mjs
+```
+
+The gate reports the original receipts and resolved coordinates for disposable projects. It fails if the hidden build inputs are missing or any corresponding public map is served. This is an isolated Worker and browser acceptance result; it does not create or read feedback on hosted dev or production.
+
 ## GitHub Actions deployments
 
 | Branch | GitHub environment | Wrangler target | Workbench |
