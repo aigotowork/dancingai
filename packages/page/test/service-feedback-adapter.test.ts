@@ -4,12 +4,38 @@ import type {FeedbackClient, FeedbackSubmitInput, FeedbackSubmissionResult} from
 import {FeedbackConversationAdapter} from '../src/feedback-ui/context-composer/service/index.js';
 import {savedBatch} from './service-feedback/fixtures.js';
 const content = {title: 'Conversation title', body: 'Current', references: [], nextId: 1};
-function fixture() {
+function fixture(projectEndpoint?: string) {
   const send = vi.fn(async (input: FeedbackSubmitInput): Promise<FeedbackSubmissionResult> => savedBatch(input));
   const lookup = vi.fn();
-  const client = {discovery: {endpoint: 'https://feedback.test/', profile: 'feedback-only', server: {id: 'server'}, actor: {id: 'actor'}, spaces: [{id: 'space', capabilities: {create: true, attachmentUpload: true}}]}, submitFeedback: send, lookupRequest: lookup} as unknown as FeedbackClient;
+  const client = {discovery: {endpoint: projectEndpoint ?? 'https://feedback.test/', profile: 'feedback-only', server: {id: 'server'}, actor: {id: 'actor'}, ...(projectEndpoint ? {project: {id: 'space'}} : {}), spaces: [{id: 'space', capabilities: {create: true, attachmentUpload: true}}]}, submitFeedback: send, lookupRequest: lookup} as unknown as FeedbackClient;
   return {client, send, lookup, adapter: new FeedbackConversationAdapter({client, serverId: 'server', spaceId: 'space'})};
 }
+it('keeps source positions on a new project without borrowing a build from another destination', () => {
+  const endpoint = 'https://feedback.test/projects/space/';
+  const {adapter} = fixture(endpoint);
+  const build = {projectId: 'space', buildId: 'build-1'};
+  const coordinates = {kind: 'generated' as const, script: 'https://app.test/app.js', line: 1, column: 5};
+  const direct = {kind: 'original' as const, basis: 'application' as const, location: {file: 'src/app.tsx', line: 4, column: 0}};
+  const evidence = {id: 1, source: 'file' as const, name: 'capture.json', mediaType: 'application/json', base64: 'e30='};
+  const prepare = (sourceBuild: typeof build, sourceDestination: string) => {
+    const contents = [{...content, nextId: 3, resources: [
+      {...evidence, sourceEvidence: {...coordinates, build: sourceBuild}},
+      {...evidence, id: 2, sourceEvidence: direct},
+    ]}];
+    const {original} = adapter.prepareMany({requestId: 'source-scope', sourceBuild, sourceDestination, contents});
+    expect(contents[0]!.resources[0]!.sourceEvidence).toEqual({...coordinates, build: sourceBuild});
+    return original.conversations[0]!.comments[0]!;
+  };
+  expect(prepare(build, endpoint)).toMatchObject({sourceBuild: build, sourceCapture: {positions: [{markerId: 1, evidence: {...coordinates, build}}, {markerId: 2, evidence: direct}]}});
+  for (const [foreignBuild, foreignEndpoint] of [
+    [{...build, projectId: 'other'}, 'https://feedback.test/projects/other/'],
+    [build, 'https://other.test/projects/space/'],
+  ] as const) {
+    const comment = prepare(foreignBuild, foreignEndpoint);
+    expect(comment).not.toHaveProperty('sourceBuild');
+    expect(comment.sourceCapture?.positions).toEqual([{markerId: 1, evidence: coordinates}, {markerId: 2, evidence: direct}]);
+  }
+});
 it('maps retained and current comments into one conversation with independent markers and material bytes', () => {
   const {adapter, send} = fixture();
   const resource = {id: 1, source: 'file' as const, name: 'original.txt', mediaType: 'text/plain', base64: 'YQ=='};

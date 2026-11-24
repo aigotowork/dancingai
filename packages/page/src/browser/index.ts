@@ -62,7 +62,7 @@ export function mount(options: BrowserDancingAIOptions = {}): BrowserDancingAIMo
         (event.source as WindowProxy).postMessage({type: PAGE_CHECK_REPLY, id:data.id, matches:data.endpoint === endpoint && data.target === document.URL}, event.origin);
       }, {signal:probe.signal});
     }, () => {});
-    owner = {key, mode, mount: mounted, releaseProbe: () => probe.abort(), releaseSource: bindFeedbackSourceBuild(document, build), leases: 0, ...(options.feedbackToken ? {token: options.feedbackToken} : {})}; Reflect.set(document, slot, owner);
+    owner = {key, mode, mount: mounted, releaseProbe: () => probe.abort(), releaseSource: bindFeedbackSourceBuild(document, build, project ? endpoint : undefined), leases: 0, ...(options.feedbackToken ? {token: options.feedbackToken} : {})}; Reflect.set(document, slot, owner);
   }
   const entry = owner; entry.leases++; let disposed = false;
   const ready = entry.mount.ready.then(() => undefined);

@@ -9,7 +9,7 @@ import type {ReferenceImageDraft} from '@dancingai/inspection-contracts/protocol
 import {feedbackDraftKey, type FeedbackDraftScope} from '../context-workspace/persistence.js';
 import {pageSessionId} from '../feedback-session/identity.js';
 import type {PageServiceFeedbackOptions} from './contracts.js';
-import {readFeedbackSourceBuild} from './source-positions.js';
+import {readFeedbackSourceBuild, readFeedbackSourceDestination} from './source-positions.js';
 import {attachmentByteLength, decodeAttachmentBytes, matchesAttachmentDigest} from './attachment-bytes.js';
 import {canUploadAttachment, matchesUpload, type UploadReceipt} from './upload.js';
 import {createSubmissionJournal, type JournalEntry} from './journal.js';
@@ -154,7 +154,8 @@ export function createServiceSubmission(options: PageServiceFeedbackOptions, doc
       }
       let next: ServiceAttempt;
       try {
-        const plan = adapter.prepareMany({requestId: pageSessionId(document), sourceBuild: readFeedbackSourceBuild(document), contents: preparedContents,
+        const plan = adapter.prepareMany({requestId: pageSessionId(document), sourceBuild: readFeedbackSourceBuild(document),
+          sourceDestination: readFeedbackSourceDestination(document), contents: preparedContents,
           target: {kind: 'url', ref: document.URL}, attachments: hostMaterials});
         next = {original: plan.original, content: preparedContents[0]!, contents: preparedContents,
           ...(plan.uploads.length ? {uploads: plan.uploads.map(item => ({...item, state: 'waiting'})), hostMaterials} : {})};

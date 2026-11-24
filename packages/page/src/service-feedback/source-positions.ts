@@ -5,18 +5,31 @@ import type {ContextCapture, ContextSnapshot} from '@dancingai/inspection-contra
 
 const buildKey = Symbol.for('@dancingai/feedback-source-build/v1');
 const positionKey = Symbol.for('@dancingai/feedback-element-position/v1');
+const destinationKey = Symbol.for('@dancingai/feedback-source-destination/v1');
 const componentLocation = originalSourceLocationSchema.strip();
 
 /** @aiPurpose Associate the Page mount with its real deployed build. @aiUsage Own the returned cleanup for the lifetime of the mount. */
-export function bindFeedbackSourceBuild(document: Document, build: SourceBuild | undefined) {
+export function bindFeedbackSourceBuild(document: Document, build: SourceBuild | undefined, endpoint?: string) {
   const value = build && sourceBuildSchema.parse(build);
-  if (value) Reflect.set(document, buildKey, value);
-  return () => {if (value && Reflect.get(document, buildKey) === value) Reflect.deleteProperty(document, buildKey);};
+  if (value) {
+    Reflect.set(document, buildKey, value);
+    Reflect.set(document, destinationKey, endpoint);
+  }
+  return () => {
+    if (value && Reflect.get(document, buildKey) === value) {
+      Reflect.deleteProperty(document, buildKey);
+      Reflect.deleteProperty(document, destinationKey);
+    }
+  };
 }
 
 /** @aiPurpose Read the deployed build declared by the owning Page mount. @aiUsage Capture it when sealing a new submission; recovery uses the original request. */
 export function readFeedbackSourceBuild(document: Document): SourceBuild | undefined {
   return Reflect.get(document, buildKey) as SourceBuild | undefined;
+}
+
+export function readFeedbackSourceDestination(document: Document): string | undefined {
+  return Reflect.get(document, destinationKey) as string | undefined;
 }
 
 /** @aiPurpose Mark a real application's DOM owner with optional precise source evidence. @aiUsage Pass new Error() at the business call site, or provide an original position; no browser-side map is needed. */
