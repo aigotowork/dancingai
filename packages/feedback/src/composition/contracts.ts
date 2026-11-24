@@ -37,6 +37,6 @@ export type FeedbackOwner = Feedback & Pick<CurrentFileFeedbackOwner, 'invalidat
 /** @aiPurpose Preserve concrete file configuration for callers that explicitly select the file binding. */
 type FileOwned = 'workspace' | 'readingScope' | 'observeDiscussionAncestors';
 export type FileFeedback = Omit<Feedback, FileOwned> & Pick<CurrentFileFeedback, FileOwned>;
-export type FileFeedbackOwner = Omit<FeedbackOwner, 'workspace' | 'readingScope' | 'bind'> & Pick<CurrentFileFeedback, 'workspace' | 'readingScope'> & {
+export type FileFeedbackOwner = Omit<FeedbackOwner, FileOwned | 'bind'> & Pick<CurrentFileFeedback, FileOwned> & {
   bind(input: FileFeedbackInput, observed?: (view: string, observation: CurrentQueryObservation, maintained: boolean) => void): Promise<FileFeedback>;
 };
