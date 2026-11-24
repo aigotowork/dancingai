@@ -28,7 +28,7 @@ export function readerLimit(value: number, name: string): void {
   if (!Number.isSafeInteger(value) || value < 1) throw new FileFeedbackError('invalid_input', `${name} must be a positive safe integer.`);
 }
 /** @aiPurpose Retain raw bytes and their compatible SHA-256 identity without interpreting material content. @aiUsage Private cached values are released when the operation closes. */
-export type ReaderBytes = {bytes: Uint8Array; fingerprint: string};
+export type ReaderBytes = {bytes: Uint8Array; fingerprint: string; version: string};
 
 /** @aiPurpose Own finite raw inputs for one direct operation. @aiUsage Every access borrows fresh admission; cached bytes are operation observations, not permission grants or a persistent inventory. */
 export class ReaderInput {
@@ -70,6 +70,19 @@ export class ReaderInput {
     if (result.bytes.byteLength > maxBytes) throw new FileFeedbackError('resource_too_large', 'File exceeds maxBytes.', address);
     return result;
   }
+  /** Re-admit and compare the actual carrier identity after the operation uses cached interpretations. */
+  async verifyObserved(signal?: AbortSignal): Promise<void> {
+    for (const [address, input] of this.bytes) {
+      signal?.throwIfAborted();
+      const original = await input.catch(() => undefined);
+      if (!original) continue; // Failed observations did not support a returned record.
+      await this.admit(address);
+      const current = await lstat(await this.path(address), {bigint: true});
+      this.regular(current, address);
+      if (original.version !== signature(current)) throw new FileFeedbackError('changed_resource', 'File changed since its bounded read.', address);
+    }
+    signal?.throwIfAborted();
+  }
   private async readStable(address: string, maxBytes: number): Promise<ReaderBytes> {
     const path = await this.path(address), prior = await lstat(path, {bigint: true});
     this.regular(prior, address);
@@ -99,7 +112,7 @@ export class ReaderInput {
         throw new FileFeedbackError('changed_resource', 'File changed during its bounded read.', address);
       }
       const observed = bytes.slice(0, length);
-      return {bytes: observed, fingerprint: `sha256:${createHash('sha256').update(observed).digest('hex')}`};
+      return {bytes: observed, fingerprint: `sha256:${createHash('sha256').update(observed).digest('hex')}`, version: signature(after)};
     } finally {await handle.close();}
   }
   private regular(stat: BigIntStats, address: string): void {

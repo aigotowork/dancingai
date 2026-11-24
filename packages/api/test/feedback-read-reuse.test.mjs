@@ -221,3 +221,62 @@ test('nested file addresses remain exact when a carrier contains several annotat
   assert.equal((await f.call('feedback', {feedbackId: local})).record.record.content, 'local slot');
   await assert.rejects(f.call('feedback', {feedbackId: foreign}), error => error.status === 404);
 });
+
+test('files: staged discussion uses exact ancestry and preserves the full reader result', async t => {
+  const f = await fixture(t, 'files');
+  const root = await f.create('profile-root', annotation());
+  const reply = valid(await f.owner.createReply({to: root, content: 'First reply', feedbackService: marker})).address;
+  const nested = valid(await f.owner.createReply({to: reply, content: 'Nested reply', feedbackService: marker})).address;
+  valid(await f.owner.createReply({to: reply, content: 'Foreign author scope', feedbackService: {...marker, spaceId:'other'}}));
+  const strict = (await f.call('feedback',{feedbackId:root})).discussion.responses;
+  const trace = [];
+  const native = f.feedback.observeDiscussionAncestors;
+  f.feedback.observeDiscussionAncestors = async (...args) => {trace.push(args[0]); return native(...args);};
+  f.reset();
+  const actual = (await f.call('feedback-discussion',{feedbackId:root})).responses;
+  assert.deepEqual(actual.items, strict.items);
+  assert.deepEqual(actual.items.map(item=>item.address),[reply,nested]);
+  assert.deepEqual(actual.diagnostics,strict.diagnostics);
+  assert.deepEqual(actual.coverage,strict.coverage);
+  assert.equal(actual.coverage.complete,false);
+  assert.equal(trace.length,1);
+  assert.equal(trace[0].subject.address,root);
+  assert.match(trace[0].subject.fingerprint,/^sha256:/);
+  assert.deepEqual(f.calls.ancestry,[]);
+  assert.deepEqual(f.calls.read,[root]);
+});
+
+test('files: changed fast ancestry never returns hydrated replies or retries the old read', async t => {
+  const f = await fixture(t,'files');
+  const root = await f.create('changing-root',annotation());
+  const reply = 'changing-response.yaml';
+  const metadata = {schema:'feedback-response',reply_to:root,thread:root,feedbackService:marker};
+  await f.raw(reply,metadata,'Original reply');
+  const native = f.feedback.observeDiscussionAncestors;
+  f.feedback.observeDiscussionAncestors = async (input,options) => {
+    assert.equal(input.responses[0].address,reply);
+    await writeFile(join(f.root,reply),JSON.stringify({...metadata,feedbackService:{...marker,spaceId:'other'},content:'Changed reply'}));
+    return native(input,options);
+  };
+  f.reset();
+  const result = await f.call('feedback-discussion',{feedbackId:root});
+  assert.deepEqual(result.responses.items,[]);
+  assert.equal(result.responses.coverage.complete,false);
+  assert.deepEqual(f.calls.ancestry,[]);
+  assert.deepEqual(f.calls.responses,[root]);
+});
+
+test('files: an admitted discussion cannot return after authority is withdrawn during observation', async t => {
+  const f = await fixture(t,'files');
+  const root = await f.create('withdrawn-root',annotation());
+  valid(await f.owner.createReply({to:root,content:'A reply',feedbackService:marker}));
+  let available = true;
+  const native = f.feedback.observeDiscussionAncestors;
+  f.feedback.observeDiscussionAncestors = async (...args) => {
+    const observed = await native(...args);
+    available = false;
+    return observed;
+  };
+  await assert.rejects(f.provider.call('feedback-discussion',{spaceId:'one',feedbackId:root},
+    async()=>available?{id:'alice'}:undefined), {status:401,message:'original-authority-withdrawn'});
+});

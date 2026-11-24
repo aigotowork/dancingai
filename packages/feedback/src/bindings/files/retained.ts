@@ -173,6 +173,7 @@ class FileFeedbackOwner {
       reply: (input, options) => guard(current.conversations.reply, 'write')(structuredClone(input), conversationOptions(options)),
     };
     return {...current, conversations, observeCurrent: observation.observe, discussionRoot: guard(current.discussionRoot), createAnnotation: guard(current.createAnnotation, 'write'), createReply: guard(current.createReply, 'write'),
+      observeDiscussionAncestors: guard(current.observeDiscussionAncestors),
       creationWithAdmission: admit => {
         const selected = current.creationWithAdmission(async operation => {valid(); await admit(operation); valid();});
         return {create: (...args) => guard(selected.create, 'write')(...structuredClone(args)),

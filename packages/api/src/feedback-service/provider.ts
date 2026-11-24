@@ -2,6 +2,7 @@
 import {readPageFeedback} from './page-feedback.js';
 import type {Feedback} from '@dancingai/feedback/node';
 import type {CurrentRecord} from '@dancingai/feedback/model';
+import {readCurrentHandling} from '@dancingai/feedback/model/decisions';
 import {jsonObjectSchema} from '@dancingai/feedback/contract/schemas';
 import type {IncomingMessage} from 'node:http';
 import type {HostBinding} from '../host.js';
@@ -30,7 +31,7 @@ export type {FeedbackObservationGrant} from './observation-access.js';
 
 export type PortableFeedback = Pick<Feedback, 'service' | 'paths' | 'conversations' | 'creationWithAdmission' |
   'decisionsWithAdmission' | 'discussionRoot' | 'observeCurrent' | 'resources' | 'readResource' | 'describeResource' |
-  'importResource' | 'listDirectory'> & Partial<Pick<Feedback, 'storage' | 'handoff'>>;
+  'importResource' | 'listDirectory'> & Partial<Pick<Feedback, 'storage' | 'handoff' | 'observeDiscussionAncestors'>>;
 export type FeedbackServiceSpaceConfiguration = {id: string; name: string; feedback: PortableFeedback; directory: string; contextDirectory?: string;
   /** Explicitly map existing native directory records into this space without changing them. */
   existingRecords?: ExistingRecordAccess;
@@ -213,13 +214,30 @@ export function createFeedbackServiceProvider(options: FeedbackServiceProviderOp
         let responses = method === 'feedback' || method === 'feedback-discussion' ? await selected.feedback.service.queries.responses(input.feedbackId) : undefined;
         signal?.throwIfAborted();
         if (responses && 'items' in responses) {
-          const retained = [];
-          for (const response of responses.items) {
-            signal?.throwIfAborted();
-            if (response.read.state === 'valid' && await admits(response.address, response.read.record)) retained.push(response);
-            signal?.throwIfAborted();
+          const items = responses.items;
+          const observe = method === 'feedback-discussion' ? selected.feedback.observeDiscussionAncestors : undefined;
+          const candidates = observe && record.fingerprint && items.length > 0 ? items.flatMap(item =>
+            item.read.state === 'valid' && item.read.fingerprint && readCurrentHandling(item.read.record).kind === 'ordinary'
+              ? [{address: item.address, fingerprint: item.read.fingerprint}] : []) : undefined;
+          const observed = observe && record.fingerprint && candidates?.length === items.length
+            ? await observe.call(selected.feedback, {subject: {address: input.feedbackId, fingerprint: record.fingerprint}, responses: candidates},
+              {admits: admits.includesRecord, ...(signal ? {signal} : {})})
+            : undefined;
+          signal?.throwIfAborted();
+          const retained: typeof items = [];
+          if (observed?.state === 'observed') {
+            const accepted = new Set(observed.accepted);
+            retained.push(...items.filter(item => accepted.has(item.address)));
+          } else if (!observed || observed.state === 'strict') {
+            for (const response of items) {
+              signal?.throwIfAborted();
+              if (response.read.state === 'valid' && await admits(response.address, response.read.record)) retained.push(response);
+              signal?.throwIfAborted();
+            }
           }
-          if (retained.length !== responses.items.length) responses = {...responses, items: retained, coverage: {...responses.coverage, complete: false}};
+          // An unstable observation must never fall back to the earlier hydrated body.
+          if (observed) await authorize();
+          if (retained.length !== items.length) responses = {...responses, items: retained, coverage: {...responses.coverage, complete: false}};
         }
         if (method === 'feedback-discussion') return {...identity, responses};
         const links = await selected.feedback.resources(input.feedbackId);
