@@ -75,23 +75,36 @@ export interface AccountOptions {
   projectTokenKey?: string | undefined;
   onProjectDisabled?(id: string): void | Promise<void>;
 }
+
+export const accountInstanceSql = 'SELECT server FROM acl_instance WHERE singleton=1';
+
+/** Import exactly the validated secret values even if the provider changes during bootstrap. */
+function accountManifest(configuration: unknown, resolveSecret: AccountOptions['resolveSecret']) {
+  const resolved = new Map<string, string>();
+  const manifest = openManagedProjects(configuration, ref => {
+    const value = resolveSecret(ref);
+    if (typeof value === 'string') resolved.set(ref, value);
+    return value;
+  });
+  return {manifest, secret: (project: ManagedProject, role: ProjectRole) => {
+    const reference = project.credentials[role];
+    return reference === undefined ? undefined : resolved.get(reference);
+  }};
+}
+
 export async function initializeAccounts({db,configuration,adminPassword,resolveSecret}: AccountOptions) {
   const identity = managedProjectsSchema.shape.server.parse((configuration as {server?:unknown})?.server);
-  const instance = () => db.first<{server:string}>('SELECT server FROM acl_instance WHERE singleton=1');
+  const instance = () => db.first<{server:string}>(accountInstanceSql);
   let saved = await instance();
   if (!saved && adminPassword !== undefined) {
     passwordInput.parse(adminPassword);
-    const manifest = openManagedProjects(configuration, resolveSecret);
+    const {manifest, secret} = accountManifest(configuration, resolveSecret);
     const statements: AccountStatement[] = [
       {sql:'INSERT INTO acl_instance(singleton,server) VALUES(1,?)',args:[identity.id]},
       {sql:"INSERT INTO acl_users VALUES('admin','admin',?)",args:[await hashPassword(adminPassword)]},
     ];
     for (const {project} of manifest.projects.values()) {
-      const secret = (role: ProjectRole) => {
-        const reference = project.credentials[role];
-        return reference ? resolveSecret(reference) as string : undefined;
-      };
-      statements.push(insertProject(project, 'admin', {submit:secret('submit')!, manage:secret('manage')!, publish:secret('publish')}, project.id));
+      statements.push(insertProject(project, 'admin', {submit:secret(project,'submit')!, manage:secret(project,'manage')!, publish:secret(project,'publish')}, project.id));
     }
     // The singleton insert serializes competing first requests. The adapter commits the entire import atomically.
     try {await db.batch(statements);} catch (error) {if (!(await instance())) throw error;}

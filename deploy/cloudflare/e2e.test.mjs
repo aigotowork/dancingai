@@ -12,6 +12,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {openFeedbackClient} from '@dancingai/api/feedback';
 import {createContextClient, contextImageUrl} from '@dancingai/api/context';
 import {locateInspectionService} from '@dancingai/api/service';
+import {inspectAccountMigration} from '@dancingai/api/service/fetch';
 import {chromium, selectors} from 'playwright';
 import {projectControls} from '../../workbench/src/product/application/project-controls.ts';
 import {createHash} from 'node:crypto';
@@ -87,6 +88,14 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
     execFileSync(process.execPath, [wrangler, 'd1', 'migrations', 'apply', 'FEEDBACK_DB', '--local', '--persist-to', stateDirectory, '--config', config],
       {env: cliEnv, stdio: 'pipe', timeout: 150_000});
   }
+  function queryD1(sql) {
+    return JSON.parse(execFileSync(process.execPath, [wrangler, 'd1', 'execute', 'FEEDBACK_DB', '--local', '--json',
+      '--persist-to', state, '--config', config, '--command', sql], {env: cliEnv, encoding: 'utf8', timeout: 150_000}))[0].results;
+  }
+  const accountState = {
+    async first(sql) {return queryD1(sql)[0];},
+    async all(sql) {return queryD1(sql);},
+  };
   migrate(state);
   let logs = '';
   async function start({stateDirectory = state, manifest = projects, base = '/', vars = legacySecrets, selfFeedbackProject} = {}) {
@@ -356,12 +365,11 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
 
     // Inspect the persisted D1 projection independently of the client, with the Worker stopped.
     const sql = "SELECT count(*) AS total, sum(instr(metadata_json || content_json, 'bytesBase64') > 0) AS inline_bytes, max(CASE WHEN address LIKE '%project-request-%' THEN document_bytes END) AS largest, sum(CASE WHEN address LIKE '%project-request-%' THEN json_type(json_extract(content_json, '$'), '$.reference') = 'text' ELSE 0 END) AS retained FROM feedback_documents";
-    const rows = JSON.parse(execFileSync(process.execPath, [wrangler, 'd1', 'execute', 'FEEDBACK_DB', '--local', '--json',
-      '--persist-to', state, '--config', config, '--command', sql], {env: cliEnv, encoding: 'utf8', timeout: 150_000}));
-    assert.ok(rows[0].results[0].total > 6);
-    assert.equal(rows[0].results[0].inline_bytes, 0);
-    assert.ok(rows[0].results[0].largest < 8192);
-    assert.equal(rows[0].results[0].retained, 1);
+    const [row] = queryD1(sql);
+    assert.ok(row.total > 6);
+    assert.equal(row.inline_bytes, 0);
+    assert.ok(row.largest < 8192);
+    assert.equal(row.retained, 1);
     await start();
     const restarted = await openFeedbackClient(options);
     assert.deepEqual(await restarted.readSourceBuilds({buildId}), catalogue);
@@ -434,10 +442,28 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
 
     // Enable accounts around an existing D1/R2 installation; leave the original namespaces intact.
     await stop();
+    const rollbackState = join(directory, 'before-account-import');
+    await cp(state, rollbackState, {recursive: true, force: false, errorOnExist: true});
     const bootstrapPassword = 'disposable-worker-admin-password';
     const changedPassword = 'disposable-worker-new-admin-password';
     const userPassword = 'disposable-worker-user-password';
-    await start({manifest: {...projects, projects: [projects.projects[0]]}, vars: `${legacySecrets}DANCINGAI_ADMIN_PASSWORD=${bootstrapPassword}\n`});
+    const importManifest = {...projects, projects: [projects.projects[0]]};
+    const secretValues = Object.fromEntries(legacySecrets.trim().split('\n').map(line => line.split('=')));
+    const planned = await inspectAccountMigration({configuration: importManifest, db: accountState, publication: false,
+      adminPassword: bootstrapPassword, resolveSecret: ref => secretValues[ref]});
+    assert.equal(planned.mode, 'manifest');
+    assert.equal(planned.readyToImport, true);
+    assert.deepEqual(planned.projects.map(({id, storageId, publish}) => ({id, storageId, publish})), [{id: spaceId, storageId: spaceId, publish: false}]);
+    const verifyOriginal = async () => {
+      const admitted = await openFeedbackClient(options);
+      assert.deepEqual(await admitted.lookupRequest({spaceId, requestId: submit.requestId}), found);
+      assert.deepEqual(await admitted.lookupRequest({spaceId, requestId: largeRequest.requestId}), largeReceipt);
+      assert.deepEqual(Buffer.from((await admitted.readAttachment({spaceId, feedbackId, resourceId})).bytesBase64, 'base64'), proof);
+      assert.equal((await createContextClient(options).readImage({resourceAddress, index: 0})).bytesBase64, PNG);
+      assert.deepEqual(await admitted.readSourceBuilds({buildId}), catalogue);
+      assert.deepEqual(await admitted.readFeedbackSourcePositions({feedbackId}), positionsAfterRestart);
+    };
+    await start({manifest: importManifest, vars: `${legacySecrets}DANCINGAI_ADMIN_PASSWORD=${bootstrapPassword}\n`});
     const account = (path, {method = 'GET', body, cookie, originHeader = origin, authorization, base = '/'} = {}) =>
       get(base + 'account/' + path, {method, body: body === undefined ? undefined : JSON.stringify(body), headers: {
         ...(body === undefined ? {} : {'content-type': 'application/json'}),
@@ -469,7 +495,7 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
     assert.deepEqual(imported[0].allowedOrigins, [allowedOrigin]);
     assert.equal((await writeAccount(`projects/${spaceId}/tokens/publish`, admin, {})).status, 404);
     assert.equal((await get(projectPath + 'service.json', bearer(unsupportedPublish))).status, 401);
-    assert.deepEqual((await (await openFeedbackClient(options)).lookupRequest({spaceId, requestId: submit.requestId})).result, saved);
+    await verifyOriginal();
     assert.deepEqual(Buffer.from(await (await request(proofUpload.attachment.readUrl, {headers: {cookie: admin}})).arrayBuffer()), proof);
     for (const username of ['alice', 'bob']) await readAccount(await writeAccount('users', admin, {username, password: userPassword}), 201);
     const alice = await login('alice', userPassword), bob = await login('bob', userPassword);
@@ -578,6 +604,11 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
 
     await stop();
     const emptyManifest = {server: projects.server, projects: []};
+    const actual = await inspectAccountMigration({configuration: emptyManifest, db: accountState, publication: false, resolveSecret() {
+      assert.fail('Reading committed accounts must not use manifest secrets');
+    }});
+    assert.equal(actual.mode, 'account');
+    assert.deepEqual(actual.projects.find(item => item.id === spaceId), planned.projects[0]);
     await start({manifest: emptyManifest, vars: '', selfFeedbackProject: spaceId});
     await verifyDeployment({...deployment,selfFeedbackProject:spaceId,stagedAssets:join(directory,'assets')});
     await assert.rejects(()=>verifyDeployment({...deployment,selfFeedbackProject:aliceId}),/destination differs/);
@@ -589,6 +620,7 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
     assert.equal((await get(alicePath + 'service.json', bearer(aliceTokens.manage))).status, 401);
     assert.equal((await get(projectPath + 'service.json', {headers})).status, 200);
     assert.equal((await owner.lookupRequest({spaceId: aliceId, requestId: 'worker-account-write'})).state, 'found');
+    await verifyOriginal();
 
     await t.test('account Workbench browser sign-in and owner feedback', async browserTest => {
       await selectors.register('workbench-overlay', () => ({
@@ -741,6 +773,12 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
         throw error;
       } finally {await accountBrowser.close();}
     });
+
+    await stop();
+    await start({stateDirectory: rollbackState});
+    assert.equal((await account('me')).status, 404);
+    await verifyOriginal();
+    assert.equal((await get('/projects/other/service.json', {headers: {authorization: 'Bearer ' + otherManageToken}})).status, 200);
 
     // A blank installation uses the same migration and account path under a configured base.
     await stop();

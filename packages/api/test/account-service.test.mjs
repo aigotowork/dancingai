@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
+import {mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import test from 'node:test';
 import {DatabaseSync} from 'node:sqlite';
-import {openAccountService, accountSchema} from '../dist/service/fetch.js';
+import {openAccountService, accountSchema, inspectAccountMigration} from '../dist/service/fetch.js';
+import {inspectHostedAccountMigration} from '../dist/hosted/host.mjs';
 
 function database(t) {
   const sqlite = new DatabaseSync(':memory:');
@@ -19,6 +23,63 @@ function database(t) {
     },
   };
 }
+
+test('migration inspection is read only and reports the exact manifest and committed project namespace', async t => {
+  const db = database(t), endpoint = 'https://test.example/team/';
+  const adminPassword = 'fixture-only-bootstrap-password', roles = {SUBMIT:'a'.repeat(64), MANAGE:'b'.repeat(64), PUBLISH:'c'.repeat(64)};
+  const configuration = {server:{id:'team', name:'Team'}, projects:[{
+    id:'alpha', name:'Existing project', status:'disabled', inspection:true, allowedOrigins:['https://app.example'],
+    credentials:{submit:'SUBMIT', manage:'MANAGE', publish:'PUBLISH'},
+  }]};
+  const readonly = {first:db.first, all:db.all};
+  const options = {db:readonly, configuration, adminPassword, resolveSecret:ref => roles[ref]};
+  const missing = await inspectAccountMigration({...options, resolveSecret:ref => ref === 'MANAGE' ? undefined : roles[ref]});
+  assert.equal(missing.mode, 'blocked');
+  assert.deepEqual(missing.issues, [{code:'invalid-credential', projectId:'alpha', role:'manage'}]);
+  const planned = await inspectAccountMigration(options);
+  assert.equal(planned.mode, 'manifest');
+  assert.equal(planned.readyToImport, true);
+  assert.deepEqual(planned.projects, [{id:'alpha', storageId:'alpha', name:'Existing project', status:'disabled',
+    ownerUserId:'admin', allowedOrigins:['https://app.example'], inspection:true, publish:true}]);
+  assert.equal(await db.first('SELECT 1 FROM acl_instance'), undefined);
+  const calls = new Map();
+  await openAccountService({...options, db, endpoint, resolveSecret(ref) {
+    assert.equal(calls.has(ref), false, 'The importer must store the same value that was validated');
+    calls.set(ref, true); return roles[ref];
+  }});
+  assert.equal(calls.size, 3);
+  const committed = await inspectAccountMigration({db:readonly, configuration:{server:configuration.server, projects:[]},
+    resolveSecret() {assert.fail('No credential resolution after import');}});
+  assert.equal(committed.mode, 'account');
+  assert.deepEqual(committed.projects, planned.projects);
+  assert.deepEqual(committed.issues, []);
+  assert.ok(![...Object.values(roles), adminPassword].some(secret => JSON.stringify({planned, committed}).includes(secret)));
+  assert.deepEqual((await inspectAccountMigration({...options, configuration:{server:{id:'other',name:'Other'},projects:[]}})).issues, [{code:'server-mismatch'}]);
+});
+
+test('a closed account database is inspected without sidecars or original byte changes', async t => {
+  const dataDirectory = await mkdtemp(join(tmpdir(), 'account-preflight-'));
+  t.after(() => rm(dataDirectory, {recursive:true, force:true}));
+  const configuration = {server:{id:'rehearsal',name:'Rehearsal'},projects:[]};
+  const inspect = () => inspectHostedAccountMigration({dataDirectory, configuration, resolveSecret() {
+    assert.fail('No projects require credential resolution');
+  }});
+  assert.equal((await inspect()).mode, 'manifest');
+  assert.deepEqual(await readdir(dataDirectory), []);
+  const filename = join(dataDirectory, 'accounts.sqlite'), sqlite = new DatabaseSync(filename);
+  try {
+    sqlite.exec('PRAGMA journal_mode=WAL');
+    accountSchema.forEach(sql => sqlite.exec(sql));
+    sqlite.exec("INSERT INTO acl_instance VALUES (1,'rehearsal'); INSERT INTO acl_users VALUES ('admin','admin','fixture-hash')");
+  } finally {sqlite.close();}
+  const original = await readFile(filename);
+  assert.equal((await inspect()).mode, 'account');
+  assert.deepEqual(await readFile(filename), original);
+  assert.deepEqual(await readdir(dataDirectory), ['accounts.sqlite']);
+  await writeFile(filename + '-wal', '', {flag:'wx'});
+  await assert.rejects(inspect, /closed account database copy/);
+  assert.deepEqual(await readFile(filename), original);
+});
 
 test('account migration retries atomically and competing instances cannot bootstrap twice or claim the same project', async t => {
   const db = database(t);

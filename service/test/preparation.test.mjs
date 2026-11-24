@@ -44,7 +44,7 @@ test('preparation stages exactly the portable API closure, version-matched asset
       assert.equal(entry.link, undefined, `${path} must not link a source workspace`);
       if (entry.resolved?.startsWith('file:')) assert.match(entry.resolved, /^file:packages\/[^/]+\.tgz$/);
     }
-    for (const path of ['run.mjs', 'admin.mjs', 'projects.example.json', 'docs/projects.md', 'scripts/check-package.mjs', 'scripts/health.mjs', 'scripts/feedback-bytes.mjs']) await access(join(bundle, path));
+    for (const path of ['run.mjs', 'admin.mjs', 'inspection-storage.mjs', 'projects.example.json', 'docs/projects.md', 'docs/local.md', 'scripts/check-package.mjs', 'scripts/health.mjs', 'scripts/feedback-bytes.mjs', 'scripts/project-secrets.mjs']) await access(join(bundle, path));
     assert.deepEqual(await readFile(join(bundle, 'projects.example.json')), await readFile(join(product, 'projects.example.json')));
     assert.deepEqual(await readFile(join(bundle, 'docs/projects.md')), await readFile(join(product, 'docs/projects.md')));
     for (const path of ['Dockerfile', '.dockerignore', 'compose.yaml']) {

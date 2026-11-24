@@ -52,3 +52,6 @@ export function registerHostedNativeProject(options: {dataDirectory: string;
   server: import('../service/project-configuration.js').ManagedProjectsConfiguration['server'];
   project: import('../service/project-configuration.js').ManagedProjectsConfiguration['projects'][number] & {inspection: true};
   resolveSecret(reference: string): unknown}): Promise<void>;
+/** Inspect a closed, private copy and report only migration identity and policy. */
+export function inspectHostedAccountMigration(options: {dataDirectory: string; configuration: unknown;
+  resolveSecret(reference: string): unknown; adminPassword?: string}): Promise<import('../service/fetch.js').AccountMigrationReport>;
