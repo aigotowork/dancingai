@@ -75,8 +75,8 @@ export function readSqliteState(
     import_digest: string | null;
     import_mapping_digest: string | null;
   };
-  if (meta.import_digest) state.importDigest = meta.import_digest;
-  if (meta.import_mapping_digest) state.importMappingDigest = meta.import_mapping_digest;
+  if (meta.import_digest !== null) state.importDigest = meta.import_digest;
+  if (meta.import_mapping_digest !== null) state.importMappingDigest = meta.import_mapping_digest;
   return validateRepositoryState(state, limits);
 }
 interface SqlRow {

@@ -1,3 +1,4 @@
+import {DraftRecoveryError} from '../recovery-download.js';
 import {clone, emptyLibrary, validateLibrary} from './model.js';
 import type {IdeaLibrary, IdeaPersistence, IdeaReply, IdeaRequest, IdeaStorage, IdeaTransactionStorage} from './contracts.js';
 /** Read authority before every CAS; unreadable bytes are never replaced. */
@@ -24,6 +25,6 @@ export function createIdeaStore(storage: IdeaStorage | IdeaTransactionStorage): 
     };
     return input.operation === 'write-library' && storage.exclusive ? storage.exclusive(run) : run();
   }
-  return {request(input) {const pending = queue.then(() => perform(clone(input))).catch(error => ({ok: false as const, error: error instanceof Error ? error.message : String(error)})); queue = pending; return pending;}};
+  return {request(input) {const pending = queue.then(() => perform(clone(input))).catch(error => ({ok: false as const, error: error instanceof Error ? error.message : String(error), ...(error instanceof DraftRecoveryError ? {recovery: error.files, conflict: error.conflict} : {})})); queue = pending; return pending;}};
 }
 export function createMemoryIdeaStore(): IdeaPersistence {let state: unknown; return createIdeaStore({async read() {return clone(state ?? null);}, async write(next) {state = clone(next);}});}

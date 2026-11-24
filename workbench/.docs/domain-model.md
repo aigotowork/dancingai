@@ -16,10 +16,10 @@ links: [./experience.md, ../prototype/README.md, ../../.controller/workbench-red
 - 默认进入反馈处理，`overview` 兼容地址也显示反馈。主菜单和快捷导航使用相同的能力投影：已准入范围可访问现场材料与源码版本；项目源码只在同源 Source discovery 可读时显示；认证历史仍要求唯一显式 Project 绑定。产品工作区不再装配独立在线检查页。菜单发现不预读源码目录、Context 或所有反馈详情。
 - 连接设置由顶部打开，展示实际 server/actor、Space grants、Source 和 Native 配置。`service:…` 是宿主提供的服务身份，不代表已建立用户账户体系。检查当前工作台为显式开关，不随普通后台访问启动 Runtime。原窗口请求索引留在设置与原回执兼容入口，未知效果仍在所属反馈内核对。
 - 反馈队列最多加载 200 条，只描述本次载入匹配及覆盖。普通状态 `open/addressed/resolved` 显示为待处理/已处理/已解决，自定义原值保留；人工确认是独立处理事实。正文和会话成员用内容描述、紧凑单行标题，不默认展示存储 ID。复制链接、复制上下文、状态、回复和附件沿原反馈身份操作。
-- 选中会话先读成员和状态统计；选中评论先读正文和附件目录，再自动读回复。回复未读、失败、完整为空是不同状态，重试回复不重读正文；交接文本标注未完整读取的讨论，并保留完整原读链接。旧服务返回路由不存在时使用原完整读法，不将拒绝或内容不存在当作协议降级。
+- 用 `readConversationMembers` 读取选中会话成员和状态，以 `readFeedbackSubject` 读取选中正文和材料目录，再独立请求 `readFeedbackDiscussion`。404 原处报错；讨论可独立重试；交接文本标注未完整读取的讨论，给外部 Agent 的公开完整读链仍可用。
 - 附件仅读取当前选中材料，并自动展示可预览内容；描述和字节未读不等于没有材料。Response 的材料仍以原 Response 为 owner。关闭取消未完成读取，已读取字节可在同一读者内复用。显式 Context 深链先核对原反馈关联；不匹配或详情失败进入同一精确原件读者，不替换为其他材料。同一评论的材料往返不重读反馈，关闭恢复原触发焦点和回复草稿。
 - 回复/状态 unknown 保留原请求与冻结输入，只观察原回执；not-found 或错配不能解冻重发。处理和批次按原生分步效应展示。追加同时需要 create 与 reply。完整提交释放活跃产品草稿，并按所选评论实际返回的会话/评论地址继续；partial/unknown 保留冻结原批次。旧 controller 消费者默认不改变释放规则。
-- 旧 `#/service-inspection` 以原 Space 转到反馈队列，旧显式 `view=history` 则转到历史路径；原文档和 session 不作为新页面对象输入。独立组件检查一律从目标页面内的检查工具进入。
+- 退役 `#/service-inspection` 显示不可用，可显式打开反馈队列；不读取旧参数指定的对象。认证历史从 `#/history` 进入，组件检查从目标页面内的工具进入。
 - 项目源码使用 `useProjectSource` 的同源 metadata discovery、`ProductServiceFiles` 的按目录 list 和选中文件 read，保持只读。反馈此文件通过公共 `sourceSnapshotAttachment` 固定原 instance、Source、path、version、digest、content 和采集时间，接入同一个 `ProductSubmission`；不把反馈附件冒充当前磁盘文件或保存权限。窄屏目录与读者分层，返回定位原文件行。
 - 「开发 → 源码版本」按所选工作范围调用 `FeedbackClient.readSourceBuilds`；切换范围查看其他已准入项目。打开才读取版本目录，可按构建 ID 精确筛选。每条登记可打开按项目、版本筛选的反馈队列，反馈详情也可返回版本查询。按[发布状态设计](../../.docs/designs/object-inspection/source-locations.md#workbench源码版本)区别未启用、无记录、已发布和不可读；版本页显示登记摘要，不读取 map。
 

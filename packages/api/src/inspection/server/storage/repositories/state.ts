@@ -12,7 +12,7 @@ import {
   type RecordKind,
 } from "../../domain/service-model.js";
 import { cloneBoundedJson } from "../clone.js";
-import { isStoredResolutionMutation } from "../legacy-format.js";
+import { isStoredResolutionMutation } from "../file-format.js";
 import type { RepositoryState, ServiceRecords } from "../repository-ports.js";
 import {
   OPERATIONS_FIELDS,

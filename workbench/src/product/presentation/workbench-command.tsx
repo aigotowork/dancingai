@@ -20,7 +20,7 @@ export function WorkbenchCommand({open,onClose,area,navigation,navigationHref,on
   function move(event:KeyboardEvent,fromInput=false){
     if(event.nativeEvent.isComposing||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey) return;
     const links=[...(list.current?.querySelectorAll<HTMLAnchorElement>('a')??[])];
-    if(fromInput&&event.key==='Enter'&&links.length){event.preventDefault();links[0].click();return;}
+    if(fromInput&&event.key==='Enter'&&links.length){event.preventDefault();links[0]?.click();return;}
     if(event.key!=='ArrowDown'&&event.key!=='ArrowUp')return;
     if(!links.length)return;
     event.preventDefault();

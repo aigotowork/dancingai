@@ -12,7 +12,10 @@ test("production startup excludes controlled preview modules and data", async ()
   const output = (Array.isArray(result) ? result : [result]).flatMap(bundle => bundle.output);
   const chunks = output.filter(entry => entry.type === "chunk");
   const modules = chunks.flatMap(chunk => Object.keys(chunk.modules));
-  assert.ok(modules.some(id => id.endsWith("/src/app/focused/FocusedWorkbench.tsx")), "production must retain the normal focused entry");
+  assert.ok(modules.some(id => id.endsWith("/src/app/focused/ProductLocalApp.tsx")), "production must retain the normal focused entry");
+  const legacy = chunks.find(chunk => Object.keys(chunk.modules).some(id => id.endsWith("/src/app/focused/FilesWorkspace.tsx")));
+  assert.ok(legacy?.isDynamicEntry, "old file locator reader must be loaded only on demand");
+  assert.ok(!chunks.filter(chunk => chunk.isEntry).some(chunk => chunk.imports.includes(legacy.fileName)));
   assert.deepEqual(modules.filter(id => id.endsWith("/src/app/WorkbenchBootstrap.tsx")), [], "original writable bootstrap must be absent");
   assert.deepEqual(modules.filter(id => id.includes("/src/preview/")), [], "preview code must be absent from all production chunks");
   assert.deepEqual(modules.filter(id => id.includes("/src/current-preview/")), [], "current demonstration modules must be absent from all production chunks");

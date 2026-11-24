@@ -3,7 +3,7 @@ import {useEffect} from 'react';
 import {useNotify} from '../presentation/notifications';
 import type {ServiceAdmission} from '../../service-feedback/admission';
 import {serviceHref,type ServiceLocation} from '../../service-feedback/navigation';
-import {useRecoveryController} from './recovery-controller';
+import {useRecoveryController, recoveryFeedbackDestination} from './recovery-controller';
 import {requestReturnLocation} from '../../service-feedback/recovery/request-location';
 import type {useProductAdmission} from './admission-controller';
 import {sourceStatus,type ProjectSource} from './project-source';
@@ -77,4 +77,22 @@ export function ConnectionForm({connection:c}:{connection:Connection}) {
   </form>;
 }
 
-export function ProductRecovery({admission,location}:{admission:ServiceAdmission;location:ServiceLocation}){const c=useRecoveryController({admission,location}),notify=useNotify();useEffect(()=>{if(c.message)notify(c.message,{tone:'error'});},[c.message,notify]);return <UI.RecoveryLayout directory={<UI.Panel title="本窗口原请求" meta={String(c.entries.length)}>{c.entries.map(e=><UI.HistoryRow key={e.id} id={e.id} title={e.title} state={e.state} selected={c.item?.id===e.id} onSelect={()=>c.choose(e.id)}/>)}{!c.entries.length&&<UI.ProviderBoundary title="尚无保留的原操作" description="实际发送的回复、处理和批次原请求会保留在此；这里仅lookup，不提供重发。"/>}</UI.Panel>} reader={c.item?<UI.RecoveryReader title={c.item.title} id={c.item.id} facts={<><UI.Fact label="原服务">{admission.client.discovery.server.id}</UI.Fact><UI.Fact label="原范围">{c.item.spaceId}</UI.Fact></>} input={<UI.CodeReading title="冻结原输入" value={JSON.stringify(c.item.input,null,2)}/>} result={<UI.CodeReading title="原回执与分步效果" value={JSON.stringify(c.item.result??{state:'pending'},null,2)}/>} actions={<><UI.Button disabled={!!c.busy||c.item.disabled} onClick={()=>void c.lookup(c.item!.id,c.item!.apply,c.item!.spaceId)}>核对原请求回执</UI.Button><a href={serviceHref(requestReturnLocation(admission.namespace,c.item.id)??location,{area:'feedback',feedbackId:c.item.feedbackId,conversationId:'conversationId'in c.item?c.item.conversationId:location.conversationId,spaceId:c.item.spaceId})}>返回原反馈</a></>}/>:<UI.Panel title="原输入与回执"><p>选择原请求。</p></UI.Panel>}/>;}
+export function ProductRecovery({admission,location}:{admission:ServiceAdmission;location:ServiceLocation}) {
+  const c = useRecoveryController({admission,location}), notify = useNotify();
+  useEffect(() => {if (c.message) notify(c.message,{tone:'error'});}, [c.message,notify]);
+  const item = c.item;
+  const original = item ? requestReturnLocation(admission.namespace,item.id) : undefined;
+  const returnLocation = item && admission.client.discovery.spaces.some(space => space.id === item.spaceId)
+    ? recoveryFeedbackDestination(item, original)
+    : undefined;
+  return <UI.RecoveryLayout directory={<UI.Panel title="本窗口原请求" meta={String(c.entries.length)}>
+    {c.entries.map(e=><UI.HistoryRow key={e.id} id={e.id} title={e.title} state={e.state} selected={item?.id===e.id} onSelect={()=>c.choose(e.id)}/>)}
+    {!c.entries.length&&<UI.ProviderBoundary title="尚无保留的原操作" description="实际发送的回复、处理和批次原请求会保留在此；这里仅核对原回执。"/>}
+  </UI.Panel>} reader={item?<UI.RecoveryReader title={item.title} id={item.id}
+    facts={<><UI.Fact label="原服务">{admission.client.discovery.server.id}</UI.Fact><UI.Fact label="原范围">{item.spaceId}</UI.Fact></>}
+    input={<UI.CodeReading title="冻结原输入" value={JSON.stringify(item.input,null,2)}/>}
+    result={<UI.CodeReading title="原回执与分步效果" value={JSON.stringify(item.result??{state:'pending'},null,2)}/>}
+    actions={<><UI.Button disabled={!!c.busy||item.disabled} onClick={()=>void c.lookup(item.id,item.apply,item.spaceId)}>核对原请求回执</UI.Button>
+      {returnLocation && <a href={serviceHref(returnLocation)}>{returnLocation.feedbackId || returnLocation.conversationId ? '返回原反馈' : '打开原范围反馈队列'}</a>}</>}/>
+    : <UI.Panel title="原输入与回执"><p>选择原请求。</p></UI.Panel>}/>;
+}

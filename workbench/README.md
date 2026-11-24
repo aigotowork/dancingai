@@ -38,6 +38,6 @@
 
 `pnpm check:workbench` 检查本地进程、真实 provider、历史与恢复、来源模型、浏览器依赖边界；`pnpm storybook` 使用同一应用的开发预览。`pnpm dev:workbench` 的 `?preview=controlled` 提供受控 UI 演示，不连接用户目录；真实目录验收使用 `pnpm workbench` 的同源地址。
 
-旧 ServiceShell 仅由[Feedback受控预览](feedback-preview/README.md)用于保留历史场景验证，不作为默认产品入口。旧入口和类型配置归[归档说明](../.archived/workbench/README.md)。
+[反馈受控场景](feedback-preview/README.md)直接使用当前产品组件和类型化夹具；旧壳及其历史验收脚本已[归档](../.archived/workbench/README.md)。退役的 `#/service-inspection` 不再跳转；反馈使用 `#/feedback`，认证历史使用 `#/history`，检查使用目标页面内的工具。
 
 正式服务与local应用默认使用同一产品 Frame；Inspection Studio 是 Page React 接入的唯一实现。服务 bundle 由根 `pnpm build` / `pnpm dev` 的准备阶段构建，本机 profile 由 `pnpm build:workbench` 构建。独立候选/历史验收地址只作为交付证据，不是当前入口。Source、History 与 Native 仍按各自 profile/provider 能力显示。

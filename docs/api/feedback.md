@@ -10,10 +10,10 @@ Feedback operations take JSON POST; discovery, feedback, resources and attachmen
 
 ```bash
 # Replace this example with the actual handed-off endpoint.
-FEEDBACK_ENDPOINT='https://feedback.example.com/projects/acme/'
+DANCINGAI_ENDPOINT='https://feedback.example.com/projects/acme/'
 curl --silent --show-error --fail-with-body \
   -H 'Content-Type: application/json' --data-binary '{}' \
-  "${FEEDBACK_ENDPOINT}api/v1/feedback-service/discovery"
+  "${DANCINGAI_ENDPOINT}api/v1/feedback-service/discovery"
 ```
 
 For a protected host, add the credential that host supplies before executing discovery. The [full recipe](../guides/feedback-workflow.md) demonstrates a bearer header, exact endpoint/protocol checks and saving requests/results. Authentication can use a host session, bearer, public access or native authority. OpenAPI therefore shows an optional bearer alternative; it does **not** promise anonymous access. Host authorization and discovery capabilities determine admission. Native `history:read`/`issue:write` metadata are capability hints, not universal bearer scopes for every deployment.

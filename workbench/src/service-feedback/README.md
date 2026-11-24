@@ -1,6 +1,6 @@
 # 旧 ServiceShell 反馈区实现
 
-本文件描述旧页面组合的实现，当前默认产品不再由 `ServiceWorkbench` 装配。它仅供[受控旧 ServiceShell 预览](../../feedback-preview/README.md)和关联回归使用；默认产品入口是 `workbench/src/product/application/App.tsx`。
+这是旧页面组合的历史说明。当前默认产品由 [ProductApp](../product/application/App.tsx) 装配，[受控场景](../../feedback-preview/README.md)使用当前组件。旧壳及历史执行配方见[归档](../../../.archived/workbench/README.md)，下方旧运行记录不再作为现行命令。
 
 `ServiceWorkbench` 将公开 `@dancingai/api/feedback` 的会话集合、会话成员与单条 Annotation 接到同一 WorkspaceLayout。默认会话队列来自 `listConversations`；`readConversation` 给出有序成员和成员状态进度。选择评论后仍由原 `FeedbackDetail` 读取该 Annotation，复用原回复、资源与 HandlingPanel。会话不保存独立处理状态，也不按标题、目标或 Runtime session 推测成员。
 
@@ -21,7 +21,7 @@ UI 保留 canonical UI tokens、WorkspaceLayout、SubjectLayout 和局部 Dialog
 ## 定向检查
 
 - `node workbench/test/service-feedback/run-unified.mjs`：批量原输入、资源归属、追加身份、原回执核对、特殊地址与原 legacy recovery。
-- `node workbench/test/service-feedback/unified.browser.mjs`：使用真实 Workbench / API client 与原生 schema 验证的有限 transport fixture，覆盖会话选择、独立草稿、Response 资源、批量提交、unknown / partial 恢复和追加；不是真实 provider 业务验收。
+- 原 `unified.browser.mjs` 现为归档配方。当前服务流程验证使用分段接口的 Worker E2E 及当前组件受控场景。
 - `pnpm exec tsc -p workbench/tsconfig.product.json --noEmit --pretty false`：默认产品应用的类型检查。公共 dist 尚旧时，用 `workbench/test/service-feedback/tsconfig.unified.json` 的源入口映射检查；不改生产导入或共享 dist。
 
 测试自行清理临时目录、listener 和 Chrome；不连接用户实例，不写 `.local`。跨产品真实 files/SQLite 业务与根构建由整体交付负责。

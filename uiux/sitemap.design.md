@@ -20,7 +20,7 @@
 | `/resources` | `#/resources` | `#/resources` | `/resources` |
 | `/connections` | `#/settings` | `#/connections` | `/connections` |
 
-旧 `#/service-inspection` 迁移到同范围反馈队列，显式历史模式迁移到历史；它不属于当前 Sitemap。精确地址组成继续归`workbench/src/service-feedback/navigation.ts`和local `FocusedWorkbench.tsx`及原reader。service的mount、`space`、literal `resource`、`feedback`、`conversation`、队列/搜索/页码与`fromFeedback`不是Sitemap的通用路由参数。工具`links.params`只用于其声明的path参数，本设计不往其中塞业务query。返回原反馈必须有显式原关系；资源页方法入口只导航到实际工作区，不授予权限或自动执行操作。
+退役 `#/service-inspection` 不再路由。反馈与认证历史分别使用 `#/feedback`、`#/history`；组件检查在目标页。现行深链仍保留命名范围、精确不透明地址与明确的原关系。
 
 ## ID和组件表达
 

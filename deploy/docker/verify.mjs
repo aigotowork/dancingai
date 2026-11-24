@@ -9,6 +9,8 @@ import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {openFeedbackClient} from '@dancingai/api/feedback';
 
+import {assertStagedFeedback} from '../../workbench/test/service-feedback/staged-host.mjs';
+
 const [candidatePath, nodeImage] = process.argv.slice(2);
 if (!candidatePath || process.argv.length > 4) throw Error('Usage: node deploy/docker/verify.mjs CANDIDATE [NODE_IMAGE]');
 const candidate = resolve(candidatePath);
@@ -146,6 +148,20 @@ try {
   assert.equal(reply.state, 'saved');
   assert.equal((await feedback('status', {feedbackId: saved.feedbackId, requestId: 'original-status', status: 'resolved'})).state, 'saved');
   assert.equal((await download(saved.feedbackId, attachment.attachment.resourceId)).bytesBase64, original.toString('base64'));
+  const stagedBody = 'A selected Workbench member';
+  const staged = await client.submitFeedback({spaceId: projectId, requestId: 'staged-read-seed', conversations: [
+    {title: 'Workbench staged read', comments: [{body: stagedBody, contextRefs: [], attachmentRefs: input.attachmentRefs}]},
+  ]});
+  assert.equal(staged.state, 'returned');
+  assert.equal(staged.result.ok, true);
+  assert.equal(staged.result.value.state, 'complete');
+  const stagedId = staged.result.value.steps.find(step => step.kind === 'annotation').address;
+  const conversationId = staged.result.value.steps.find(step => step.kind === 'conversation').address;
+  const stagedReply = await client.reply({spaceId: projectId, feedbackId: stagedId, requestId: 'staged-read-reply', body: 'Independent discussion'});
+  assert.equal(stagedReply.state, 'saved');
+  await assertStagedFeedback(client, {spaceId: projectId, conversationId, feedbackId: stagedId, replyId: stagedReply.responseId,
+    body: stagedBody, resourceIds: [attachment.attachment.resourceId]});
+  console.log('Docker: staged Workbench reads passed');
   stop();
 
   start();

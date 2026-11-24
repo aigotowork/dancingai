@@ -1,58 +1,74 @@
-/** Complete actual Workbench and same-source reference; all domain supply comes from the contract-owned Mock. */
+/** Run current product readers against the isolated, contract-owned Feedback fixture. */
 import {useEffect,useState} from 'react';
 import {createRoot} from 'react-dom/client';
+import {MessageSquare,Layers,RotateCcw} from 'lucide-react';
 import {Surface,Button,Select} from '@dancingai/ui';
 import '@dancingai/ui/styles.css';
-import '../src/workbench.css';
-import '../src/experience/experience.css';
-import '../src/service-feedback/service.css';
-import '../src/service-feedback/product.css';
-import './preview.css';
-import {SelfInspection} from '../src/experience/SelfInspection';
-import {ServiceShell} from '../../.archived/workbench/service-app/App';
-import {WorkbenchFrame} from '../src/experience/WorkbenchFrame';
-import {AdmittedServiceProvider} from '../src/service-feedback/admission';
-import {ServiceScope} from '../src/service-feedback/ServiceWorkbench';
+import {ProductFrame} from '../src/product/presentation';
+import {NotificationProvider} from '../src/product/presentation/notifications';
+import {ProductFeedback} from '../src/product/application/feedback';
+import {ProductContexts,ProductContextReader} from '../src/product/application/contexts';
+import {ProductRecovery} from '../src/product/application/secondary';
+import {AdmittedServiceProvider} from '../src/service-feedback/service-context';
 import {serviceHref,serviceLocation} from '../src/service-feedback/navigation';
-import {feedbackEditors} from '../src/service-feedback/FeedbackDetail';
 import {createFeedbackMock,FEEDBACK_MOCK_SCENARIOS} from '../src/service-feedback/feedback/feedback-mock';
-import {FeedbackReference} from './FeedbackReference';
+import './preview.css';
 
-const params=new URLSearchParams(location.search);
-const source=createFeedbackMock({scenario:FEEDBACK_MOCK_SCENARIOS.find(value=>value===params.get('scenario'))??'default'});
-const fixture=source.fixture;
-const initial=serviceLocation('#/feedback');
-initial.spaceId=fixture.spaceId;
-initial.collection=params.get('collection')==='annotations'?'annotations':'conversations';
-initial.feedbackId=params.get('feedback')??fixture.initialFeedbackId;
-initial.conversationId=initial.collection==='conversations'?(params.get('conversation')??fixture.initialConversationId):'';
-initial.filter.search=params.get('search')??'';
-if(!location.hash)history.replaceState(null,'',location.pathname+location.search+serviceHref(initial));
-function seedDraft(){const value=params.get('draft');if(value===null)return;const route=serviceLocation(location.hash),key=JSON.stringify([source.namespace,route.spaceId,route.feedbackId]);if(!feedbackEditors.get(key))feedbackEditors.set(key,{body:value,status:'',attempts:[]});}
-seedDraft();
-declare global {interface Window {__feedbackPreview:{snapshot():{fixture:typeof fixture;calls:typeof source.calls;scenario:typeof source.scenario;generation:number;route:string};reset():void}}}
-function FeedbackPreview(){
- const [hash,setHash]=useState(location.hash),[epoch,setEpoch]=useState(0);
- useEffect(()=>{const changed=()=>setHash(location.hash);addEventListener('hashchange',changed);return()=>removeEventListener('hashchange',changed);},[]);
- function reset(scenario=source.scenario){source.reset(scenario);history.replaceState(null,'',location.pathname+location.search+serviceHref(initial));setHash(location.hash);seedDraft();setEpoch(value=>value+1);}
- useEffect(()=>{window.__feedbackPreview={snapshot:()=>({fixture:source.fixture,calls:source.calls,scenario:source.scenario,generation:source.generation,route:location.hash}),reset};});
- const current=serviceLocation(hash),reference=location.pathname.startsWith('/reference')&&current.area==='feedback';
- useEffect(()=>{
-  if(reference&&params.get('disclosure')!=='create')return;
-  const action=params.get('disclosure');
-  const selectors:Record<string,string>={evidence:'button[aria-label="证据与材料"]',handling:'button[aria-label="处理与人工核对"],button[aria-label="读取与比较处理依据"]',more:'button[aria-label="更多操作"]',create:'[data-ui-block="feedback-filters"] button[aria-haspopup="dialog"]'};
-  const selector=action?selectors[action]:undefined;if(!selector)return;
-  let applied=false;const observer=new MutationObserver(()=>apply());
-  function apply(){if(action==='create'&&!document.querySelector(reference?'[data-reference-ready="true"]':'[data-ui-block="feedback-reading"][aria-busy="false"]'))return;const target=document.querySelector<HTMLButtonElement>(selector!);if(!applied&&target&&!target.disabled){applied=true;observer.disconnect();target.click();}}
-  observer.observe(document.getElementById('root')!,{childList:true,subtree:true});apply();return()=>observer.disconnect();
- },[epoch,reference]);
- return <SelfInspection localOnly><Surface variant="workbench" density="compact" theme="light" className="feedback-preview-host">
-  <header className="feedback-preview-controls"><a href={'/candidate'+location.search}>实际工作台</a><a href={'/reference'+location.search}>同源参考</a><Select aria-label="受控场景" value={source.scenario} onChange={event=>{const next=FEEDBACK_MOCK_SCENARIOS.find(value=>value===event.target.value);if(next)reset(next);}}>{FEEDBACK_MOCK_SCENARIOS.map(value=><option key={value} value={value}>{value}</option>)}</Select><Button variant="quiet" onClick={()=>reset()}>重置受控样本</Button><code>{fixture.baselineId} · 受控Mock</code></header>
-  <div className="feedback-preview-stage" data-preview-mode={reference?'reference':'candidate'}>
-   <AdmittedServiceProvider key={epoch} admission={source.admission}>
-    {reference?<WorkbenchFrame area="feedback" profile="service" header={<ServiceScope hash={hash}/>} href={area=>serviceHref(current,{area})}><FeedbackReference source={source} location={current} onNavigate={next=>{location.hash=serviceHref(next);}}/></WorkbenchFrame>:<ServiceShell/>}
-   </AdmittedServiceProvider>
-  </div>
- </Surface></SelfInspection>;
+const params = new URLSearchParams(location.search);
+const source = createFeedbackMock({scenario:FEEDBACK_MOCK_SCENARIOS.find(value=>value===params.get('scenario')) ?? 'default'});
+const fixture = source.fixture;
+const initial = serviceLocation('#/feedback');
+initial.spaceId = fixture.spaceId;
+initial.collection = params.get('collection')==='annotations' ? 'annotations' : 'conversations';
+initial.feedbackId = params.get('feedback') ?? fixture.initialFeedbackId;
+initial.conversationId = initial.collection==='conversations' ? params.get('conversation') ?? fixture.initialConversationId : '';
+if (!location.hash) history.replaceState(null,'',serviceHref(initial));
+
+declare global {
+  interface Window {__feedbackPreview:{snapshot():{fixture:typeof fixture; calls:typeof source.calls; scenario:typeof source.scenario; generation:number; route:string}}}
+}
+
+function FeedbackPreview() {
+  const [hash,setHash] = useState(location.hash), [generation,setGeneration] = useState(source.generation);
+  useEffect(()=>{
+    const changed = () => setHash(location.hash);
+    addEventListener('hashchange',changed);
+    window.__feedbackPreview = {snapshot:()=>({fixture:source.fixture,calls:source.calls,scenario:source.scenario,generation:source.generation,route:location.hash})};
+    return ()=>removeEventListener('hashchange',changed);
+  },[]);
+  function reset(scenario = source.scenario) {
+    source.reset(scenario);
+    history.replaceState(null,'',serviceHref(initial));
+    setHash(location.hash);
+    setGeneration(source.generation);
+  }
+  const current = serviceLocation(hash);
+  const linked = current.area==='contexts' && !!current.returnFeedbackId && !!current.resource;
+  const area = linked ? 'feedback' : current.area;
+  const admission = source.admission;
+  const feedback = linked ? {...current,area:'feedback' as const,feedbackId:current.returnFeedbackId} : current;
+  return <Surface variant="workbench" density="compact" theme="light" className="feedback-preview-host">
+    <header className="feedback-preview-controls">
+      <Select aria-label="受控场景" value={source.scenario} onChange={event=>reset(FEEDBACK_MOCK_SCENARIOS.find(s=>s===event.target.value))}>
+        {FEEDBACK_MOCK_SCENARIOS.map(s=><option key={s}>{s}</option>)}
+      </Select>
+      <Button variant="quiet" onClick={()=>reset()}>重置场景</Button>
+      <code>{fixture.baselineId} · 受控供给</code>
+    </header>
+    <div className="feedback-preview-stage">
+      <NotificationProvider key={generation}>
+        <AdmittedServiceProvider admission={admission}>
+          <ProductFrame area={area} home="feedback" navigationHref={target=>serviceHref(target==='feedback'?initial:current,{area:target})}
+            identity={{workspace:fixture.discovery.spaces[0].name,actor:fixture.discovery.actor.id}} connected
+            navigation={[[ 'feedback','反馈处理',MessageSquare,'工作区'],['contexts','现场材料',Layers,'工作区'],['recovery','操作恢复',RotateCcw,'维护']]}>
+            {area==='recovery' ? <ProductRecovery admission={admission} location={current}/>
+              : area==='contexts' ? <ProductContexts admission={admission} location={current}/>
+                : <ProductFeedback admission={admission} location={feedback}
+                  contextFallback={linked?<ProductContextReader admission={admission} location={current} address={current.resource}/>:undefined}/>}
+          </ProductFrame>
+        </AdmittedServiceProvider>
+      </NotificationProvider>
+    </div>
+  </Surface>;
 }
 createRoot(document.getElementById('root')!).render(<FeedbackPreview/>);

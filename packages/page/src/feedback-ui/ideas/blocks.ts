@@ -51,12 +51,12 @@ export function createIdeaBlocks(document: Document, actions: {write(): void; vi
   const library=document.createElement('div'); library.id='ideas-library'; library.setAttribute('role','region'); library.setAttribute('aria-label','反馈记录'); const libraryHeading = document.createElement('header'); libraryHeading.className = 'ideas-history-heading';
   const historyTitle = document.createElement('strong'); historyTitle.textContent = '反馈记录';
   const write = createIconButton(document,{label:'关闭反馈记录',icon:createElement(X,{width:14,height:14}),variant:'quiet',onClick:actions.write});
-  const drafts=document.createElement('div'); drafts.id='feedback-drafts'; drafts.className='ideas-record-pane'; drafts.setAttribute('role','tabpanel'); drafts.setAttribute('aria-labelledby',view.id); drafts.append(navigation,batch,list);
+  const drafts=document.createElement('div'); drafts.id='feedback-drafts'; drafts.className='ideas-record-pane'; drafts.setAttribute('role','tabpanel'); drafts.setAttribute('aria-labelledby',view.id); const recovery = document.createElement('div'); recovery.className = 'ideas-recovery'; recovery.hidden = true; drafts.append(navigation,recovery,batch,list);
   const sentPane=document.createElement('div'); sentPane.id='feedback-sent'; sentPane.className='ideas-record-pane'; sentPane.setAttribute('role','tabpanel'); sentPane.setAttribute('aria-labelledby',sent.id); sentPane.hidden=true;
   libraryHeading.append(historyTitle,reload,write); library.append(libraryHeading,tabs,drafts,sentPane);
   const editor=document.createElement('div'); editor.id='ideas-editor'; editor.setAttribute('role','region'); editor.setAttribute('aria-label','反馈草稿');
   const footer=document.createElement('div'), status=document.createElement('div'); footer.append(batchFeedback);status.setAttribute('role','status'); status.setAttribute('aria-live','polite');
-  return {slots:{heading,library,navigation,list,editor,footer,status},history,historyProblem,write,view,sent,drafts,sentPane,fresh,site,all,search,tags,filter,summary,reload,batch,selection,submit,submission,batchFeedback};
+  return {slots:{heading,library,navigation,list,editor,footer,status},history,historyProblem,write,view,sent,drafts,sentPane,recovery,fresh,site,all,search,tags,filter,summary,reload,batch,selection,submit,submission,batchFeedback};
 }
 export function renderIdeaRows(document: Document, container: HTMLElement, ideas: Idea[], showSource: boolean, actions: {open(id:string):void;copy(id:string):void;selection?:{ids:ReadonlySet<string>;disabled:boolean;select(id:string,selected:boolean):void}}) {
   container.replaceChildren();

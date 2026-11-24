@@ -1,7 +1,7 @@
-import {retainedAnnotation} from '../storage/annotation.js';
+import { retainedIssue } from "../storage/annotation.js";
 import { readFile, stat } from "node:fs/promises";
 import { ServerServiceError } from "../domain/service-failure.js";
-import { parseLegacyStorage } from "../storage/legacy-format.js";
+import { parseInspectionJson, readRetainedFile } from "../storage/file-format.js";
 import { emptyRepositoryState } from "../storage/repositories/state.js";
 import type { ContextAuthority } from "./context.js";
 import type { ServerServiceFoundation } from "./contracts.js";
@@ -28,14 +28,16 @@ export function createLegacyImporter(
     if (after.size !== info.size || after.mtimeMs !== info.mtimeMs)
       throw new ServerServiceError("conflict", "Source changed during offline import");
     const digest = authority.crypto.digest(bytes);
-    let evidence: ReturnType<typeof parseLegacyStorage>;
+    let evidence: ReturnType<typeof readRetainedFile>["state"];
     try {
       // Preserve byte identity; reject malformed UTF-8 and BOM instead of replacement decoding.
       const raw = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
-      evidence = parseLegacyStorage(raw, authority.repositories.limits);
+      evidence = readRetainedFile(parseInspectionJson(raw, true), authority.repositories.limits, true).state;
     } catch {
       throw new ServerServiceError("corrupt-storage");
     }
+    if (evidence.screenshots?.length || evidence.referenceImages?.length)
+      throw new ServerServiceError("invalid-input", "Use the offline file converter to preserve embedded Inspection attachments");
     return authority.repositories.transaction(undefined, async (tx) => {
       const prior = await tx.getImportIdentity();
       if (prior?.digest === digest && prior.mappingDigest !== mappingDigest)
@@ -50,11 +52,11 @@ export function createLegacyImporter(
       if (prior !== undefined || !(await tx.isEmpty()))
         throw new ServerServiceError("conflict", "Import requires an empty destination");
       const state = emptyRepositoryState();
-      state.evidence = {...evidence, issues: evidence.issues.map(retainedAnnotation)};
+      state.evidence = { issues: evidence.issues, timeline: evidence.timeline, resolutionMutations: evidence.resolutionMutations };
       state.importDigest = digest;
       state.importMappingDigest = mappingDigest;
       const scopes = new Map<string, { projectId: string; sessionId: string; createdAt: number }>();
-      for (const item of [...evidence.issues, ...evidence.timeline]) {
+      for (const item of [...evidence.issues.map(retainedIssue), ...evidence.timeline]) {
         const scope = "scope" in item ? item.scope : item;
         const createdAt = "createdAt" in item ? item.createdAt : item.occurredAt;
         const key = JSON.stringify([scope.projectId, scope.sessionId]);
@@ -64,6 +66,10 @@ export function createLegacyImporter(
           sessionId: scope.sessionId,
           createdAt: Math.floor(Math.min(priorScope?.createdAt ?? createdAt, createdAt)),
         });
+      }
+      for (const { projectId, sessionId } of evidence.resolutionMutations) {
+        const key = JSON.stringify([projectId, sessionId]);
+        if (!scopes.has(key)) scopes.set(key, { projectId, sessionId, createdAt: authority.clock.now() });
       }
       const owned = new Map(ownership.map((input) => [input.projectId, input]));
       if (

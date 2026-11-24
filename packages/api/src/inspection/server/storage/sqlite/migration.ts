@@ -1,3 +1,6 @@
+import type Database from "better-sqlite3";
+import { ServerServiceError } from "../../domain/service-failure.js";
+
 /** Forward-only schema 4; JSON payloads retain canonical records, columns enforce ownership. */
 export const SQLITE_SCHEMA_VERSION = 4;
 export const SQLITE_MIGRATION = `
@@ -52,3 +55,17 @@ DROP TABLE foundation_resolution_mutations;
 ALTER TABLE foundation_resolution_mutations_new RENAME TO foundation_resolution_mutations;
 UPDATE foundation_meta SET version=4 WHERE id=1;
 `;
+
+
+/** Caller owns an isolated transaction and checks foreign keys before committing. */
+export function upgradeSqliteSchema(db: Database.Database): number {
+  const meta = db.prepare("SELECT id,version FROM foundation_meta LIMIT 2").all() as { id: number; version: number }[];
+  const version = meta[0]?.version;
+  if (meta.length !== 1 || meta[0]?.id !== 1 || version === undefined ||
+      !Number.isInteger(version) || version < 1 || version > SQLITE_SCHEMA_VERSION)
+    throw new ServerServiceError("corrupt-storage", "Unsupported SQLite schema version");
+  if (version === 1) db.exec(SQLITE_MIGRATE_1_TO_2);
+  if (version <= 2) db.exec(SQLITE_MIGRATE_2_TO_3);
+  if (version <= 3) db.exec(SQLITE_MIGRATE_3_TO_4);
+  return version;
+}

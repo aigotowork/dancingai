@@ -5,3 +5,6 @@ html,body,#root{height:100%;margin:0}
 .feedback-preview-controls code{font-size:var(--hui-font-caption);color:var(--hui-muted)}
 .feedback-preview-stage{flex:1;min-height:0;overflow:hidden}
 @media(max-width:580px){.feedback-preview-controls code{display:none}.feedback-preview-controls{font-size:var(--hui-font-caption)}}
+
+.feedback-preview-stage > .product-presentation,
+.feedback-preview-stage .workbench-frame{min-block-size:0;block-size:100%}

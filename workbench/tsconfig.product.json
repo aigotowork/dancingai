@@ -1,1 +1,1 @@
-{"extends":"./tsconfig.json","compilerOptions":{"types":["vite/client","node"],"skipLibCheck":false},"files":["src/main-product.tsx"]}
+{"extends":"./tsconfig.json","compilerOptions":{"types":["vite/client","node"],"skipLibCheck":false,"allowImportingTsExtensions":true},"files":["src/main-product.tsx"]}

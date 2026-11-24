@@ -29,9 +29,9 @@ uiux compare uiux/comparisons/workbench-contexts-native-v2.json --out uiux/evide
 ```
 
 
-## Feedback native-v2整页闭环
+## 历史 Feedback native-v2 整页对照
 
-[当前配置](workbench-feedback-native-v2.json)在6212完整WorkbenchFrame内比较`/reference`与`/candidate`，同owner Mock实际供给，13状态覆盖1440/390和默认隐藏的材料/处理/更多/创建。[最终供给](../../workbench/feedback-preview/evidence/final-supply/supply.json)与[运行读取](../../workbench/feedback-preview/evidence/final-supply/runtime.json)独立于declared-match声明。
+[历史配置](workbench-feedback-native-v2.json)指向已退役的 6212 旧壳，仅对应原 13 个宽窄与披露状态报告；使用[当前受控场景](../../workbench/feedback-preview/README.md)验证现行消费。
 
 [final报告](../evidence/feedback-native-v2-final-20261116/index.html)有完整前四状态，总体incomplete；[completed报告](../evidence/feedback-native-v2-completed-20261116/index.html)覆盖其余九状态，总体review/exit2。全部13对已专业读图，不合并伪绿。[专业报告](../evidence/feedback-native-v2-review-20261116.md)接受实际native呈现及最终Dialog修正，区分独立原型部分与共享披露的同实现证据。v1及中断/驱动失败全保留；后续变更另开证据目录。真实6211业务效果、最终e构建和UIUX场景观察均由报告分别链接，不从配对阈值推导。
 

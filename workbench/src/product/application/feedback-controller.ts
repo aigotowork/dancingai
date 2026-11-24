@@ -1,7 +1,7 @@
 /** @aiPurpose Keep original reply and status attempts with the selected admitted feedback. */
 import {createCompactId} from '@dancingai/ui/dom';
 import {useEffect,useRef,useState} from 'react';
-import {ServiceConnectionError, type FeedbackAttachmentReference, type FeedbackClient, type FeedbackMutationResult} from '@dancingai/api/feedback';
+import {type FeedbackAttachmentReference, type FeedbackClient, type FeedbackMutationResult} from '@dancingai/api/feedback';
 import {useServiceRead} from '../../service-feedback/use-service-read';
 import type {ServiceLocation} from '../../service-feedback/navigation';
 import type {ServiceAdmission} from '../../service-feedback/admission';
@@ -14,23 +14,11 @@ import {attachmentUploadMessage, lookupDraftAttachments, needsUploadLookup, repl
 export const feedbackEditors = createDraftMemory<Editor>();
 const editors = feedbackEditors;
 function editorKey(admission: ServiceAdmission, location: ServiceLocation) {return JSON.stringify([admission.namespace, location.spaceId, location.feedbackId]);}
-async function readWithLegacyFallback<T, U>(read: (() => Promise<T>) | undefined, legacy: () => Promise<U>, signal: AbortSignal) {
-  if (read) {
-    try {return await read();}
-    catch (error) {
-      if (!(error instanceof ServiceConnectionError) || error.status !== 404 || error.code !== 'not-found') throw error;
-      signal.throwIfAborted();
-    }
-  }
-  return legacy();
+export async function readSelectedFeedback(client: FeedbackClient, input: {spaceId:string;feedbackId:string}, signal: AbortSignal) {
+  return client.readFeedbackSubject(input,{signal});
 }
-export function readSelectedFeedback(client: FeedbackClient, input: {spaceId:string;feedbackId:string}, signal: AbortSignal) {
-  return readWithLegacyFallback(client.readFeedbackSubject && (()=>client.readFeedbackSubject(input,{signal})),
-    ()=>client.readFeedback(input,{signal}), signal);
-}
-export function readSelectedConversation(client: FeedbackClient, input: {spaceId:string;conversationId:string}, signal: AbortSignal) {
-  return readWithLegacyFallback(client.readConversationMembers && (()=>client.readConversationMembers(input,{signal})),
-    ()=>client.readConversation(input,{signal}), signal);
+export async function readSelectedConversation(client: FeedbackClient, input: {spaceId:string;conversationId:string}, signal: AbortSignal) {
+  return client.readConversationMembers(input,{signal});
 }
 
 /** @aiPurpose Keep writes bound to their original authority and literal request across disclosure and navigation. @aiUsage Key this view by admission, space and feedback identity. */
@@ -49,11 +37,11 @@ export function useFeedbackDetailController({admission,location,onChanged}:{admi
   const input = {spaceId:location.spaceId, feedbackId:location.feedbackId}, key = `${admission.generation}:${identity}`;
   const subject = useServiceRead(key, signal => readSelectedFeedback(admission.client,input,signal), true);
   const {value,error,refreshing} = subject;
-  const staged = !!value && !('discussion' in value);
-  const replies = useServiceRead(staged ? key : '', signal => staged
-    ? admission.client.readFeedbackDiscussion(input,{signal}) : Promise.resolve(undefined), true);
-  const responses = value && 'discussion' in value ? value.discussion.responses : replies.value?.responses;
-  function refresh() {subject.refresh(); if (staged) replies.refresh();}
+  const hasSubject = value?.feedbackId === input.feedbackId;
+  const replies = useServiceRead(hasSubject ? key : '', async signal => hasSubject
+    ? admission.client.readFeedbackDiscussion(input,{signal}) : undefined, true);
+  const responses = replies.value?.feedbackId === input.feedbackId ? replies.value.responses : undefined;
+  function refresh() {subject.refresh(); if (hasSubject) replies.refresh();}
   const blocked = editor.attempts.some(value => value.state === 'pending' || value.state === 'unknown');
   const capabilities = admission.client.discovery.spaces.find(space => space.id === location.spaceId)!.capabilities;
   const record = value?.feedbackId===location.feedbackId && value?.record.state === 'valid' ? value.record.record : undefined;
@@ -117,6 +105,6 @@ export function useFeedbackDetailController({admission,location,onChanged}:{admi
   }
   return {identity,editor,update,edit,blocked,value,error,refresh,refreshing,record,capabilities,checking,submit,lookup,changed,
     uploadMessage,uploadUnknown:needsUploadLookup(replyAttachments),lookupUploads,
-    responses, discussionLoading:staged && replies.refreshing, discussionError:staged ? replies.error : undefined, refreshDiscussion:replies.refresh};
+    responses, discussionLoading:hasSubject && replies.refreshing, discussionError:hasSubject ? replies.error : undefined, refreshDiscussion:replies.refresh};
 }
 

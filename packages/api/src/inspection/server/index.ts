@@ -135,3 +135,11 @@ export type {
 } from "./retained-export.js";
 
 export type {RetainedInspectionCatalog, RetainedCatalogScope, RetainedCatalogPage, RetainedCatalogUnavailable, RetainedSessionsResult, RetainedIssuesResult} from "./retained-catalog.js";
+
+export {
+  inspectInspectionStorage,
+  convertInspectionStorage,
+  type InspectionStorageSource,
+  type InspectionStorageConversion,
+  type InspectionStorageReport,
+} from "./storage/offline-storage.js";

@@ -13,6 +13,7 @@ const parsed = ts.parseJsonConfigFileContent(configuration.config, ts.sys, resol
 assert.deepEqual(parsed.errors, []);
 const files = parsed.fileNames;
 const sharedPresentation = file => /^\.\.\/\.\.\/\.\.\/src\/experience\/(WorkbenchFrame\.tsx|WorkspaceDialog\.tsx|ProductPage\.tsx|Overview\.tsx|ResourceCatalogue\.tsx|draft-memory\.ts)$/.test(relative(root,file));
+const sharedProduct = file => /^\.\.\/\.\.\/\.\.\/src\/(?:experience\/SelfInspection\.tsx|product\/presentation\/(?:frame|pages|ui|frame-regions)\.tsx)$/.test(relative(root,file));
 const selected = file => sharedPresentation(file) || /^(app\/main\.tsx|app\/focused\/|files\/|current-preview\/)/.test(relative(root, file));
 for (const file of files) assert.ok(selected(file), `unexpected current compilation input: ${relative(root, file)}`);
 const graph = new Map(files.map(file => [file, []]));
@@ -28,7 +29,7 @@ for (const file of files) {
         const base = resolve(dirname(file), specifier).replace(/\.(?:js|tsx?)$/, '');
         const target = [base, base + '.ts', base + '.tsx', join(base, 'index.ts')].find(path => graph.has(path));
         if (target) graph.get(file).push(target);
-        else assert.ok(existsSync(base) && /\.css$/.test(base), `${relative(root, file)} imports outside the current compilation: ${specifier}`);
+        else assert.ok(existsSync(base) && /\.css$/.test(base) || sharedProduct(base + '.tsx') && existsSync(base + '.tsx'), `${relative(root, file)} imports outside the current compilation: ${specifier}`);
       }
     }
     ts.forEachChild(node, inspect);
@@ -37,7 +38,7 @@ for (const file of files) {
 }
 
 test('current source selection retains both host and previews without retired consumers', () => {
-  assert.ok(files.some(file => file.endsWith('/app/focused/FocusedWorkbench.tsx')));
+  assert.ok(files.some(file => file.endsWith('/app/focused/ProductLocalApp.tsx')));
   assert.ok(files.some(file => file.endsWith('/current-preview/CurrentFeedbackPreview.tsx')));
   for (const [file, targets] of graph) for (const target of targets) {
     if (relative(root, file).startsWith('current-preview/')) assert.ok(relative(root, target).startsWith('current-preview/'), 'preview borrows public capabilities, never host internals');
