@@ -1,6 +1,6 @@
 # Canvas 对象检查
 
-方向已由用户选择；Konva、Fabric、Pixi、Three 已交付。自定义 React renderer 关联、原生 Canvas 对象注册和绘制追踪为后续目标，不表示当前支持。
+方向已由用户选择；Konva、Fabric、Pixi、Three 已交付。React 自定义 renderer 关联首版限定为显式启用的 React Konva。原生 Canvas 可按应用自己的对象模型提供检查；通用绘制追踪仍是后续方向。
 
 ## 模型与接入
 
@@ -22,7 +22,7 @@ flowchart LR
 
 1. Konva / Fabric：注册、结构、命中、属性、高亮；页面 URL、快照及可读取的 PNG 进入同一个原 Notes JSON 资源。图片读取失败保留属性并注明缺口，不伪造成功。UI 复用原 explorer、资料/检查/操作控件，检查与操作无实现时禁用。
 2. Pixi / Three：分别验证交互对象与不可交互对象、相机/射线/实例化模型、投影边界与截图。
-3. React 关联：从真实场景对象映射到自定义 renderer 的 Fiber，显示可验证业务组件；不把场景对象冒充 React 组件。
+3. React 关联：显式注册的 Konva Stage → 已提交的 React Konva 树 → 同一场景对象的业务组件。在 Studio 中按关系读取并返回原对象。
 4. 原生 Canvas：优先应用提供对象模型与命中；绘制追踪独立标为绘制记录；只有像素时提供区域反馈。
 
 首批通过现有资源通道携带场景快照，不把Canvas标成DOM来源。现已增加原生Canvas node/detail/library Zod值schema，并通过Page统一objects协议公开来源、范围句柄、查询、读取、原命中和冻结采集；HTML/React专用Context枚举继续保持原语义。接入和架构见[统一对象模型](page-capabilities.md#统一对象来源与句柄)和[Agent使用说明](../../packages/page/docs/agents/object-handles.md)。
@@ -51,9 +51,17 @@ Three 借用用户提供的专用 Raycaster，适配器不引入 Three 的运行
 
 `examples/test/verify-canvas.mjs` 保留旧 UI 路径的历史配方；新版统一面板使用 `verify-canvas-objects.mjs`，核对四库真实命中、原生身份、高亮、结构范围、对象/场景截图、Konva/Fabric透明导出及原 Notes 图片字节。`verify-canvas-semantics.mjs` 验证原生hitArea/交互模式、隐藏父节点、相机图层、材质可见性、实例、裁剪和透视/正交相机更换。原批次验收见[第二批Task](../../.controller/canvas-inspection/tasks/pixi-three.task.md)。
 
-限制：Fabric StaticCanvas、CSS旋转/倾斜宿主、React renderer映射、源码位置、跨刷新自动定位、未注册实例自动发现和Canvas业务operation协议尚未交付；远端服务提交本批未重新验证。PNG 已是独立图片材料，可预览、复制、下载和加入原 Notes。页面agent使用page.objects统一协议，不维护逐库window方法。统一接口的真实浏览器与范围验证由[对象交付](../../.controller/page-objects/page-objects.delivery.md)记录，四库原生适配的验证仍由原Canvas交付拥有。
+限制：Fabric StaticCanvas、CSS旋转/倾斜宿主、跨刷新自动定位、未注册实例自动发现和Canvas业务operation协议尚未交付。源码位置需要实际构建标记。PNG 已是独立图片材料，可预览、复制、下载和加入原 Notes。页面agent使用page.objects统一协议，不维护逐库window方法。统一接口的真实浏览器与范围验证由[对象交付](../../.controller/page-objects/page-objects.delivery.md)记录，四库原生适配的验证仍由原Canvas交付拥有。
 
 实施与验证入口见[首批交付](../../.controller/canvas-inspection/canvas-inspection.delivery.md)和[第二批交付](../../.controller/canvas-inspection/pixi-three.delivery.md)。
+
+## React Konva 关联首版
+
+应用在 renderer 加载前持有 Document 观察 lease，并用 `inspectKonva(stage, {linkReactOwner: true})` 注册实际 Stage。首版组合为 React/React DOM 19.3.0、React Konva 19.3.2、Konva 10.9.1；接入方式和包外验证见[示例](../../examples/react-konva/README.md)。
+
+本地对象观察器仅在 renderer 和版本有证据时读取已提交的树，按 Stage 和 host 节点原实例确认归属。找到唯一最近业务组件后提供 `rendered-by`，可以在原 Studio 关系页查看组件属性并返回场景。该目标为只读观察，不提供原生组件引用、Hook、坐标或远程操作。未观测到 commit、非目标 renderer、对象不匹配或超过读取预算时，原画布和场景对象仍可照常使用；关联不推测候选。组件卸载或场景注销后，原目标失效，重新注册后另行发现。原 Notes 材料是冻结的 JSON 和 PNG，重载不恢复活对象身份。
+
+原生 Canvas 2D 继续使用[应用显式供给模型](../../examples/adapter-extension/README.md)与通用对象注册。它可保留对象身份、结构和整场景截图；只有像素的场景没有可推断的业务树。Cocos 示例仅有结构 fixture 证据，真实 Creator 插桩和编辑器跳转另行验证。
 
 ## 来源发现与原图反馈
 
@@ -69,3 +77,9 @@ Runtime 入口按实际业务对象显示：浏览器 React observer 发现真�
 2026-11-16 Three探索最小增强：不引入类型索引器或方法执行协议，复用公开describeInspectionObject描述hook；examples/canvas/src/three-description.ts为示例创建时的scene/group/前景Mesh补clone/add/removeFromParent参数、返回及共享资源/重挂载说明，合并原反射方法。未包装原方法、未改Three原型；新对象仍动态通过原适配器重新发现，克隆实例不自动继承说明。公开Agent指引补发现→原生clone/add→重新发现→captureScene重绘→removeFromParent撤销；已有docs正文与API打包资料同源。接入说明明确一次页面挂载、一次inspectThree注册（scene/current-camera/renderer/专用raycaster）、卸载dispose；无需逐Mesh注册/全局THREE。新建类型与持久保存仍由项目工厂和保存接口负责。真实Chrome临时实例验证公共入口全过程，新增可见、共享geometry身份正确、移除后原数量恢复，pageerror=0；不使用__threeExample业务全局、不改活动实例。验证脚本examples/test/verify-three-exploration.mjs。
 
 2026-11-17 最新Inspection集成复核（检查范围，无功能改写）：当前Page public React/browser/main graph均进入Studio，无归档旧面板。CanvasRuntime以同一ObjectInspectionPanel展示四库；独立对象与数据工作区复用同一面板。CANVAS_PACKAGES=1 node examples/test/verify-canvas-objects.mjs真实构建产物验证四库picker、结构深度/场景切换、hover高亮清理、对象/场景截图、Konva/Fabric透明导出、加入反馈材料原PNG、快捷材料及390/320px通过，pageerror=0；panel-distribution测试通过。现有5460浏览器实操：Three前景Mesh→能力→搜索add→调用代码，可见Object3D[]参数、真实实例要求和未填args阻断模板；原生describe返回effect/parameters/returns。参数增强仍仅为示例three-description.ts中显式标注的创建时对象和三方法，不等于四库自动类型反射。当前方法Dialog显示description/parameters，未单列returns；没有通用参数表单、面板执行按钮、持久保存或自动创建工厂。不得将示例增强宣称为任意Three项目自动具备。现有运行实例和数据未更改；临时构建产物验证保留.local/canvas-objects/report.json。
+
+## 原生 Canvas 2D 下一批
+
+[真实二维绘图示例](../../examples/adapter-extension/README.md)以同一应用模型供给绘制、命中和范围。通用 provider 将命中的原实例绑定到当前来源的句柄；Studio 复用准星、属性和原 Notes。重叠按最后绘制者，遮挡、空白和不支持的变换不产生选取。截图是整场景 PNG；缺少像素仍可留 JSON。没有应用模型时没有对象命中或跨刷新定位保证。
+
+后续按消费者进入。其他 React renderer 需固定版本和可验证的实例归属；复杂关系导航需正式消费者的多步任务；跨刷新定位需应用稳定键及版本核对。Next 已有 Webpack Runtime，自动对象标记需以真实 Client Component 的开发和压缩构建验证源位置。Cocos 需真实 Creator Web 项目验证 Camera、坐标及像素，编辑器跳转另需实际编辑器。Events、AgentX 接入和绘制追踪保留研究。Runtime/Vite 公开分发由发布组确认许可、闭包、SSR/宿主 React 与禁用插桩。

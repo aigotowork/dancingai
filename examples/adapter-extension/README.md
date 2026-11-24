@@ -4,7 +4,7 @@ Agent 接入从[自定义适配器指南](../../docs/guides/custom-adapters.md)�
 
 最小链路：实现 `ObjectInspectionProvider` → `registerObjectInspectionProvider(provider, {document})` → 自动进入 `window.dancingai.inspection.sources()` 和正式面板的“对象与数据”。无需修改工具的框架名单、每个对象注册一个端点或建立执行RPC。页面已有 DancingAI 时不重复挂载；只有探索需求时，注册接口自身就能发布全局探索门面。
 
-当前 Runtime 画布菜单另用 `registerCanvasScene`，其 library 合同仍限定四个内置框架。本例使用通用扩展入口，不假装属于内置框架。注册后进入“对象与数据”，不是 Runtime 画布来源菜单；通用面板可浏览对象/属性/contains结构、方法说明及提供的截图。此最小示例没有提供面板准星选取或高亮。要统一两处菜单属于后续工具整合，不是接入方重复写适配器。
+当前 Runtime 画布菜单另用 `registerCanvasScene`，其 library 合同仍限定四个内置框架。本例使用通用扩展入口，不假装属于内置框架。注册后可在“对象与数据”浏览，也可在本地 Runtime 选择原生 Canvas 来源。提供命中的 Canvas 2D 示例支持准星及边界预览；Cocos 示例维持仅结构供给，未提供命中。
 
 ## 原生 Canvas 2D：可直接运行
 
@@ -14,7 +14,7 @@ pnpm exec vite examples/adapter-extension --config examples/adapter-extension/vi
 # http://你的局域网地址:5463
 ```
 
-`canvas2d.ts` 提供 Rectangle 应用模型；`main.tsx` 用原生 `fillRect` 绘制，挂一次正式 DancingAI，并调用一次 `inspectCanvas2D(canvas, objects)`。示例在 `onReady` 后用公开的 `getDancingaiPageClient()?.panels.open({panel:'objects'})` 自动打开“对象与数据”。选择“原生Canvas 2D”→蓝色卡片→能力，可查看 move(dx,dy) 和调用模板。关闭单个面板保留展开的工具栏，工具栏自身的收起按钮负责折叠。
+`canvas2d.ts` 提供 Rectangle 应用模型；`main.tsx` 用原生 `fillRect` 绘制，挂一次正式 DancingAI，并调用一次 `inspectCanvas2D(canvas, objects)`，用返回的 `render()` 绘制，卸载时 `dispose()`。Runtime 点重叠区域选最后绘制的卡片；点击空白仍交给应用。可在选中卡片后截图或把当前 JSON 加入原 Notes。示例在 `onReady` 后用公开的 `getDancingaiPageClient()?.panels.open({panel:'objects'})` 自动打开“对象与数据”。选择“原生Canvas 2D”→蓝色卡片→能力，可查看 move(dx,dy) 和调用模板。关闭单个面板保留展开的工具栏，工具栏自身的收起按钮负责折叠。
 
 CanvasRenderingContext2D 只保留像素，不保留已画矩形/文字的业务身份。必须由应用提供实际绘图模型；不拦截所有绘图调用、不从截图猜对象。示例边界仅支持轴对齐矩形和普通Canvas CSS缩放，不支持CSS旋转/倾斜；截图是整场景，跨源污染的画布会按浏览器原生规则拒绝导出。修改模型后由应用原来的 render 刷新，注册不接管渲染。
 
@@ -56,4 +56,6 @@ const registration = inspectCocos2D({
 
 ## 源码定位示例
 
-示例 Vite 配置启用了 `objectSources({sourceRoot:'../..',includeInBuild:true})`。蓝色 Rectangle 在创建时用 `defineObjectSource(new Rectangle(...))` 标记，绘制循环用 `defineObjectSource(item,{kind:'render'})` 标记。通过 `window.dancingai.inspection.inspect(handle).sources` 可读取两类原始源码位置。无需手写行号，provider 的 getObject 返回原模型后由统一内核读取关联。准确位置随代码编译更新，不从图像或构造函数猜测。
+示例 Vite 配置启用了 `objectSources({sourceRoot:'../..',includeInBuild:true})`。蓝色 Rectangle 在创建时用 `defineObjectSource(new Rectangle(...))` 标记，`canvas2d.ts` 的绘制循环用 `defineObjectSource(item,{kind:'render'})` 标记。通过 `window.dancingai.inspection.inspect(handle).sources` 可读取两类原始源码位置。无需手写行号，provider 的 getObject 返回原模型后由统一内核读取关联。准确位置随代码编译更新，不从图像或构造函数猜测。
+
+构建后运行 `node examples/test/verify-native-canvas-picking.mjs`，检查正式 Studio、CSS 缩放和遮挡、同名替换与注销、390px 以及原 Notes 保存。

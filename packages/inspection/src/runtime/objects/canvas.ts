@@ -1,10 +1,16 @@
 import {canvasScenes, subscribeCanvasScenes, type CanvasScene} from '../canvas/index.js';
-import {ObjectInspectionError, type ObjectInspectionProvider, type ObjectLease} from './contracts.js';
+import {linkedReactKonvaStage} from '../canvas/konva.js';
+import {ObjectInspectionError, type ObjectInspectionProvider, type ObjectLease, type ObjectRelation, type ObjectSummary} from './contracts.js';
 import type {ObjectInspection} from './registry.js';
 import {cropCanvasObject} from './canvas-images.js';
 
 /** Reuse native framework inventory, identity, geometry and image extraction without reimplementing engines. */
+type CanvasReactOwner = (scene: CanvasScene, object: object) => ObjectSummary | undefined;
 export function createCanvasObjectProvider(scene: CanvasScene): ObjectInspectionProvider {
+  return createSceneProvider(scene);
+}
+
+function createSceneProvider(scene: CanvasScene, reactOwner?: CanvasReactOwner): ObjectInspectionProvider {
   const adapter = scene.adapter;
   function detail(id: string) {
     if (!scene.isCurrent()) throw new ObjectInspectionError('STALE', 'Canvas scene has ended');
@@ -25,8 +31,14 @@ export function createCanvasObjectProvider(scene: CanvasScene): ObjectInspection
     inspect(id) {
       const detail = adapter.read(id); if (!detail) return;
       const inventory = adapter.inventory();
-      return {...detail.node, data: detail.properties, revision: revision(id), gaps: detail.gaps.map(gap => gap.replace('图片为整张画布', '图像范围由采集操作决定')),
-        relations: inventory.nodes.filter(node => node.parentId === id).map(node => ({type: 'contains', target: {source: scene.id, id: node.id}})),
+      const relations: ObjectRelation[] = inventory.nodes.filter(node => node.parentId === id).map(node => ({type: 'contains', target: {source: scene.id, id: node.id}}));
+      const native = reactOwner && adapter.getObject?.(id);
+      const owner = native && reactOwner?.(scene, native);
+      if (owner) relations.push({type: 'rendered-by', target: {source: 'react', id: owner.id}});
+      const gaps = detail.gaps.map(gap => gap.replace('图片为整张画布', '图像范围由采集操作决定')
+        .replace('React关联需应用显式提供。', owner ? '' : reactOwner ? '未证明已提交的 React Konva 组件关联。' : 'React关联需应用显式提供。'));
+      return {...detail.node, data: detail.properties, revision: revision(id), gaps,
+        relations,
         capabilities: {
           bounds: () => adapter.read(id)?.node.box,
           ...(detail.node.box ? {
@@ -60,11 +72,15 @@ export function createCanvasObjectProvider(scene: CanvasScene): ObjectInspection
 }
 /** Registration subscription, not a second editable scene registry. */
 export function connectCanvasObjects(inspection: ObjectInspection, document: Document): ObjectLease {
+  return connectDocumentCanvasObjects(inspection, document);
+}
+
+export function connectDocumentCanvasObjects(inspection: ObjectInspection, document: Document, reactOwner?: CanvasReactOwner): ObjectLease {
   const leases = new Map<CanvasScene, ObjectLease>();
   function refresh() {
     const scenes = new Set(canvasScenes(document));
     for (const [scene, lease] of leases) if (!scenes.has(scene)) {lease.dispose(); leases.delete(scene);}
-    for (const scene of scenes) if (!leases.has(scene)) leases.set(scene, inspection.register(createCanvasObjectProvider(scene)));
+    for (const scene of scenes) if (!leases.has(scene)) leases.set(scene, inspection.register(createSceneProvider(scene, linkedReactKonvaStage(scene) ? reactOwner : undefined)));
   }
   refresh(); const unsubscribe = subscribeCanvasScenes(document, refresh);
   return {dispose() {unsubscribe(); for (const lease of leases.values()) lease.dispose(); leases.clear();}};
