@@ -1,6 +1,6 @@
 /** @aiPurpose Connect browser, page and Workbench consumers to immutable directory/Document grants. */
 import type {FileFeedbackReadRecipe} from '@dancingai/cli/current-files';
-import type {LocalFeedbackSaveResult as WireSaveResult, LocalFeedbackBinding, LocalFeedbackBindInput, LocalFeedbackConnectionOperations, LocalFeedbackDomainResult, LocalFeedbackOperations, LocalFeedbackMutationResult, LocalFeedbackResponse, LocalFeedbackSession} from './contract.js';
+import type {LocalFeedbackRecipe as WireRecipe, LocalFeedbackSaveResult as WireSaveResult, LocalFeedbackBinding, LocalFeedbackBindInput, LocalFeedbackConnectionOperations, LocalFeedbackDomainResult, LocalFeedbackOperations, LocalFeedbackMutationResult, LocalFeedbackResponse, LocalFeedbackSession} from './contract.js';
 import {localFeedbackImportIntent, localFeedbackSaveIntent} from './resource-transfer.js';
 import {localFeedbackConversationIntent} from './conversation-transfer.js';
 import {validateLocalFeedbackRequest, validateLocalFeedbackResponse, validateLocalFeedbackSession, validateLocalFeedbackRejection} from './validators.js';
@@ -23,7 +23,7 @@ export type LocalFeedbackClient = Omit<LocalFeedbackOperations, 'save' | 'submit
   submitFeedback(input: Parameters<LocalFeedbackOperations['submitFeedback']>[0]): Promise<LocalFeedbackSaveResult>;
 };
 /** The client exposes the installed CLI name; contract types describe the v2 wire reply. */
-export type LocalFeedbackRecipe = FileFeedbackReadRecipe;
+export type LocalFeedbackRecipe = Omit<WireRecipe, 'executable'> & Pick<FileFeedbackReadRecipe, 'executable'>;
 export type LocalFeedbackSaveResult = Exclude<WireSaveResult, {state: 'saved'}> |
   (Omit<Extract<WireSaveResult, {state: 'saved'}>, 'recipe'> & {recipe: LocalFeedbackRecipe});
 /** @aiPurpose Suggest a new handling carrier in the selected directory without writing it. @aiUsage Call once for a new explicit intent and retain the returned address after unknown; this does not reserve a file or grant access. */
