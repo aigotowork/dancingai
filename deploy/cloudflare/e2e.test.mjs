@@ -20,7 +20,8 @@ import {crc32, deflateSync} from 'node:zlib';
 import {externalPage, verifyProjectOnboarding} from '../project-onboarding.mjs';
 import {verifyDeployment} from './verify-deployment.mjs';
 import {assertStagedFeedback} from '../../workbench/test/service-feedback/staged-host.mjs';
-import {collectWorkbenchSource, publishWorkbenchSource} from './publish-workbench-source.mjs';
+import {workbenchSourceIdentity, prepareWorkbenchSourceAcceptance, retainWorkbenchFeedback, verifyOriginalWorkbenchSource,
+  markGeneratedWorkbenchSource, verifyGeneratedWorkbenchSource} from './workbench-source-acceptance.mjs';
 
 const require = createRequire(import.meta.url);
 const wrangler = join(dirname(require.resolve('wrangler/package.json')), 'bin/wrangler.js');
@@ -64,6 +65,7 @@ function screenshot(width = 512, height = 342) {
 }
 
 test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and restart', {timeout: 600_000}, async t => {
+  const sourceIdentity = workbenchSourceIdentity();
   const directory = await mkdtemp(join(tmpdir(), 'dancingai-worker-e2e-'));
   const state = join(directory, 'state'), secrets = join(directory, '.env.test');
   const config = join(directory, 'wrangler.toml'), bundle = join(directory, 'bundle');
@@ -71,7 +73,7 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
   t.after(async () => {await stop(); await rm(directory, {recursive: true, force: true});});
   const legacySecrets = `FEEDBACK_MANAGE=${token}\nFEEDBACK_SUBMIT=${submitToken}\nFEEDBACK_PUBLISH=${unsupportedPublish}\nOTHER_MANAGE=${otherManageToken}\nOTHER_SUBMIT=${otherSubmitToken}\n`;
   // Freeze the bundle and assets so a parallel workspace build cannot change the running test.
-  execFileSync(process.execPath, [wrangler, 'deploy', '--dry-run', '--outdir', bundle, '--config', source],
+  execFileSync(process.execPath, [wrangler, 'deploy', '--dry-run', '--autoconfig=false', '--outdir', bundle, '--config', source],
     {env: cliEnv, stdio: 'pipe', timeout: 120_000});
   await Promise.all([
     cp(join(dirname(source), 'migrations'), join(directory, 'migrations'), {recursive: true}),
@@ -83,6 +85,8 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
   const {port} = server.address();
   await new Promise(resolve => server.close(resolve));
   const origin = `http://127.0.0.1:${port}`, endpoint = origin + projectPath;
+  const candidate = sourceIdentity && {endpoint: origin + '/', projectId: spaceId, ...sourceIdentity};
+  const candidateAssets = candidate && await prepareWorkbenchSourceAcceptance(candidate, join(directory, 'assets'));
   const options = {endpoint, headers};
   function migrate(stateDirectory) {
     execFileSync(process.execPath, [wrangler, 'd1', 'migrations', 'apply', 'FEEDBACK_DB', '--local', '--persist-to', stateDirectory, '--config', config],
@@ -679,94 +683,84 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
 
         await ui('button[aria-label="展开 Inspection"]').click();
         await ui('button[aria-label="反馈"]').click();
-        await ui('button[aria-label="反馈连接"]').click();
-        assert.equal(await ui('#page-feedback-endpoint').inputValue(), endpoint);
-        await ui('#page-feedback-project-token').fill(submitToken);
-        await ui('#page-feedback-connect').click();
-        await ui('#page-feedback-connection button').filter({hasText: '断开连接'}).waitFor();
-        await page.keyboard.press('Escape');
-        await ui('button[aria-label="HTML Inspection"]').click();
-        await ui('[data-surface="html"] button[aria-label="选择 HTML 元素"]').click();
-        const target = page.getByRole('button', {name:'独立评论', exact:true});
-        const location = JSON.parse(await target.getAttribute('data-dancingai-source'));
-        assert.equal(location.file, 'workbench/src/product/application/feedback.tsx');
-        await target.click();
-        await ui('[data-surface="html"] button[aria-label="加入当前面板上下文"]').filter({visible:true}).first().click();
-        const editor = ui('textarea.feedback-body').filter({visible:true}).first();
-        if (!await editor.isVisible()) await ui('button[aria-label="反馈"]').click();
-        await editor.fill((await editor.inputValue()) + ' Feedback about this Workbench');
-        const [submitted] = await Promise.all([
-          page.waitForResponse(response => response.url() === url('submit') && response.request().method() === 'POST'),
-          ui('button[aria-label="发送反馈"]').click(),
-        ]);
-        assert.equal(submitted.status(), 200);
-        assert.equal((await submitted.request().allHeaders()).cookie, undefined);
-        const {requestId, conversations} = submitted.request().postDataJSON();
-        if (process.env.DANCINGAI_WORKBENCH_BUILD_ID) {
-          assert.deepEqual(conversations[0].comments[0].sourceBuild,
-            {projectId: spaceId, buildId: process.env.DANCINGAI_WORKBENCH_BUILD_ID});
+        async function connectFeedback(destination, credential, {useDefault = false} = {}) {
+          await ui('button[aria-label="反馈连接"]').click();
+          const address = ui('#page-feedback-endpoint');
+          if (useDefault) assert.equal(await address.inputValue(), destination);
+          else await address.fill(destination);
+          await ui('#page-feedback-project-token').fill(credential);
+          await ui('#page-feedback-connect').click();
+          await ui('#page-feedback-connection button').filter({hasText: '断开连接'}).waitFor();
+          await page.keyboard.press('Escape');
         }
-        const submitClient = await openFeedbackClient({endpoint, headers: {authorization: 'Bearer ' + submitToken}});
-        assert.equal(submitClient.discovery.project.capabilities.read, false);
-        const saved = await submitClient.lookupRequest({spaceId, requestId});
-        assert.equal(saved.state, 'found');
-        assert.equal(saved.result.result.value.state, 'complete');
-        const address = saved.result.result.value.steps.find(step => step.kind === 'annotation').address;
-        const manager = await openFeedbackClient({endpoint, headers});
-        const positions = await manager.readFeedbackSourcePositions({feedbackId: address});
-        assert.deepEqual(positions.positions[0].outcome, {state:'located', basis:'application', location});
-        if (process.env.DANCINGAI_WORKBENCH_BUILD_ID) {
-          const build = {projectId: spaceId, buildId: process.env.DANCINGAI_WORKBENCH_BUILD_ID};
-          const candidate = {endpoint: origin + '/', ...build, output: process.env.DANCINGAI_WORKBENCH_OUTPUT};
-          const manifest = await collectWorkbenchSource(candidate);
-          assert.equal((await get(new URL(manifest.scripts[0].url).pathname + '.map')).status, 404);
-          await page.addScriptTag({url: endpoint + 'dancingai.js'});
-          await target.evaluate(element => {
-            if (!window.workbenchEntryStack) throw Error('No generated Workbench stack');
-            window.DancingAI.markFeedbackSource(element, {stack: window.workbenchEntryStack});
-          });
+        await connectFeedback(endpoint, submitToken, {useDefault: true});
+        const target = page.getByRole('button', {name: '独立评论', exact: true});
+        async function capture(element) {
           if (!await ui('[data-surface="html"]').isVisible()) await ui('button[aria-label="HTML Inspection"]').click();
           await ui('[data-surface="html"] button[aria-label="选择 HTML 元素"]').click();
-          await target.click();
-          await ui('[data-surface="html"] button[aria-label="加入当前面板上下文"]').filter({visible:true}).first().click();
+          await element.click();
+          await ui('[data-surface="html"] button[aria-label="加入当前面板上下文"]').filter({visible: true}).first().click();
+        }
+        const editor = ui('textarea.feedback-body').filter({visible:true}).first();
+        async function sendFeedback(destination, text) {
           if (!await editor.isVisible()) await ui('button[aria-label="反馈"]').click();
-          await editor.fill((await editor.inputValue()) + ' Generated Workbench source');
-          const [generated] = await Promise.all([
-            page.waitForResponse(response => response.url() === url('submit') && response.request().method() === 'POST'),
+          await editor.fill((await editor.inputValue()) + ' ' + text);
+          const [response] = await Promise.all([
+            page.waitForResponse(response => response.url() === destination + 'api/v1/feedback-service/submit' && response.request().method() === 'POST'),
             ui('button[aria-label="发送反馈"]').click(),
           ]);
-          assert.equal(generated.status(), 200);
-          const {requestId, conversations} = generated.request().postDataJSON();
-          const captured = conversations[0].comments[0];
-          assert.deepEqual(captured.sourceBuild, build);
-          const [{markerId, evidence}] = captured.sourceCapture.positions;
-          assert.equal(evidence.kind, 'generated');
-          assert.ok(manifest.scripts.some(({url}) => url === evidence.script), evidence.script);
-          const saved = await submitClient.lookupRequest({spaceId, requestId});
-          const feedbackId = saved.result.result.value.steps.find(step => step.kind === 'annotation').address;
-          const readPositions = async () => (await manager.readFeedbackSourcePositions({feedbackId})).positions;
-          assert.deepEqual(await readPositions(), [{markerId, build, outcome: {state: 'missing-build'}}]);
+          return response;
+        }
+        async function openDetail(feedbackId, destination = endpoint, projectId = spaceId) {
           const detail = await accountBrowser.newPage();
           try {
             const [name, value] = adminRestarted.split('=');
             await detail.context().addCookies([{name, value, url: origin}]);
-            const query = new URLSearchParams({space: spaceId, collection: 'annotations', feedback: feedbackId});
-            await detail.goto(endpoint + 'ui/#/feedback?' + query);
-            const details = detail.getByLabel('源码定位');
-            await details.getByText(/等待上传此构建的映射/).waitFor();
-            assert.equal((await publishWorkbenchSource({...candidate, token})).state, 'published');
-            const file = 'workbench/src/main-product.tsx';
-            const source = (await readFile(new URL('../../' + file, import.meta.url), 'utf8')).split('\n');
-            const line = source.findIndex(line => line.includes("document.getElementById('root')")) + 1;
-            assert.ok(line > 0);
-            const column = source[line - 1].indexOf('getElementById');
-            const [mapped] = await readPositions();
-            assert.deepEqual(mapped, {markerId, build, outcome: {state: 'located', basis: 'source-map',
-              location: {file, line, column}}});
-            await detail.reload();
-            await details.getByText(file + ':' + line + ':' + (column + 1), {exact: false}).waitFor();
-          } finally {await detail.close();}
+            const query = new URLSearchParams({space: projectId, collection: 'annotations', feedback: feedbackId});
+            assert.equal((await detail.goto(destination + 'ui/#/feedback?' + query)).status(), 200);
+            return detail;
+          } catch (error) {await detail.close(); throw error;}
         }
+
+        const submitClient = await openFeedbackClient({endpoint, headers: {authorization: 'Bearer ' + submitToken}});
+        assert.equal(submitClient.discovery.project.capabilities.read, false);
+        const manager = await openFeedbackClient({endpoint, headers});
+        await capture(target);
+        const original = await retainWorkbenchFeedback(await sendFeedback(endpoint, 'Feedback about this Workbench'), submitClient, spaceId);
+        assert.deepEqual(original.comment.sourceBuild, candidate && {projectId: spaceId, buildId: candidate.buildId});
+        const jsx = await verifyOriginalWorkbenchSource({target, original, manager, openDetail});
+        if (candidate) {
+          await page.addScriptTag({url: endpoint + 'dancingai.js'});
+          const position = await markGeneratedWorkbenchSource(target);
+          await capture(target);
+          const generated = await retainWorkbenchFeedback(await sendFeedback(endpoint, 'Generated Workbench source'), submitClient, spaceId);
+          const otherManager = await openFeedbackClient({endpoint: aliceEndpoint, ...bearer(rotatedManage)});
+          const closure = await verifyGeneratedWorkbenchSource({candidate, assets: candidateAssets, generated, position, manager, submitter: submitClient,
+            otherManager, endpoint, token, submitToken, otherEndpoint: aliceEndpoint, otherManageToken: rotatedManage, openDetail});
+
+          // The Workbench document still belongs to the default build when the toolbar is pointed at Alice's project.
+          assert.equal(JSON.parse(await page.locator('#inspection-service-bootstrap').textContent()).selfFeedbackEndpoint, endpoint);
+          await connectFeedback(aliceEndpoint, aliceTokens.submit);
+          await markGeneratedWorkbenchSource(target);
+          await capture(target);
+          await capture(page.getByRole('button', {name: '会话', exact: true}));
+          const otherSubmit = await openFeedbackClient({endpoint: aliceEndpoint, ...bearer(aliceTokens.submit)});
+          const override = await retainWorkbenchFeedback(await sendFeedback(aliceEndpoint, 'Workbench source in alternate project'), otherSubmit, aliceId);
+          const [generatedMarker, jsxMarker] = override.comment.sourceCapture.positions;
+          assert.equal(override.comment.sourceBuild, undefined);
+          assert.deepEqual(generatedMarker.evidence, position);
+          assert.equal(jsxMarker.evidence.kind, 'original');
+          assert.equal(jsxMarker.evidence.basis, 'application');
+          assert.equal(jsxMarker.evidence.location.file, jsx.location.file);
+          const overrideReadback = await otherManager.readFeedbackSourcePositions({feedbackId: override.feedbackId});
+          assert.deepEqual(overrideReadback.positions, [
+            {markerId: generatedMarker.markerId, outcome: {state: 'no-build'}},
+            {markerId: jsxMarker.markerId, outcome: {state: 'located', basis: 'application', location: jsxMarker.evidence.location}},
+          ]);
+          await assert.rejects(() => manager.readFeedbackSourcePositions({feedbackId: override.feedbackId}), {status: 404});
+          browserTest.diagnostic('Workbench Source Map acceptance: ' + JSON.stringify({jsx, closure,
+            alternate: {projectId: aliceId, requestId: override.requestId, feedbackId: override.feedbackId, outcome: 'no-build'}}));
+        } else browserTest.diagnostic('Generated Workbench source was not requested; set DANCINGAI_WORKER_REQUIRE_SOURCE_MAPS=1 to require it.');
         assert.deepEqual(pageErrors, []);
       } catch (error) {
         browserTest.diagnostic(JSON.stringify({pageErrors, visibleText: (await page.locator('body').innerText()).slice(0, 3000)}));
