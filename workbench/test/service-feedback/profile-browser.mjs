@@ -1,5 +1,5 @@
 /** Paired baseline/candidate browser timings against one frozen, synthetic files workload.
- * Usage: node …/profile-browser.mjs FIXTURE_DIR BASELINE_ASSETS CANDIDATE_ASSETS NEW_REPORT [PAIRS=5]
+ * Usage: node …/profile-browser.mjs FIXTURE_DIR BASELINE_ASSETS CANDIDATE_ASSETS NEW_REPORT [PAIRS=12]
  */
 import assert from 'node:assert/strict';
 import {fork} from 'node:child_process';
@@ -9,16 +9,18 @@ import {cp, mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {loadavg, tmpdir} from 'node:os';
 import {dirname, isAbsolute, join, resolve} from 'node:path';
-import {fileURLToPath} from 'node:url';
-import {createInspectionServiceBinding} from '@dancingai/api/binding';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import {chromium, expect} from '@playwright/test';
 
 const readOperations = new Set(['discovery','list','conversations','conversation-members','feedback-subject','feedback-discussion','feedback','conversation','attachments']);
 const entry = fileURLToPath(import.meta.url);
 
-async function serve(root, assets, spaceId) {
+async function serve(root, assets, spaceId, runtime) {
   // The parent copies the known fixture for each test and owns every listener/process.
   if (!process.send || !root.startsWith(tmpdir() + '/workbench-files-browser-')) throw Error('Use the isolated benchmark caller');
+  const {createInspectionServiceBinding} = runtime
+    ? await import(pathToFileURL(join(runtime,'packages/api/dist/hosted/binding/index.mjs')).href)
+    : await import('@dancingai/api/binding');
   let binding;
   const server = createServer(async (request,response) => {
     const path = new URL(request.url, 'http://127.0.0.1').pathname;
@@ -53,41 +55,72 @@ async function pressure() {
   return {load:loadavg(),cpu:files[0],memory:files[1],io:files[2]};
 }
 
-async function sample(browser, ui, fragment, hasDetail) {
+async function sample(browser, ui, paths, scenario) {
   const page = await browser.newPage({viewport:{width:1440,height:1000}});
   const failures = [];
   page.on('pageerror',error=>failures.push(error.message));
   await page.addInitScript(()=>{
-    const marks = {};
+    const marks = {start:0};
     window.workbenchReadMarks = marks;
+    const visible = element => element?.checkVisibility();
     new MutationObserver(()=>{
-      for (const [key,selector] of Object.entries({queue:'.queue-scroll button',subject:'[data-ui-block="feedback-subject"] h2',discussion:'.discussion .comment'})) {
-        if (marks[key]===undefined && document.querySelector(selector)) marks[key]=performance.now();
-      }
-    }).observe(document,{subtree:true,childList:true});
+      const queue = document.querySelector('.queue-scroll button:not(:disabled)');
+      const subject = document.querySelector('[data-ui-block="feedback-subject"] h2');
+      if (marks.queue===undefined && visible(queue)) marks.queue=performance.now()-marks.start;
+      if (marks.subject===undefined && visible(subject)) marks.subject=performance.now()-marks.start;
+      const replies = [...document.querySelectorAll('.discussion .comment')];
+      if (marks.discussion===undefined && replies.length===8 && replies.every(visible)) marks.discussion=performance.now()-marks.start;
+    }).observe(document,{subtree:true,childList:true,attributes:true,characterData:true});
   });
-  try {
-    await page.goto(ui+fragment,{waitUntil:'domcontentloaded'});
-    await page.locator('.queue-scroll button').first().waitFor({timeout:30000});
-    if (hasDetail) {
-      await page.getByRole('heading',{name:'Synthetic feedback 00',exact:true}).waitFor();
-      await expect(page.locator('.discussion .comment')).toHaveCount(8,{timeout:30000});
-    }
+  const heading = page.getByRole('heading',{name:'Synthetic feedback 00',exact:true});
+  const detailReady = async () => {
+    await heading.waitFor({timeout:30000});
+    await expect(page.locator('.discussion .comment')).toHaveCount(8,{timeout:30000});
+    await expect(page.getByText('讨论未完整读取',{exact:true})).toBeVisible();
+  };
+  async function results(detail) {
     assert.deepEqual(failures,[]);
     const result = await page.evaluate(()=>{
-      const requests = performance.getEntriesByType('resource').filter(entry=>entry.name.includes('/api/v1/feedback-service/'))
-        .map(entry=>({operation:new URL(entry.name).pathname.split('/').at(-1),start:entry.startTime,elapsed:entry.duration,
+      const {start,...marks} = window.workbenchReadMarks;
+      const requests = performance.getEntriesByType('resource').filter(entry=>entry.startTime>=start && entry.name.includes('/api/v1/feedback-service/'))
+        .map(entry=>({operation:new URL(entry.name).pathname.split('/').at(-1),start:entry.startTime-start,elapsed:entry.duration,
           firstByte:entry.responseStart-entry.startTime,bytes:entry.decodedBodySize}));
-      return {marks:window.workbenchReadMarks,requests};
+      return {marks,requests};
     });
-    if (hasDetail) assert.deepEqual(result.requests.filter(row=>['conversation-members','feedback-subject','feedback-discussion','feedback','conversation'].includes(row.operation)).map(row=>row.operation),
-      ['conversation-members','feedback-subject','feedback-discussion']);
+    if (detail) {
+      assert.ok(result.marks.subject>=0 && result.marks.discussion>=result.marks.subject,result.marks);
+      const staged = ['conversation-members','feedback-subject','feedback-discussion'];
+      assert.deepEqual(result.requests.filter(row=>[...staged,'feedback','conversation'].includes(row.operation)).map(row=>row.operation),staged);
+    } else {
+      assert.ok(result.marks.queue>=0,result.marks);
+      const expected = scenario==='annotations'?'list':'conversations';
+      assert.deepEqual(result.requests.filter(row=>row.operation!=='discovery').map(row=>row.operation),[expected]);
+    }
     return result;
+  }
+  try {
+    await page.goto(ui+paths[scenario],{waitUntil:'domcontentloaded'});
+    await page.locator('.queue-scroll button:not(:disabled)').first().waitFor({timeout:30000});
+    const detail = scenario==='selected';
+    if (detail) await detailReady();
+    const cold = await results(detail);
+    if (!detail) return {cold};
+    await page.evaluate(route=>{location.hash=route;},paths.conversations);
+    await heading.waitFor({state:'detached'});
+    await page.evaluate(route=>{
+      const marks = window.workbenchReadMarks;
+      delete marks.subject; delete marks.discussion;
+      marks.start=performance.now();
+      performance.clearResourceTimings();
+      location.hash=route;
+    },paths.selected);
+    await detailReady();
+    return {cold,warm:await results(true)};
   } finally {await page.close();}
 }
 
 async function run() {
-  const [fixture, baseline, candidate, report, pairsText='5'] = process.argv.slice(2);
+  const [fixture, baseline, candidate, report, pairsText='12'] = process.argv.slice(2);
   const pairs = Number(pairsText);
   if (!fixture || !baseline || !candidate || !report || !Number.isInteger(pairs) || pairs<1 || pairs>20) throw Error('Select fixture, baseline, candidate, new output and 1–20 pairs');
   const manifest = JSON.parse(await readFile(join(fixture,'manifest.json'),'utf8'));
@@ -99,12 +132,16 @@ async function run() {
     input[file] = data.byteLength;
   }
   const rows = [];
+  const runtimes = {baseline:process.env.WORKBENCH_BASELINE_RUNTIME,candidate:process.env.WORKBENCH_CANDIDATE_RUNTIME};
+  assert.equal(Boolean(runtimes.baseline),Boolean(runtimes.candidate),'Select both built runtimes or neither (UI-only comparison)');
+  const scenarios = (process.env.WORKBENCH_PROFILE_SCENARIOS ?? 'conversations,annotations,selected').split(',');
+  assert.ok(scenarios.length && scenarios.every(key=>['conversations','annotations','selected'].includes(key)),'Select known scenarios');
   const browser = await chromium.launch({headless:true,executablePath:process.env.CHROME_EXECUTABLE ?? '/usr/bin/google-chrome',args:['--no-sandbox']});
   try {
     for (let round=0;round<pairs;round++) {
       const candidates = [['baseline',baseline],['candidate',candidate]];
       if (round%2) candidates.reverse();
-      for (const [version,assets] of candidates) for (const scenario of ['annotations','selected']) {
+      for (const [version,assets] of candidates) for (const scenario of scenarios) {
         const root = await mkdtemp(join(tmpdir(),'workbench-files-browser-'));
         const data = join(root,'data');
         await mkdir(data);
@@ -113,15 +150,18 @@ async function run() {
           await mkdir(dirname(target),{recursive:true});
           await cp(join(fixture,'data',file),target);
         }
-        const child = fork(entry,['--serve',data,resolve(assets),manifest.spaceId],{stdio:['ignore','ignore','inherit','ipc']});
+        const before = await pressure(), start = performance.now();
+        const child = fork(entry,['--serve',data,resolve(assets),manifest.spaceId,runtimes[version] ?? ''],{stdio:['ignore','ignore','inherit','ipc']});
         const exited = once(child,'exit');
         try {
           const [{ui}] = await Promise.race([once(child,'message',{signal:AbortSignal.timeout(20000)}),exited.then(([code])=>{throw Error('Listener exited '+code);})]);
-          for (const state of ['new-process','same-process']) {
-            const before = await pressure();
-            const observed = await sample(browser,ui,manifest.paths[scenario],scenario==='selected');
-            rows.push({round,version,scenario,state,before,...observed,after:await pressure()});
-          }
+          const startupMs = performance.now()-start;
+          const {cold,warm} = await sample(browser,ui,manifest.paths,scenario);
+          const after = await pressure();
+          rows.push({round,version,scenario,state:'new-process',startupMs,before,...cold,after});
+          if (warm) rows.push({round,version,scenario,state:'same-page',before,...warm,after});
+        } catch(error) {
+          rows.push({round,version,scenario,state:'new-process',before,error:String(error),after:await pressure()});
         } finally {
           if (child.connected) child.disconnect();
           await exited;
@@ -132,8 +172,9 @@ async function run() {
     }
   } finally {
     await browser.close();
-    await writeFile(report,JSON.stringify({node:process.version,counts:manifest.counts,input,rows},null,2)+'\n',{flag:'wx'});
+    await writeFile(report,JSON.stringify({node:process.version,chrome:browser.version(),runtimes,scenarios,counts:manifest.counts,input,rows},null,2)+'\n',{flag:'wx'});
   }
+  if (rows.some(row=>row.error)) process.exitCode=1;
 }
 
 if (process.argv[2]==='--serve') await serve(...process.argv.slice(3));
