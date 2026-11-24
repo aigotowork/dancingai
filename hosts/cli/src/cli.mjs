@@ -12,7 +12,7 @@ export async function runCli(argv = process.argv.slice(2), options = {}) {
   const args = argv[0] === 'service' ? argv.slice(1) : argv;
   const result = await runServiceCli(args, options);
   if (!args.length || args.length === 1 && ['--help', '-h'].includes(args[0])) {
-    (options.stdout ?? process.stdout).write('\nLocal files: dancingai file --help\nOriginal history: dancingai local --help\nLocal Workbench: pnpm workbench --config /absolute/config.json\nCompatibility: icomment uses the same local implementation.\n');
+    (options.stdout ?? process.stdout).write('\nLocal files: dancingai file --help\nOriginal history: dancingai local --help\nLocal Workbench: pnpm workbench --config /absolute/config.json\n');
   }
   return result;
 }

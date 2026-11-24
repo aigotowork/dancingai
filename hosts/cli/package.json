@@ -28,8 +28,7 @@
     "./service": "./src/remote/cli.mjs"
   },
   "bin": {
-    "dancingai": "src/cli.mjs",
-    "icomment": "dist/local/cli.js"
+    "dancingai": "src/cli.mjs"
   },
   "files": [
     "dist",

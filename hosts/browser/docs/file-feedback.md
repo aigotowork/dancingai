@@ -11,9 +11,9 @@
 成功保存显示完整文件地址与 `c100` 等局部 key。根和子目录的同号由载体路径区分。「复制给 Agent」使用 `@dancingai/cli/current-files` 正式配方；剪贴板不可用时显示可选择的完整命令。保存结果中的原 workspace 保留在配方中，不因后来切根而改变：
 
 ```sh
-icomment file get --workspace '/absolute/workspace' --format text -- '.icomments/comments.yaml#comments/c100'
-icomment file reply --workspace '/absolute/workspace' --body '已处理，等待人工核对' -- '.icomments/comments.yaml#comments/c100'
-icomment file status --workspace '/absolute/workspace' -- '.icomments/comments.yaml#comments/c100' addressed
+dancingai file get --workspace '/absolute/workspace' --format text -- '.icomments/comments.yaml#comments/c100'
+dancingai file reply --workspace '/absolute/workspace' --body '已处理，等待人工核对' -- '.icomments/comments.yaml#comments/c100'
+dancingai file status --workspace '/absolute/workspace' -- '.icomments/comments.yaml#comments/c100' addressed
 ```
 
 复制不执行命令，不改状态，不给评论正文执行权限。CLI 直接读取原文件，不需要原页面/Runtime/API 在线；`get` 可能因扫描中的图片不属于 UTF-8 文本而以 exit 2 报告部分 coverage，即使目标正文完整可读。保持诊断；图片由显式材料读取取得，不能把二进制图片称为文本读取成功。
@@ -43,7 +43,7 @@ flowchart LR
   Panel[v2 目录 / 草稿 / 讨论] --> Worker
   Worker -->|公开 local-feedback client| API[目录 API]
   API -->|公共 import → Resource → resources / outputs| Files[YAML / Markdown / 图片]
-  CLI[正式 icomment file] <--> Files
+  CLI[正式 dancingai file] <--> Files
   Files -->|显式刷新| Panel
 ```
 

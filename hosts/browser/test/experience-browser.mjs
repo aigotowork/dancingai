@@ -101,7 +101,7 @@ try {
   await click('保存反馈'); await wait('反馈已保存到文件');
   const address = await panel.evaluate('document.querySelector(".feedback-success code").textContent');
   await click('复制给 Agent');
-  await panel.wait(`document.querySelector('[aria-label="Agent 读取命令"]')?.value.includes("icomment file get")`, 'original feedback copy recipe remains available');
+  await panel.wait(`document.querySelector('[aria-label="Agent 读取命令"]')?.value.includes("dancingai file get")`, 'original feedback copy recipe remains available');
   assert((await panel.evaluate('document.body.innerText')).includes(address));
   checks.push('Saved original feedback retains the Agent copy action and visible formal read recipe.');
 

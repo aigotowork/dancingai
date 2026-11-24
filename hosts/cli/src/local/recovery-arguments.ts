@@ -43,8 +43,8 @@ export function resolveRecovery(command: 'recover' | 'recover capture' | 'recove
 
 /** @aiPurpose Explain record inspection and provider observation without loading configuration. @aiUsage Help is successful even when lower-priority ENV or selected files are invalid. */
 export function recoveryHelp(command: 'recover' | 'recover capture' | 'recover import'): string {
-  return `icomment ${command} — inspect original intent and separate retained receipt facts, read-only
-Usage: icomment ${command} --config ABS_CONFIG ${command === 'recover' ? '--plan ABS_PLAN' : command === 'recover capture' ? '--session ABS_INIT_PLAN --journal ABS_DIRECTORY --reference ORIGINAL_ID' : '--session ABS_INIT_PLAN --journal ABS_BATCH_DIRECTORY --item INDEX'} [--history-source ABS_DIRECTORY | --plan-only] [--max-bytes N]
+  return `dancingai local ${command} — inspect original intent and separate retained receipt facts, read-only
+Usage: dancingai local ${command} --config ABS_CONFIG ${command === 'recover' ? '--plan ABS_PLAN' : command === 'recover capture' ? '--session ABS_INIT_PLAN --journal ABS_DIRECTORY --reference ORIGINAL_ID' : '--session ABS_INIT_PLAN --journal ABS_BATCH_DIRECTORY --item INDEX'} [--history-source ABS_DIRECTORY | --plan-only] [--max-bytes N]
 --config FILE  Required original local configuration; ICOMMENT_CONFIG; default unset.
 ${command === 'recover' ? '--plan FILE  Required exact Product plan, arbitrary filename; ICOMMENT_RECOVERY_PLAN.' : '--session FILE  Required original initialization plan; ICOMMENT_SESSION.\n--journal DIR  Required closed original journal directory; ICOMMENT_RECOVERY_JOURNAL.\n' + (command === 'recover capture' ? '--reference ID  Required exact intent ID; ICOMMENT_RECOVERY_REFERENCE.' : '--item INDEX  Required original zero-based batch item; ICOMMENT_RECOVERY_ITEM.')}
 --history-source DIR  Closed provider copy to observe; ICOMMENT_RECOVERY_HISTORY_SOURCE; default config.dataDir.
@@ -56,8 +56,8 @@ Original target and copied read paths remain separate. No replay, sidecar update
 recover reads Product files; recover capture reads delivery SQLite; recover import reads the separate Sources JSON batch.
 Exit: verified inspection/known original result=0; invalid input/record=1; missing/unknown/provider unavailable=2; cleanup failure after success=3; interrupted=130.
 Examples:
-  icomment recover --config /original/config.json --plan /copy/action.json --plan-only
-  icomment recover --config /original/config.json --plan /copy/action.json --history-source /closed/provider-copy
+  dancingai local recover --config /original/config.json --plan /copy/action.json --plan-only
+  dancingai local recover --config /original/config.json --plan /copy/action.json --history-source /closed/provider-copy
 Usage: hosts/cli/docs/intent-history.md
 `;
 }

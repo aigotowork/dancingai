@@ -1,6 +1,6 @@
 # 共同命令宿主
 
-`@dancingai/cli` 是 `dancingai` 与 `icomment service` 共用的命令实现。它消费 Foundation 从真实 oRPC/Zod router 派生的 descriptors，生成命令树、字段选项、位置参数和帮助，按 descriptor.path 调用注入的官方 Client。包中没有 API、Provider、存储或 HTTP 路由依赖；入口装配 `@dancingai/api/sdk/node.openApiClient`。
+`@dancingai/cli` 是 `dancingai` 与 `dancingai service` 共用的命令实现。它消费 Foundation 从真实 oRPC/Zod router 派生的 descriptors，生成命令树、字段选项、位置参数和帮助，按 descriptor.path 调用注入的官方 Client。包中没有 API、Provider、存储或 HTTP 路由依赖；入口装配 `@dancingai/api/sdk/node.openApiClient`。
 
 本包发布 `.mjs` 与 `.d.mts`，无需构建。`./current-files` 是浏览器可用的读取命令 recipe，CLI、Editor 与页面直接消费 `@dancingai/cli/current-files`。
 
@@ -8,7 +8,7 @@
 dancingai catalog
 dancingai --origin https://central.example feedback list
 dancingai --origin https://central.example --project PROJECT feedback records read --address notes/note.md
-icomment service --origin https://central.example --project PROJECT feedback records read --address notes/note.md
+dancingai service --origin https://central.example --project PROJECT feedback records read --address notes/note.md
 ```
 
 `catalog` 输出操作身份、Client path、命令、输入/结果 JSON Schema、权限提示与参数元信息。帮助与 catalog 不读取配置、输入、stdin 或创建连接。字段由 schema 投影为 `--kebab-case`；对象/数组字段接受 JSON，整数与布尔选项保留原类型。与宿主选项冲突的业务字段使用 `--arg-NAME`。`--input JSON|@FILE|-` 接受一个 JSON 对象，上限 20 MiB；位置参数或字段选项与 JSON 同字段冲突时拒绝。
@@ -48,7 +48,7 @@ dancingai --connection local --connection-config @connection.json feedback recor
 
 有限命令继续输出一次 JSON 结果。`@dancingai/cli/watch` 的 `currentWatchCommand(commands,{loadWatch})` 从真实 `portable.feedback.observeCurrent` 描述增加显式 `feedback watch`，由可执行宿主注入公共 SDK loop 和进程 signal。它保留每页原身份/coverage，等待 stdout 写回调后才读取下一页；stderr 承载 reset/读取诊断。共享包本身不注册进程 signal 或打开 API/Provider。可靠持久接收由显式 receiver 负责。
 
-原 `icomment file` 保留正文/文件输入、文本展示、退出码与多步骤效果适配，全部业务调用通过同一 API Client；[现行语法](../feedback-cli/docs/current-files.md)。历史 reader、Packet 导出、固定 share HTML/asset 和 Sources 只读预览保持独立分组。
+`dancingai file` 保留正文/文件输入、文本展示、退出码与多步骤效果适配，全部业务调用通过同一 API Client；[现行语法](../../../hosts/cli/docs/current-files.md)。历史 reader、Packet 导出、固定 share HTML/asset 和 Sources 只读预览保持独立分组。
 
 ## 验证交接
 

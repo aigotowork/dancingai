@@ -22,7 +22,7 @@ if (!evidence) throw Error('Set BROWSER_FILE_EVIDENCE to a new evidence director
 await mkdir(evidence, {recursive: false});
 const stage = await realpath(await mkdtemp(join(tmpdir(), 'browser-file-feedback-')));
 const cli = async args => {
-  try {return {...await promisify(execFile)(process.execPath, [join(root, 'apps/feedback-cli/dist/local/cli.js'), 'file', ...args], {maxBuffer: 8 * 1024 * 1024}), code: 0};}
+  try {return {...await promisify(execFile)(process.execPath, [join(root, 'hosts/cli/src/cli.mjs'), 'file', ...args], {maxBuffer: 8 * 1024 * 1024}), code: 0};}
   catch (error) {if (error.code === 2 && error.stdout) return {stdout:error.stdout,stderr:error.stderr,code:2}; throw error;}
 };
 let context, panel, host, vite, plain, result, inspection;
@@ -86,7 +86,7 @@ try {
   await panel.screenshot(join(evidence,'clipboard-write-confirmed.png'));
   await panel.evaluate('Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async()=>{throw Error("clipboard denied")}}})');
   await click('复制给 Agent'); await panel.wait(`document.querySelector('[aria-label="Agent 读取命令"]')`,'manual recipe');
-  const recipe = await panel.evaluate(`document.querySelector('[aria-label="Agent 读取命令"]').value`); assert.match(recipe,/icomment file get --workspace/);
+  const recipe = await panel.evaluate(`document.querySelector('[aria-label="Agent 读取命令"]').value`); assert.match(recipe,/^dancingai file get --storage files --workspace/);
   const read = await cli(['get','--workspace',workspace,'--format','text','--',address]); assert.match(read.stdout,/普通页面文件意见/);
   await writeFile(join(evidence,'cli-read.txt'),`Exit: ${read.code}\n${read.stdout}`); await writeFile(join(evidence,'recipe.txt'),recipe);
   await panel.screenshot(join(evidence,'manual-copy.png'));

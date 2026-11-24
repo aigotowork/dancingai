@@ -1,36 +1,36 @@
 # 组织一轮、固定交接与人的核对
 
-用 `icomment file` 处理当前 YAML/Markdown 反馈，用固定资料命令交付同一份原文、回复、附件和可见缺口。无需旧 Project、Actor、初始化或历史计划。
+用 `dancingai file` 处理当前 YAML/Markdown 反馈，用固定资料命令交付同一份原文、回复、附件和可见缺口。无需旧 Project、Actor、初始化或历史计划。
 
 ## 按目标选择命令
 
 | 场景 | 命令模板 | 结果 / 效果 |
 | --- | --- | --- |
-| 组织一轮有序反馈 | `icomment file review create ROUND --member RECORD --title TEXT` | 新建可编辑 Review，重复成员和顺序保留 |
-| 改变成员或顺序 | `icomment file review members ROUND --member RECORD --member RECORD` | 明确替换完整列表；清空用 `--clear-members` |
-| 读当前一轮 | `icomment file review get ROUND` | 原文、成员顺序与查询覆盖 |
-| 看准备交付什么 | `icomment file share preview --review ROUND` | 当前成员、回复、资料、缺项和 `version`；无写入 |
-| 固定交付 | `icomment file share submit --review ROUND --output FILE --title TEXT [--expected-version VERSION]` | 独立附件先保存，最后创建固定清单；返回每步效果 |
-| 直接固定一组记录 | `icomment file share submit --member RECORD --member RECORD --output FILE --title TEXT` | 同一服务，不强制建立 Review |
-| 核验离线资料 | `icomment file share inspect FILE [--digest DIGEST]` | 核验清单和所声明附件；报告缺字节，不读取原workspace |
-| 生成独立阅读页 | `icomment file share html FILE --output NEW_HTML` | 单文件 HTML，内嵌已核验附件、全文/资源/缺口过滤；不需要服务器 |
-| 导出固定附件 | `icomment file share asset FILE --asset ID --output NEW_FILE` | 按固定清单身份核验后创建字节副本 |
-| 保存处理/核对依据 | `icomment file handling observe RECORD --output BASIS [--processing RESPONSE] [--material RESOURCE]` | 只读当前依据并新建本机 JSON 文件供阅读 |
-| 报告已处理 | `icomment file handling report --basis BASIS --path RESPONSE --author NAME --body TEXT` | 保存处理声明，随后独立更新 status；两步效果分开 |
-| 人明确核对 | `icomment file handling decide --basis BASIS --path RESPONSE --author NAME --body TEXT --choice confirm` | 按原依据保存人的结论；重开用 `--choice reopen` |
-| 重读原处理事实 | `icomment file handling read RESPONSE` | 区分普通回复、合法处理记录、损坏扩展 |
-| 对照当前资料 | `icomment file handling compare --basis BASIS` | 列出改变、缺失、status-only 与原材料差异，无写入 |
+| 组织一轮有序反馈 | `dancingai file review create ROUND --member RECORD --title TEXT` | 新建可编辑 Review，重复成员和顺序保留 |
+| 改变成员或顺序 | `dancingai file review members ROUND --member RECORD --member RECORD` | 明确替换完整列表；清空用 `--clear-members` |
+| 读当前一轮 | `dancingai file review get ROUND` | 原文、成员顺序与查询覆盖 |
+| 看准备交付什么 | `dancingai file share preview --review ROUND` | 当前成员、回复、资料、缺项和 `version`；无写入 |
+| 固定交付 | `dancingai file share submit --review ROUND --output FILE --title TEXT [--expected-version VERSION]` | 独立附件先保存，最后创建固定清单；返回每步效果 |
+| 直接固定一组记录 | `dancingai file share submit --member RECORD --member RECORD --output FILE --title TEXT` | 同一服务，不强制建立 Review |
+| 核验离线资料 | `dancingai file share inspect FILE [--digest DIGEST]` | 核验清单和所声明附件；报告缺字节，不读取原workspace |
+| 生成独立阅读页 | `dancingai file share html FILE --output NEW_HTML` | 单文件 HTML，内嵌已核验附件、全文/资源/缺口过滤；不需要服务器 |
+| 导出固定附件 | `dancingai file share asset FILE --asset ID --output NEW_FILE` | 按固定清单身份核验后创建字节副本 |
+| 保存处理/核对依据 | `dancingai file handling observe RECORD --output BASIS [--processing RESPONSE] [--material RESOURCE]` | 只读当前依据并新建本机 JSON 文件供阅读 |
+| 报告已处理 | `dancingai file handling report --basis BASIS --path RESPONSE --author NAME --body TEXT` | 保存处理声明，随后独立更新 status；两步效果分开 |
+| 人明确核对 | `dancingai file handling decide --basis BASIS --path RESPONSE --author NAME --body TEXT --choice confirm` | 按原依据保存人的结论；重开用 `--choice reopen` |
+| 重读原处理事实 | `dancingai file handling read RESPONSE` | 区分普通回复、合法处理记录、损坏扩展 |
+| 对照当前资料 | `dancingai file handling compare --basis BASIS` | 列出改变、缺失、status-only 与原材料差异，无写入 |
 
 `ROUND`、`RECORD`、`RESPONSE`、`RESOURCE` 使用现有 workspace 相对地址 / shorthand。`--path` 为新记录地址。`FILE`、`NEW_HTML`、`NEW_FILE`、`BASIS` 是相对当前进程目录的本机文件；固定提交输出必须在选定 workspace 内，离线读取/导出不要求原workspace存在。所有新建文件都不覆盖原文件。
 
 ## 一条完整交接
 
 ```sh
-icomment file review create round.yaml --member notes/problem.md --title '第一轮'
-icomment file share preview --review round.yaml
-icomment file share submit --review round.yaml --output ./share.json --title '第一轮固定资料'
-icomment file share inspect ./share.json
-icomment file share html ./share.json --output ./review.html
+dancingai file review create round.yaml --member notes/problem.md --title '第一轮'
+dancingai file share preview --review round.yaml
+dancingai file share submit --review round.yaml --output ./share.json --title '第一轮固定资料'
+dancingai file share inspect ./share.json
+dancingai file share html ./share.json --output ./review.html
 ```
 
 需要保证预览后未变化时，从 preview 的 `result.value.version` 取值传入 submit 的 `--expected-version`。submit 总会重新观察，preview 不生成授权计划。原 Review/记录可继续编辑；固定内容保持原值。
@@ -40,12 +40,12 @@ icomment file share html ./share.json --output ./review.html
 ## 处理与核对
 
 ```sh
-icomment file handling observe notes/problem.md --output ./processing-basis.json
+dancingai file handling observe notes/problem.md --output ./processing-basis.json
 # 阅读 processing-basis.json，再明确记录处理结果
-icomment file handling report --basis ./processing-basis.json --path notes/processing.md --author Sam --body '修改并检查了原问题'
-icomment file handling observe notes/problem.md --processing notes/processing.md --output ./human-basis.json
+dancingai file handling report --basis ./processing-basis.json --path notes/processing.md --author Sam --body '修改并检查了原问题'
+dancingai file handling observe notes/problem.md --processing notes/processing.md --output ./human-basis.json
 # 人阅读原问题、处理声明与材料，再明确核对
-icomment file handling decide --basis ./human-basis.json --path notes/confirmed.md --author Lee --body '按原要求核对通过' --choice confirm
+dancingai file handling decide --basis ./human-basis.json --path notes/confirmed.md --author Lee --body '按原要求核对通过' --choice confirm
 ```
 
 `author` 是显式描述，不是认证。普通 reply/status、测试通过或 Inspection 处理都不会自动变成人的确认。basis 是公开有限观察值，附件只保存当时的摘要/可用性，不保存字节；固定分享另有字节副本。修改 basis 文件不是恢复协议。原资料发生变化时，服务在写入前拒绝过时依据；在步骤之间变化可能保留部分结果。
@@ -76,7 +76,7 @@ icomment file handling decide --basis ./human-basis.json --path notes/confirmed.
 | handling decide | `--choice` | `confirm` / `reopen`，必填无默认 | `CHOICE` |
 | review get | `--limit` | 正整数结果上限；默认领域50 | `LIMIT` |
 
-例如 `ICOMMENT_FILE_MEMBER='["a.md","b.md"]' icomment file share preview`，或显式 `--member c.md` 替换为单条。位置参数总是显式输入，不从 ENV 推断文件/记录。
+例如 `ICOMMENT_FILE_MEMBER='["a.md","b.md"]' dancingai file share preview`，或显式 `--member c.md` 替换为单条。位置参数总是显式输入，不从 ENV 推断文件/记录。
 
 ## 输出、退出与恢复
 
@@ -97,9 +97,9 @@ JSON stdout 使用原 `mode/command/result` 外壳，`--format text` 保留完�
 外部工具或人可按公开 [答复 codec 与合同](../../../capabilities/feedback/core/src/current/sharing/responses/index.ts) 生成答复 JSON。它只携带固定 digest、原成员位置/地址、文本与原资源索引，不携带作者、写路径、status 或执行动作。
 
 ```sh
-icomment file share responses-preview ./share.json --input ./responses.json --author Reviewer --destination notes/imported-response.md
+dancingai file share responses-preview ./share.json --input ./responses.json --author Reviewer --destination notes/imported-response.md
 # 阅读 result.value.entries 的原资料、当前差异、缺口及写入目标，取 result.value.version
-icomment file share responses-import ./share.json --input ./responses.json --author Reviewer --destination notes/imported-response.md --expected-version sha256:PREVIEW_DIGEST
+dancingai file share responses-import ./share.json --input ./responses.json --author Reviewer --destination notes/imported-response.md --expected-version sha256:PREVIEW_DIGEST
 ```
 
 每条 reply 对应一个显式 `--destination`，顺序与外部输入一致；多个目标重复传该选项。`ICOMMENT_FILE_DESTINATION` 是 JSON 地址数组；CLI 列表替换整个 ENV 列表。`--input`（ENV `ICOMMENT_FILE_INPUT`）必须为普通文件，无 stdin；raw UTF-8 输入最多公开 codec 的1MiB。作者、目标和预览版本来自用户本次输入；所有参数仍按默认 < ENV < CLI，无新增 config 键。

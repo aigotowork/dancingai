@@ -16,7 +16,7 @@ const preview: ReviewCapturePreview = {id: "preview", scope: {projectId: "projec
 it("keeps actionable original source, selection identity and actual facts without generic tail sections", () => {
   const text = formatPageAgentContext({...input, preview});
   for (const expected of ["Total is wrong", "组件：Cart", "源码：src/Cart.tsx:4:12", "组件 ID：root", "使用位置 ID：site", '"selectionId": "selection"', '"count": 2', '"$type": "undefined"', "### visual\n不可用：not-supported"]) expect(text).toContain(expected);
-  for (const omitted of ["现场缺口", "图片与使用边界", "Workbench", "服务端专属组件", "未请求截图", "### timeline", "icomment file"]) expect(text).not.toContain(omitted);
+  for (const omitted of ["现场缺口", "图片与使用边界", "Workbench", "服务端专属组件", "未请求截图", "### timeline", "dancingai file", "icomment file"]) expect(text).not.toContain(omitted);
   expect(formatPageAgentContext({...input, selection: {...selection, target: {type: "component", componentId: "other"}}})).not.toContain("src/Cart.tsx");
 });
 it("text-only copy centers the description and source without empty evidence or image notices", () => {

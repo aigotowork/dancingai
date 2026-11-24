@@ -50,6 +50,22 @@ test('a new project supplies its command and SDK to an Agent outside the checkou
     });
     return JSON.parse(stdout);
   }
+  const legacyEnv = {FEEDBACK_ENDPOINT: 'https://unused.invalid/', FEEDBACK_TOKEN: tokens.manage};
+  const direct = ['--endpoint', endpoint, 'discover'];
+  await assert.rejects(run(process.execPath, [filename, ...direct], {cwd, env:legacyEnv, timeout:30_000}), error => {
+    assert.equal(JSON.parse(error.stderr).code, 'missing-project-token');
+    return true;
+  });
+  const selected = await run(process.execPath, [filename, ...direct, '--token-env', 'FEEDBACK_TOKEN'], {cwd, env:legacyEnv, timeout:30_000});
+  assert.equal(JSON.parse(selected.stdout).project.id, project.id);
+  await assert.rejects(run(process.execPath, [filename, ...direct, '--token-env', 'FEEDBACK_TOKEN'], {
+    cwd, env:{...legacyEnv, FEEDBACK_TOKEN:'invalid-project-token'}, timeout:30_000,
+  }), error => {
+    const failure = JSON.parse(error.stderr);
+    assert.notEqual(failure.code, 'missing-project-token');
+    assert.match(failure.error, /401/);
+    return true;
+  });
   const manager = await command(['discover']);
   assert.equal(manager.project.id, project.id);
   assert.equal(manager.project.capabilities.read, true);

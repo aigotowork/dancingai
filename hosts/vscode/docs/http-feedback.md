@@ -27,7 +27,7 @@ VSCode 的独立评论可选本地文件或远程 HTTP。两种实现共用 `@da
 ```sh
 # 在 Agent 所在终端配置同一服务认可的凭据；不会从 VSCode 导出 token。
 export DANCINGAI_TOKEN='your-token'
-icomment service feedback records read \
+dancingai service feedback records read \
   --connection remote \
   --endpoint 'https://example.com/dancingai/' \
   --project 'my-project' \

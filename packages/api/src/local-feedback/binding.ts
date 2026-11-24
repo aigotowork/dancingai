@@ -149,7 +149,9 @@ export async function createLocalFeedbackBinding(options: Omit<LocalFeedbackAppl
         const location = target ? {target} : {};
         if (!written.ok) return written.effect === 'none' ? {state: 'refused', effect: 'none', message: written.error.message, ...location, materials, gaps} : {state: 'unknown', originalRequest: await localFeedbackSaveIntent(original), ...(written.error.address ? {address: written.error.address} : {}), ...location, materials, gaps};
         const recipe = createFileFeedbackReadRecipe({workspace: grant.root.view.workspace, address: written.value.address});
-        return {state: 'saved', address: written.value.address, ...location, materials, gaps, recipe};
+        // The v2 wire keeps the original executable literal for older clients. Only the command prefix differs.
+        return {state: 'saved', address: written.value.address, ...location, materials, gaps,
+          recipe: {...recipe, executable: 'icomment', command: recipe.command.replace(/^dancingai /, 'icomment ')}};
       } catch (error) {
         if (!annotationStarted) return {state: 'refused', effect: 'none', message: error instanceof Error ? error.message : 'Save refused before Annotation publication', ...(target ? {target} : {}), materials, gaps};
         return {state: 'unknown', originalRequest: await localFeedbackSaveIntent(original), ...(target ? {target} : {}), materials, gaps};

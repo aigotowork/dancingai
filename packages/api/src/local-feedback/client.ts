@@ -1,5 +1,6 @@
 /** @aiPurpose Connect browser, page and Workbench consumers to immutable directory/Document grants. */
-import type {LocalFeedbackBinding, LocalFeedbackBindInput, LocalFeedbackConnectionOperations, LocalFeedbackDomainResult, LocalFeedbackOperations, LocalFeedbackMutationResult, LocalFeedbackResponse, LocalFeedbackSession} from './contract.js';
+import type {FileFeedbackReadRecipe} from '@dancingai/cli/current-files';
+import type {LocalFeedbackSaveResult as WireSaveResult, LocalFeedbackBinding, LocalFeedbackBindInput, LocalFeedbackConnectionOperations, LocalFeedbackDomainResult, LocalFeedbackOperations, LocalFeedbackMutationResult, LocalFeedbackResponse, LocalFeedbackSession} from './contract.js';
 import {localFeedbackImportIntent, localFeedbackSaveIntent} from './resource-transfer.js';
 import {localFeedbackConversationIntent} from './conversation-transfer.js';
 import {validateLocalFeedbackRequest, validateLocalFeedbackResponse, validateLocalFeedbackSession, validateLocalFeedbackRejection} from './validators.js';
@@ -16,7 +17,15 @@ export class LocalFeedbackTransportError extends Error {
   constructor(readonly outcome: 'not-admitted' | 'unknown', readonly originalRequest: unknown, message: string) {super(message); this.name = 'LocalFeedbackTransportError';}
 }
 /** @aiPurpose Bind one immutable client to the selected host directory and page identity. @aiUsage Discard the client on navigation, root switch or host restart; revoke the old grant. */
-export type LocalFeedbackClient = LocalFeedbackOperations & {binding: LocalFeedbackBinding};
+export type LocalFeedbackClient = Omit<LocalFeedbackOperations, 'save' | 'submitFeedback'> & {
+  binding: LocalFeedbackBinding;
+  save(input: Parameters<LocalFeedbackOperations['save']>[0]): Promise<LocalFeedbackSaveResult>;
+  submitFeedback(input: Parameters<LocalFeedbackOperations['submitFeedback']>[0]): Promise<LocalFeedbackSaveResult>;
+};
+/** The client exposes the installed CLI name; contract types describe the v2 wire reply. */
+export type LocalFeedbackRecipe = FileFeedbackReadRecipe;
+export type LocalFeedbackSaveResult = Exclude<WireSaveResult, {state: 'saved'}> |
+  (Omit<Extract<WireSaveResult, {state: 'saved'}>, 'recipe'> & {recipe: LocalFeedbackRecipe});
 /** @aiPurpose Suggest a new handling carrier in the selected directory without writing it. @aiUsage Call once for a new explicit intent and retain the returned address after unknown; this does not reserve a file or grant access. */
 export function localFeedbackHandlingAddress(binding: LocalFeedbackBinding): string {
   return (binding.directory === '.' ? '' : binding.directory + '/') + 'handling-' + crypto.randomUUID() + '.yaml';
@@ -86,12 +95,16 @@ export async function openLocalFeedbackClient(options: LocalFeedbackClientOption
             : {state: 'unknown', requestId: original.requestId, originalRequest: original, ...('address' in original ? {address: original.address} : {})};
         }
       }
-      async function save<M extends 'save' | 'submitFeedback'>(method: M, input: Parameters<LocalFeedbackOperations[M]>[0]): Promise<import('./contract.js').LocalFeedbackSaveResult> {
+      async function save<M extends 'save' | 'submitFeedback'>(method: M, input: Parameters<LocalFeedbackOperations[M]>[0]): Promise<LocalFeedbackSaveResult> {
         const original = structuredClone(input);
-        try {return await call(method, original, scope);} catch (error) {
+        let result: WireSaveResult;
+        try {result = await call(method, original, scope);} catch (error) {
           if (error instanceof LocalFeedbackTransportError && error.outcome === 'not-admitted') return {state: 'refused', effect: 'none', message: error.message, materials: [], gaps: []};
           return {state: 'unknown', originalRequest: await localFeedbackSaveIntent(original), materials: [], gaps: []};
         }
+        if (result.state !== 'saved') return result;
+        // Only rename the executable in the validated receipt. Preserve its exact workspace, address and argv.
+        return {...result, recipe: {...result.recipe, executable: 'dancingai', command: result.recipe.command.replace(/^icomment /, 'dancingai ')}};
       }
       return {binding: structuredClone(binding),
         async submitConversations(input) {

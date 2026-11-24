@@ -20,8 +20,8 @@ export function resolvePacketReviewCommand(values: Record<string, unknown>, name
 
 /** @aiPurpose Supplies effect-free help. @aiUsage Render before resolving ENV or reading any file. */
 export const packetReviewHelp = [
-  "icomment packet review — Create a local interactive review from a verified fixed Packet bundle.",
-  "Usage: icomment packet review --bundle ABSOLUTE_DIR --output NEW_HTML_FILE [--max-bytes N] [--help]",
+  "dancingai local packet review — Create a local interactive review from a verified fixed Packet bundle.",
+  "Usage: dancingai local packet review --bundle ABSOLUTE_DIR --output NEW_HTML_FILE [--max-bytes N] [--help]",
   "  --bundle DIR   Required absolute bundle (or ICOMMENT_PACKET_BUNDLE).",
   "  --output FILE  Required new absolute file (or ICOMMENT_REVIEW_OUTPUT); existing parent, outside bundle.",
   "  --max-bytes N  Input byte bound: 1–67108864, default 67108864 (or ICOMMENT_PACKET_MAX_BYTES).",
@@ -30,7 +30,7 @@ export const packetReviewHelp = [
   "Output is at most 128 MiB; existing destinations are never overwritten; browser is not launched.",
   "Exit: 0 complete; 2 verified partial; 1 refused/failure; 130 cancelled before publication.",
   "Examples:",
-  "  icomment packet review --bundle /tmp/packet-bundle --output /tmp/review.html",
-  "  ICOMMENT_PACKET_BUNDLE=/tmp/packet-bundle icomment packet review --output /tmp/review.html --max-bytes 1048576",
+  "  dancingai local packet review --bundle /tmp/packet-bundle --output /tmp/review.html",
+  "  ICOMMENT_PACKET_BUNDLE=/tmp/packet-bundle dancingai local packet review --output /tmp/review.html --max-bytes 1048576",
   "Usage: hosts/cli/docs/packet-review.md", "",
 ].join("\n");

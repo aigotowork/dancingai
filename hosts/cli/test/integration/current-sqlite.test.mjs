@@ -40,6 +40,9 @@ test('real CLI selects SQLite across process reopen, preserves discussion and BL
   assert.deepEqual(await readFile(output), original);
   const handoff = db(['handoff', address]).result;
   assert.deepEqual(handoff.storage, {kind: 'sqlite', database});
+  assert.equal(handoff.executable, 'dancingai');
+  assert.equal(handoff.workspace, root);
+  assert.equal(handoff.address, address);
   assert.ok(handoff.argv.includes(database));
   const replayRead = run(handoff.argv.slice(1), {env: {ICOMMENT_FILE_STORAGE: 'files', ICOMMENT_FILE_CONFIG: '/missing/files-only-config.yaml'}});
   assert.match(replayRead, /Edited database opinion/);
