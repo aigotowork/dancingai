@@ -1,9 +1,11 @@
 import { mkdir, open, readFile, rename, rm, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { INSPECTION_STORAGE_FILE, parseInspectionJson } from "../file-format.js";
+import { FOUNDATION_FILE_VERSION, readFoundationFile } from "./file-snapshot.js";
 import { ServerServiceError } from "../../domain/service-failure.js";
 import type { FoundationLimits } from "../../domain/service-model.js";
 import type { ServerRepositories, ServiceTransaction } from "../repository-ports.js";
-import { emptyRepositoryState, foundationLimits, validateRepositoryState } from "./state.js";
+import { emptyRepositoryState, foundationLimits } from "./state.js";
 import { createRepositoryTransaction } from "./transaction.js";
 
 export interface LocalRepositoryOptions {
@@ -20,7 +22,7 @@ export interface LocalRepositoryOptions {
 export function createLocalRepositories(options: LocalRepositoryOptions = {}): ServerRepositories {
   const limits = foundationLimits(options.limits);
   const directory = options.directory === undefined ? undefined : resolve(options.directory);
-  const path = directory === undefined ? undefined : join(directory, "dancingai-storage.json");
+  const path = directory === undefined ? undefined : join(directory, INSPECTION_STORAGE_FILE);
   let state = emptyRepositoryState();
   let opened = false;
   let opening: Promise<void> | undefined;
@@ -57,7 +59,7 @@ export function createLocalRepositories(options: LocalRepositoryOptions = {}): S
               const handle = await open(temporary, "wx", 0o600);
               owned = true;
               try {
-                await handle.writeFile(JSON.stringify({ version: 5, state: next }));
+                await handle.writeFile(JSON.stringify({ version: FOUNDATION_FILE_VERSION, state: next }));
               } finally {
                 await handle.close();
               }
@@ -107,34 +109,8 @@ export function createLocalRepositories(options: LocalRepositoryOptions = {}): S
             try {
               if ((await stat(path)).size > limits.maxSnapshotBytes)
                 throw new ServerServiceError("corrupt-storage");
-              const data = JSON.parse(await readFile(path, "utf8")) as {
-                version?: number;
-                state?: unknown;
-              };
-              if (data.version === 2 && options.migrateVersion2) {
-                const old = data.state as { records: { tickets: Record<string, unknown>[] } };
-                for (const ticket of old.records.tickets) ticket.profile = "durable-v1";
-                data.version = 3;
-              }
-              if (data.version === 3 && (options.migrateVersion3 || options.migrateVersion2)) {
-                const old = data.state as { records: Record<string, unknown> };
-                if (["assets", "destinations", "deliveries"].some((kind) => kind in old.records))
-                  throw new ServerServiceError("corrupt-storage");
-                Object.assign(old.records, { assets: [], destinations: [], deliveries: [] });
-                data.version = 4;
-              }
-              if (
-                data.version === 4 &&
-                (options.migrateVersion4 || options.migrateVersion3 || options.migrateVersion2)
-              ) {
-                const old = data.state as { records: Record<string, unknown> };
-                if ("retention" in old.records) throw new ServerServiceError("corrupt-storage");
-                old.records.retention = [];
-                data.version = 5;
-              }
-              if (data.version !== 5)
-                throw new ServerServiceError("corrupt-storage", "Explicit legacy import required");
-              state = validateRepositoryState(data.state, limits);
+              const earliest = options.migrateVersion2 ? 2 : options.migrateVersion3 ? 3 : options.migrateVersion4 ? 4 : FOUNDATION_FILE_VERSION;
+              state = readFoundationFile(parseInspectionJson(await readFile(path, "utf8")), limits, earliest).state;
             } catch (error) {
               if (
                 !(error && typeof error === "object" && "code" in error && error.code === "ENOENT")

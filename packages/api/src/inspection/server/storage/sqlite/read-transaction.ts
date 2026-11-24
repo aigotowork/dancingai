@@ -154,7 +154,7 @@ export function createSqliteReadTransaction(
       }
       const engine = new MemoryStorageCore("volatile", limits);
       try {
-        engine.open(validate(state).evidence);
+        engine.openCanonical(validate(state).evidence);
         return await engine.issues.trace(scope, params);
       } finally {
         await engine.close();

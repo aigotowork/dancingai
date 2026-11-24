@@ -96,11 +96,12 @@ export class MemoryStorageCore {
   }
 
   open(state: StorageState | CanonicalStorageState = { issues: [], timeline: [], resolutionMutations: [] }): void {
-    this.#state = clonePersistedState({
-      ...state,
-      issues: state.issues.map(readRetainedAnnotation),
-      resolutionMutations: state.resolutionMutations ?? [],
-    });
+    this.openCanonical({ ...state, issues: state.issues.map(readRetainedAnnotation) });
+  }
+
+  /** Install a snapshot already checked by the owning provider. */
+  openCanonical(state: CanonicalStorageState): void {
+    this.#state = clonePersistedState(state);
     this.#open = true;
   }
 

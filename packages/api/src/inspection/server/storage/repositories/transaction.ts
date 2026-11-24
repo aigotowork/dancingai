@@ -117,7 +117,7 @@ export function createRepositoryTransaction(
       let engine = engines.get(scope);
       if (!engine) {
         engine = new MemoryStorageCore("volatile", limits);
-        engine.open({
+        engine.openCanonical({
           issues: state.evidence.issues.filter((row) => row.context.scope.projectId === scope),
           timeline: state.evidence.timeline.filter((row) => row.projectId === scope),
           resolutionMutations: state.evidence.resolutionMutations.filter(

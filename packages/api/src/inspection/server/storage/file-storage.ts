@@ -1,10 +1,9 @@
-import {readRetainedAnnotation} from './annotation.js';
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, open, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { clonePersistedState } from "./clone.js";
 import { StorageError } from "./errors.js";
-import { parseLegacyStorage } from "./legacy-format.js";
-import { MemoryStorageCore, type StorageState, type CanonicalStorageState } from "./memory-storage.js";
+import { FILE_STORAGE_VERSION, INSPECTION_STORAGE_FILE, parseInspectionJson, readRetainedFile } from "./file-format.js";
+import { MemoryStorageCore, type CanonicalStorageState } from "./memory-storage.js";
 import type {
   ServerStorage,
   ServerStorageOptions,
@@ -12,11 +11,8 @@ import type {
   StorageScopeListOptions,
 } from "./types.js";
 
-const STORAGE_FILE_NAME = "dancingai-storage.json";
-const STORAGE_VERSION = 2;
-
 interface PersistedStorageFile {
-  version: typeof STORAGE_VERSION;
+  version: typeof FILE_STORAGE_VERSION;
   state: CanonicalStorageState;
 }
 
@@ -26,11 +22,13 @@ export class FileStorage implements ServerStorage {
   readonly #core: MemoryStorageCore;
   #writeQueue: Promise<void> = Promise.resolve();
   #opened = false;
+  #opening: Promise<void> | undefined;
+  #ownsLock = false;
 
   constructor(options: ServerStorageOptions) {
     if (!options.directory?.trim()) throw new TypeError("Persistent storage requires a directory");
     this.#directory = resolve(options.directory);
-    this.#filePath = join(this.#directory, STORAGE_FILE_NAME);
+    this.#filePath = join(this.#directory, INSPECTION_STORAGE_FILE);
     this.#core = new MemoryStorageCore("persistent", options, (state) => this.#persist(state));
   }
 
@@ -48,37 +46,53 @@ export class FileStorage implements ServerStorage {
 
   async open(): Promise<void> {
     if (this.#opened) return;
+    if (this.#opening) return this.#opening;
+    this.#opening = this.#load();
+    try {
+      await this.#opening;
+    } finally {
+      this.#opening = undefined;
+    }
+  }
+
+  async #load(): Promise<void> {
     try {
       await mkdir(this.#directory, { recursive: true });
-    } catch (error) {
-      throw new StorageError(
-        "STORAGE_READ_FAILED",
-        "Unable to create persistent storage directory",
-        {
-          cause: error,
-        },
-      );
-    }
-    let state: StorageState | CanonicalStorageState = { issues: [], timeline: [], resolutionMutations: [] };
-    try {
-      const raw = await readFile(this.#filePath, "utf8");
-      state = this.#parse(raw);
-    } catch (error) {
-      if (!isMissingFile(error)) {
-        if (error instanceof StorageError) throw error;
-        throw new StorageError("STORAGE_READ_FAILED", "Unable to read persistent storage", {
-          cause: error,
-        });
+      const lock = await open(`${this.#filePath}.lock`, "wx", 0o600);
+      this.#ownsLock = true;
+      try {
+        await lock.writeFile(String(process.pid));
+      } finally {
+        await lock.close();
       }
+      let state: CanonicalStorageState = { issues: [], timeline: [], resolutionMutations: [] };
+      try {
+        const raw = await readFile(this.#filePath, "utf8");
+        state = readRetainedFile(parseInspectionJson(raw), this.#core.limits).state;
+      } catch (error) {
+        if (!isMissingFile(error)) throw error;
+      }
+      this.#core.openCanonical(state);
+      this.#opened = true;
+    } catch (cause) {
+      await this.#releaseLock();
+      if (cause instanceof StorageError) throw cause;
+      throw new StorageError("STORAGE_READ_FAILED", "Unable to open persistent storage with exclusive ownership", { cause });
     }
-    this.#core.open(state);
-    this.#opened = true;
   }
 
   async dispose(): Promise<void> {
+    await this.#opening?.catch(() => undefined);
     await this.#writeQueue;
     await this.#core.close();
     this.#opened = false;
+    await this.#releaseLock();
+  }
+
+  async #releaseLock(): Promise<void> {
+    if (!this.#ownsLock) return;
+    await rm(`${this.#filePath}.lock`, { force: true });
+    this.#ownsLock = false;
   }
 
   hasScope(scope: StorageScope): boolean {
@@ -91,7 +105,7 @@ export class FileStorage implements ServerStorage {
 
   async #persist(state: CanonicalStorageState): Promise<void> {
     const file: PersistedStorageFile = {
-      version: STORAGE_VERSION,
+      version: FILE_STORAGE_VERSION,
       state: clonePersistedState(state),
     };
     const body = JSON.stringify(file);
@@ -116,12 +130,6 @@ export class FileStorage implements ServerStorage {
     });
     this.#writeQueue = write.catch(() => undefined);
     await write;
-  }
-
-  #parse(raw: string): StorageState | CanonicalStorageState {
-    const checked = parseLegacyStorage(raw, this.#core.limits);
-    const original = JSON.parse(raw);
-    return original.version === 2 ? {...checked, issues: original.state.issues.map(readRetainedAnnotation)} : checked;
   }
 }
 
