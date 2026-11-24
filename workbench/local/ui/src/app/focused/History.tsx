@@ -1,22 +1,24 @@
 /** @aiPurpose Adapt focused path routes into the public history workspace's complete original locator. */
-import {useEffect, useState,useRef} from 'react';
-import {useLocation} from 'react-router';
+import {useEffect, useMemo, useState,useRef} from 'react';
+import {localHref, useLocalLocation} from './local-navigation';
 import {openFeedbackHistoryClient} from '@dancingai/api/feedback-history';
 import type {FeedbackHistoryClient} from '@dancingai/api/feedback-history';
 import {FeedbackHistoryWorkspace} from '@dancingai/inspection-page/feedback-ui/history-reading';
-import type {FeedbackHistoryLocator,FeedbackHistoryRegions,FeedbackHistoryRecordRegions} from '@dancingai/inspection-page/feedback-ui/history-reading';
+import type {FeedbackHistoryRegions,FeedbackHistoryRecordRegions} from '@dancingai/inspection-page/feedback-ui/history-reading';
 import {Notice,ListDetail,Panel,PanelBody,Button,ObjectHeader,ReaderSurface,CollectionRow,StatusIndicator} from '@dancingai/ui';
 import {ProductPanel} from '../../../../../src/experience/ProductPage';
 import {focusedHistoryHref, focusedHistoryLocator} from './history-routes';
 /** @aiPurpose Bind one advertised history session and preserve original path identity. @aiUsage Host owns routing; common UI owns source/version presentation. Missing configuration remains visible. */
 export function History() {
-  const location = useLocation(), [client, setClient] = useState<FeedbackHistoryClient>(), [error, setError] = useState('');
+  const {pathname, search} = useLocalLocation(), [client, setClient] = useState<FeedbackHistoryClient>(), [error, setError] = useState('');
   useEffect(() => {let active = true; void openFeedbackHistoryClient({origin: window.location.origin}).then(value => {if (active) setClient(value);}, error => {if (active) setError(String(error));}); return () => {active = false;};}, []);
-  let locator: FeedbackHistoryLocator;
-  try {locator = focusedHistoryLocator(location.pathname === '/' ? '/history' : location.pathname, location.search);} catch {return <Notice title="原历史地址无效" tone="warning"/>;}
+  const locator = useMemo(() => {
+    try {return focusedHistoryLocator(pathname.startsWith('/projects/') ? pathname : '/history', search);} catch {return undefined;}
+  }, [pathname, search]);
+  if (!locator) return <Notice title="原历史地址无效" tone="warning"/>;
   if (error) return <Notice title="原历史服务不可用" tone="warning"><p>{error}</p></Notice>;
   if (!client) return <p role="status">正在读取可用的原历史来源…</p>;
-  return <FeedbackHistoryWorkspace client={client} locator={locator} href={focusedHistoryHref} renderRow={row=><CollectionRow {...row}/>} renderLayout={regions=><HistoryPresentation {...regions}/>} renderRecord={regions=><HistoryRecordBlock {...regions}/>} renderMaterial={({kind,content})=><ProductPanel title={kind==='evidence'?'原证据读取结果':'本轮原固定成员'}>{content}</ProductPanel>}/>;
+  return <FeedbackHistoryWorkspace client={client} locator={locator} href={value=>localHref(focusedHistoryHref(value))} renderRow={row=><CollectionRow {...row}/>} renderLayout={regions=><HistoryPresentation {...regions}/>} renderRecord={regions=><HistoryRecordBlock {...regions}/>} renderMaterial={({kind,content})=><ProductPanel title={kind==='evidence'?'原证据读取结果':'本轮原固定成员'}>{content}</ProductPanel>}/>;
 }
 
 /** Host-specific layout borrows reader regions without owning any history reads. */

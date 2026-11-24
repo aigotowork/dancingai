@@ -1,6 +1,6 @@
 # Workbench application
 
-Read [root entry](../README.md), [migration design](../.docs/designs/inspection-feedback-migration.md) and the original module guidance beside source. `src/product/` is the default Workbench for both service and local profiles; root `scripts/build.mjs` builds its service entry into `packages/api/assets/workbench/bundled`. The former service shell is archived under `.archived/workbench/service-app/` and used only by the controlled Feedback preview. There is no independent package or lock to install here.
+Read the [root entry](../README.md), [migration design](../.docs/designs/inspection-feedback-migration.md) and module guidance. `src/product/` is the default Workbench for service, and `local/ui/src/app/focused/` owns its local composition. Root `scripts/build.mjs` builds the service entry into `packages/api/assets/workbench/bundled`. The [current controlled scene](feedback-preview/README.md) uses the product components; the former shell is archived. Use the root workspace for dependencies and builds.
 
 Use public API/Page/Feedback entries, keep presentation and navigation here, and domain/admission rules with their owning packages. Browser builds must reject Node providers and retired workflows. Root pnpm dev owns HMR and the same hosted service lifetime.
 

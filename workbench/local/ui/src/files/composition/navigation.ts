@@ -22,7 +22,8 @@ export function createHostNavigation(configuration: HostConfiguration) {
   const resolved = requestedHash ? registry.decode(requestedHash) : registry.resolve(fallback);
   const selected = resolved.kind === 'located' ? configuration.sources.find(s => s.id === resolved.location.source) ?? fallbackSource : fallbackSource;
   const target: HostEntry['target'] = resolved.kind === 'located' ? {kind: 'object', location: resolved.location} : {kind: 'unavailable', resolution: resolved};
-  const navigation = createNavigation<ViewContext>({scope: sourceScope(fallbackSource), target: {kind: 'object', location: fallback}, context: emptyContext()});
+  const navigation = createNavigation<ViewContext>({scope: sourceScope(selected), target, context: emptyContext()});
+  const reader = crypto.randomUUID();
   const remembered = new Map<string, ObjectLocation>();
   const contexts = new Map<string, ViewContext>();
   const currentLocation = () => navigation.current().target.kind === 'object' ? (navigation.current().target as Extract<HostEntry['target'], {kind: 'object'}>).location : undefined;
@@ -35,18 +36,19 @@ export function createHostNavigation(configuration: HostConfiguration) {
     navigation.remember(context);
     if (object) contexts.set(registry.key(object), context);
   }
-  function sync(replace = false) {
+  function sync(replace = false, originalHash?: string) {
     const entry = navigation.current();
-    const hash = entry.target.kind === 'object' ? registry.encode(entry.target.location) : location.hash;
-    history[replace ? 'replaceState' : 'pushState']({governanceEntry: entry.id}, '', hash || '#');
+    const hash = originalHash ?? (entry.target.kind === 'object' ? registry.encode(entry.target.location) : location.hash);
+    // Preserve the outer Product Router's entry identity and index on in-place legacy navigation.
+    const state = {...history.state, governanceReader: reader, governanceEntry: entry.id};
+    if (!replace) {
+      if (typeof state.idx === 'number') state.idx++;
+      state.key = crypto.randomUUID();
+    }
+    history[replace ? 'replaceState' : 'pushState'](state, '', hash || '#');
     return entry;
   }
-  sync(true);
-  if (requestedHash && requestedHash !== registry.encode(fallback)) {
-    navigation.open({scope: sourceScope(selected), target, context: emptyContext()});
-    if (target.kind === 'unavailable') history.pushState({governanceEntry: navigation.current().id}, '', requestedHash);
-    else sync();
-  }
+  sync(true, requestedHash || undefined);
   return {registry, navigation, remembered, remember,
     open(object: ObjectLocation, context?: ViewContext) {
       remember(); const source = configuration.sources.find(s => s.id === object.source);
@@ -54,7 +56,7 @@ export function createHostNavigation(configuration: HostConfiguration) {
       navigation.openResolution(scope, registry.resolve(object), context ?? contexts.get(registry.key(object)) ?? emptyContext()); return sync();
     },
     pop() {
-      const wanted = history.state?.governanceEntry;
+      const wanted = history.state?.governanceReader === reader ? history.state.governanceEntry : undefined;
       const entries = navigation.entries(), found = entries.find(e => e.id === wanted);
       if (found) {
         while (navigation.current().id > found.id && navigation.canGoBack()) navigation.back();
@@ -63,7 +65,7 @@ export function createHostNavigation(configuration: HostConfiguration) {
       }
       const value = registry.decode(location.hash);
       const source = value.kind === 'located' ? configuration.sources.find(s => s.id === value.location.source) : undefined;
-      navigation.openResolution(source ? sourceScope(source) : navigation.current().scope, value, emptyContext()); return sync(true);
+      navigation.openResolution(source ? sourceScope(source) : navigation.current().scope, value, emptyContext()); return sync(true, location.hash);
     },
   };
 }
