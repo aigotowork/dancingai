@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
 import {mkdir,writeFile} from 'node:fs/promises';
-const server=await createServer({configFile:false,root:process.cwd(),cacheDir:'/tmp/dancingai-lazu-script-vite',optimizeDeps:{noDiscovery:true},server:{host:'127.0.0.1',port:0,watch:null,hmr:false}});
+const server=await createServer({configFile:false,root:process.cwd(),cacheDir:'.local/object-inspection/vite-global-script',optimizeDeps:{noDiscovery:true},server:{host:'127.0.0.1',port:0,watch:null,hmr:false}});
 await server.listen();
 const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/google-chrome'}),results=[];
 try {
@@ -16,7 +16,14 @@ try {
   if(order==='script-first')await inject();
   const result=await page.evaluate(async()=>{
    const facade=window.dancingai.inspection,handle=facade.objects.find({type:'InjectedService'}),object=facade.objects.get(handle),same=object===window.injectedAdapter.service;
-   const pageJsonSeparate=window.dancingai.objects===window.dancingai.page.objects&&window.dancingai.objects!==facade.objects,localOnly=!window.dancingai.runtime;
+   const pageObjects=window.dancingai.page.objects,localOnly=!window.dancingai.runtime;
+   const html=(await pageObjects.listSources({})).items.find(item=>item.source.kind==='html').source;
+   const pageHandle=(await pageObjects.query({source:html,selector:'#app'})).items[0].handle;
+   const pageRead=(await pageObjects.read({handle:pageHandle})).kind==='html';
+   let jsonRejectedNative=false,nativeRejectedJson=false;
+   try{await pageObjects.read({handle});}catch{jsonRejectedNative=true;}
+   try{facade.objects.get(pageHandle);}catch{nativeRejectedJson=true;}
+   const pageJsonSeparate=!('objects' in window.dancingai)&&pageRead&&jsonRejectedNative&&nativeRejectedJson;
    object.increment();window.scriptMount.dispose();const afterScriptDispose=window.dancingai.inspection===facade&&facade.objects.get(handle)===object;
    await Promise.resolve(); // Page intentionally defers final local lease teardown to a microtask.
    window.injectedAdapter.dispose();let stale=false;try{facade.objects.get(handle);}catch{stale=true;}

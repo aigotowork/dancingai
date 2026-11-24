@@ -1,6 +1,6 @@
 # 浏览器自动化、生命周期与恢复
 
-本页主要描述 Page JSON 客户端、operation 和 Notes。原生对象调用及 retain/release 的范围与错误见[全局 Inspection 探索](global-inspection.md)；其原生方法调用不自动生成 Page operation trace 或 Notes requestId，结果未知时先观察实际状态。
+本页主要描述 Page JSON 客户端、operation 和 Notes。原生对象调用及 retain/release 的范围与错误见[全局 Inspection 探索](../../../../docs/guides/global-inspection.md)；其原生方法调用不自动生成 Page operation trace 或 Notes requestId，结果未知时先观察实际状态。
 
 浏览器 driver 负责导航、点击、键盘、文件选择和滚动；DancingAI client 提供结构化观察、公开组件 operation、原面板控制、CSS 临时预览与 Notes。调用组件方法与真实鼠标点击有不同语义：需要验证浏览器交互路径时使用 Playwright locator/click/fill 等原生动作，再通过 client 观察结果。
 

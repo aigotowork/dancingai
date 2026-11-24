@@ -52,7 +52,11 @@ for (const basePath of ['/', '/dancingai/']) test(`packaged Agent documentation 
   assert.ok(visited.has(binding.endpoint + 'docs/guides/custom-adapters.md'));
   assert.ok(visited.has(binding.endpoint + 'docs/guides/feedback-workflow.md'));
   assert.ok(visited.has(binding.endpoint + 'docs/api/feedback.openapi.json'));
-  for (const path of ['docs/no-such.md', 'docs/AGENTS.md', 'docs/packages/api/src/feedback-service/schema.ts', 'docs/%2e%2e/AGENTS.md']) {
+  const pageGuide = await (await fetch(binding.endpoint + 'docs/page/client.md')).text();
+  assert.match(pageGuide, /\]\(\.\.\/guides\/global-inspection\.md\)/);
+  const apiGuide = await (await fetch(binding.endpoint + 'docs/api/feedback-service.md')).text();
+  assert.match(apiGuide, /\]\(\.\.\/guides\/feedback-workflow\.md\)/);
+  for (const path of ['docs/no-such.md', 'docs/AGENTS.md', 'docs/page/global-inspection.md', 'docs/api/feedback-workflow.md', 'docs/packages/api/src/feedback-service/schema.ts', 'docs/%2e%2e/AGENTS.md']) {
     assert.equal((await fetch(binding.endpoint + path)).status, 404, path);
   }
   assert.equal((await fetch(binding.endpoint + 'llms.txt', {method: 'POST'})).status, 405);

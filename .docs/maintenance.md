@@ -46,7 +46,7 @@ Workbench 服务版的当前导航、连接设置、项目源码和旧链接组�
 | `pnpm check` | 核心迁移行为检查；先 build + build:hosts，不是全仓历史测试总集 |
 | `pnpm check:page` | Page 服务/框架/便携交互/CSS 的当前 scoped suites |
 | `pnpm check:page-client` / `pnpm verify:page-client` | 统一页面合同、对象句柄及失效、Notes会话、包外声明检查，以及独立Chrome真实消费；入口与完整方法表见 [Page client](../packages/page/docs/client.md) |
-| `pnpm check:agent-docs` | 根docs的llms入口、任务文档与旧路径跳转链接检查，及原生Feedback合同/OpenAPI/操作表的无写入漂移检查 |
+| `pnpm check:agent-docs` | 根 docs 的 llms 入口与任务文档链接检查，及原生Feedback合同/OpenAPI/操作表的无写入漂移检查 |
 | `pnpm check:runtime-queries` / `pnpm verify:page-agent` | 具名状态/布局原生边界及隔离真实Vite/API/WS/React/Chrome探索，包含四库Canvas统一句柄/PNG、公开组件操作与Notes材料保存；使用和恢复见[Agent文档](../packages/page/docs/agents/README.md)，统一主体入口见[对象句柄](../packages/page/docs/agents/object-handles.md)，图片见[图片采集](../packages/page/docs/agents/capturing-images.md) |
 | `pnpm pack:all` / `verify:distribution` | 公共 tarball 和隔离包外安装、声明/SSR/资源/SQLite |
 | `pnpm pack:hosts` / `verify:hosts` | 宿主 tarball 与包外资源、CLI help；不做系统注册 |
@@ -63,7 +63,7 @@ Workbench 服务版的当前导航、连接设置、项目源码和旧链接组�
 
 ## 宿主收敛后的边界
 
-`hosts` 只保留 `cli`、`browser`、`vscode`、`feedback-native`、`inspection-design-browser` 五个应用。`@dancingai/cli-host` 同时交付正式 `dancingai` 和兼容 `icomment`，共享合同命令实现。原 remote/feedback CLI 已不再有独立 manifest 或锁。
+`hosts` 只保留 `cli`、`browser`、`vscode`、`feedback-native`、`inspection-design-browser` 五个应用。`@dancingai/cli-host` 交付 `dancingai`，由同一入口执行公共 API、本地文件及历史命令。原 remote/feedback CLI 已不再有独立 manifest 或锁。
 
 原 Feedback/Governance 工作台现在是根 `workbench/local` 内部的本机配置模式，根 build/lock/test 统一管理。它保留完整文件来源、精确深链、正文/附件/回复、评审固定交接、历史与原操作核对，不作为宿主 tarball 发布。默认服务模式保持现有嵌入式启动。
 
@@ -79,8 +79,8 @@ Workbench 服务版的当前导航、连接设置、项目源码和旧链接组�
 
 后续入口修正：已移除 popup，真实 Chrome 原生 action 直接验证无服务注入、选项页地址保存/清空、新 Document 生效和已有面板复用。Browser 类型检查、6 项启动器测试和构建通过；未提交反馈或修改已安装 profile。
 
-对象内核公共入口为 `@dancingai/inspection/objects`（纯内核）与 `objects/browser`（Document/全局/扩展注册）。统一全局为 `window.dancingai.inspection`，原生访问为其 `.objects`；Page已有根objects仍是JSON接口。设计、声明和例子见[全局门面与注册](designs/object-inspection/global.md)。
+对象内核公共入口为 `@dancingai/inspection/objects`（纯内核）与 `objects/browser`（Document/全局/扩展注册）。统一全局为 `window.dancingai.inspection`，原生访问为其 `.objects`；JSON 调用使用 `window.dancingai.page.objects`。设计、声明和例子见[全局门面与注册](designs/object-inspection/global.md)。
 
-产品面向Agent的任务入口归 [docs/llms.txt](../docs/llms.txt)，完整全局对象和Feedback工作流正文归 docs/guides，旧package文档路径只保留跳转。原生Feedback schema仍是唯一操作合同；API generator同时更新包内OpenAPI、docs副本与简明操作表。方法及发布边界见[Agent文档维护](../docs/maintaining-agent-docs.md)。
+产品面向Agent的任务入口归 [docs/llms.txt](../docs/llms.txt)，全局对象和 Feedback 工作流正文归 `docs/guides`，当前包内指南直接链接到正文。原生Feedback schema仍是唯一操作合同；API generator同时更新包内OpenAPI、docs副本与简明操作表。方法及发布边界见[Agent文档维护](../docs/maintaining-agent-docs.md)。
 
 Workbench随服务挂载提供 `BASE/llms.txt` 和 `BASE/docs/...`。有限发布清单由 `scripts/build-agent-docs.mjs` 拥有，构建/API打包携带assets/agent-docs，不需要运行checkout；源码/设计/维护规则不通过该HTTP入口开放。根generate同时更新文档包，check:agent-docs检查其漂移。

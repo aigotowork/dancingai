@@ -32,7 +32,7 @@ character.position({ x: 120, y: 80 });      // 原生库方法
 return { x: character.x(), y: character.y() }; // 只返回脚本需要的JSON
 ```
 
-当前推荐统一使用 `window.dancingai.inspection` 和其中的 `.objects`。Runtime旧的 `objects` 和 `objectInspection` 继续兼容，借用同一个内核。Runtime和Page都会自动发布懒全局门面，纯注入也可主动注册；见[全局门面与扩展注册](global.md)。普通安装、枚举属性或查看 Runtime 不会创建新观察器；第一次读取对象入口时才取得 Document 借用。组件、Vite增强入口、独立脚本或插件如果已安装同一个 Client，就使用同一入口。没有服务端连接要求，也不会启动或改动 UI。
+统一使用 `window.dancingai.inspection` 和其中的 `.objects`。Runtime 的对象来源借用同一个内核。Runtime和Page都会自动发布懒全局门面，纯注入也可主动注册；见[全局门面与扩展注册](global.md)。普通安装、枚举属性或查看 Runtime 不会创建新观察器；第一次读取对象入口时才取得 Document 借用。组件、Vite增强入口、独立脚本或插件如果已安装同一个 Client，就使用同一入口。没有服务端连接要求，也不会启动或改动 UI。
 
 ## 不安装 Client 的轻量/注入模式
 

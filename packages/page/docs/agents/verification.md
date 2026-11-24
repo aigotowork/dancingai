@@ -63,6 +63,6 @@ node examples/object-inspection/test/global-script.browser.mjs
 
 它们使用临时回环端口、关闭文件监听并启动独立 Chrome，覆盖扩展/Page 先后加载、Runtime 后打开、同一原生实例、独立注册寿命和独立 script 产物；不操作已安装扩展或用户 profile。这些是门面实现阶段的既有证据，本次文档维护没有重跑整个 Runtime/Page 验收。
 
-本次额外直接抽取[全局对象探索](global-inspection.md)的全部 5 个 JS 代码块，在真实 Chrome 依次执行：临时页面使用 `examples/object-inspection/test/bare.html`，先确认入口缺失，再通过公开包加载 `injected-adapter.ts`。实际观察为来源发现 → 唯一服务句柄 → 标准结构和非视觉 owns-state 关系 → 显式/反射 describe → getState 返回对象 → retain 跨次读取及 release。补充核对原生 increment 将同一状态的 count 从 0 改为 1、未知对象 NOT_FOUND、缺少高亮 UNAVAILABLE、歧义 CONFLICT、注销及释放后 STALE，页面无异常。
+本次额外直接抽取[全局对象探索](../../../../docs/guides/global-inspection.md)的全部 5 个 JS 代码块，在真实 Chrome 依次执行：临时页面使用 `examples/object-inspection/test/bare.html`，先确认入口缺失，再通过公开包加载 `injected-adapter.ts`。实际观察为来源发现 → 唯一服务句柄 → 标准结构和非视觉 owns-state 关系 → 显式/反射 describe → getState 返回对象 → retain 跨次读取及 release。补充核对原生 increment 将同一状态的 count 从 0 改为 1、未知对象 NOT_FOUND、缺少高亮 UNAVAILABLE、歧义 CONFLICT、注销及释放后 STALE，页面无异常。
 
 本地证据为 `.local/object-inspection/agent-guide-report.json`，测试结束关闭自有浏览器和临时服务。该结果是维护者按文档执行的浏览器证据，不是新一轮独立 Agent 验收；也未证明自定义 provider 已进入旧 UI/Page JSON/Notes、iframe 跨文档协作或 llms.txt 的线上发布。当前没有新增反射参数推导或通用 JS 执行服务。

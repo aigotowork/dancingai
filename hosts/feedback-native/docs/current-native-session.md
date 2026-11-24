@@ -5,9 +5,9 @@
 配置使用 [current-config.template.json](../../browser/profiles/native/current-config.template.json)，沿用原开发 extension ID `knldjmfmopnpolahpmmgbagdohdnhkik`、host `com.icomment.browser_project` 与原字节/期限预算。`runtimeExecutable` 必须匹配实际 standalone Node24.21+（24.x），每个 `target.workspaceRoot` 必须是已存在的物理绝对目录。调用者只能选择配置中完整 profile/target；不能借页面传入路径重新配置进程。当前候选采用默认 `.icomments` 放置和 memory index，不搜索祖先或加载 `.icomment.yaml`。
 
 ```sh
-npm --prefix apps/feedback-native run build
-node apps/browser/scripts/build-feedback-host.mjs /absolute/new-native-current --native-current
-/absolute/node apps/feedback-native/dist/current/main.js \
+pnpm build:hosts feedback-native
+node hosts/browser/scripts/build-feedback-host.mjs /absolute/new-native-current --native-current
+/absolute/node hosts/feedback-native/dist/current/main.js \
   --config /absolute/current-native-config.json \
   chrome-extension://knldjmfmopnpolahpmmgbagdohdnhkik/
 ```
@@ -39,7 +39,7 @@ if (acquired && acquired.ok) {
 旧未决操作入口为 `extension/legacy-recovery.html`，公共端口为 `createBrowserRecoveryPort`。独立 [recovery v2](original-recovery.md) 只提供 `list/inspect/observe` 原 family/reference 和 `lookupReceipt`；完整原目标与实际关闭副本路径分别配置。
 
 ```sh
-/absolute/node apps/feedback-native/dist/recovery/main.js \
+/absolute/node hosts/feedback-native/dist/recovery/main.js \
   --config /absolute/native-recovery-v2-config.json \
   chrome-extension://knldjmfmopnpolahpmmgbagdohdnhkik/
 ```

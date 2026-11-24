@@ -15,7 +15,7 @@ async function documents(directory) {
   const nested = await Promise.all(items.map(item => item.isDirectory() ? documents(resolve(directory, item.name)) : Promise.resolve(/\.(md|txt)$/.test(item.name) ? [resolve(directory, item.name)] : [])));
   return nested.flat();
 }
-const files = [...await documents(resolve(root, 'docs')), ...['packages/page/docs/agents/global-inspection.md', 'packages/api/docs/agents/feedback-workflow.md'].map(name => resolve(root, name))];
+const files = await documents(resolve(root, 'docs'));
 let links = 0;
 for (const file of files) {
   const content = await readFile(file, 'utf8');
