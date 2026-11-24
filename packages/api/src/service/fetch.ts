@@ -97,6 +97,7 @@ export * from './endpoint.js';
 export * from './project-cli.js';
 export {BROWSER_EXTENSION_FILENAME, BROWSER_EXTENSION_SUFFIX, createServiceLocator, insertWorkbenchBootstrap, managedServiceDescriptor, managedWorkbenchBootstrap, SERVICE_PROTOCOL, type ServiceDescriptor, type WorkbenchBootstrap} from './descriptor.js';
 export * from './accounts.js';
+export {inspectAccountMigration, type AccountMigrationReport} from './account-migration.js';
 
 export {createCloudflareSourceBuildRegistry, type CloudflareSourceBuildBucket} from '../feedback-service/source-builds-cloudflare.js';
 export {sourcePublicationPath} from '../feedback-service/source-position.js';

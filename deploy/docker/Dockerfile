@@ -18,7 +18,7 @@ ENV NODE_ENV=production
 WORKDIR /opt/inspection
 COPY --from=native /opt/inspection/node_modules ./node_modules
 COPY package.json run.mjs admin.mjs inspection-storage.mjs smoke.mjs ./
-COPY scripts/health.mjs scripts/access.mjs scripts/access-smoke.mjs scripts/feedback-bytes.mjs ./scripts/
+COPY scripts/health.mjs scripts/access.mjs scripts/access-smoke.mjs scripts/feedback-bytes.mjs scripts/project-secrets.mjs ./scripts/
 RUN mkdir /data /private && chown node:node /data /private
 USER node
 EXPOSE 8822
