@@ -64,9 +64,14 @@ test('Hosted candidate ' + target, {timeout: 15 * 60_000}, async t => {
               throw new Error('Journey ' + id + ' failed: ' + cause.message, {cause});
             }
           }
-          await withLocalFixture(candidate, fixture => run({
-            t: {after: domain.after.bind(domain), diagnostic: domain.diagnostic.bind(domain)}, check, fixture, candidate,
-          }));
+          await withLocalFixture(candidate, async fixture => {
+            const cleanup = [];
+            const context = {after(fn) {cleanup.push(fn);}, diagnostic: domain.diagnostic.bind(domain)};
+            try { await run({t: context, check, fixture, candidate}); }
+            finally {
+              for (const close of cleanup.reverse()) await close();
+            }
+          });
           assert.deepEqual(domains[name].filter(id => checks[id] !== 'pass'), [], 'Domain omitted required journeys');
         } catch (error) {
           groupFailures.add(name);
