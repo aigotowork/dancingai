@@ -33,3 +33,30 @@
 不承诺公开注册、托管增强 Runtime 的 Hook 名和稳定定位、普通无标记页面的凭空源码定位、托管宿主文件/原生历史、商店安装或独立 npm/CDN 发布。Edge 安装支持应留独立兼容证据，不能继承 Chrome 结论。基线正式仅有 Cloudflare 与 recovery workflows；GitHub 私库分支保护和 Rulesets API 返回套餐限制，production Environment 只限制 main。配置文件不证明合并保护已生效。
 
 可写验证只使用隔离 Worker、合成账户和项目。正式 dev 只读复核公开身份，以及已有授权的专用合成项目入口；不访问真实反馈、不借管理员或其他项目角色。生产冒烟默认只读匿名入口。上线冒烟失败先查原部署及流量；确认迁移可与旧版本共同读取后才能回退 Worker，否则向前修。绝不重放迁移或业务请求来消除未知状态。
+
+## 复跑与发布裁决
+
+用干净的独立 git 检出。Node 与 pnpm 版本用根仓配置，Chrome 必须支持扩展 CDP 命令，Linux runner 需 Xvfb 和 unzip。只需安装一次。根盘或 watcher 紧张时可设置自有 TMPDIR；runner 为每个领域另建空 D1/R2/DO、Web 服务和状态目录。
+
+```bash
+pnpm install --frozen-lockfile
+export DANCINGAI_RELEASE_SHA="$(git rev-parse HEAD)"
+export DANCINGAI_WORKBENCH_BUILD_ID="$DANCINGAI_RELEASE_SHA-local-1"
+pnpm build:deploy
+pnpm check:agent-docs
+node deploy/cloudflare/prepare-assets.mjs
+candidate_dir="$(mktemp -d)"
+pnpm exec wrangler deploy --dry-run --autoconfig=false --config deploy/cloudflare/wrangler.ci.toml --env=dev --outdir "$candidate_dir"
+export DANCINGAI_FROZEN_WORKER="$candidate_dir/worker.js"
+export CHROME_EXECUTABLE="$(command -v google-chrome)"
+export DANCINGAI_HOSTED_RECEIPT="$candidate_dir/hosted-release-receipt.json"
+xvfb-run -a node deploy/cloudflare/journeys/run.mjs
+node deploy/cloudflare/journeys/candidate.mjs "$DANCINGAI_HOSTED_RECEIPT"
+node --test deploy/cloudflare/release-policy.test.mjs deploy/cloudflare/verify-source-release.test.mjs
+```
+
+只跑指定域可在 run.mjs 后加 account-workbench、built-in-feedback、public-window 或 extension-external。定向收据诊断该域即可，不能用于发布。失败时看各 ID 的断言和对应的失败收据；缺项、跳过、失败、重跑时变更候选或错误 SHA/tree/attempt 均不合格。F3 由 [React 独立变更 #15](https://github.com/aigotowork/dancingai/pull/15) 的同候选回归提供，B1 不取代任何需要用户实际点按的用例。
+
+Validate Worker 构建并测试冻结候选；dev 部署用同 Worker 和资产，不再打包 Worker。保留 Actions run/attempt、源码树、Worker/公开资产/私有映射摘要、各场景结果、Cloudflare deployment/version 和线上公开核对结果。私有映射及失败原始证据仍走该版本私有恢复路径，失败收据不能升级成发布证据。生产推广检查当前 dev 的原始合格回执和仍在服务的公开字节。生产是不同构建时，同样在第一条远端迁移前冻结、复跑和核对；正常闭合事件与显式 recovery 共用该门槛。若首次推广触发旧 workflow，先停止旧流程，按正常 recovery 流程启动新 main 的工作流。
+
+正式 dev 的认证只读复核由合成项目 owner 明确授权：在 GitHub development 环境设置 DANCINGAI_DEV_SMOKE_PROJECT、DANCINGAI_DEV_SMOKE_FEEDBACK、DANCINGAI_DEV_SMOKE_TITLE，以及保密的 DANCINGAI_DEV_SMOKE_USERNAME、DANCINGAI_DEV_SMOKE_PASSWORD。只允许已确认的合成账号（非管理员、仅一个指定合成项目）和合成反馈；探针限制到该项目的读方法，只有正常登录使用写型 HTTP 方法。没有授权就保留 unavailable：开发部署的匿名核验仍可完成，生产推广必须拒绝。生产 default 是匿名冒烟，无真实项目反馈访问。
