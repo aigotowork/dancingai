@@ -93,15 +93,20 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
     if (!remotelyAvailable()) {
       if (submitState === 'pending' || submitState === 'partial' || submitState === 'unknown' || preparingSubmission || blocked || !ready) return;
       if (options.submission?.unavailableMessage && submission) {
-        setSavedLink();
-        submission.result.textContent = options.submission.unavailableMessage();
+        setSubmissionResult(options.submission.unavailableMessage());
       } else if (options.onFinishLocal) await options.onFinishLocal();
       else if (await flushForSwitch()) close();
       return;
     }
     await submitComposition();
   }
-  function setSavedLink(href?: string) {
+  function cancelSuccessTimer() {
+    clearTimeout(successTimer);
+    successTimer = undefined;
+  }
+  function setSubmissionResult(message: string, href?: string) {
+    cancelSuccessTimer();
+    if (submission) submission.result.textContent = message;
     if (!savedLink) return;
     if (href) savedLink.href = href; else savedLink.removeAttribute('href');
     savedLink.hidden = !href;
@@ -187,7 +192,7 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
   async function newDraft() {
     if (!ready || blocked || pending || pendingImages || loading || submitState === 'pending' || submitState === 'partial' || submitState === 'unknown') return;
     loading = true; controls();
-    try {const reply = await request({operation: "new-draft", expectedRevision: revision}); if (!current()) return; if (reply.ok) {applyDraft(reply.draft); submitState = 'idle'; submittedContent = undefined; if (submission) submission.result.textContent = ''; renderDraftStatus();} else failure(reply.error);}
+    try {const reply = await request({operation: "new-draft", expectedRevision: revision}); if (!current()) return; if (reply.ok) {applyDraft(reply.draft); submitState = 'idle'; submittedContent = undefined; setSubmissionResult(''); renderDraftStatus();} else failure(reply.error);}
     catch {if (current()) failure("新建结果未确认，请加载最新草稿核对。");}
     finally {loading = false; if (current()) controls();}
   }
@@ -236,12 +241,10 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
     preparingSubmission = true; controls();
     const persisted = await flushForSwitch(true);
     preparingSubmission = false; controls();
-    if (!persisted || !current()) {if (current()) submission.result.textContent = '本地草稿尚未确认保存；未提交，正文和材料保留。'; return;}
+    if (!persisted || !current()) {if (current()) setSubmissionResult('本地草稿尚未确认保存；未提交，正文和材料保留。'); return;}
     const content = getContent();
     submittedContent = cloneJson(content);
-    if (successTimer) {clearTimeout(successTimer); successTimer = undefined;}
-    setSavedLink();
-    submitState = 'pending'; controls(); submission.result.textContent = '正在提交…';
+    submitState = 'pending'; controls(); setSubmissionResult('正在提交…');
     let result: CompositionSubmitResult;
     submissionAttempt++;
     try {
@@ -256,7 +259,10 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
     if (!current() || !submission) return;
     submission.render(result, submittedContent);
     if (result.state === 'saved') {
-      setSavedLink(options.submission?.savedFeedbackUrl?.(result));
+      if (announce) {
+        setSubmissionResult('已提交', options.submission?.savedFeedbackUrl?.(result));
+        successTimer = setTimeout(() => {if (current()) setSubmissionResult('');}, 3000);
+      } else setSubmissionResult('');
       consumed = true;
       options.submission?.onConsumed?.();
       // Only consume the frozen submitted version. Edits made while waiting belong
@@ -275,12 +281,9 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
       } else {flush(); if (pending) await pendingWrite;}
       submittedContent = undefined;
       submitState = 'idle';
-      if (successTimer) clearTimeout(successTimer);
-      if (announce && !savedLink) successTimer = setTimeout(() => {if (current()) submission.result.textContent = '';}, 3000);
-    }
-    submission.result.textContent = result.state === 'saved' ? announce ? '已提交' : '' : result.state === 'unknown'
+    } else setSubmissionResult(result.state === 'unknown'
       ? `${result.message.startsWith('提交结果未确认') ? result.message : `提交结果未确认：${result.message}`}${options.submission?.recover ? '' : ' 请核对原请求，勿重复提交。'}`
-      : result.state === 'partial' ? `部分已提交：${result.message} 请核对原回执，勿重复发送已保存的评论。` : `提交失败：${result.message}`;
+      : result.state === 'partial' ? `部分已提交：${result.message} 请核对原回执，勿重复发送已保存的评论。` : `提交失败：${result.message}`);
     renderDraftStatus(); controls();
   }
   async function parkSubmission() {
@@ -288,14 +291,14 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
     const original = submittedContent;
     recovering = true; controls();
     try {
-      if (!await options.submission?.park?.()) {submission.result.textContent = '无法保存待核对记录，原请求仍保留。'; return;}
+      if (!await options.submission?.park?.()) {setSubmissionResult('无法保存待核对记录，原请求仍保留。'); return;}
       if (!current() || submittedContent !== original) return;
       const unchanged = sameJson(getContent(), original);
       submittedContent = undefined;
       submitState = 'idle';
       controls();
       if (unchanged) clearDraft();
-      submission.result.textContent = '已转入待核对，可在反馈记录中查看。';
+      setSubmissionResult('已转入待核对，可在反馈记录中查看。');
     } finally {recovering = false; if (current()) controls();}
   }
   async function recoverSubmission(): Promise<CompositionSubmitResult | undefined> {
@@ -558,7 +561,7 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
       else options.footer.remove();
     }
     settleReady(false);
-    if (successTimer) clearTimeout(successTimer);
+    cancelSuccessTimer();
     copyNotice?.dispose();
     disposed = true; generation++; controller?.abort(); host.remove(); submission?.dispose(); disposeBlocks(); releaseStyles();
     for (const [url, timer] of downloads) {clearTimeout(timer); URL.revokeObjectURL(url);} downloads.clear();
