@@ -741,6 +741,7 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
           submit: () => sendFeedback(endpoint, 'Built-in React feedback on the empty reading pane'),
           expectedBuild: candidate && {projectId: spaceId, buildId: candidate.buildId}});
         browserTest.diagnostic('Workbench built-in React acceptance: ' + JSON.stringify(react));
+        hostedProof.add('F3');
         if (candidate) {
           await page.addScriptTag({url: endpoint + 'dancingai.js'});
           const position = await markGeneratedWorkbenchSource(target);
