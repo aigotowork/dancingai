@@ -78,7 +78,21 @@ export interface ContextComposerOptions {
   persistence: ContextComposerPersistence;
   /** A containing feedback workspace owns the single records entry. */
   historyControl?: 'composer' | 'host';
-  submission?: {history?: CompositionHistory; park?(): Promise<boolean>; /** Collection-owned completed consumption guard across editor remounts. */ consumed?: boolean; onConsumed?(): void; /** Durable original request restored by the host; never dispatched here. */ original?: CompositionOriginal; readOriginal?(): CompositionOriginal | undefined; label?: string; /** Host's current connection; false selects the existing local finish action. */ available?: () => boolean; subscribe?: (listener: () => void) => () => void; submit(content: PromptContent): Promise<CompositionSubmitResult>; submitMany?(contents: PromptContent[]): Promise<CompositionSubmitResult>; recover?(originalContent: PromptContent): Promise<CompositionSubmitResult>};
+  submission?: {
+    history?: CompositionHistory; park?(): Promise<boolean>;
+    /** Collection-owned completed consumption guard across editor remounts. */
+    consumed?: boolean; onConsumed?(): void;
+    /** Durable original request restored by the host; never dispatched here. */
+    original?: CompositionOriginal; readOriginal?(): CompositionOriginal | undefined;
+    label?: string; available?: () => boolean; subscribe?: (listener: () => void) => () => void;
+    /** If absent, an unavailable connection offers the existing local finish action. */
+    unavailableMessage?(): string;
+    /** A link to the confirmed original record. The editor stays open. */
+    savedFeedbackUrl?(result: Extract<CompositionSubmitResult, {state: 'saved'}>): string | undefined;
+    submit(content: PromptContent): Promise<CompositionSubmitResult>;
+    submitMany?(contents: PromptContent[]): Promise<CompositionSubmitResult>;
+    recover?(originalContent: PromptContent): Promise<CompositionSubmitResult>;
+  };
   /** Borrowed host attachment/recovery DOM; never cleared or disposed by this component. */
   footer?: HTMLElement;
   /** Explicit capture only; abort on disposal or another capture. Undefined means cancellation. */

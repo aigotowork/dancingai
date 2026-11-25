@@ -678,8 +678,9 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
         assert.equal(bootstrap.endpoint, aliceEndpoint);
         assert.equal(bootstrap.selfFeedbackEndpoint, endpoint);
         assert.equal((await discovered.request().allHeaders()).authorization, undefined);
-        assert.equal(feedbackDescriptor.status(), 401);
-        assert.equal((await feedbackDescriptor.request().allHeaders()).cookie, undefined);
+        assert.equal(feedbackDescriptor.status(), 404, 'A signed-in non-owner cannot see the default self-feedback project');
+        const feedbackHeaders = await feedbackDescriptor.request().allHeaders();
+        assert.ok(feedbackHeaders.cookie && !feedbackHeaders.authorization, 'The Workbench default must use only the account session');
         await page.getByText('Account session conversation', {exact: true}).first().click({timeout: 20_000});
         await page.getByText('Account session feedback', {exact: true}).first().waitFor({timeout: 20_000});
         await page.getByRole('link', {name: '返回项目'}).click();
@@ -740,6 +741,7 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
         const react = await verifyWorkbenchReactFeedback({page, ui, capture, openDetail, manager, spaceId, submitter: submitClient,
           submit: () => sendFeedback(endpoint, 'Built-in React feedback on the empty reading pane'),
           expectedBuild: candidate && {projectId: spaceId, buildId: candidate.buildId}});
+        assert.ok(await editor.isVisible(), 'Confirmed built-in React feedback keeps its editor visible');
         browserTest.diagnostic('Workbench built-in React acceptance: ' + JSON.stringify(react));
         hostedProof.add('F3');
         if (candidate) {

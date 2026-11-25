@@ -11,11 +11,14 @@ import './account.css';
 type Session = {state: 'checking'} | {state: 'guest'; notice?: string} | {state: 'failed'; message: string} | {state: 'signed-in'; user: AccountUser};
 export type ProjectAccount = {user: AccountUser; actions: ReactNode; recheck(): void};
 
-export function AccountGate({base, project, server, extensionDownload, children}: {
-  base: string; project: boolean; server: string; extensionDownload?: string | undefined; children(account: ProjectAccount): ReactNode;
+export function AccountGate({base, project, server, extensionDownload, onSessionChange, children}: {
+  base: string; project: boolean; server: string; extensionDownload?: string | undefined; onSessionChange?(identity: string | null): void; children(account: ProjectAccount): ReactNode;
 }) {
   const [session, setSession] = useState<Session>({state: 'checking'});
   const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (session.state !== 'checking') onSessionChange?.(session.state === 'signed-in' ? session.user.username : null);
+  }, [session, onSessionChange]);
   useEffect(() => {
     const lifetime = new AbortController();
     void createAccountClient(base, lifetime.signal).me().then(user => setSession({state: 'signed-in', user}), error => {

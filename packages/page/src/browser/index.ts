@@ -14,9 +14,11 @@ export interface BrowserDancingAIOptions {
   frames?: false | import('../frames/protocol.js').InspectionFrameOptions;
   /** false starts without service discovery, submission or Runtime borrowing; explicit connectService can later enable HTTP feedback. */
   service?: false;
-  /** A managed project endpoint uses project tokens independently of any browser login session. */
+  /** A managed project endpoint uses project tokens unless a trusted same-origin host opts in to its account session. */
   endpoint?: string;
   feedbackToken?: string;
+  /** Programmatic, first-party Workbench mount only. Never inherited by scripts or frames. */
+  feedbackAccountSession?: import('../local/contracts.js').InspectionFeedbackServiceOptions['accountSession'];
   /** Exact project and deployed artifact build, as recorded by CI. */
   sourceBuild?: SourceBuild;
   /** auto borrows instrumented Runtime when available, otherwise offers HTML and read-only React observation. */
@@ -32,7 +34,7 @@ export interface BrowserDancingAIMount {
   dispose(): void;
 }
 const slot = Symbol.for('@dancingai/browser-mount/v1');
-interface Owner {key: string; token?: string; mode: 'local' | 'html' | 'runtime'; mount: LocalInspectionPageMount | ReturnType<typeof mountDancingAI>; releaseProbe: () => void; releaseSource: () => void; leases: number;}
+interface Owner {key: string; token?: string; accountSession?: BrowserDancingAIOptions['feedbackAccountSession']; mode: 'local' | 'html' | 'runtime'; mount: LocalInspectionPageMount | ReturnType<typeof mountDancingAI>; releaseProbe: () => void; releaseSource: () => void; leases: number;}
 
 /** @aiPurpose Lease one actual Page in the page's JS realm. @aiUsage mode runtime requires the existing early instrumentation; it never invents React/source evidence. */
 export function mount(options: BrowserDancingAIOptions = {}): BrowserDancingAIMount {
@@ -42,15 +44,16 @@ export function mount(options: BrowserDancingAIOptions = {}): BrowserDancingAIMo
   const hasRuntime = Boolean(Reflect.get(view, Symbol.for('@dancingai/component-runtime/v1')));
   const project = !!options.endpoint && !!addressedProject(endpoint);
   if (options.feedbackToken && (!project || options.service === false)) throw Error('A Feedback token requires an explicit managed project endpoint.');
+  if (options.feedbackAccountSession && (!project || new URL(endpoint).origin !== document.location.origin || options.feedbackToken)) throw Error('Account feedback requires a same-origin managed project and no explicit token.');
   const mode = options.service !== false && (options.mode === 'runtime' || options.mode !== 'html' && hasRuntime && !project) ? 'runtime' : options.mode==='html'?'html':'local';
   if (project && mode === 'runtime') throw Error('Managed Feedback and authenticated Runtime must be connected independently.');
   if (mode === 'runtime' && !hasRuntime) throw Error('React Runtime is unavailable: install early framework instrumentation or select HTML mode.');
   const build = options.sourceBuild && sourceBuildSchema.parse(options.sourceBuild);
   const key = JSON.stringify({endpoint: options.service === false ? null : endpoint, mode, build});
   let owner = Reflect.get(document, slot) as Owner | undefined;
-  if (owner && (owner.key !== key || owner.token !== options.feedbackToken)) throw Error('DancingAI is already mounted with another endpoint, credential or mode; dispose existing leases first.');
+  if (owner && (owner.key !== key || owner.token !== options.feedbackToken || owner.accountSession !== options.feedbackAccountSession)) throw Error('DancingAI is already mounted with another endpoint, credential or mode; dispose existing leases first.');
   if (!owner) {
-    const service = options.service === false ? false : {endpoint, ...(project ? {credentials: 'omit' as const} : {}), ...(options.feedbackToken ? {token: options.feedbackToken} : {})};
+    const service = options.service === false ? false : {endpoint, ...(project ? {credentials: 'omit' as const} : {}), ...(options.feedbackToken ? {token: options.feedbackToken} : {}), ...(options.feedbackAccountSession ? {accountSession: options.feedbackAccountSession} : {})};
     const mounted = mode === 'runtime' ? mountDancingAI({document, ...(options.endpoint ? {endpoint} : {}), frames: options.frames}) : mountLocalInspectionPage({document, frames: options.frames,...(options.mode==='html'?{react:false}:{}),service, ...(options.initiallyOpen ? {initiallyOpen: true} : {})});
     if (mode === 'runtime' && options.initiallyOpen) mounted.open();
     const probe = new AbortController();
@@ -62,7 +65,7 @@ export function mount(options: BrowserDancingAIOptions = {}): BrowserDancingAIMo
         (event.source as WindowProxy).postMessage({type: PAGE_CHECK_REPLY, id:data.id, matches:data.endpoint === endpoint && data.target === document.URL}, event.origin);
       }, {signal:probe.signal});
     }, () => {});
-    owner = {key, mode, mount: mounted, releaseProbe: () => probe.abort(), releaseSource: bindFeedbackSourceBuild(document, build, project ? parseServiceEndpoint(endpoint).url : undefined), leases: 0, ...(options.feedbackToken ? {token: options.feedbackToken} : {})}; Reflect.set(document, slot, owner);
+    owner = {key, mode, mount: mounted, releaseProbe: () => probe.abort(), releaseSource: bindFeedbackSourceBuild(document, build, project ? parseServiceEndpoint(endpoint).url : undefined), leases: 0, ...(options.feedbackToken ? {token: options.feedbackToken} : {}), accountSession: options.feedbackAccountSession}; Reflect.set(document, slot, owner);
   }
   const entry = owner; entry.leases++; let disposed = false;
   const ready = entry.mount.ready.then(() => undefined);
@@ -74,6 +77,7 @@ export function mount(options: BrowserDancingAIOptions = {}): BrowserDancingAIMo
 
 /** @aiPurpose Inject the same hosted artifact into the page realm; extensions must separately meet their platform's execution/CSP rules. */
 export function inject(options: BrowserDancingAIOptions & {src: string; nonce?: string}): Promise<HTMLScriptElement> {
+  if (options.feedbackAccountSession) return Promise.reject(Error('Account feedback is only available to a trusted same-origin mount.'));
   if (options.feedbackToken) return Promise.reject(Error('Use mount() or the feedback connection dialog to supply a project token.'));
   if (options.service === false && (options.endpoint || options.mode === 'runtime')) return Promise.reject(Error('Local-only mode cannot use an endpoint or remote Runtime.'));
   const document = options.document ?? globalThis.document;
