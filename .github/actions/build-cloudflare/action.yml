@@ -25,18 +25,34 @@ runs:
         pnpm build:deploy
         pnpm check:agent-docs
         node deploy/cloudflare/prepare-assets.mjs
-    - name: Verify local account, Worker and Workbench source journeys
-      shell: bash
-      env:
-        DANCINGAI_WORKER_REQUIRE_SOURCE_MAPS: '1'
-      run: |
-        CHROME_EXECUTABLE="$(command -v google-chrome)" || { echo 'Google Chrome is required for Worker acceptance.' >&2; exit 1; }
-        export CHROME_EXECUTABLE
-        "$CHROME_EXECUTABLE" --version
-        node --test packages/api/test/account-service.test.mjs packages/api/test/hosted/project-agent-journey.test.mjs deploy/cloudflare/e2e.test.mjs
-    - name: Validate Worker bundle
+    - name: Freeze the candidate Worker bundle
       shell: bash
       env:
         WRANGLER_ENV: ${{ inputs.wrangler-env }}
         WRANGLER_SEND_METRICS: 'false'
-      run: pnpm exec wrangler deploy --dry-run --autoconfig=false --config deploy/cloudflare/wrangler.ci.toml --env="$WRANGLER_ENV"
+      run: |
+        set -euo pipefail
+        output="$RUNNER_TEMP/dancingai-frozen-worker"
+        pnpm exec wrangler deploy --dry-run --autoconfig=false --config deploy/cloudflare/wrangler.ci.toml --env="$WRANGLER_ENV" --outdir "$output"
+        test -s "$output/worker.js"
+        test "$(find "$output" -maxdepth 1 -type f ! -name README.md -printf '%f\n')" = worker.js
+        echo "DANCINGAI_FROZEN_WORKER=$output/worker.js" >> "$GITHUB_ENV"
+        echo "DANCINGAI_HOSTED_RECEIPT=$RUNNER_TEMP/hosted-release-receipt.json" >> "$GITHUB_ENV"
+        echo "DANCINGAI_HOSTED_TARGET=${WRANGLER_ENV:-production}" >> "$GITHUB_ENV"
+    - name: Verify hosted release journeys
+      id: hosted-journeys
+      shell: bash
+      run: |
+        set -euo pipefail
+        CHROME_EXECUTABLE="$(command -v google-chrome)" || { echo 'Google Chrome is required for Worker acceptance.' >&2; exit 1; }
+        export CHROME_EXECUTABLE
+        xvfb-run -a node deploy/cloudflare/journeys/run.mjs
+        node deploy/cloudflare/journeys/candidate.mjs "$DANCINGAI_HOSTED_RECEIPT"
+    - name: Retain failed hosted journey receipt
+      if: failure() && steps.hosted-journeys.outcome == 'failure'
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      with:
+        name: hosted-release-failed-${{ env.DANCINGAI_WORKBENCH_BUILD_ID }}
+        path: ${{ env.DANCINGAI_HOSTED_RECEIPT }}.failed
+        if-no-files-found: ignore
+        retention-days: 7

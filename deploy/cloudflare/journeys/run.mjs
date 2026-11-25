@@ -19,6 +19,7 @@ const output = process.env.DANCINGAI_HOSTED_RECEIPT;
 assert.ok(!full || output, 'DANCINGAI_HOSTED_RECEIPT is mandatory for the full release gate');
 
 test('Hosted candidate ' + target, {timeout: 15 * 60_000}, async t => {
+  if (output) await rm(output, {force: true});
   const before = await fingerprint(candidate);
   t.diagnostic(JSON.stringify({sha: candidate.sha, tree: candidate.tree, buildId: candidate.buildId, chrome, digests: before}));
   try {
@@ -26,7 +27,7 @@ test('Hosted candidate ' + target, {timeout: 15 * 60_000}, async t => {
       await t.test('Existing same-candidate Worker and external client trips', {timeout: 5 * 60_000}, async () => {
         const dir = await mkdtemp(join(tmpdir(), 'dancingai-baseline-proof-'));
         try {
-          const proof = join(dir, 'checks.json');
+          const proof = join(dir, 'checks.json'), cliProof = join(dir, 'project-cli.txt');
           execFileSync(process.execPath, ['--test',
             'packages/api/test/account-service.test.mjs', 'packages/api/test/hosted/project-agent-journey.test.mjs',
             'deploy/cloudflare/e2e.test.mjs'], {stdio: 'inherit', timeout: 4 * 60_000, env: {...process.env,
@@ -34,12 +35,11 @@ test('Hosted candidate ' + target, {timeout: 15 * 60_000}, async t => {
             DANCINGAI_WORKER_ASSETS: candidate.assetsDir,
             DANCINGAI_WORKBENCH_OUTPUT: candidate.privateWorkbenchDir,
             DANCINGAI_HOSTED_BASELINE_PROOF: proof,
+            DANCINGAI_HOSTED_CLI_PROOF: cliProof,
+            DANCINGAI_EXPECT_PROJECT_CLI: join(candidate.assetsDir, 'tools/dancingai-v5.mjs'),
           }});
-          const verified = JSON.parse(await readFile(proof, 'utf8'));
-          assert.deepEqual(verified.sort(), baseline.filter(id => id !== 'I2').sort(),
-            'Worker did not prove every baseline leg');
-          // The CLI/SDK file declares one test, verifies the downloaded bytes in an empty consumer
-          // and is also required above; its failure prevents this entire result being recorded.
+          const verified = [...JSON.parse(await readFile(proof, 'utf8')), await readFile(cliProof, 'utf8')];
+          assert.deepEqual(verified.sort(), [...baseline].sort(), 'Existing candidate tests did not prove every baseline leg');
           for (const id of baseline) checks[id] = 'pass';
         } finally {
           await rm(dir, {recursive: true, force: true});
@@ -70,7 +70,8 @@ test('Hosted candidate ' + target, {timeout: 15 * 60_000}, async t => {
     assert.deepEqual(Object.keys(checks).filter(id => checks[id] !== 'pass'), [], 'Release journeys missing or failed');
   } catch (error) {
     t.diagnostic(JSON.stringify(checks));
-    // A failed runner cannot emit an admissible pass receipt.
+    // Preserve diagnostic counts without storing exception text, project contents or tokens.
+    if (output) await writeReceipt(output + '.failed', candidateReceipt(candidate, before, checks));
     throw error;
   }
   if (output) await writeReceipt(output, candidateReceipt(candidate, before, checks));
