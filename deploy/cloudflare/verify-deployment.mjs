@@ -3,9 +3,10 @@ import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {setTimeout} from 'node:timers/promises';
+import {liveBuildId} from './production-worker.mjs';
 import {BROWSER_EXTENSION_FILENAME, BROWSER_EXTENSION_SUFFIX, createServiceLayout, projectEndpoint, PROJECT_CLI_FILENAME, PROJECT_CLI_SUFFIX, SERVICE_PROTOCOL} from '@dancingai/api/service/fetch';
 
-export async function verifyDeployment({origin, endpoint = origin + '/', serverId, expectedProjectId, selfFeedbackProject, stagedAssets}) {
+export async function verifyDeployment({origin, endpoint = origin + '/', serverId, expectedProjectId, selfFeedbackProject, stagedAssets, productionBuild}) {
   const layout = createServiceLayout(endpoint);
   origin = layout.origin;
   async function request(path, status = 200, method = 'GET', headers) {
@@ -41,6 +42,8 @@ export async function verifyDeployment({origin, endpoint = origin + '/', serverI
   assert.equal(descriptor.server.id, serverId);
 
   const ui = await (await request(layout.uiPath)).text();
+  if (productionBuild) assert.equal(liveBuildId(ui, {serverId, endpoint: layout.endpoint}), productionBuild,
+    'The production Workbench build differs from the deployed candidate');
   const bootstrap = ui.match(/<script type="application\/json" id="inspection-service-bootstrap">([^<]+)<\/script>/);
   assert.ok(bootstrap, 'Missing Workbench bootstrap');
   const data = JSON.parse(bootstrap[1]);
@@ -90,10 +93,11 @@ if (import.meta.main) {
   const layout = createServiceLayout(address.endsWith('/') ? address : address + '/');
   assert.ok(layout.origin.startsWith('https://'));
   const expectedProjectId = process.env.DANCINGAI_EXPECTED_PROJECT_ID || undefined;
+  const productionBuild = process.env.DANCINGAI_STAMP_PRODUCTION_BUILD === '1' ? process.env.DANCINGAI_WORKBENCH_BUILD_ID : undefined;
   if (expectedProjectId) projectEndpoint(layout.endpoint, expectedProjectId);
   for (let attempt = 1; ; attempt++) {
     try {
-      const projectId = await verifyDeployment({endpoint: layout.endpoint, serverId, expectedProjectId, selfFeedbackProject: process.env.DANCINGAI_VERIFY_SELF_PROJECT, stagedAssets: process.env.DANCINGAI_VERIFY_ASSETS});
+      const projectId = await verifyDeployment({endpoint: layout.endpoint, serverId, expectedProjectId, selfFeedbackProject: process.env.DANCINGAI_VERIFY_SELF_PROJECT, stagedAssets: process.env.DANCINGAI_VERIFY_ASSETS, productionBuild});
       console.log(`Verified ${serverId} at ${layout.origin}${layout.uiPath}` + (projectId ? ` and public onboarding assets for ${projectId}` : ' (account health; no project selected)'));
       break;
     } catch (error) {

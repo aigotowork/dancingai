@@ -1,10 +1,11 @@
 /** Stage the API package's public downloads and Workbench for Workers Assets. */
-import {mkdir, readdir, copyFile, rm, lstat, writeFile} from 'node:fs/promises';
+import {mkdir, readdir, copyFile, readFile, rm, lstat, writeFile} from 'node:fs/promises';
 import {resolve, join, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {bundledWorkbenchDirectory} from '@dancingai/api/workbench/assets';
 import {BROWSER_EXTENSION_SUFFIX, PROJECT_CLI_FILENAME, PROJECT_CLI_SUFFIX} from '@dancingai/api/service/fetch';
 import {stageBrowserExtension} from './browser-extension.mjs';
+import {stampProductionBuild} from './production-worker.mjs';
 import {readAgentDocumentation} from '../../packages/api/assets/agent-docs/index.mjs';
 
 const source = process.argv[2] ? resolve(process.argv[2]) : bundledWorkbenchDirectory();
@@ -19,7 +20,12 @@ const cli = await lstat(cliSource);
 if (!cli.isFile() || !cli.size) throw new Error('Build the packaged project CLI before staging assets');
 await rm(output, {recursive: true, force: true});
 await mkdir(join(target, 'assets'), {recursive: true});
-await copyFile(index, join(target, 'index.html'));
+const stagedIndex = join(target, 'index.html');
+if (process.env.DANCINGAI_STAMP_PRODUCTION_BUILD === '1') {
+  const html = stampProductionBuild(await readFile(index, 'utf8'),
+    process.env.DANCINGAI_RELEASE_SHA, process.env.DANCINGAI_WORKBENCH_BUILD_ID);
+  await writeFile(stagedIndex, html);
+} else await copyFile(index, stagedIndex);
 await copyFile(new URL('../../packages/api/assets/browser/dancingai.js', import.meta.url), join(output, 'dancingai.js'));
 const cliTarget = join(output, PROJECT_CLI_SUFFIX);
 await mkdir(dirname(cliTarget), {recursive: true});
