@@ -121,6 +121,7 @@ jobs:
           DANCINGAI_SOURCE_MAP_BOOTSTRAP_VERSION: ${{ vars.DANCINGAI_SOURCE_MAP_BOOTSTRAP_VERSION }}
         run: node deploy/cloudflare/production-worker.mjs observe "$RUNNER_TEMP/production-worker.json"
       - name: Verify live Source Map project admission before migration
+        id: source-admission
         env:
           DANCINGAI_SOURCE_BUILD_TOKEN: ${{ secrets.DANCINGAI_SOURCE_BUILD_TOKEN }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -132,6 +133,11 @@ jobs:
             export DANCINGAI_CURRENT_WORKER_DEPLOYMENTS
           fi
           node deploy/cloudflare/verify-source-release.mjs
+      - name: Diagnose rejected production project admission read-only
+        if: failure() && github.ref == 'refs/heads/main' && steps.source-admission.outcome == 'failure'
+        env:
+          DANCINGAI_SOURCE_BUILD_TOKEN: ${{ secrets.DANCINGAI_SOURCE_BUILD_TOKEN }}
+        run: node deploy/cloudflare/verify-source-release.mjs --diagnose-production
       - name: Recheck release and prior Worker under the production lock
         if: github.ref == 'refs/heads/main'
         env:
