@@ -60,3 +60,9 @@ node --test deploy/cloudflare/release-policy.test.mjs deploy/cloudflare/verify-s
 Validate Worker 构建并测试冻结候选；dev 部署用同 Worker 和资产，不再打包 Worker。保留 Actions run/attempt、源码树、Worker/公开资产/私有映射摘要、各场景结果、Cloudflare deployment/version 和线上公开核对结果。私有映射及失败原始证据仍走该版本私有恢复路径，失败收据不能升级成发布证据。生产推广检查当前 dev 的原始合格回执和仍在服务的公开字节。生产是不同构建时，同样在第一条远端迁移前冻结、复跑和核对；正常闭合事件与显式 recovery 共用该门槛。若首次推广触发旧 workflow，先停止旧流程，按正常 recovery 流程启动新 main 的工作流。
 
 正式 dev 的认证只读复核由合成项目 owner 明确授权：在 GitHub development 环境设置 DANCINGAI_DEV_SMOKE_PROJECT、DANCINGAI_DEV_SMOKE_FEEDBACK、DANCINGAI_DEV_SMOKE_TITLE，以及保密的 DANCINGAI_DEV_SMOKE_USERNAME、DANCINGAI_DEV_SMOKE_PASSWORD。只允许已确认的合成账号（非管理员、仅一个指定合成项目）和合成反馈；探针限制到该项目的读方法，只有正常登录使用写型 HTTP 方法。没有授权就保留 unavailable：开发部署的匿名核验仍可完成，生产推广必须拒绝。生产 default 是匿名冒烟，无真实项目反馈访问。
+
+## 审计中确认的产品缺陷
+
+- F3：旧发行 Workbench 缺组件定义标记，HTML 的 JSX 调用点和已发布 map 不能替代。原修复及反证见 [#15](https://github.com/aigotowork/dancingai/pull/15)，治理在实际 Worker 回归完成后计入 F3。
+- B1：公开 Page 对象描述对普通 HTML 枚举时，把不可选的 head、style 或 script 交给会拒绝它们的 provider，导致描述提前失败。同 provider 的选择规则现在应用于枚举，Chrome 同公网脚本入口验证正确发现、截图保留、跨文档拒绝与重挂载。
+- O2：打开某条反馈的材料后，「现场材料」主菜单记住了带返回反馈锚点的地址，再点主菜单仍打开原附件。修复将关联材料地址与独立目录的选择记忆分开。真实候选先证旧版点按失败，再用同一旅程验证原 PNG、返回反馈、回到独立目录及外项目拒绝。
