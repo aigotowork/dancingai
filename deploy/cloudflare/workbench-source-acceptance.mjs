@@ -75,6 +75,59 @@ export async function verifyOriginalWorkbenchSource({target, original, manager, 
   return {requestId: original.requestId, feedbackId: original.feedbackId, location};
 }
 
+async function verifyReactPrompt(page, ui, resources, location) {
+  const editor = ui('textarea.feedback-body').filter({visible: true}).first();
+  if (!await editor.isVisible()) await ui('button[aria-label="反馈"]').click();
+  const title = '空态 · Empty pane';
+  const body = '请检查空态。 Keep this line verbatim.\n' + await editor.inputValue();
+  await ui('button[aria-label="编辑标题与标签"]').click();
+  await ui('button[aria-label="编辑反馈标题"]').click();
+  const titleInput = ui('input[aria-label="反馈标题"]');
+  await titleInput.fill(title);
+  await titleInput.press('Enter');
+  await ui('button[aria-label="关闭反馈设置"]').click();
+  await editor.fill(body);
+
+  await ui('button[aria-label="预览复制内容"]').click();
+  const preview = await ui('textarea[aria-label="可复制的页面上下文"]').filter({visible: true}).inputValue();
+  assert.ok(preview.includes('Title: ' + title));
+  assert.ok(preview.includes(body));
+  assert.match(preview, /React component FeedbackEmptyState/);
+  const source = 'Original source: ' + location.file + ':' + location.line + ':' + location.column;
+  assert.ok(preview.includes(source));
+  assert.match(preview, /Props: /);
+  assert.match(preview, /Image file: /);
+  assert.doesNotMatch(preview, /源码：|组件结构：|图片未随文字复制|状态槽位：/);
+  await ui('button[aria-label="关闭复制预览"]').click();
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'), ui('button[aria-label="下载上下文 JSON"]').click(),
+  ]);
+  const bundle = JSON.parse(await readFile(await download.path(), 'utf8'));
+  assert.equal(bundle.title, title);
+  assert.equal(bundle.body, body);
+  assert.deepEqual(bundle.resources, resources);
+
+  await page.bringToFront();
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], {origin: new URL(page.url()).origin});
+  await ui('button[aria-label="复制给 AI"]').filter({visible: true}).click();
+  const clipboard = await page.waitForFunction(async title => {
+    const text = await navigator.clipboard.readText();
+    return text.includes(title) ? text : false;
+  }, title);
+  const copied = await clipboard.jsonValue();
+  await clipboard.dispose();
+  assert.match(copied, /^I am reporting a page issue/);
+  assert.match(copied, /Complete text materials \(no feedback service connection required\):/);
+  assert.match(copied, /Attachments and full context \(GET;/);
+  assert.ok(copied.includes(body) && copied.includes(source));
+  for (const item of resources) {
+    assert.ok(copied.includes(`[#${item.id}]`));
+    if (item.mediaType === 'application/json') assert.ok(copied.includes(Buffer.from(item.base64, 'base64').toString('utf8')));
+  }
+  return {body, title, source};
+}
+
 export async function verifyWorkbenchReactFeedback({page, ui, capture, submit, openDetail, manager, submitter, spaceId, expectedBuild}) {
   const target = page.locator('article[aria-label="当前反馈"] .feedback-empty-state').filter({hasText: '选择一条反馈'});
   const pick = {position: {x: 12, y: 12}};
@@ -122,8 +175,12 @@ export async function verifyWorkbenchReactFeedback({page, ui, capture, submit, o
   assert.deepEqual(html.sourceEvidence, application);
   const expected = [...captures.map(item => ({markerId: item.id, evidence: component})), {markerId: html.id, evidence: application}]
     .sort((a, b) => a.markerId - b.markerId);
+  const prompt = await verifyReactPrompt(page, ui, resources, location);
   const {requestId, feedbackId, comment, receipt} = await retainWorkbenchFeedback(await submit(), submitter, spaceId);
-  assert.match(comment.body, /Built-in React feedback on the empty reading pane/);
+  assert.ok(comment.body.startsWith(prompt.body));
+  assert.ok(comment.body.includes(prompt.source));
+  assert.doesNotMatch(comment.body, /源码：|组件结构：|图片未随文字复制|状态槽位：/);
+  assert.equal(receipt.result.originalRequest.conversations[0].title, prompt.title);
   assert.deepEqual(comment.sourceBuild, expectedBuild);
   assert.deepEqual(comment.sourceCapture.positions, expected);
   assert.deepEqual(receipt.result.originalRequest.conversations[0].comments[0].attachmentRefs, comment.attachmentRefs);
@@ -139,7 +196,7 @@ export async function verifyWorkbenchReactFeedback({page, ui, capture, submit, o
       await detail.getByLabel('源码定位').getByText(`[#${markerId}] ${displayed(evidence.location)}`, {exact: true}).waitFor();
     }
   } finally {await detail.close();}
-  return {requestId, feedbackId, positions};
+  return {requestId, feedbackId, positions, englishPrompt: ['preview', 'clipboard', 'export', 'original submission']};
 }
 
 export async function markGeneratedWorkbenchSource(target) {

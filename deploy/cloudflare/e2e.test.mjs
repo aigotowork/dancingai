@@ -713,7 +713,7 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
         const editor = ui('textarea.feedback-body').filter({visible:true}).first();
         async function sendFeedback(destination, text) {
           if (!await editor.isVisible()) await ui('button[aria-label="反馈"]').click();
-          await editor.fill((await editor.inputValue()) + ' ' + text);
+          if (text) await editor.fill((await editor.inputValue()) + ' ' + text);
           const [response] = await Promise.all([
             page.waitForResponse(response => response.url() === destination + 'api/v1/feedback-service/submit' && response.request().method() === 'POST'),
             ui('button[aria-label="发送反馈"]').click(),
@@ -739,7 +739,7 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
         assert.deepEqual(original.comment.sourceBuild, candidate && {projectId: spaceId, buildId: candidate.buildId});
         const jsx = await verifyOriginalWorkbenchSource({target, original, manager, openDetail});
         const react = await verifyWorkbenchReactFeedback({page, ui, capture, openDetail, manager, spaceId, submitter: submitClient,
-          submit: () => sendFeedback(endpoint, 'Built-in React feedback on the empty reading pane'),
+          submit: () => sendFeedback(endpoint),
           expectedBuild: candidate && {projectId: spaceId, buildId: candidate.buildId}});
         assert.ok(await editor.isVisible(), 'Confirmed built-in React feedback keeps its editor visible');
         browserTest.diagnostic('Workbench built-in React acceptance: ' + JSON.stringify(react));

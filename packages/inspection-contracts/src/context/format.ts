@@ -178,7 +178,7 @@ export function formatContextCapture(capture: ContextCapture, options: {includeI
     lines.push(`Component: ${snapshot.component.displayName}${options.includeIds ? ` (${snapshot.component.id})` : ''}`);
     const source = snapshot.component.source;
     lines.push(source ? `Source: ${source.file}:${source.line}${source.column === undefined ? '' : ':' + source.column}` : 'Source: unavailable');
-    lines.push(`State: ${formatContextState(snapshot)}`);
+    lines.push(formatContextState(snapshot));
     const details = formatComponentContextDetails(snapshot);
     if (details) lines.push(details);
   } else {

@@ -118,7 +118,7 @@ export function mountIdeasWorkspace(options: IdeasWorkspaceOptions): ContextComp
   }
   function format(content: PromptContent, idea: Idea, resourcesLinked=false) {
     const tags = tagEdits.get(idea.id) ?? idea.tags;
-    const tagLine = tags.length ? `标签：${tags.map(tag => '#' + tag).join(' ')}` : '';
+    const tagLine = tags.length ? `Tags: ${tags.map(tag => '#' + tag).join(' ')}` : '';
     const text = options.formatText ? options.formatText(content,resourcesLinked) : formatPromptConversation(content, idea.source,resourcesLinked);
     return [tagLine, text].filter(Boolean).join('\n\n');
   }

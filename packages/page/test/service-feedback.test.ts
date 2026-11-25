@@ -119,7 +119,7 @@ it('formats saved handoff with original page and resource addresses and no binar
   const value = formatSavedFeedbackHandoff({uiUrl: 'https://feedback.test/ui/#/feedback?space=space&feedback=f-1',
     apiBase: 'https://feedback.test/team/', spaceId: 'space', feedbackId: 'f-1', sourceUrl: 'https://example.test/original?page=2',
     resources: [{ref: 'attachments/f-1/image', resourceId: 'image', name: 'screen.png', mediaType: 'image/png'}]});
-  expect(value).toContain('原页面：https://example.test/original?page=2');
+  expect(value).toContain('Original page: https://example.test/original?page=2');
   expect(value).toContain('https://feedback.test/team/api/v1/feedback-service/attachments?spaceId=space&feedbackId=f-1&resourceId=image');
   expect(value).not.toContain('base64');
 });

@@ -50,8 +50,8 @@ function ResourceReferenceList({resources, disabled, onRemove}: {resources: read
 function ResourceDetail({resource}: {resource: PromptResource}) {
   const summary = summarizePromptResource(resource, 4000);
   if (summary.label) return <>
-    <pre className="resource-text">{[summary.label, resource.page ? `页面：${resource.page.url}` : undefined, summary.content,
-      ...summary.gaps.map(gap => `读取限制：${gap}`)].filter(Boolean).join('\n')}</pre>
+    <pre className="resource-text">{[summary.label, resource.page ? `Page: ${resource.page.url}` : undefined, summary.content,
+      ...summary.gaps.map(gap => `Read limitations: ${gap}`)].filter(Boolean).join('\n')}</pre>
     <Disclosure variant="plain" summary="原始数据"><pre className="resource-text">{resourceText(resource, 8000)}</pre></Disclosure>
   </>;
   const text = resourceText(resource);

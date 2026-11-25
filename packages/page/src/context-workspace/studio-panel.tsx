@@ -12,7 +12,7 @@ import type {InspectionActionPorts} from './copy-actions.js';
 import {contextImagePng,ProviderCopyActions} from './copy-actions.js';
 import {useCopyNotice} from './interaction.js';
 import type {PromptResourceInput} from '../feedback-ui/context-composer/contracts.js';
-import {summarizeInspectionMaterial} from '../feedback-ui/context-composer/inspection-summary.js';
+import {formatInspectionPanelCopy} from '../feedback-ui/context-composer/inspection-summary.js';
 
 type View='overview'|'state'|'structure'|'advanced';
 export type StudioRange={rootId?:string;depth:number|null};
@@ -106,7 +106,7 @@ export function InspectionStudioPanel({document,provider,nodeId,active,onSelect,
  async function run(action:()=>Promise<void>){setError('');try{await action();}catch(reason){if(latest.current.active)setError(reason instanceof Error?reason.message:String(reason));}}
  function payload(value:ContextCapture){return {kind:'inspection-panel',version:1,origin:{kind:provider.kind,scopeId:provider.scopeId,nodeId,view,...(view==='structure'?{...range,scope:range.rootId?'selected':'page'}:{})},capture:value};}
  async function add(anchor:HTMLElement){await run(async()=>{const value=await currentCapture(new AbortController().signal);if(!value)return;const accepted=ports.onAddResource?await ports.onAddResource(studioResource(document,`inspection-${provider.kind}-${view}.json`,payload(value),value.snapshot.feedbackAnchor,snapshotSourceEvidence(value.snapshot))):await ports.onAddLocal(value);if(!accepted)throw Error('当前草稿未接纳内容，请核对。');copyNotice(anchor,'已加入当前面板内容');});}
- async function copy(anchor:HTMLElement){await run(async()=>{const value=await currentCapture(new AbortController().signal);if(!value)return;const summary=summarizeInspectionMaterial(payload(value));const text=summary?`${summary.label}\n页面：${value.snapshot.page.url}\n${summary.content}`:view==='structure'&&value.structure?formatContextStructure(value.structure):JSON.stringify(payload(value),null,2);try{await document.defaultView!.navigator.clipboard.writeText(text);copyNotice(anchor,'已复制');}catch{setManual(text);}});}
+ async function copy(anchor:HTMLElement){await run(async()=>{const value=await currentCapture(new AbortController().signal);if(!value)return;const text=formatInspectionPanelCopy(payload(value), value.snapshot.page.url) ?? (view==='structure'&&value.structure?formatContextStructure(value.structure):JSON.stringify(payload(value),null,2));try{await document.defaultView!.navigator.clipboard.writeText(text);copyNotice(anchor,'已复制');}catch{setManual(text);}});}
  async function loadImage(role:ContextVisualRole){const id=nodeId;if(!id||!captureImage)return;imagePending.current?.abort();const abort=new AbortController();imagePending.current=abort;setImageCapture(undefined);setImageRole(role);setImageBusy(true);setError('');try{const value=await captureImage(id,role,abort.signal);assertCurrent(id);if(!abort.signal.aborted)setImageCapture(value);}catch(reason){if(!abort.signal.aborted)setError(reason instanceof Error?reason.message:String(reason));}finally{if(imagePending.current===abort)setImageBusy(false);}}
  const retentionProvider=useMemo<InspectionProvider>(()=>({...provider,capture:async(_id,signal)=>{const value=await currentCapture(signal??new AbortController().signal);if(!value)throw Error('当前面板内容不可用');return value;}}),[provider,nodeId,view,range,revision]);
  const orderedInventory=useMemo(()=>inventory?projectStudioStructure(inventory,undefined,null):undefined,[inventory]);

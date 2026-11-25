@@ -3,7 +3,7 @@ import {useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref} fro
 import {Button, Dialog, Disclosure, IconButton, Input, Textarea} from '@dancingai/ui';
 import {Camera, Copy, Download, Plus, Save} from 'lucide-react';
 import {formatContextCapture, formatContextStructure, type ContextCapture, type InspectionProvider} from '@dancingai/inspection-contracts/context';
-import {summarizeInspectionMaterial} from '../feedback-ui/context-composer/inspection-summary.js';
+import {formatInspectionPanelCopy} from '../feedback-ui/context-composer/inspection-summary.js';
 import {formatRetainedContextLocation, type ContextComposerOptions, type ContextRetainResult} from '../feedback-ui/context-composer/index.js';
 import type {PageV2Scope} from '../v2/contracts.js';
 import {createRuntimeInspectionProvider} from './provider.js';
@@ -101,8 +101,7 @@ export function ProviderCopyActions({provider, document, nodeId, enabled = true,
   async function copyContext(anchor: HTMLElement) {
     const value = await acquire();
     if (value && isCurrent()) {
-      const summary = summarizeInspectionMaterial({kind: 'inspection-panel', version: 1, capture: value});
-      await writeText(summary ? `${summary.label}\n页面：${value.snapshot.page.url}\n${summary.content}` : formatContextCapture(value), anchor);
+      await writeText(formatInspectionPanelCopy({kind:'inspection-panel',version:1,capture:value}, value.snapshot.page.url) ?? formatContextCapture(value), anchor);
     }
   }
   async function copyStructure(anchor: HTMLElement) {

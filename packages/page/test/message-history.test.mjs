@@ -14,9 +14,9 @@ test('message history preserves exact addresses and reads retained text/material
   };
   const history = createMessageHistory(client, 'space', () => true, 'http://example.test/dancingai/ui/'), signal = new AbortController().signal;
   const listing = await history.list(signal); assert.equal(listing.complete, false); assert.equal(listing.items[0].id, id);
-  const {text, href} = await history.read(id, signal); assert.match(text, /^Saved title\n\nOriginal message/); assert.match(text, /原页面：http:\/\/example.test\/source/);
+  const {text, href} = await history.read(id, signal); assert.match(text, /^Saved title\n\nOriginal message/); assert.match(text, /Original page: http:\/\/example.test\/source/);
   const route = new URLSearchParams(new URL(href).hash.split('?')[1]); assert.equal(route.get('feedback'), id); assert.equal(route.get('space'), 'space');
-  const image = new URL(text.split('image.png：')[1]); assert.equal(image.searchParams.get('feedbackId'), id); assert.equal(image.searchParams.get('resourceId'), resourceId);
+  const image = new URL(text.split('image.png: ')[1]); assert.equal(image.searchParams.get('feedbackId'), id); assert.equal(image.searchParams.get('resourceId'), resourceId);
   assert.deepEqual(calls, [{kind: 'list', input: {spaceId: 'space', filter: {limit: 500}}}, {kind: 'read', input: {spaceId: 'space', feedbackId: id}}]);
 });
 

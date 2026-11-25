@@ -15,8 +15,8 @@ export function promptPages(materialPages: readonly (Page | undefined)[], fallba
     heading: pages.map((page, index) => {
       const {path, complete} = framePath(page);
       const frame = path.map(item => String(item.title || item.name || item.id || `iframe ${Number(item.index ?? 0) + 1}`)).join(' > ');
-      return `页面${pages.length > 1 ? index + 1 : ''}：${page.url}${frame ? `（iframe${complete ? '' : '，部分路径'}：${frame}）` : complete ? '' : '（iframe，路径未完整采集）'}`;
+      return `Page${pages.length > 1 ? ` ${index + 1}` : ''}: ${page.url}${frame ? ` (iframe${complete ? '' : ', partial path'}: ${frame})` : complete ? '' : ' (iframe path partially captured)'}`;
     }).join('\n'),
-    suffix(page?: Page) {const index = page ? pages.findIndex(item => key(item) === key(page)) : -1;return pages.length > 1 && index >= 0 ? ` · 页面${index + 1}` : '';},
+    suffix(page?: Page) {const index = page ? pages.findIndex(item => key(item) === key(page)) : -1;return pages.length > 1 && index >= 0 ? ` · Page ${index + 1}` : '';},
   };
 }
