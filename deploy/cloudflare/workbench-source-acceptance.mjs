@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile, readdir} from 'node:fs/promises';
 import {join} from 'node:path';
+import {expect} from '@playwright/test';
 import {readWorkbenchSourceCandidate, publishWorkbenchSource, verifyWorkbenchScripts} from './publish-workbench-source.mjs';
 
 export function workbenchSourceIdentity(env = process.env) {
@@ -111,12 +112,11 @@ async function verifyReactPrompt(page, ui, resources, location) {
   await page.bringToFront();
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], {origin: new URL(page.url()).origin});
   await ui('button[aria-label="复制给 AI"]').filter({visible: true}).click();
-  const clipboard = await page.waitForFunction(async title => {
-    const text = await navigator.clipboard.readText();
-    return text.includes(title) ? text : false;
-  }, title);
-  const copied = await clipboard.jsonValue();
-  await clipboard.dispose();
+  let copied;
+  await expect.poll(async () => {
+    copied = await page.evaluate(() => navigator.clipboard.readText());
+    return copied;
+  }, {timeout: 12_000, message: 'The Agent handoff reached the real clipboard'}).toContain(title);
   assert.match(copied, /^I am reporting a page issue/);
   assert.match(copied, /Complete text materials \(no feedback service connection required\):/);
   assert.match(copied, /Attachments and full context \(GET;/);
