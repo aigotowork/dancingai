@@ -46,6 +46,15 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
   if (submission) {submission.submit.dataset.variant = 'primary';delete finish.dataset.variant;}
   if (options.footer) slots.attachments.append(options.footer);
   if (submission) {slots.actions.insertBefore(submission.receipt, slots.actions.querySelector('.composer-send-shortcut')); slots.actions.append(submission.submit); resultRegion.append(submission.result); if (submission.recover) resultRegion.append(submission.recover);}
+  const savedLink = options.submission?.savedFeedbackUrl ? document.createElement('a') : undefined;
+  if (savedLink) {
+    savedLink.hidden = true;
+    savedLink.className = 'composer-saved-link';
+    savedLink.textContent = '打开已保存反馈';
+    savedLink.target = '_blank';
+    savedLink.rel = 'noopener';
+    resultRegion.append(savedLink);
+  }
   let recovering = false, preparingSubmission = false, consumed = options.submission?.consumed ?? false;
   let successTimer: ReturnType<typeof setTimeout> | undefined;
   let submittedContent: PromptContent | undefined;
@@ -81,8 +90,21 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
   // Browse only opens the host explorer; draft-write failures must not lock it.
   const remotelyAvailable = () => options.submission?.available?.() !== false;
   async function primarySubmit() {
-    if (!remotelyAvailable()) {if (submitState === 'pending' || submitState === 'partial' || submitState === 'unknown' || preparingSubmission || blocked || !ready) return; if (options.onFinishLocal) await options.onFinishLocal(); else if (await flushForSwitch()) close(); return;}
+    if (!remotelyAvailable()) {
+      if (submitState === 'pending' || submitState === 'partial' || submitState === 'unknown' || preparingSubmission || blocked || !ready) return;
+      if (options.submission?.unavailableMessage && submission) {
+        setSavedLink();
+        submission.result.textContent = options.submission.unavailableMessage();
+      } else if (options.onFinishLocal) await options.onFinishLocal();
+      else if (await flushForSwitch()) close();
+      return;
+    }
     await submitComposition();
+  }
+  function setSavedLink(href?: string) {
+    if (!savedLink) return;
+    if (href) savedLink.href = href; else savedLink.removeAttribute('href');
+    savedLink.hidden = !href;
   }
   const controls = () => {
     body.disabled = titleButton.disabled = titleInput.disabled = !ready || loading || preparingSubmission || editingSuspended;
@@ -93,7 +115,7 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
     addCommentButton.disabled = !ready || blocked || loading || preparingSubmission || editingSuspended || pendingImages > 0 || !!controller || retentions.size > 0 || comments.length >= PROMPT_MAX_COMMENTS || submitState === 'pending' || submitState === 'partial' || submitState === 'unknown' || !promptHasComment(getContent());
     if (park) {park.hidden = submitState !== 'unknown' && submitState !== 'partial'; park.disabled = recovering || loading || preparingSubmission;}
     if (submission) {
-      submission.submit.textContent = remotelyAvailable() ? options.submission?.label ?? '提交反馈' : '保存到本地';
+      submission.submit.textContent = remotelyAvailable() || options.submission?.unavailableMessage ? options.submission?.label ?? '提交反馈' : '保存到本地';
       submission.submit.title = submission.submit.textContent; submission.submit.setAttribute('aria-label', submission.submit.textContent);
       submission.submit.disabled = !ready || blocked || loading || preparingSubmission || editingSuspended || pendingImages > 0 || submitState === 'pending' || submitState === 'partial' || submitState === 'unknown' || (remotelyAvailable() && (unchangedSubmission() || consumed && !comments.length && !title?.trim() && !body.value.trim() && !items.length && !images.length && !resources.length));
       if (submission.recover) {submission.recover.hidden = submitState !== 'unknown' && submitState !== 'partial'; submission.recover.disabled = recovering;}
@@ -218,6 +240,7 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
     const content = getContent();
     submittedContent = cloneJson(content);
     if (successTimer) {clearTimeout(successTimer); successTimer = undefined;}
+    setSavedLink();
     submitState = 'pending'; controls(); submission.result.textContent = '正在提交…';
     let result: CompositionSubmitResult;
     submissionAttempt++;
@@ -233,6 +256,7 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
     if (!current() || !submission) return;
     submission.render(result, submittedContent);
     if (result.state === 'saved') {
+      setSavedLink(options.submission?.savedFeedbackUrl?.(result));
       consumed = true;
       options.submission?.onConsumed?.();
       // Only consume the frozen submitted version. Edits made while waiting belong
@@ -252,7 +276,7 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
       submittedContent = undefined;
       submitState = 'idle';
       if (successTimer) clearTimeout(successTimer);
-      if (announce) successTimer = setTimeout(() => {if (current()) submission.result.textContent = '';}, 3000);
+      if (announce && !savedLink) successTimer = setTimeout(() => {if (current()) submission.result.textContent = '';}, 3000);
     }
     submission.result.textContent = result.state === 'saved' ? announce ? '已提交' : '' : result.state === 'unknown'
       ? `${result.message.startsWith('提交结果未确认') ? result.message : `提交结果未确认：${result.message}`}${options.submission?.recover ? '' : ' 请核对原请求，勿重复提交。'}`

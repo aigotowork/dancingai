@@ -22,7 +22,7 @@ async function getPort() {
   return port;
 }
 
-export async function withLocalFixture(candidate, run) {
+export async function withLocalFixture(candidate, run, {seedDefault = true} = {}) {
   const directory = await mkdtemp(join(tmpdir(), 'dancingai-release-journey-'));
   const cleanEnv = {PATH: process.env.PATH, NODE_ENV: 'production', CI: 'true', WRANGLER_SEND_METRICS: 'false',
     TMPDIR: directory, XDG_CONFIG_HOME: join(directory, 'config'), XDG_CACHE_HOME: join(directory, 'cache'),
@@ -33,9 +33,9 @@ export async function withLocalFixture(candidate, run) {
   const defaultProjectId = 'release-fixture', defaultEndpoint = baseURL + 'projects/' + defaultProjectId + '/';
   const admin = {username: 'admin', password: 'fixture-' + randomUUID()};
   const tokens = {submit: randomUUID(), manage: randomUUID()}, tokenKey = randomBytes(32).toString('hex');
-  const projects = {server: {id: 'release-fixture', name: 'Release journey fixture'}, projects: [{
+  const projects = {server: {id: 'release-fixture', name: 'Release journey fixture'}, projects: seedDefault ? [{
     id: defaultProjectId, name: 'Release journey default', credentials: {submit: 'RELEASE_FIXTURE_SUBMIT', manage: 'RELEASE_FIXTURE_MANAGE'},
-  }]};
+  }] : []};
   const config = join(directory, 'wrangler.toml'), state = join(directory, 'state'), secrets = join(directory, 'fixture.env');
   let child, closed, log = '';
   try {
@@ -71,6 +71,7 @@ export async function withLocalFixture(candidate, run) {
     assert.ok(ready, 'Temporary Worker failed to start: ' + (spawnError?.message ?? log));
     return await run(Object.freeze({origin, baseURL, defaultProjectId, defaultEndpoint, admin,
       syntheticToken(projectId, role) {
+        assert.ok(seedDefault, 'The session fixture does not have a seeded project token');
         assert.equal(projectId, defaultProjectId);
         assert.ok(Object.hasOwn(tokens, role), 'Use a submit or manage role');
         return tokens[role];

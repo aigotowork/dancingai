@@ -17,12 +17,23 @@ type Submission = ReturnType<typeof createServiceSubmission>;
 /** One selected endpoint/admission, one original submission journal and the existing local composer. */
 export function mountLocalFeedbackService(host: LocalFeedbackServiceHost, options: InspectionFeedbackServiceOptions = {}, initiallyDisconnected = false): LocalFeedbackServiceMount {
   const { document } = host; const headers = new Headers(options.headers);
+  const accountSession = options.accountSession;
+  const accountEndpoint = accountSession && options.endpoint ? parseServiceEndpoint(options.endpoint).url : undefined;
+  if (accountSession && (!accountEndpoint || !addressedProject(accountEndpoint) || new URL(accountEndpoint).origin !== document.location.origin ||
+      options.token || headers.has('authorization') || options.fetch || (options.credentials && options.credentials !== 'omit'))) {
+    throw new TypeError('Account feedback requires a same-origin project with the standard fetch transport');
+  }
   if (options.token) {
     if (!options.endpoint || !addressedProject(options.endpoint) || headers.has('authorization')) throw new TypeError('Use a token with an explicit project endpoint');
     headers.set('authorization', 'Bearer ' + options.token);
   }
   let disposed = false, epoch = 0, admitted = false, busy = false; let url = document.location.href, connection: AbortController | undefined; let descriptor: ServiceDescriptor | undefined, client: FeedbackClient | undefined, discovery: FeedbackServiceDiscovery | undefined; let submission: Submission | undefined, releaseSubmission: (() => void) | undefined;
-  let selectedEndpoint = options.endpoint;
+  let selectedEndpoint = accountEndpoint ?? options.endpoint;
+  let accountRefreshPending = false, manuallyDisconnected = initiallyDisconnected;
+  const usesAccount = (endpoint = selectedEndpoint, auth = headers) => !!accountEndpoint && endpoint === accountEndpoint && !auth.has('authorization');
+  const credentialsFor = (endpoint?: string, auth = headers): RequestCredentials => accountSession
+    ? usesAccount(endpoint, auth) && !!accountSession.getSnapshot() ? 'same-origin' : 'omit'
+    : options.credentials ?? 'same-origin';
   const sessions = tabSessions(document);
   const rememberEndpoint = options.endpoint && addressedProject(options.endpoint) && !options.token && !options.headers && !options.fetch &&
     !options.expectedActorId && (!options.credentials || options.credentials === 'omit') ? options.endpoint : undefined;
@@ -60,6 +71,10 @@ export function mountLocalFeedbackService(host: LocalFeedbackServiceHost, option
     const managementEndpoint = discovery?.endpoint ?? descriptor?.endpoint;
     host.managementUrl?.(options.managementUrl ?? (managementEndpoint ? new URL(createServiceLayout(managementEndpoint).uiPath, managementEndpoint).href : undefined));
     host.changed?.();
+    if (accountRefreshPending && !busy && !journal?.pending) {
+      accountRefreshPending = false;
+      queueMicrotask(() => {if (!disposed && !manuallyDisconnected && usesAccount()) void refreshConnection();});
+    }
   }
   function withdraw(reason: string) {
     if (disposed) return;
@@ -83,7 +98,7 @@ export function mountLocalFeedbackService(host: LocalFeedbackServiceHost, option
     const requested = endpoint === undefined ? selectedEndpoint : parseServiceEndpoint(endpoint).url;
     if (endpoint !== undefined && requested !== selectedEndpoint) {
       if (busy || locked()) throw Error('请先核对原请求或等待当前操作完成，不能更换反馈服务。');
-      if (options.headers || options.credentials || options.fetch || options.expectedActorId || options.managementUrl)
+      if (options.headers || (options.credentials && requested !== accountEndpoint) || options.fetch || options.expectedActorId || options.managementUrl)
         throw Error('此工作区的服务由宿主管理，请通过宿主修改服务地址。');
       clearGrant();
       selectedEndpoint = requested;
@@ -103,7 +118,7 @@ export function mountLocalFeedbackService(host: LocalFeedbackServiceHost, option
     message = "";
     state({ state: "locating" });
     try {
-      const selected = pinned ?? requested; const result = await locateInspectionService({ document, origin: document.location.origin, headers, credentials: options.credentials ?? "same-origin", ...(options.fetch ? { fetch: options.fetch } : {}), ...(selected ? { endpoint: selected } : {}), signal: abort.signal });
+      const selected = pinned ?? requested; const result = await locateInspectionService({ document, origin: document.location.origin, headers, credentials: credentialsFor(selected), ...(options.fetch ? { fetch: options.fetch } : {}), ...(selected ? { endpoint: selected } : {}), signal: abort.signal });
       if (disposed || generation !== epoch || abort.signal.aborted || document.location.href !== url) return;
       descriptor = result.state === "found" ? result.descriptor : undefined;
       state(result);
@@ -133,7 +148,7 @@ export function mountLocalFeedbackService(host: LocalFeedbackServiceHost, option
         serverId: chosen.server.id,
         ...(pinnedActor === undefined ? {} : { expectedActorId: pinnedActor }),
         headers,
-        credentials: options.credentials ?? "same-origin",
+        credentials: credentialsFor(chosen.endpoint),
         ...(options.fetch ? { fetch: options.fetch } : {}),
         signal: abort.signal,
         onAccessError(error: ServiceConnectionError) { if (generation === epoch) { withdraw("服务准入已撤回；原文字和请求保留。"); failure(error); } },
@@ -228,7 +243,12 @@ export function mountLocalFeedbackService(host: LocalFeedbackServiceHost, option
       if (terminal(result)) retainedSpaces = retainedSpaces.filter(value => value !== spaceId);
       if (result.state !== 'saved' && !original.state().attempt) message = result.message;
       return result;
-    } catch (error) {return {state: 'failed', message: error instanceof Error ? error.message : String(error)};}
+    } catch (error) {
+      const message = error instanceof ServiceConnectionError && [401, 403, 404].includes(error.status)
+        ? '当前身份无法提交到原项目，请检查反馈连接。草稿保留。'
+        : error instanceof Error ? error.message : String(error);
+      return {state: 'failed', message};
+    }
     finally {if (generation === epoch) {busy = false; publish();}}
   }
   async function recover(content: PromptContent): Promise<CompositionSubmitResult> {
@@ -252,6 +272,7 @@ export function mountLocalFeedbackService(host: LocalFeedbackServiceHost, option
     connection?.abort();
     for (const listener of listeners) listener();
     releaseSubmission?.();
+    releaseAccountSession?.();
     submission?.dispose();
     listeners.clear();
     guard();
@@ -277,12 +298,23 @@ export function mountLocalFeedbackService(host: LocalFeedbackServiceHost, option
       selectedEndpoint = selected;
       headers.set('authorization', 'Bearer ' + token);
     }
+    manuallyDisconnected = false;
+    if (usesAccount(endpoint) && accountSession?.getSnapshot() === undefined) return;
     if (token === undefined && endpoint !== undefined && current() && location.state === 'connected' && parseServiceEndpoint(endpoint).url === discovery?.endpoint) return;
     await refresh(endpoint);
     if (grant && location.state === 'unauthorized') {clearGrant(); publish();}
     if (options.autoConnect !== false && location.state === "found" && !disposed) await connect();
   }
   watchExpiry();
+  function recheckAccount(reason: string) {
+    if (!usesAccount()) return false;
+    if (!disposed && !manuallyDisconnected) {
+      accountRefreshPending = true;
+      withdraw(reason);
+    }
+    return true;
+  }
+  const releaseAccountSession = accountSession?.subscribe(() => recheckAccount('账户会话已变化，正在重新检查反馈连接。'));
   host.signal.addEventListener("abort", dispose, { once: true });
   if (host.signal.aborted) dispose();
   else if (initiallyDisconnected) state({ state: "disconnected" }); else { publish(); void refreshConnection(); }
@@ -294,7 +326,7 @@ export function mountLocalFeedbackService(host: LocalFeedbackServiceHost, option
       const original = client, admission = discovery, generation = epoch, lifetime = connection?.signal;
       if (!current() || !admission?.endpoint || !admission.spaces.some(space => space.id === spaceId && space.capabilities.create) || !lifetime) throw Error('请先连接可提交的项目。');
       const destination = spaceId, combined = AbortSignal.any([signal, lifetime]);
-      const contextClient = createContextClient({endpoint: admission.endpoint, headers: new Headers(headers), credentials: options.credentials ?? 'same-origin',
+      const contextClient = createContextClient({endpoint: admission.endpoint, headers: new Headers(headers), credentials: credentialsFor(admission.endpoint),
         ...(options.fetch ? {fetch: options.fetch} : {}), expectedActorId: admission.actor.id, signal: combined});
       const retained = await retainContext(capture, {client: contextClient, signal: combined,
         binding: JSON.stringify([admission.endpoint, admission.server.id, admission.actor.id, destination]),
@@ -329,6 +361,18 @@ export function mountLocalFeedbackService(host: LocalFeedbackServiceHost, option
       return true;
     },
     original() {const attempt = submission?.state().attempt; return attempt ? structuredClone({content: attempt.content, ...(attempt.contents ? {contents: attempt.contents} : {}), ...(attempt.result ? {result: attempt.result} : {})}) : undefined;},
+    savedFeedbackUrl(result) {
+      if (!discovery?.endpoint || !('serverId' in result) || !('receipt' in result) ||
+          result.serverId !== discovery.server.id || result.spaceId !== spaceId || result.receipt.state !== 'returned' ||
+          !result.receipt.result.ok || result.receipt.result.value.state !== 'complete' ||
+          submission?.state().attempt?.original.requestId !== result.receipt.originalRequest.requestId) return;
+      const feedback = result.receipt.result.value.steps.find(step => step.kind === 'annotation' && step.effect === 'saved');
+      if (!feedback) return;
+      const url = new URL(createServiceLayout(discovery.endpoint).uiPath, discovery.endpoint);
+      url.hash = '/feedback?' + new URLSearchParams({space: spaceId, collection: 'annotations', feedback: feedback.address});
+      return url.href;
+    },
+    refreshAccountAfterNavigation: () => recheckAccount('页面已变化，正在重新检查反馈连接。'),
     client: () => current() && location.state === 'connected' ? client : undefined,
     isConnected: () => current() && location.state === "connected",
     submit: (content) => submitMany([content]),
@@ -340,16 +384,17 @@ export function mountLocalFeedbackService(host: LocalFeedbackServiceHost, option
       const auth = new Headers();
       if (token) auth.set('authorization','Bearer ' + token);
       else if (selected === selectedEndpoint && headers.has('authorization')) auth.set('authorization',headers.get('authorization')!);
-      return checkProject(selected, auth, document.location.origin, host.signal);
+      return checkProject(selected, auth, document.location.origin, host.signal, accountSession ? credentialsFor(selected, auth) : 'omit');
     },
     async forgetSession() {
       const previous = grant, endpoint = selectedEndpoint;
       if (previous || !options.token && !options.headers) clearGrant();
+      manuallyDisconnected = true;
       withdraw('反馈服务已断开；原请求保留。');
       if (previous && endpoint) await sessions.revoke(endpoint, previous.token);
     },
     state: () => structuredClone(location),
-    disconnect: () => withdraw("反馈服务已断开；原请求保留。"),
+    disconnect() {manuallyDisconnected = true; withdraw("反馈服务已断开；原请求保留。");},
     dispose,
   };
 }

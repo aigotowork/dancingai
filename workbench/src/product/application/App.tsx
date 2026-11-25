@@ -29,23 +29,41 @@ function workbenchSourceBuild(endpoint: string) {
   return projectId && typeof buildId === 'string' ? {projectId, buildId} : undefined;
 }
 
+function createFeedbackAccountSession() {
+  let identity: string | null | undefined;
+  const listeners = new Set<() => void>();
+  return {
+    getSnapshot: () => identity,
+    subscribe(listener: () => void) {listeners.add(listener); return () => {listeners.delete(listener);};},
+    update(next: string | null) {
+      if (next === identity) return;
+      identity = next;
+      for (const listener of listeners) listener();
+    },
+  };
+}
+type FeedbackAccountSession = ReturnType<typeof createFeedbackAccountSession>;
+
 export function ProductApp() {
   const [bootstrap] = useState(() => readMountedWorkbenchBootstrap(document, window.location));
+  const [accountSession] = useState(createFeedbackAccountSession);
   const mounted = bootstrap.state === 'ready' ? bootstrap.value : undefined;
   if (bootstrap.state === 'invalid') return <main><ProviderBoundary title="工作台入口无效" description={bootstrap.message}/></main>;
   const accountConsole = mounted?.accounts && mounted.endpoint === mounted.managedBase;
+  const feedbackAccountSession = mounted?.accounts && mounted.managedBase && mounted.selfFeedbackEndpoint &&
+    new URL(mounted.selfFeedbackEndpoint).origin === window.location.origin ? accountSession : undefined;
   const extensionDownload = mounted?.browserExtension && mounted.managedBase ? mounted.managedBase + BROWSER_EXTENSION_SUFFIX : undefined;
   return <NotificationProvider>{mounted?.accounts && mounted.managedBase
-    ? <AccountGate base={mounted.managedBase} project={mounted.endpoint !== mounted.managedBase} server={mounted.server.name} extensionDownload={extensionDownload}>
-      {account => <ProductWorkspace bootstrap={bootstrap} account={account}/>}
+    ? <AccountGate base={mounted.managedBase} project={mounted.endpoint !== mounted.managedBase} server={mounted.server.name} extensionDownload={extensionDownload} onSessionChange={feedbackAccountSession?.update}>
+      {account => <ProductWorkspace bootstrap={bootstrap} account={account} feedbackAccountSession={feedbackAccountSession}/>}
     </AccountGate>
     : <ProductWorkspace bootstrap={bootstrap}/>}
-    {accountConsole && mounted.selfFeedbackEndpoint && <Suspense fallback={null}><DancingAI endpoint={mounted.selfFeedbackEndpoint} sourceBuild={workbenchSourceBuild(mounted.selfFeedbackEndpoint)}/></Suspense>}
+    {accountConsole && mounted.selfFeedbackEndpoint && <Suspense fallback={null}><DancingAI endpoint={mounted.selfFeedbackEndpoint} feedbackAccountSession={feedbackAccountSession} sourceBuild={workbenchSourceBuild(mounted.selfFeedbackEndpoint)}/></Suspense>}
   </NotificationProvider>;
 }
 
 type InspectionState='fallback'|'unavailable';
-function WorkbenchInspection({runtimeEndpoint,feedbackEndpoint,onState,onMounted}:{runtimeEndpoint?:string;feedbackEndpoint?:string;onState(state?:InspectionState):void;onMounted(mounted:boolean):void}) {
+function WorkbenchInspection({runtimeEndpoint,feedbackEndpoint,feedbackAccountSession,onState,onMounted}:{runtimeEndpoint?:string;feedbackEndpoint?:string;feedbackAccountSession?: FeedbackAccountSession;onState(state?:InspectionState):void;onMounted(mounted:boolean):void}) {
   const [browserOnly,setBrowserOnly] = useState(false);
   const useRuntime = !!runtimeEndpoint && !browserOnly;
   function failed() {
@@ -54,7 +72,7 @@ function WorkbenchInspection({runtimeEndpoint,feedbackEndpoint,onState,onMounted
     onState(useRuntime?'fallback':'unavailable');
   }
   const endpoint = useRuntime ? runtimeEndpoint : feedbackEndpoint;
-  return <DancingAI {...(endpoint ? {endpoint, sourceBuild:workbenchSourceBuild(endpoint)} : {service:false as const})} renderError={()=>null} onError={failed}
+  return <DancingAI {...(endpoint ? {endpoint, sourceBuild:workbenchSourceBuild(endpoint), feedbackAccountSession: useRuntime ? undefined : feedbackAccountSession} : {service:false as const})} renderError={()=>null} onError={failed}
     onReady={()=>{onMounted(true);onState(browserOnly?'fallback':undefined);}}/>;
 }
 
@@ -70,7 +88,7 @@ function workspaceAreas(admission: ServiceAdmission | undefined, spaceId: string
   return {navigation, history};
 }
 
-function ProductWorkspace({bootstrap, account}: {bootstrap: BootstrapState; account?: ProjectAccount}) {
+function ProductWorkspace({bootstrap, account, feedbackAccountSession}: {bootstrap: BootstrapState; account?: ProjectAccount; feedbackAccountSession?: FeedbackAccountSession}) {
   const endpoint = new URLSearchParams(location.search).get('endpoint') ?? new URL('dancingai/',location.origin+'/').href;
   const connection = useProductAdmission(bootstrap, endpoint, account?.recheck);
   const [hash,setHash] = useState(() => location.hash);
@@ -162,7 +180,7 @@ function ProductWorkspace({bootstrap, account}: {bootstrap: BootstrapState; acco
   </ProductFrame>;
   return <><AdmittedServiceProvider admission={admission}>{frame}</AdmittedServiceProvider>
     {inspectWorkbench && inspectionReady && <Suspense fallback={null}><WorkbenchInspection key={JSON.stringify([inspectionEndpoint,mounted?.selfFeedbackEndpoint,inspectionAttempt])}
-      runtimeEndpoint={inspectionEndpoint} feedbackEndpoint={mounted?.selfFeedbackEndpoint} onState={setInspectionIssue} onMounted={setInspectionMounted}/></Suspense>}</>;
+      runtimeEndpoint={inspectionEndpoint} feedbackEndpoint={mounted?.selfFeedbackEndpoint} feedbackAccountSession={feedbackAccountSession} onState={setInspectionIssue} onMounted={setInspectionMounted}/></Suspense>}</>;
 }
 
 function WorkspaceContent({admission,location,source,areas,settings}:{admission:ServiceAdmission; location:ServiceLocation; source:ProjectSource; areas:ReturnType<typeof workspaceAreas>; settings():void}) {

@@ -11,6 +11,11 @@ export interface InspectionFeedbackServiceOptions extends Pick<ServiceRequestOpt
   readonly endpoint?: string;
   /** Project token supplied at runtime, never a build setting or saved preference. */
   readonly token?: string;
+  /** Trusted host opt-in for its fixed same-origin project only. Undefined means the host is checking; null means signed out. */
+  readonly accountSession?: {
+    getSnapshot(): string | null | undefined;
+    subscribe(listener: () => void): () => void;
+  };
   /** Optional management destination; otherwise use the selected service’s canonical UI. */
   readonly managementUrl?: string;
   /** Destination when the service offers several spaces. Omit to use its sole writable space. */
@@ -42,5 +47,10 @@ export interface FeedbackConnectionState {
  readonly spaces: readonly {id:string;name:string}[]; readonly busy:boolean; readonly locked:boolean; readonly message:string;
  readonly project?: boolean; readonly sessionExpires?: number; readonly rememberEndpoint?: string;
 }
-export interface LocalFeedbackServiceMount {retain: NonNullable<ContextComposerOptions['retain']>;}
+export interface LocalFeedbackServiceMount {
+  retain: NonNullable<ContextComposerOptions['retain']>;
+  savedFeedbackUrl(result: Extract<CompositionSubmitResult, {state: 'saved'}>): string | undefined;
+  /** Revalidate the fixed account connection after Workbench SPA navigation. */
+  refreshAccountAfterNavigation(): boolean;
+}
 export interface LocalFeedbackServiceMount {configuration():FeedbackConnectionState; selectSpace(id:string):Promise<void>; publishMaterials: NonNullable<ContextComposerOptions['publishMaterials']>; history(): NonNullable<NonNullable<ContextComposerOptions['submission']>['history']> | undefined; /** Detached projection from the existing original journal, including reload recovery. */ park(): Promise<boolean>; parked(): import('../../feedback-ui/context-composer/contracts.js').ParkedFeedbackHistory | undefined; original(): NonNullable<ContextComposerOptions['submission']>['original']; client?(): FeedbackClient | undefined; isConnected(): boolean; submit(content: PromptContent): Promise<CompositionSubmitResult>; submitMany(contents: PromptContent[]): Promise<CompositionSubmitResult>; recover(content: PromptContent): Promise<CompositionSubmitResult>; refresh(endpoint?: string, token?: string, remember?: boolean): Promise<void>; check(endpoint: string, token?: string): Promise<string>; forgetSession(): Promise<void>; state(): InspectionServiceState; disconnect(): void; dispose(): void; }

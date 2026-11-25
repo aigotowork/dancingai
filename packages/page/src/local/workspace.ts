@@ -40,7 +40,7 @@ export function createLocalPageWorkspace(document: Document, options: MountLocal
   function disconnectService() { serviceDisconnected = true; service?.disconnect(); }
   const scope = createPageHtmlScope(document, () => {
     presentation.suspend();
-    disconnectService();
+    if (service ? !service.refreshAccountAfterNavigation() : !(options.service && options.service.accountSession)) disconnectService();
     for (const entry of enhancements.values()) stopEnhancement(entry);
     presentation.refreshProvider();
     report("页面地址已变化；原文字和冻结材料保留。");
@@ -93,6 +93,17 @@ export function createLocalPageWorkspace(document: Document, options: MountLocal
         },
         label: "发送反馈",
         available: () => service?.isConnected() ?? false,
+        ...(options.service && options.service.accountSession ? {
+          unavailableMessage() {
+            const connection = service?.configuration();
+            if (connection?.status === 'locating' || connection?.status === 'connecting')
+              return '尚未发送：正在检查反馈连接，草稿保留。';
+            if (connection?.status === 'unauthorized' || connection?.status === 'not-found')
+              return '尚未发送：当前账户无法提交到此项目。请检查登录状态，或在「反馈连接」中使用有权限的项目提交令牌。草稿保留。';
+            return '尚未发送：反馈服务未连接。请打开「反馈连接」检查，草稿保留。';
+          },
+          savedFeedbackUrl: result => service?.savedFeedbackUrl(result),
+        } : {}),
         subscribe(listener: () => void) { serviceChanges.add(listener); return () => { serviceChanges.delete(listener); }; },
         async park() {return await service?.park() ?? false;},
         readOriginal() { return service?.original(); },

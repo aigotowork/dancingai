@@ -30,6 +30,7 @@ export const composerStudioStyles = `
 .reference-announcement{position:absolute;width:0;height:0;overflow:hidden;clip-path:inset(50%)}
 .composer-actions:has(.composer-history-slot) .composer-send-shortcut{display:none}.composer-history-slot{display:contents}.composer-history-trigger{flex:none;white-space:nowrap}.composer-history-trigger span{font-size:var(--hui-studio-meta)}
 .composer-history{position:absolute;inset:0;z-index:var(--hui-studio-overlay-layer);display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--hui-studio-white)}
+.composer-saved-link{display:inline-block;margin-block-end:var(--hui-studio-xs);color:var(--hui-studio-accent)}
 ${sentFeedbackStyles}
 p{margin:var(--hui-studio-xs) 0;overflow-wrap:anywhere}p:empty{display:none}
 `;
