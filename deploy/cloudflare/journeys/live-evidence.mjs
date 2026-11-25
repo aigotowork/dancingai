@@ -57,6 +57,25 @@ function cloudflareProof(expectedVersion, buildId, env) {
   return {id: active.id, version: version.id};
 }
 
+// Keep the retained site fixture read-only apart from normal session lifecycle.
+export async function revokeSyntheticSession(context, endpoint) {
+  const cookies = (await context.cookies(endpoint)).filter(cookie => cookie.name.startsWith("dancingai_session_"));
+  if (!cookies.length) return;
+  assert.equal(cookies.length, 1);
+  const original = cookies[0];
+  const logout = await context.request.post(new URL("account/logout", endpoint).href, {
+    headers: {origin: new URL(endpoint).origin}, data: {}, maxRedirects: 0, timeout: 15_000,
+  });
+  assert.equal(logout.status(), 200);
+  // Supply only this probe context’s original cookie to ensure it was revoked
+  // on the server, not just removed from the browser jar.
+  const revoked = await context.request.get(new URL("account/me", endpoint).href, {
+    headers: {cookie: original.name + "=" + original.value},
+    maxRedirects: 0, timeout: 15_000,
+  });
+  assert.equal(revoked.status(), 401);
+}
+
 async function syntheticReadOnly(browser, receipt, endpoint, env) {
   const {DANCINGAI_DEV_SMOKE_PROJECT: project, DANCINGAI_DEV_SMOKE_FEEDBACK: feedback,
     DANCINGAI_DEV_SMOKE_TITLE: title, DANCINGAI_DEV_SMOKE_USERNAME: username, DANCINGAI_DEV_SMOKE_PASSWORD: password} = env;
@@ -70,7 +89,7 @@ async function syntheticReadOnly(browser, receipt, endpoint, env) {
     'feedback-subject', 'feedback-discussion', 'feedback-source-positions']);
   const context = await browser.newContext({viewport: {width: 390, height: 844}, serviceWorkers: 'block'});
   try {
-    // Same-origin account login is the only non-read call. Scope product requests before
+    // Same-origin login is the only page-initiated non-read call. Scope requests before
     // visiting the fixture; no request can read/write a different project's feedback.
     await context.route('**/*', async route => {
       const request = route.request(), url = new URL(request.url()), method = request.method();
@@ -109,7 +128,13 @@ async function syntheticReadOnly(browser, receipt, endpoint, env) {
     // Playwright's locator logs can include filled values; do not expose them.
     throw new Error('Authorized synthetic dev read-only journey did not reach the fixed feedback.');
   } finally {
-    await context.close();
+    try {
+      await revokeSyntheticSession(context, endpoint);
+    } catch {
+      throw new Error("The authorized synthetic dev session could not be confirmed revoked.");
+    } finally {
+      await context.close();
+    }
   }
 }
 
