@@ -18,7 +18,7 @@ not_found_handling = "none"
 
 [vars]
 PUBLIC_ORIGIN = "https://dancingai.aigotowork.work"
-WORKBENCH_FEEDBACK_PROJECT_ID = "dancingai"
+WORKBENCH_FEEDBACK_PROJECT_ID = "xdancingai"
 PROJECTS_CONFIG = '{"server":{"id":"dancingai","name":"DancingAI"},"projects":[{"id":"reading-room","name":"Reading Room","allowedOrigins":["*"],"credentials":{"submit":"READING_ROOM_SUBMIT","manage":"READING_ROOM_MANAGE"}},{"id":"dancingai-development","name":"DancingAI Playground","allowedOrigins":["*"],"credentials":{"submit":"PLAYGROUND_SUBMIT","manage":"PLAYGROUND_MANAGE"}}]}'
 
 [[d1_databases]]
