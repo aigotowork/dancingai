@@ -103,8 +103,8 @@ jobs:
           project = variables.get('WORKBENCH_FEEDBACK_PROJECT_ID', '')
           if not re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,63}', project) or (env == 'dev' and project != 'xdancingai'):
               raise SystemExit('Configure the required Workbench Source Map project for the deployment environment.')
-          if not env and project in ('xdancingai', 'reading-room'):
-              raise SystemExit('Select a dedicated production Source Map project, separate from the dev and Reading Room projects.')
+          if not env and project in ('reading-room', 'dancingai-development'):
+              raise SystemExit('Select a dedicated production Source Map project, separate from Reading Room and the Playground.')
           if not os.environ.get('DANCINGAI_SOURCE_BUILD_TOKEN', '').strip():
               raise SystemExit('Set DANCINGAI_SOURCE_BUILD_TOKEN to the configured project manage credential in this environment.')
           endpoint = variables['PUBLIC_ORIGIN'] + variables.get('BASE_PATH', '/')
