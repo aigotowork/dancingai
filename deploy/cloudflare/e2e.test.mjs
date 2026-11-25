@@ -66,6 +66,7 @@ function screenshot(width = 512, height = 342) {
 
 test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and restart', {timeout: 600_000}, async t => {
   const sourceIdentity = workbenchSourceIdentity();
+  const hostedProof = new Set();
   const directory = await mkdtemp(join(tmpdir(), 'dancingai-worker-e2e-'));
   const state = join(directory, 'state'), secrets = join(directory, '.env.test');
   const config = join(directory, 'wrangler.toml'), bundle = join(directory, 'bundle');
@@ -73,7 +74,9 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
   t.after(async () => {await stop(); await rm(directory, {recursive: true, force: true});});
   const legacySecrets = `FEEDBACK_MANAGE=${token}\nFEEDBACK_SUBMIT=${submitToken}\nFEEDBACK_PUBLISH=${unsupportedPublish}\nOTHER_MANAGE=${otherManageToken}\nOTHER_SUBMIT=${otherSubmitToken}\n`;
   // Freeze the bundle and assets so a parallel workspace build cannot change the running test.
-  execFileSync(process.execPath, [wrangler, 'deploy', '--dry-run', '--autoconfig=false', '--outdir', bundle, '--config', source],
+  if (process.env.DANCINGAI_FROZEN_WORKER) {
+    await cp(process.env.DANCINGAI_FROZEN_WORKER, join(bundle, 'worker.js'), {force: false, errorOnExist: true});
+  } else execFileSync(process.execPath, [wrangler, 'deploy', '--dry-run', '--autoconfig=false', '--outdir', bundle, '--config', source],
     {env: cliEnv, stdio: 'pipe', timeout: 120_000});
   await Promise.all([
     cp(join(dirname(source), 'migrations'), join(directory, 'migrations'), {recursive: true}),
@@ -575,10 +578,11 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
       {title: 'Account session conversation', comments: [{title: 'Account session feedback', body: 'Written by the owner session', contextRefs: []}]},
     ]});
     assert.equal(ownerFeedback.result?.value?.state, 'complete', JSON.stringify(ownerFeedback));
-    await t.test('external page submission and downloaded CLI readback', () => verifyProjectOnboarding({
-      fixture: pageFixture, endpoint: aliceEndpoint, projectId: aliceId, serverId: 'dancingai-local',
-      submitToken: aliceTokens.submit, manageToken: aliceTokens.manage, download: request,
-    }));
+    await t.test('external page submission and downloaded CLI readback', async () => {
+      await verifyProjectOnboarding({fixture: pageFixture, endpoint: aliceEndpoint, projectId: aliceId, serverId: 'dancingai-local',
+        submitToken: aliceTokens.submit, manageToken: aliceTokens.manage, download: request});
+      hostedProof.add('I1');
+    });
     const {token: rotatedManage} = await readAccount(await writeAccount(`projects/${aliceId}/tokens/manage`, alice, {}));
     assert.equal((await get(alicePath + 'service.json', bearer(aliceTokens.manage))).status, 401);
     assert.equal((await get(alicePath + 'service.json', bearer(aliceTokens.submit))).status, 200);
@@ -658,6 +662,7 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
         const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', {name:'下载浏览器插件'}).click()]);
         assert.equal(download.suggestedFilename(), 'dancingai-browser-extension.zip');
         assert.deepEqual(await readFile(await download.path()), await readFile(join(directory, 'assets/tools/dancingai-browser-extension.zip')));
+        hostedProof.add('E1');
         await page.getByRole('textbox', {name: '用户名'}).fill('alice');
         await page.getByLabel('密码', {exact: true}).fill(userPassword);
         await page.getByRole('button', {name: '登录', exact: true}).click();
@@ -736,6 +741,7 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
           submit: () => sendFeedback(endpoint, 'Built-in React feedback on the empty reading pane'),
           expectedBuild: candidate && {projectId: spaceId, buildId: candidate.buildId}});
         browserTest.diagnostic('Workbench built-in React acceptance: ' + JSON.stringify(react));
+        hostedProof.add('F3');
         if (candidate) {
           await page.addScriptTag({url: endpoint + 'dancingai.js'});
           const position = await markGeneratedWorkbenchSource(target);
@@ -767,6 +773,7 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
           await assert.rejects(() => manager.readFeedbackSourcePositions({feedbackId: override.feedbackId}), {status: 404});
           browserTest.diagnostic('Workbench Source Map acceptance: ' + JSON.stringify({jsx, closure,
             alternate: {projectId: aliceId, requestId: override.requestId, feedbackId: override.feedbackId, outcome: 'no-build'}}));
+          hostedProof.add('I3');
         } else browserTest.diagnostic('Generated Workbench source was not requested; set DANCINGAI_WORKER_REQUIRE_SOURCE_MAPS=1 to require it.');
         assert.deepEqual(pageErrors, []);
       } catch (error) {
@@ -805,6 +812,8 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
     assert.equal((await get(prefixedProject + 'api/v1/source-builds', {method: 'POST', headers: {cookie: adminClean, origin}})).status, 401);
     assert.equal((await get(prefixedBase + 'projects/prefixed/' + cliPath, {method: 'HEAD'})).status, 200);
     assert.equal((await get('/projects/prefixed/' + cliPath)).status, 404);
+    const proofFile = process.env.DANCINGAI_HOSTED_BASELINE_PROOF;
+    if (proofFile) await writeFile(proofFile, JSON.stringify([...hostedProof]), {flag: 'wx', mode: 0o600});
   } catch (error) {
     t.diagnostic(logs);
     throw error;

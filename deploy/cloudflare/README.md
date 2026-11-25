@@ -151,6 +151,10 @@ The dry run compiles the Worker and checks the bundle without uploading. The nex
 
 For the `dancingai.aigotowork.work` instance, use `wrangler.ci.toml` and refer to the [production project manifest](../projects.production.json) for project identities. This instance uses the precise Worker route `dancingai.aigotowork.work/*` because the hostname already has a proxied Tunnel record. Do not switch it to a `custom_domain` rule without resolving that DNS ownership separately. The Worker serves Feedback and Context at `/projects/<id>/`; the application pages themselves can remain on their own origins.
 
+## Hosted release journeys
+
+[User journeys, audit evidence and rerun commands](../../.docs/hosted-release-journeys.md) specify which same-candidate flows are required before deployment and promotion. The workflows verify the frozen Worker and its public assets, and record separate public and authorized synthetic evidence from dev.
+
 ## Behavior and limits
 
 - The public locator does not enumerate private projects. An explicit project's `service.json` and Portable discovery accept its project bearer or an authorized same-origin account session. The submit credential grants submission and lookup for its own requests. The manage credential grants project reads and permits submission, reply and status updates. A credential for one project grants no access to another or to account management. Admin can manage all projects; other accounts can manage the projects they own. Accounts and bearer grants are checked against the D1 primary, including inside the project write queue.

@@ -70,7 +70,9 @@ export function createPageCapabilityHost(options: PageCapabilityHostOptions): Pa
     for (const listener of listeners) {try {listener(structuredClone(event));} catch { /* A consumer cannot interrupt domain dispatch. */ }}
   }
   function runtime() {assertCurrent(); const scope = options.runtime(); if (!scope?.isCurrent()) throw Object.assign(new Error('No admitted Runtime scope for this page'), {code: 'UNAVAILABLE'}); return scope;}
-  function target(element: Element): PageTarget {const provider = options.html(); return {kind: 'html', id: provider.registerElement(element), scopeId: provider.scopeId};}
+  function target(element: Element, provider = options.html()): PageTarget {
+    return {kind: 'html', id: provider.registerElement(element), scopeId: provider.scopeId};
+  }
   function element(ref: PageTarget): Element {
     assertCurrent(); const provider = options.html();
     const value = ref.kind === 'html' && ref.scopeId === provider.scopeId ? provider.resolveElement(ref.id) : undefined;
@@ -88,8 +90,13 @@ export function createPageCapabilityHost(options: PageCapabilityHostOptions): Pa
   const html: PageCapabilityClient['html'] = {
     readStructure: async input => options.html().readStructure({...(input.root ? {rootId: (element(input.root), input.root.id)} : {}), depth: input.depth, technical: input.technical}),
     query: async ({selector, limit = 100}) => {
+      const provider = options.html();
       const items = [], matches = document.querySelectorAll(selector); let truncated = false;
-      for (const value of matches) {if (isHtmlTool(value)) continue; if (items.length >= limit) {truncated = true; break;} items.push({target: target(value), tag: value.localName, text: value.textContent?.slice(0, 256) ?? ''});}
+      for (const value of matches) {
+        if (isHtmlTool(value) || provider.canRegisterElement?.(value) === false) continue;
+        if (items.length >= limit) {truncated = true; break;}
+        items.push({target: target(value, provider), tag: value.localName, text: value.textContent?.slice(0, 256) ?? ''});
+      }
       return {items, truncated};
     },
     readTarget: async ({target}) => withFrameContext(document, {snapshot: readFeedbackElementContext(element(target), cssOptions)}).snapshot,

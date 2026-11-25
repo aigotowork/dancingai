@@ -12,6 +12,8 @@ export interface HtmlInspectionProviderOptions {
   readonly captureVisual?: (input: {element: Element; parent?: Element; signal?: AbortSignal}) => Promise<{visual: readonly ContextVisual[]; gaps: readonly string[]}>;
 }
 export interface HtmlInspectionProvider extends InspectionProvider {
+  /** Whether an enumerated element is selectable; registration still checks scope lifetime. */
+  canRegisterElement?(element: Element): boolean;
   registerElement(element: Element): string;
   resolveElement(nodeId: string): Element | undefined;
   dispose(): void;
@@ -84,7 +86,7 @@ export function createHtmlInspectionProvider(options: HtmlInspectionProviderOpti
     return result;
   }
   return {
-    kind: 'html', scopeId: options.scopeId, isCurrent, registerElement, resolveElement,
+    kind: 'html', scopeId: options.scopeId, isCurrent, canRegisterElement: admitted, registerElement, resolveElement,
     async readStructure(input) {
       const result = observe(input, new Date().toISOString());
       await Promise.resolve(); assertCurrent();
