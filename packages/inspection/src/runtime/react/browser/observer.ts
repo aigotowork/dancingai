@@ -100,7 +100,9 @@ export function createBrowserReactObserver(document: Document, options: {
   function read(id: string): BrowserReactDetail | undefined {
     const snapshot=refresh();if (snapshot.status!=='ready') return;
     const component=components.get(id), fiber=fibers.get(id);if (!component||!fiber) return;
-    const gaps=component.source ? ['源码位置由构建标记供给；Hook 变量名和稳定源码定位未提供。'] : ['未安装源码插桩：没有源码位置、Hook 变量名和稳定源码定位。'];
+    const gaps=[component.source
+      ? '组件定义位置由构建提供；只读 React 观察不提供 Hook 变量名或稳定源码定位。'
+      : '当前组件没有构建提供的定义位置；只读 React 观察不提供 Hook 变量名或稳定源码定位。'];
     if (snapshot.verification==='layout') gaps.push('未取得 renderer 版本证据；当前仅通过 Fiber 结构探测，状态按槽位展示。');
     const hooks=[0,11,14,15].includes(Number(fiber.tag))?readHookList(data(fiber,'memoizedState'),100):undefined;
     if (hooks&&hooks.status!=='ok') gaps.push('当前状态槽位结构不可读取。');
