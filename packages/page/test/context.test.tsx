@@ -15,42 +15,42 @@ const input: PageAgentContext = {page: {url: "http://localhost/cart", title: "Ca
 const preview: ReviewCapturePreview = {id: "preview", scope: {projectId: "project", sessionId: "session"}, selection, capturedAt: 2, expiresAt: 300002, facts: {state: {status: "captured", capturedAt: 3, value: {count: 2, missing: {$type: "undefined"}}}, visual: {status: "unavailable", reason: "not-supported"}, timeline: {status: "unavailable", reason: "not-requested"}}, screenshots: []};
 it("keeps actionable original source, selection identity and actual facts without generic tail sections", () => {
   const text = formatPageAgentContext({...input, preview});
-  for (const expected of ["Total is wrong", "组件：Cart", "源码：src/Cart.tsx:4:12", "组件 ID：root", "使用位置 ID：site", '"selectionId": "selection"', '"count": 2', '"$type": "undefined"', "### visual\n不可用：not-supported"]) expect(text).toContain(expected);
+  for (const expected of ["Total is wrong", "Component: Cart", "Original source: src/Cart.tsx:4:12", "Component ID: root", "Use site ID: site", '"selectionId": "selection"', '"count": 2', '"$type": "undefined"', "### visual\nUnavailable: not-supported"]) expect(text).toContain(expected);
   for (const omitted of ["现场缺口", "图片与使用边界", "Workbench", "服务端专属组件", "未请求截图", "### timeline", "dancingai file", "icomment file"]) expect(text).not.toContain(omitted);
   expect(formatPageAgentContext({...input, selection: {...selection, target: {type: "component", componentId: "other"}}})).not.toContain("src/Cart.tsx");
 });
 it("text-only copy centers the description and source without empty evidence or image notices", () => {
   const text = formatPageAgentContext(input);
-  expect(text).toMatch(/^# 页面问题上下文\n\n## 用户描述\nTotal is wrong/);
-  expect(text).toContain("源码：src/Cart.tsx:4:12");
+  expect(text).toMatch(/^# Page issue context\n\n## User description\nTotal is wrong/);
+  expect(text).toContain("Original source: src/Cart.tsx:4:12");
   for (const omitted of ["原始现场", "现场缺口", "图片", "未创建", "权限", "CLI", "redacted"]) expect(text).not.toContain(omitted);
-  expect(formatPageAgentContext({...input, component: {...component, source: {file: "src/Cart.tsx", line: 4}}})).toContain("源码：src/Cart.tsx:4\n");
+  expect(formatPageAgentContext({...input, component: {...component, source: {file: "src/Cart.tsx", line: 4}}})).toContain("Original source: src/Cart.tsx:4\n");
 });
 it("does not invent source, selection or facts when original metadata is absent or mismatched", () => {
   const {source: _source, ...withoutSource} = component;
-  expect(formatPageAgentContext({...input, component: withoutSource})).toContain("源码：当前组件未提供位置。");
+  expect(formatPageAgentContext({...input, component: withoutSource})).toContain("Source: not provided for this component.");
   const mismatch = formatPageAgentContext({...input, selection: {...selection, target: {type: "component", componentId: "other"}}});
-  expect(mismatch).toContain("未取得与所选 ID 匹配的组件信息"); expect(mismatch).not.toContain("组件：Cart");
+  expect(mismatch).toContain("no component data matched the selected ID"); expect(mismatch).not.toContain("Component: Cart");
   const noSelection = formatPageAgentContext({...input, selection: null});
-  expect(noSelection).toContain("尚未选择对象"); expect(noSelection).not.toContain('"type": "page"');
+  expect(noSelection).toContain("No object selected"); expect(noSelection).not.toContain('"type": "page"');
 });
 it("keeps requested capture failures and original partial coverage beside their affected evidence", () => {
   const failed = formatPageAgentContext({...input, unavailableReason: "现场采集失败：timeout；未重试。"});
-  expect(failed).toContain("## 原始现场\n现场采集失败：timeout；未重试。");
+  expect(failed).toContain("## Original evidence\n现场采集失败：timeout；未重试。");
   expect(failed).not.toContain("现场缺口");
   const text = formatPageAgentContext({...input, preview: {...preview, facts: {...preview.facts, state: {status: "captured", capturedAt: 3, value: {count: 2}, coverage: {partial: true, truncated: true, limitations: ["node-limit"]}}}, screenshots: [{status: "unavailable", role: "component", reason: "capture-failed"}]}});
   expect(text).toContain('"truncated": true'); expect(text).toContain('"node-limit"');
-  expect(text).toContain("component：不可用（capture-failed）。");
+  expect(text).toContain("component: unavailable (capture-failed).");
 });
 it("bounds oversized facts with explicit truncation and omits image bytes", () => {
   const text = formatPageAgentContext({...input, preview: {...preview, facts: {...preview.facts, state: {status: "captured", capturedAt: 3, value: "x".repeat(15000)}}, screenshots: [{status: "captured", role: "component", capturedAt: 4, width: 1, height: 1, mimeType: "image/png", base64: "SECRET_BYTES"}]}});
-  expect(text).toContain("已截断"); expect(text).not.toContain("SECRET_BYTES"); expect(text).toContain('"width": 1'); expect(text.length).toBeLessThan(14000);
-  expect(text).toContain("### 截图（单独附加图片）");
+  expect(text).toContain("this item is truncated"); expect(text).not.toContain("SECRET_BYTES"); expect(text).toContain('"width": 1'); expect(text.length).toBeLessThan(14000);
+  expect(text).toContain("### Screenshots (attach originals separately)");
 });
 it("lists actual reference metadata as separate attachments without pixel data", () => {
   const text = formatPageAgentContext({...input, references: [{name: "target.png", mediaType: "image/png", width: 50, height: 20}]});
-  expect(text).toContain("## 参考图（单独附加图片）"); expect(text).toContain('"name":"target.png"');
-  expect(text).not.toContain("原始现场"); expect(text).not.toContain("图片与使用边界");
+  expect(text).toContain("## Reference images (attach originals separately)"); expect(text).toContain('"name":"target.png"');
+  expect(text).not.toContain("Original evidence"); expect(text).not.toContain("图片与使用边界");
 });
 const cleanup: Array<() => void> = [];
 afterEach(async () => {await act(async () => {cleanup.splice(0).forEach(close => close());}); vi.restoreAllMocks();});
@@ -73,7 +73,7 @@ it("mount collects nothing; disconnected text copy works and clipboard denial ex
   f.clipboard.mockRejectedValueOnce(new Error("denied")); await f.click("仅复制文字与对象");
   expect(f.request).not.toHaveBeenCalled(); expect(f.container.textContent).toContain("手动复制全文");
   expect(f.container.querySelector("textarea")?.value).toContain("Total is wrong");
-  expect(f.container.querySelector("textarea")?.value).not.toContain("原始现场");
+  expect(f.container.querySelector("textarea")?.value).not.toContain("Original evidence");
   await f.click("选择全文"); expect(f.container.querySelector("textarea")?.selectionStart).toBe(0);
 });
 it("explicit capture copies validated preview once without any save request", async () => {
@@ -101,5 +101,5 @@ it("wrong-scope evidence is excluded while useful draft survives as a clearly li
   const f = await fixture(async () => ({status: "captured", preview: {...preview, scope: {projectId: "other", sessionId: "session"}}}));
   await f.click("采集现场并复制给 Agent");
   const text = f.container.querySelector("textarea")!.value;
-  expect(text).toContain("不匹配"); expect(text).toContain("Total is wrong"); expect(text).not.toContain('"count": 2'); expect(f.request).toHaveBeenCalledTimes(1);
+  expect(text).toContain("The evidence did not match the original object or page scope"); expect(text).toContain("Total is wrong"); expect(text).not.toContain('"count": 2'); expect(f.request).toHaveBeenCalledTimes(1);
 });

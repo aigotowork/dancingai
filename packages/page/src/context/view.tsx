@@ -36,13 +36,13 @@ export function PageContextCopy({controller, snapshot, scope, document, disabled
       try {
         const result = await scope.transport.request({method: "capture_review_preview", sessionId: scope.session.id, params});
         if (!current()) return;
-        if (!isCaptureReviewPreviewResult(result, params, {projectId: scope.session.projectId, sessionId: scope.session.id})) throw new Error("现场响应与原对象或页面范围不匹配");
+        if (!isCaptureReviewPreviewResult(result, params, {projectId: scope.session.projectId, sessionId: scope.session.id})) throw new Error("The evidence did not match the original object or page scope");
         if (result.status === "captured") {
           context = {...input, preview: result.preview};
           for (const image of result.preview.screenshots) if (image.status === "captured") attachments.push({name: `screenshot-${image.role}.${image.mimeType === "image/png" ? "png" : "webp"}`, mediaType: image.mimeType, base64: image.base64});
-        } else context = {...input, unavailableReason: `现场不可用：${result.reason}`};
+        } else context = {...input, unavailableReason: `Evidence unavailable: ${result.reason}`};
       } catch (error) {
-        context = {...input, unavailableReason: `现场采集失败：${error instanceof Error ? error.message : "未知错误"}；未重试。`};
+        context = {...input, unavailableReason: `Evidence capture failed: ${error instanceof Error ? error.message : "unknown error"}. No retry was attempted.`};
       } finally {
         if (ticket === generation.current) {pending.current = false; setBusy(false);}
       }

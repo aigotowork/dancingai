@@ -588,6 +588,8 @@ export default async function run({t, check, fixture, candidate}) {
       compound = await send(page, fallback, compositeText);
       assert.deepEqual(writes, [{url: api(fallback.endpoint, 'submit'), operation: 'submit', requestId: compound.requestId}]);
       await openDetail(detail, fallback, compound, compositeText);
+      assert.match(compound.comment.body, /CSS styles/);
+      assert.doesNotMatch(compound.comment.body, /CSS 样式|读取限制：/);
       const original = draft.resources.find(resource => resource.name === 'inspection-css.txt');
       assert.ok(original);
       const css = await readSavedMaterial(detail, fallback, compound, materialName(original));
@@ -601,6 +603,8 @@ export default async function run({t, check, fixture, candidate}) {
 
     await check('F5', async () => {
       assert.equal(draft.resources.length, 3);
+      assert.match(compound.comment.body, /Element structure:/);
+      assert.match(compound.comment.body, /Image file: inspection-selected\.png/);
       const markers = draft.resources.map(resource => resource.id);
       assert.equal(new Set(markers).size, 3);
       for (const id of markers) assert.ok(compound.comment.body.includes('[#' + id + ']'));
