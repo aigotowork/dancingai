@@ -88,6 +88,35 @@ gh secret set CLOUDFLARE_API_TOKEN --env production --repo aigotowork/dancingai
 
 Keep migrations compatible with the currently serving Worker: D1 migrations run before the code switches, and a Worker rollback does not roll back SQL.
 
+### Recover a missing production closed event
+
+The merged PR's `pull_request_target: closed` run is the preferred path. Before the merge, the release coordinator records the exact main and deployed dev SHAs, PR number, and the production deployment and Worker version IDs at 100% (read with `wrangler deployments status --json` and the production config). Keep the promotion window clear of other production Actions runs and direct Worker deployments.
+
+After the authorized merge, wait for GitHub to register the closed run. Let it finish if it appears. Use **Recover production Worker deployment** only if the closed run did not arrive, or a completed run is known to have stopped before mutation. Before dispatching, confirm:
+
+1. The recorded PR is closed and merged from this repository's `dev` to `main`; its merge is the current `main` tip, its ordered parents are the recorded main and the successfully deployed dev SHA, and its tree matches that dev SHA.
+2. The new `main` contains [the dedicated recovery workflow](../../.github/workflows/cloudflare-production-recovery.yml). Select `main` in that workflow. The old main never had this workflow path. **Do not use the Cloudflare Worker workflow's Run workflow button for production.**
+3. No closed, legacy main, or other recovery run is queued, waiting, or active. Cloudflare still reports the recorded prior deployment ID and the same sole version at 100%. If a previous run reached migrations or Wrangler and its result is uncertain, stop and reconcile Cloudflare, D1, and the original run first.
+
+Under the existing release authorization, dispatch the dedicated workflow with the recorded values. The `coordinator_clear` input records the coordinator's explicit confirmation:
+
+```sh
+gh workflow run cloudflare-production-recovery.yml --repo aigotowork/dancingai --ref main \
+  -f release_pr="$release_pr" -f merge_sha="$merge_sha" -f prior_main_sha="$prior_main_sha" \
+  -f prior_worker_deployment="$prior_worker_deployment" -f prior_worker_version="$prior_worker_version" \
+  -f coordinator_clear=true
+```
+
+Both paths use the same `cloudflare-main` lock and `production` environment. CI rechecks the GitHub evidence, the only Worker version serving 100%, and the live Workbench under that lock before migration. The previous Worker must identify the prior main SHA or be the exact approved legacy version. If the intended merge already serves, CI checks its **original** Workbench build ID against the Worker version annotation and stops. If a receipt or map is missing, obtain `workbench-source-recovery-<original-build-id>` from the original run and use its exact files and build ID for the private publication procedure above. A mismatch, missing identity, mixed traffic, changed prior IDs or unavailable API means stop and reconcile. A newly built candidate cannot supply another deployment's missing artifact.
+
+For a successful private dev run, `hosted-dev-candidate-<build-id>` retains the original Workbench bundle (including hidden maps) and staged public assets for one day after the dev smoke check. This artifact supports hosted dev validation independently of production recovery.
+
+Run the admission policy tests without downloading the workspace dependencies:
+
+```sh
+node --test deploy/cloudflare/release-policy.test.mjs
+```
+
 ## Enable the account console
 
 Deploy the account Worker and let the workflow apply `0002_accounts.sql` to the environment's existing D1 database. The Worker continues to accept the legacy project tokens until the account console is enabled. Put a distinct initial password in the Cloudflare Worker secret `DANCINGAI_ADMIN_PASSWORD` for each environment. Keep the existing project manifest and secret values during initialization so that project IDs, tokens and storage continue to work.
