@@ -16,6 +16,7 @@ assert.ok(process.env.DISPLAY, 'Run the hosted journeys under xvfb-run (or a ded
 const chrome = execFileSync(process.env.CHROME_EXECUTABLE, ['--version'], {encoding: 'utf8'}).trim();
 const checks = Object.fromEntries((full ? requiredJourneys : domains[target]).map(id => [id, 'not-run']));
 const output = process.env.DANCINGAI_HOSTED_RECEIPT;
+const groupFailures = new Set();
 assert.ok(!full || output, 'DANCINGAI_HOSTED_RECEIPT is mandatory for the full release gate');
 
 test('Hosted candidate ' + target, {timeout: 15 * 60_000}, async t => {
@@ -48,24 +49,32 @@ test('Hosted candidate ' + target, {timeout: 15 * 60_000}, async t => {
     }
     for (const name of full ? Object.keys(domains) : [target]) {
       await t.test(name, {timeout: 4 * 60_000}, async domain => {
-        const {default: run} = await import('./' + name + '.mjs');
-        assert.equal(typeof run, 'function');
-        async function check(id, runJourney) {
-          assert.ok(domains[name].includes(id), 'Unexpected journey "' + id + '" in ' + name);
-          assert.equal(checks[id], 'not-run', 'Duplicate journey ' + id);
-          checks[id] = 'fail';
-          try {
-            await runJourney();
-            checks[id] = 'pass';
-            domain.diagnostic('Journey ' + id + ' passed');
-          } catch (cause) {
-            throw new Error('Journey ' + id + ' failed: ' + cause.message, {cause});
+        try {
+          const {default: run} = await import('./' + name + '.mjs');
+          assert.equal(typeof run, 'function');
+          async function check(id, runJourney) {
+            assert.ok(domains[name].includes(id), 'Unexpected journey "' + id + '" in ' + name);
+            assert.equal(checks[id], 'not-run', 'Duplicate journey ' + id);
+            checks[id] = 'fail';
+            try {
+              await runJourney();
+              checks[id] = 'pass';
+              domain.diagnostic('Journey ' + id + ' passed');
+            } catch (cause) {
+              throw new Error('Journey ' + id + ' failed: ' + cause.message, {cause});
+            }
           }
+          await withLocalFixture(candidate, fixture => run({
+            t: {after: domain.after.bind(domain), diagnostic: domain.diagnostic.bind(domain)}, check, fixture, candidate,
+          }));
+          assert.deepEqual(domains[name].filter(id => checks[id] !== 'pass'), [], 'Domain omitted required journeys');
+        } catch (error) {
+          groupFailures.add(name);
+          throw error;
         }
-        await withLocalFixture(candidate, fixture => run({t: domain, check, fixture, candidate}));
-        assert.deepEqual(domains[name].filter(id => checks[id] !== 'pass'), [], 'Domain omitted required journeys');
       });
     }
+    assert.deepEqual([...groupFailures], [], 'At least one domain failed its required journey execution');
     assert.deepEqual(await fingerprint(candidate), before, 'Candidate changed while running journeys');
     assert.deepEqual(Object.keys(checks).filter(id => checks[id] !== 'pass'), [], 'Release journeys missing or failed');
   } catch (error) {
