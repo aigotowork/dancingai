@@ -1,5 +1,6 @@
 /** Exercise the Workbench candidate inside the existing disposable Worker and Chrome journey. */
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {readFile, readdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {readWorkbenchSourceCandidate, publishWorkbenchSource, verifyWorkbenchScripts} from './publish-workbench-source.mjs';
@@ -72,6 +73,73 @@ export async function verifyOriginalWorkbenchSource({target, original, manager, 
   try {await detail.getByLabel('源码定位').getByText(`[#${markerId}] ${displayed(location)}`, {exact: true}).waitFor();}
   finally {await detail.close();}
   return {requestId: original.requestId, feedbackId: original.feedbackId, location};
+}
+
+export async function verifyWorkbenchReactFeedback({page, ui, capture, submit, openDetail, manager, submitter, spaceId, expectedBuild}) {
+  const target = page.locator('article[aria-label="当前反馈"] .feedback-empty-state').filter({hasText: '选择一条反馈'});
+  const pick = {position: {x: 12, y: 12}};
+  const panel = selector => ui('[data-surface="runtime"] ' + selector).filter({visible: true});
+  const button = label => panel(`button[aria-label="${label}"]`).first();
+  const readDraft = () => page.evaluate(async () => (await window.dancingai.notes.read({})).content);
+  const file = 'workbench/src/product/presentation/feedback.tsx';
+  const location = await sourceLocation(file, line => line.startsWith('export function FeedbackEmptyState('), line => line.indexOf('function'));
+  const jsxLocation = await sourceLocation(file, line => line.includes('<div className={`feedback-empty-state'), line => line.indexOf('<div'));
+  const component = {kind: 'original', basis: 'component', location};
+  const application = {kind: 'original', basis: 'application', location: jsxLocation};
+
+  await ui('button[aria-label="React / Runtime Inspection"]').click();
+  await button('选择 Runtime 组件').click();
+  await target.click(pick);
+  await button('加入当前面板上下文').click();
+  await panel('button').filter({hasText: '加入完整组件信息'}).click();
+  await page.waitForFunction(async () => (await window.dancingai.notes.read({})).content.resources?.filter(item => /^react-.*\.json$/.test(item.name)).length === 2);
+  const captures = (await readDraft()).resources.filter(item => /^react-.*\.json$/.test(item.name));
+  const details = captures.map(item => JSON.parse(Buffer.from(item.base64, 'base64').toString('utf8')));
+  assert.equal(await page.evaluate(() => window.dancingai.page.getStatus().runtime), 'unavailable');
+  assert.ok(details.every(detail => detail.component.id.startsWith('browser-react-')), 'Use the original local React observer');
+  assert.equal(details[0].component.id, details[1].component.id);
+  assert.deepEqual(captures.map(item => item.sourceEvidence), [component, component],
+    'Both built-in React materials must retain the selected component definition');
+  for (const detail of details) {
+    assert.equal(detail.component.displayName, 'FeedbackEmptyState');
+    assert.deepEqual(detail.component.source, {...location, kind: 'definition', name: 'FeedbackEmptyState'});
+  }
+  assert.ok(captures.some(item => item.name === 'react-FeedbackEmptyState.json'));
+  assert.ok(details.some(detail => detail.kind === 'react-local-panel' && detail.view === 'overview'));
+
+  await button('截图并预览').click();
+  await ui('img[alt="当前对象截图"]').waitFor();
+  await ui('button').filter({hasText: /^加入反馈$/, visible: true}).click();
+  await capture(target, pick);
+  await page.waitForFunction(async () => {
+    const {resources} = (await window.dancingai.notes.read({})).content;
+    return resources?.some(item => item.mediaType === 'image/png') && resources.some(item => item.name === 'inspection-html-overview.json');
+  });
+  const {resources} = await readDraft();
+  const image = resources.find(item => item.mediaType === 'image/png');
+  assert.equal(Buffer.from(image.base64, 'base64').subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  const html = resources.find(item => item.name === 'inspection-html-overview.json');
+  assert.deepEqual(html.sourceEvidence, application);
+  const expected = [...captures.map(item => ({markerId: item.id, evidence: component})), {markerId: html.id, evidence: application}]
+    .sort((a, b) => a.markerId - b.markerId);
+  const {requestId, feedbackId, comment, receipt} = await retainWorkbenchFeedback(await submit(), submitter, spaceId);
+  assert.match(comment.body, /Built-in React feedback on the empty reading pane/);
+  assert.deepEqual(comment.sourceBuild, expectedBuild);
+  assert.deepEqual(comment.sourceCapture.positions, expected);
+  assert.deepEqual(receipt.result.originalRequest.conversations[0].comments[0].attachmentRefs, comment.attachmentRefs);
+  const retained = await Promise.all(comment.attachmentRefs.map(({resourceId}) => manager.readAttachment({spaceId, feedbackId, resourceId})));
+  const digest = base64 => createHash('sha256').update(Buffer.from(base64, 'base64')).digest('hex');
+  assert.deepEqual(retained.map(item => [item.name, item.mediaType, digest(item.bytesBase64)]).sort(),
+    [...captures, image, html].map(item => [`[#${item.id}] ${item.name}`, item.mediaType, digest(item.base64)]).sort());
+  const {positions} = await manager.readFeedbackSourcePositions({feedbackId});
+  assert.deepEqual(positions, expected.map(({markerId, evidence: {basis, location}}) => ({markerId, outcome: {state: 'located', basis, location}})));
+  const detail = await openDetail(feedbackId);
+  try {
+    for (const {markerId, evidence} of expected) {
+      await detail.getByLabel('源码定位').getByText(`[#${markerId}] ${displayed(evidence.location)}`, {exact: true}).waitFor();
+    }
+  } finally {await detail.close();}
+  return {requestId, feedbackId, positions};
 }
 
 export async function markGeneratedWorkbenchSource(target) {

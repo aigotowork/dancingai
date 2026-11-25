@@ -19,20 +19,33 @@ it('is opt-in for inspectable builds and does not instrument arbitrary matching 
 });
 
 it('optionally records named React definitions before minification without injecting UI', () => {
- const source=`export function Card(){return <div/>;}\nexport const MemoCard = memo(()=> <Card/>);\nconst lower = () => 1;`;
+ const source=`export function Card(){return <div/>;}
+import React, {memo as remember} from 'react';
+import * as R from 'react';
+export const MemoCard = remember(() => <Card/>);
+export const Forwarded = R.forwardRef(() => <Card/>);
+export const Deferred = React.lazy(() => import('./next'));
+const Context = React.createContext(null);
+const Amount = Math.round(1.2);
+declare class Ambient {}
+const lower = () => 1;`;
  const result=transformObjectSources(source,'/app/src/Card.tsx','/app',true)!;
  expect(result.code).toContain("from 'virtual:dancingai-object-source-runtime'");
  expect(result.code).toContain('"file":"src/Card.tsx","line":1,"column":7,"kind":"definition","name":"Card"');
  expect(result.code).toContain('__dancingaiSourceDefinition(MemoCard,');
- expect(result.code).not.toContain('__dancingaiSourceDefinition(lower,');
+ expect(result.code).toContain('__dancingaiSourceDefinition(Forwarded,');
+ expect(result.code).toContain('__dancingaiSourceDefinition(Deferred,');
+ expect(result.code).not.toMatch(/__dancingaiSourceDefinition\((Context|Amount|Ambient|lower),/);
 });
 
 it('keeps original JSX line and column after a preceding Vite transform', () => {
  const id='/app/src/Card.tsx', source='export function Card() {\n  return <button>Feedback</button>;\n}';
  const previous=new MagicString(source).prepend('const runtime = true;\n').appendLeft(source.indexOf('  return'), '    ');
- const plugin=objectSources({htmlElements:true, includeInBuild:true});
+ const plugin=objectSources({htmlElements:true, reactComponents:true, includeInBuild:true, sourceRoot:'..'});
  (plugin.configResolved as Function)({root:'/app',command:'build'});
  const {handler}=plugin.transform as {handler:Function};
  const result=handler.call({getCombinedSourcemap:()=>previous.generateMap({source:id,hires:true})}, previous.toString(), id);
- expect(result.code).toContain(JSON.stringify(JSON.stringify({file:'src/Card.tsx',line:2,column:9})));
+ expect(result.code).toContain(JSON.stringify(JSON.stringify({file:'app/src/Card.tsx',line:2,column:9})));
+ expect(result.code).toContain('"file":"app/src/Card.tsx","line":1,"column":7,"kind":"definition","name":"Card"');
+ expect(handler(source,'/sibling/Card.tsx')).toBeNull();
 });

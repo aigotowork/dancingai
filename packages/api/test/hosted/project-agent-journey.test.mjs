@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {execFile} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
-import {mkdir, mkdtemp, rm, writeFile} from 'node:fs/promises';
+import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -39,7 +39,12 @@ test('a new project supplies its command and SDK to an Agent outside the checkou
   const filename = 'dancingai-v5.mjs';
   const download = await fetch(endpoint + 'tools/' + filename, {redirect:'error'});
   assert.equal(download.status, 200);
-  await writeFile(join(cwd, filename), Buffer.from(await download.arrayBuffer()));
+  const cliBytes = Buffer.from(await download.arrayBuffer());
+  if (process.env.DANCINGAI_EXPECT_PROJECT_CLI) {
+    assert.deepEqual(cliBytes, await readFile(process.env.DANCINGAI_EXPECT_PROJECT_CLI),
+      'The CLI in this independent consumer differs from the staged candidate');
+  }
+  await writeFile(join(cwd, filename), cliBytes);
 
   // Child processes receive only the user-facing config and project token.
   await writeFile(join(cwd, 'connection.json'), JSON.stringify({mode:'remote', endpoint}));
@@ -113,4 +118,6 @@ test('a new project supplies its command and SDK to an Agent outside the checkou
   ].join('\n');
   const sdk = await run(process.execPath, ['--input-type=module','-e',script, requestId], {cwd, env, timeout:30_000});
   assert.equal(JSON.parse(sdk.stdout).state, 'found');
+  if (process.env.DANCINGAI_HOSTED_CLI_PROOF)
+    await writeFile(process.env.DANCINGAI_HOSTED_CLI_PROOF, 'I2', {flag: 'wx', mode: 0o600});
 });

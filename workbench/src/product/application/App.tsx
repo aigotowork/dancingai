@@ -89,6 +89,7 @@ function ProductWorkspace({bootstrap, account}: {bootstrap: BootstrapState; acco
   const current = {...route, spaceId:route.spaceId || space?.id || ''};
   const area = current.area === 'overview' || current.area === 'connections' ? 'feedback' : current.area;
   const viewLocation = {...current, area};
+  const linkedContext = area === 'contexts' && !!current.resource && !!current.returnFeedbackId;
   const scopeKey = JSON.stringify([admission?.namespace,current.spaceId]);
   const connectionSettled = !!admission || !!connection.error;
 
@@ -109,14 +110,15 @@ function ProductWorkspace({bootstrap, account}: {bootstrap: BootstrapState; acco
   }, []);
   useEffect(() => {if (route.area === 'connections') connection.setSettingsOpen(true);}, [route]);
   useEffect(() => {
-    if (recognized && space && ['feedback','contexts','files','history','source-builds'].includes(current.area)) {
+    // A context opened from feedback belongs to that feedback. Remember the standalone catalogue separately.
+    if (recognized && space && !linkedContext && ['feedback','contexts','files','history','source-builds'].includes(current.area)) {
       positions.current.set(JSON.stringify([scopeKey,current.area]), current);
     }
-  }, [hash, scopeKey, space, recognized]);
+  }, [hash, scopeKey, space, recognized, linkedContext]);
 
   const areas = workspaceAreas(admission, space?.id ?? '', source);
   const href = (target:ProductArea) => {
-    if (target === current.area) return serviceHref(current);
+    if (target === current.area && !linkedContext) return serviceHref(current);
     return serviceHref(positions.current.get(JSON.stringify([scopeKey,target])) ?? {...serviceLocation(''),area:target,spaceId:current.spaceId});
   };
   const switchSpace = (id:string) => {
@@ -152,7 +154,7 @@ function ProductWorkspace({bootstrap, account}: {bootstrap: BootstrapState; acco
       inspectWorkbench={inspectWorkbench} setInspectWorkbench={value=>{setInspectWorkbench(value);setInspectionIssue(undefined);setInspectionMounted(false);}}
       inspectionIssue={inspectionIssue} retryInspection={()=>{setInspectionIssue(undefined);setInspectionAttempt(value=>value+1);}}/>
   </FeedbackDisclosure>;
-  const frame = <ProductFrame area={area==='contexts'&&current.returnFeedbackId?'feedback':area} navigation={areas.navigation} home="feedback" navigationHref={href}
+  const frame = <ProductFrame area={linkedContext?'feedback':area} navigation={areas.navigation} home="feedback" navigationHref={href}
     identity={{workspace:space?.name ?? '工作范围', description:admission?.client.discovery.server.name, actor:account?.user.username ?? admission?.client.discovery.actor.displayName ?? admission?.client.discovery.actor.id ?? '未连接'}}
     connected={!!admission} connectionLabel={admission?'连接设置':connection.pending?'连接中':'连接服务'} connectionAction={settings}
     topbarActions={account?.actions || projectSelect || spaces.length>1&&scopeSelect} overlays={overlay} bottomTools={inspectWorkbench&&inspectionMounted}>

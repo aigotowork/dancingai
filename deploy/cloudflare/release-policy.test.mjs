@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {releaseInput, verifyCoordinatorClear, verifyRelease, workflow, recoveryWorkflow} from './release-policy.mjs';
+import {releaseInput, verifyCoordinatorClear, verifyRelease as promote, workflow, recoveryWorkflow} from './release-policy.mjs';
+import {candidateReceipt} from './journeys/candidate.mjs';
+import {requiredJourneys} from './journeys/registry.mjs';
 import {liveBuildId, stampProductionBuild, verifyPriorWorker} from './production-worker.mjs';
 
 const repository = 'aigotowork/dancingai';
@@ -24,9 +26,30 @@ const devJob = {name: 'Deploy Worker', run_id: 44, run_attempt: 1, head_sha: dev
     {name: 'Apply D1 migrations and deploy', conclusion: 'success'},
     {name: 'Publish the Workbench source build privately', conclusion: 'success'},
     {name: 'Verify public endpoint and project authorization', conclusion: 'success'},
+    {name: 'Verify the deployed candidate in Chrome', conclusion: 'success'},
+    {name: 'Retain hosted release receipt', conclusion: 'success'},
   ]};
 const mergeCommit = {sha: merge, parents: [{sha: priorMain}, {sha: dev}], commit: {tree: {sha: tree}}};
 const mainRef = {ref: 'refs/heads/main', object: {sha: merge, type: 'commit'}};
+
+const buildId = dev + '-44-1';
+const receiptArtifact = {name: 'hosted-release-receipt-' + buildId, id: 71, expired: false,
+  digest: 'sha256:' + '4'.repeat(64), created_at: devJob.completed_at};
+const digests = {worker: '1'.repeat(64), assets: '2'.repeat(64), extension: '3'.repeat(64), cli: '4'.repeat(64), browser: '5'.repeat(64),
+  workbench: {entry: 'ui/assets/product-abcdef.js', js: '6'.repeat(64), private: '7'.repeat(64)}};
+const releaseReceipt = {...candidateReceipt({sha: dev, tree, run: '44', attempt: '1', buildId, target: 'dev'}, digests,
+  Object.fromEntries(requiredJourneys.map(id => [id, 'pass']))),
+  deployed: {id: deploymentId, version: versionId, origin: 'https://dancingai-dev.aigotowork.work',
+    publicReadOnly: 'pass', syntheticReadOnly: 'pass'}};
+const proof = {async readArchive(_repository, artifact) {
+  assert.equal(artifact.id, receiptArtifact.id);
+  return releaseReceipt;
+}, async assertPublic(receipt, endpoint) {
+  assert.equal(receipt.buildId, buildId);
+  assert.equal(endpoint, releaseReceipt.deployed.origin + '/');
+}};
+const verifyRelease = (input, api, repository, runId, options = proof) => promote(input, api, repository, runId, options);
+
 
 function github(overrides = {}) {
   return async (path, query = {}) => {
@@ -39,6 +62,7 @@ function github(overrides = {}) {
       'pulls/13': pr, 'git/ref/heads/main': mainRef, ['commits/' + merge]: mergeCommit,
       ['commits/' + dev]: {sha: dev, commit: {tree: {sha: tree}}},
       'actions/runs/44/jobs': [devJob],
+      'actions/runs/44/artifacts': [receiptArtifact],
       ...overrides,
     }[path];
     assert.notEqual(response, undefined, 'unexpected evidence request: ' + path);
@@ -96,6 +120,27 @@ test('a green run without the successful premerge deployment and publication is 
     {head_repository: {full_name: 'elsewhere/dancingai'}}])
     await assert.rejects(verifyRelease(releaseInput(manual), github({runs: [{...run, ...change}]}), repository, 99),
       /No successful Deploy Worker/);
+});
+
+test('promotion refuses a missing, foreign, delayed, or incomplete hosted proof and stale live assets', async () => {
+  const review = releaseInput({...normal, event: 'pull_request'});
+  const closed = releaseInput(normal);
+  const missingApprovals = github({'actions/runs/44/artifacts': []});
+  await assert.rejects(verifyRelease(review, missingApprovals, repository, 99), /Missing or ambiguous receipt/);
+  const tooLate = github({'actions/runs/44/artifacts': [{...receiptArtifact, created_at: '2026-11-25T09:31:00Z'}]});
+  await assert.rejects(verifyRelease(closed, tooLate, repository, 99), /did not predate the merge/);
+  const missing = {...releaseReceipt.checks};
+  delete missing.F3;
+  for (const [changes, error] of [
+    [{tree: other}, /Wrong receipt tree/],
+    [{attempt: '2'}, /Wrong receipt attempt/],
+    [{checks: missing}, /set is incomplete/],
+    [{checks: {...releaseReceipt.checks, F5: 'skipped'}}, /did not pass: F5/],
+    [{deployed: {...releaseReceipt.deployed, syntheticReadOnly: 'unavailable'}}, /authorized synthetic dev read/],
+  ]) await assert.rejects(verifyRelease(closed, github(), repository, 99,
+    {...proof, async readArchive() { return {...releaseReceipt, ...changes}; }}), error);
+  await assert.rejects(verifyRelease(closed, github(), repository, 99,
+    {...proof, async assertPublic() { throw new Error('Live public asset has a different digest'); }}), /different digest/);
 });
 
 test('a postmerge rerun does not erase the original successful dev attempt', async () => {

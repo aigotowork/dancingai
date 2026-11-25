@@ -10,7 +10,7 @@ export function localReactStructure(inventory: LocalReactInventory): InspectionS
   const children = new Map<string, number>(), boxes = new Map(inventory.boxes.map(value => [value.componentId, value.box]));
   for (const component of inventory.components) if (component.parentId) children.set(component.parentId, (children.get(component.parentId) ?? 0) + 1);
   return {basis: 'runtime', capturedAt: new Date().toISOString(), truncated: false,
-    gaps: ['无源码插桩的浏览器 React 观察；边界来自后代 DOM。'],
+    gaps: ['浏览器只读 React 观察；组件边界来自后代 DOM。'],
     nodes: inventory.components.map(component => ({id: component.id, label: component.displayName, provenance: 'runtime' as const,
       ...(component.parentId ? {parentId: component.parentId} : {}), semantic: true, childCount: children.get(component.id) ?? 0,
       ...(boxes.has(component.id) ? {box: {...boxes.get(component.id)!}} : {})}))};

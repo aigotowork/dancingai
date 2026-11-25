@@ -11,7 +11,7 @@ const traverse = ((traverseModule as unknown as {default?: typeof traverseModule
 export interface ObjectSourcesOptions {
   /** Default: Vite root. Paths are recorded relative to this directory. */
   sourceRoot?: string;
-  /** Record named top-level React definitions for the existing browser observer. */
+  /** Record named top-level React definitions in the Vite application for the browser observer. */
   reactComponents?: boolean;
   /** Record original JSX locations on intrinsic elements for HTML feedback. */
   htmlElements?: boolean;
@@ -28,6 +28,28 @@ function projectSourceFile(id: string, root: string) {
     !relative.split('/').includes('node_modules') ? relative : undefined;
 }
 
+const reactWrappers = new Set(['memo', 'forwardRef', 'lazy']);
+function reactWrapperCalls(module: t.Program) {
+  const named = new Set<string>(), namespaces = new Set<string>();
+  for (const statement of module.body) {
+    if (!t.isImportDeclaration(statement) || statement.source.value !== 'react' || statement.importKind === 'type') continue;
+    for (const specifier of statement.specifiers) {
+      if (t.isImportSpecifier(specifier)) {
+        const imported = t.isIdentifier(specifier.imported) ? specifier.imported.name : specifier.imported.value;
+        if (specifier.importKind !== 'type' && reactWrappers.has(imported)) named.add(specifier.local.name);
+      } else namespaces.add(specifier.local.name);
+    }
+  }
+  return (node: t.Node) => {
+    if (!t.isCallExpression(node)) return false;
+    const {callee} = node;
+    if (t.isIdentifier(callee)) return named.has(callee.name);
+    if (!t.isMemberExpression(callee) || !t.isIdentifier(callee.object) || !namespaces.has(callee.object.name)) return false;
+    const name = callee.computed ? t.isStringLiteral(callee.property) && callee.property.value : t.isIdentifier(callee.property) && callee.property.name;
+    return typeof name === 'string' && reactWrappers.has(name);
+  };
+}
+
 /** @aiPurpose Mark intrinsic JSX and recognized object definitions/calls. @aiUsage Pass a lookup when earlier transforms changed the input. */
 export function transformObjectSources(source: string, id: string, root: string, reactComponents = false, htmlElements = false,
   sourceAt: SourceLookup = ({line, column}, file) => ({file, line, column})) {
@@ -37,25 +59,27 @@ export function transformObjectSources(source: string, id: string, root: string,
   const ast = parse(source, {sourceType: 'module', plugins: ['typescript', 'jsx']}), magic = new MagicString(source);
   let changed = false;
   if (reactComponents) {
+    const isReactWrapperCall = reactWrapperCalls(ast.program);
     const registrations: string[] = [];
+    let binding = '__dancingaiSourceDefinition'; while (source.includes(binding)) binding += '_';
     const record = (name: string, node: t.Node) => {
       if (!/^[A-Z]/.test(name) || !node.loc) return;
       const position = sourceAt(node.loc.start, relative);
-      if (position) registrations.push(`__dancingaiSourceDefinition(${name}, ${JSON.stringify({...position, kind:'definition', name})});`);
+      if (position) registrations.push(`${binding}(${name}, ${JSON.stringify({...position, kind:'definition', name})});`);
     };
     for (const statement of ast.program.body) {
       const node = t.isExportNamedDeclaration(statement) || t.isExportDefaultDeclaration(statement) ? statement.declaration : statement;
       if (!node) continue;
-      if ((t.isFunctionDeclaration(node) || t.isClassDeclaration(node)) && node.id) record(node.id.name,node);
+      if ((t.isFunctionDeclaration(node) || t.isClassDeclaration(node)) && node.id && !node.declare) record(node.id.name,node);
       if (t.isVariableDeclaration(node)) for (const declaration of node.declarations) {
-        if (t.isIdentifier(declaration.id) && declaration.init && (t.isArrowFunctionExpression(declaration.init) || t.isFunctionExpression(declaration.init) || t.isCallExpression(declaration.init))) record(declaration.id.name,declaration);
+        const {id, init} = declaration;
+        if (t.isIdentifier(id) && init && (t.isArrowFunctionExpression(init) || t.isFunctionExpression(init) || isReactWrapperCall(init))) record(id.name,declaration);
       }
     }
     if (registrations.length) {
       // A virtual helper shares the existing source WeakMap across bundle copies.
-      let binding = '__dancingaiSourceDefinition'; while (source.includes(binding)) binding += '_';
       magic.prepend(`import {defineObjectSource as ${binding}} from 'virtual:dancingai-object-source-runtime';\n`);
-      magic.append('\n'+registrations.join('\n').replaceAll('__dancingaiSourceDefinition',binding));
+      magic.append('\n'+registrations.join('\n'));
       changed = true;
     }
   }
@@ -103,9 +127,10 @@ export function objectSources(options: ObjectSourcesOptions = {}): Plugin {
     load(id) {if (id === '\0virtual:dancingai-object-source-runtime') return `export {defineObjectSource} from ${JSON.stringify(new URL('../../inspection/dist/runtime/objects/index.js',import.meta.url).pathname)};`;},
     transform: {order: 'pre', handler(source, id) {
       if (!active || id.includes('?')) return null;
-      const htmlElements = options.htmlElements && id.startsWith(application) && /\.[jt]sx$/.test(id);
+      const applicationModule = id.startsWith(application);
+      const htmlElements = options.htmlElements && applicationModule && /\.[jt]sx$/.test(id);
       let upstream: TraceMap | undefined;
-      return transformObjectSources(source, id, root, options.reactComponents, htmlElements, point => {
+      return transformObjectSources(source, id, root, options.reactComponents && applicationModule, htmlElements, point => {
         if (!upstream) {
           const map = this.getCombinedSourcemap();
           const sourceRoot = 'sourceRoot' in map && typeof map.sourceRoot === 'string' ? map.sourceRoot : undefined;

@@ -44,6 +44,10 @@ jobs:
   validate:
     if: github.event_name == 'pull_request'
     name: Validate Worker
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -53,8 +57,13 @@ jobs:
       - uses: ./.github/actions/build-cloudflare
         with:
           wrangler-env: ${{ github.base_ref == 'dev' && 'dev' || '' }}
-      - name: Verify Source Map release admission policy
+      - name: Verify release admission policy
         run: node --test deploy/cloudflare/verify-source-release.test.mjs deploy/cloudflare/release-policy.test.mjs
+      - name: Check the current dev hosted receipt
+        if: github.base_ref == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node deploy/cloudflare/release-policy.mjs
 
   deploy:
     needs: release-policy
@@ -156,12 +165,13 @@ jobs:
             echo "::error::Set CLOUDFLARE_API_TOKEN in this GitHub deployment environment."
             exit 1
           fi
+          set -euo pipefail
+          node deploy/cloudflare/journeys/candidate.mjs "$DANCINGAI_HOSTED_RECEIPT"
           pnpm exec wrangler d1 migrations apply FEEDBACK_DB --remote --config "$WRANGLER_CONFIG" --env="$WRANGLER_ENV"
-          release="$DANCINGAI_RELEASE_SHA"
-          if [[ "$WRANGLER_ENV" == '' ]]; then
-            release="$DANCINGAI_WORKBENCH_BUILD_ID"
-          fi
-          pnpm exec wrangler deploy --autoconfig=false --config "$WRANGLER_CONFIG" --env="$WRANGLER_ENV" --message "GitHub $release"
+          pnpm exec wrangler deploy "$DANCINGAI_FROZEN_WORKER" --no-bundle --autoconfig=false --config "$WRANGLER_CONFIG" --env="$WRANGLER_ENV" --message "GitHub $DANCINGAI_WORKBENCH_BUILD_ID" | tee "$RUNNER_TEMP/hosted-deploy.txt"
+          version="$(sed -nE 's/^Current Version ID: ([0-9a-f-]{36})$/\1/p' "$RUNNER_TEMP/hosted-deploy.txt")"
+          [[ "$version" =~ ^[0-9a-f-]{36}$ ]]
+          echo "DANCINGAI_DEPLOYED_VERSION=$version" >> "$GITHUB_ENV"
       - name: Publish the Workbench source build privately
         id: publish-source-build
         env:
@@ -173,8 +183,25 @@ jobs:
           DANCINGAI_EXPECTED_PROJECT_ID: ${{ vars.DANCINGAI_EXPECTED_PROJECT_ID }}
           DANCINGAI_VERIFY_ASSETS: deploy/cloudflare/dist/assets
         run: node deploy/cloudflare/verify-deployment.mjs "$DANCINGAI_WORKER_ENDPOINT" "$SERVER_ID"
+      - name: Verify the deployed candidate in Chrome
+        id: verify-live
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          DANCINGAI_DEV_SMOKE_PROJECT: ${{ github.ref == 'refs/heads/dev' && vars.DANCINGAI_DEV_SMOKE_PROJECT || '' }}
+          DANCINGAI_DEV_SMOKE_FEEDBACK: ${{ github.ref == 'refs/heads/dev' && vars.DANCINGAI_DEV_SMOKE_FEEDBACK || '' }}
+          DANCINGAI_DEV_SMOKE_TITLE: ${{ github.ref == 'refs/heads/dev' && vars.DANCINGAI_DEV_SMOKE_TITLE || '' }}
+          DANCINGAI_DEV_SMOKE_USERNAME: ${{ github.ref == 'refs/heads/dev' && secrets.DANCINGAI_DEV_SMOKE_USERNAME || '' }}
+          DANCINGAI_DEV_SMOKE_PASSWORD: ${{ github.ref == 'refs/heads/dev' && secrets.DANCINGAI_DEV_SMOKE_PASSWORD || '' }}
+        run: node deploy/cloudflare/journeys/live-evidence.mjs "$DANCINGAI_HOSTED_RECEIPT" "$DANCINGAI_DEPLOYED_VERSION"
+      - name: Retain hosted release receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: hosted-release-receipt-${{ env.DANCINGAI_WORKBENCH_BUILD_ID }}
+          path: ${{ env.DANCINGAI_HOSTED_RECEIPT }}
+          if-no-files-found: error
+          retention-days: 30
       - name: Retain the exact Workbench candidate for private recovery
-        if: failure() && github.event.repository.private && env.DANCINGAI_VERIFY_SELF_PROJECT != '' && (steps.deploy-worker.outcome == 'failure' || steps.publish-source-build.outcome == 'failure' || steps.verify-public.outcome == 'failure')
+        if: failure() && github.event.repository.private && env.DANCINGAI_VERIFY_SELF_PROJECT != '' && (steps.deploy-worker.outcome == 'failure' || steps.publish-source-build.outcome == 'failure' || steps.verify-public.outcome == 'failure' || steps.verify-live.outcome == 'failure')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: workbench-source-recovery-${{ env.DANCINGAI_WORKBENCH_BUILD_ID }}
