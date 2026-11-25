@@ -751,14 +751,24 @@ test('success cleanup CAS conflict preserves original local content and exposes 
  assert.match(ui.root.querySelector('.composer-settings small').textContent,/cleanup conflict/);
 });
 
-test('an earlier success timer cannot erase a later pending submission status',async t=>{
- let calls=0;
- const ui=await setup(t,{callbacks:{submission:{submit:()=>++calls===1?Promise.resolve({state:'saved',address:'saved'}):new Promise(()=>{})}}});
+test('each success keeps its own notice and link lifetime without erasing a later pending status',async t=>{
+ let calls=0, finish;
+ const ui=await setup(t,{callbacks:{submission:{
+  submit:()=>++calls===1?Promise.resolve({state:'saved',address:'first'}):new Promise(resolve=>{finish=resolve;}),
+  savedFeedbackUrl:result=>`https://example.test/feedback/${result.address}`,
+ }}});
+ const status=ui.root.querySelector('[aria-label="提交结果"]'), link=ui.root.querySelector('.composer-saved-link');
  ui.edit('first');ui.button('提交反馈').click();await settle();await settle();
+ assert.equal(status.textContent,'已提交');assert.equal(link.hidden,false);assert.match(link.href,/\/first$/);
+ t.mock.timers.tick(1000);await settle();
  ui.edit('second');ui.button('提交反馈').click();await settle();
- t.mock.timers.tick(3000);await settle();
- assert.equal(ui.root.querySelector('[aria-label="提交结果"]').textContent,'正在提交…');
- assert.equal(ui.body.value,'second');assert.equal(calls,2);
+ assert.equal(status.textContent,'正在提交…');assert.equal(link.hidden,true);assert.equal(ui.body.value,'second');
+ finish({state:'saved',address:'second'});await settle();await settle();
+ t.mock.timers.tick(2999);await settle();
+ assert.equal(status.textContent,'已提交');assert.equal(link.hidden,false);assert.match(link.href,/\/second$/);
+ t.mock.timers.tick(1);await settle();
+ assert.equal(status.textContent,'');assert.equal(link.hidden,true);assert.equal(link.hasAttribute('href'),false);
+ assert.equal(ui.body.disabled,false);assert.equal(calls,2);
 });
 
 test('restored saved journal preserves a newer draft without replaying success or dispatch',async t=>{

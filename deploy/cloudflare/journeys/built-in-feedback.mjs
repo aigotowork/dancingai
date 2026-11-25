@@ -268,6 +268,33 @@ async function checkAccountFeedback(browser, candidate, entry, tag, diagnose) {
       const originalRequest = response.request().postDataJSON();
       const {requestId} = originalRequest;
       const [annotation] = wire.result.value.steps.filter(step => step.kind === 'annotation' && step.effect === 'saved');
+      const confirmation = overlay(page, '[aria-label="提交结果"]').filter({hasText: /^已提交$/});
+      const link = overlay(page, 'a.composer-saved-link').filter({hasText: /^打开已保存反馈$/});
+      await Promise.all([expect(confirmation).toBeVisible({timeout: 2000}), expect(link).toBeVisible({timeout: 2000})]);
+      const shownAt = performance.now();
+      const expired = expect.poll(async () => Promise.all([confirmation.isVisible(), link.isVisible()]), {
+        message: 'The success notice and saved feedback link should both expire', intervals: [100], timeout: 4500,
+      }).toEqual([false, false]).then(() => Math.round(performance.now() - shownAt));
+      void expired.catch(() => {});
+      const [detail] = await Promise.all([page.waitForEvent('popup'), link.click({timeout: 2000})]);
+      await expect(detail.getByRole('article', {name: '当前反馈'}).getByText(text, {exact: false}).first()).toBeVisible();
+      assert.equal(new URLSearchParams(new URL(detail.url()).hash.split('?')[1]).get('feedback'), annotation.address);
+      await detail.close();
+      const expiryMs = await expired;
+      assert.ok(expiryMs >= 2300, `The notice disappeared too early: ${expiryMs} ms`);
+      await expect(field(page)).toBeEditable();
+      await expect(field(page)).toHaveValue(newer);
+
+      await button(page, '反馈记录').click();
+      await overlay(page, '#feedback-sent-tab').click();
+      await overlay(page, '.composer-history-row').filter({hasText: text}).click();
+      const history = overlay(page, 'textarea[aria-label="已发送反馈正文"]');
+      await expect(history).toHaveValue(new RegExp(text));
+      const historyLink = await overlay(page, '.composer-history-actions a').getAttribute('href');
+      assert.equal(new URLSearchParams(new URL(historyLink, page.url()).hash.split('?')[1]).get('feedback'), annotation.address);
+      await button(page, '关闭反馈记录').click();
+      await expect(field(page)).toHaveValue(newer);
+
       assert.equal(wire.result.value.state, 'complete');
       assert.deepEqual(wire.originalRequest, originalRequest);
       const original = await owner.request.post(api(project.endpoint, 'request'), {headers: {
@@ -278,16 +305,6 @@ async function checkAccountFeedback(browser, candidate, entry, tag, diagnose) {
       assert.ok(originalRequest.conversations[0].comments[0].body.includes(text));
       assert.ok(!originalRequest.conversations[0].comments[0].body.includes(newer));
       assert.deepEqual(writes, [{url: submitURL, operation: 'submit', requestId}]);
-      await expect(field(page)).toBeVisible();
-      await expect(field(page)).toHaveValue(newer);
-      await expect(overlay(page, '[aria-label="提交结果"]')).toContainText('已提交');
-      const link = overlay(page, 'a').filter({hasText: /^打开已保存反馈$/});
-      const [detail] = await Promise.all([page.waitForEvent('popup'), link.click()]);
-      await expect(detail.getByRole('article', {name: '当前反馈'}).getByText(text, {exact: false}).first()).toBeVisible();
-      assert.equal(new URLSearchParams(new URL(detail.url()).hash.split('?')[1]).get('feedback'), annotation.address);
-      await detail.close();
-      await expect(field(page)).toBeVisible();
-      await expect(field(page)).toHaveValue(newer);
 
       const [afterNavigation] = await Promise.all([
         page.waitForResponse(response => descriptor(response) && response.ok(), {timeout: 12_000}),
@@ -317,7 +334,7 @@ async function checkAccountFeedback(browser, candidate, entry, tag, diagnose) {
       await expect(field(guest)).toHaveValue(tag + ' non-owner');
       await expect(field(guest)).toBeEditable();
       assert.deepEqual(guestWrites, []);
-      diagnose('F1 account', {requestId, feedbackId: annotation.address, writes: writes.length, owner: located.status(), nonOwner: refusal.status()});
+      diagnose('F1 account', {requestId, feedbackId: annotation.address, expiryMs, writes: writes.length, owner: located.status(), nonOwner: refusal.status()});
     } finally {await Promise.all([admin.close(), owner.close(), outsider.close()]);}
   }, {seedDefault: false});
 }
