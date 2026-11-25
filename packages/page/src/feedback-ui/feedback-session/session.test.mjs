@@ -279,6 +279,6 @@ test('ordinary HTTP crypto without randomUUID connects MAIN and isolated clients
   assert.equal(pageCalls, 1); assert.equal(proxyCalls, 0);
   const generated = [lease.scope.documentGeneration, ...connections];
   assert.equal(new Set(generated).size, 3);
-  for (const uuid of generated) assert.match(uuid, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
-  assert.ok(randomCalls >= 7); // Generation, connections, call IDs and owner invocation all use the fallback.
+  for (const id of generated) assert.match(id, /^[A-Za-z0-9]{22}$/);
+  assert.ok(randomCalls >= 7); // Generation, connections, call IDs and owner invocation all use Web Crypto.
 });

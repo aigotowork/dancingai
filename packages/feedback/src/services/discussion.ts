@@ -1,10 +1,16 @@
 /** @aiPurpose Resolve reply ancestry and allocate root-owned ordering under the current single-writer contract. */
 import type {FeedbackReferences} from './ports.js';
 import {writeAttempt} from './write-attempt.js';
-import type {CurrentDocumentReader, CurrentDocumentWriter, CurrentDraft, JsonObject, CurrentResult, CurrentWriteResult} from '../model/model/index.js';
+import type {CurrentDocument, CurrentDocumentReader, CurrentDocumentWriter, CurrentDraft, JsonObject, CurrentResult, CurrentWriteResult} from '../model/model/index.js';
 
 /** @aiPurpose Find a reply's root through actual parent records. @aiUsage Missing, cyclic and inconsistent chains fail before any sequence or body write. */
 export async function discussionRoot(reader: CurrentDocumentReader, parent: string, references: Pick<FeedbackReferences, 'reference'>, newAddress?: string, admits?: (address: string) => boolean | Promise<boolean>): Promise<CurrentResult<string>> {
+  const result = await walkDiscussion(reader, parent, references, newAddress, admits);
+  return result.ok ? {ok: true, value: result.value.address} : result;
+}
+
+/** Resolve ancestry from the exact documents supplied by the operation's reader. */
+export async function walkDiscussion(reader: CurrentDocumentReader, parent: string, references: Pick<FeedbackReferences, 'reference'>, newAddress?: string, admits?: (address: string) => boolean | Promise<boolean>): Promise<CurrentResult<CurrentDocument>> {
   const seen = new Set<string>(newAddress ? [newAddress] : []), declared: string[] = [];
   let address = parent;
   for (let count = 0; count < 500; count++) {
@@ -12,10 +18,11 @@ export async function discussionRoot(reader: CurrentDocumentReader, parent: stri
     if (seen.has(address)) return {ok: false, error: {code: 'invalid_input', address, message: 'Reply ancestry contains a cycle.'}};
     seen.add(address);
     const read = await reader.read(address); if (!read.ok) return read;
+    if (read.value.address !== address) return {ok: false, error: {code: 'invalid_document', address, message: 'Reply ancestry changed record identity.'}};
     const metadata = read.value.metadata;
     if (metadata.schema === 'feedback-annotation' || metadata.schema === 'feedback-review') {
       if (declared.some(root => root !== address)) return {ok: false, error: {code: 'invalid_input', address, message: 'Reply thread disagrees with its parent ancestry.'}};
-      return {ok: true, value: address};
+      return read;
     }
     if (metadata.schema !== 'feedback-response' || typeof metadata.reply_to !== 'string') return {ok: false, error: {code: 'invalid_input', address, message: 'Reply parent is not a discussion message.'}};
     try {

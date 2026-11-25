@@ -16,9 +16,10 @@ export interface FeedbackConnectionSnapshot {
 export interface FeedbackConnectionControls {
   getSnapshot(): FeedbackConnectionSnapshot;
   subscribe(listener: () => void): () => void;
-  connect(endpoint: string, token?: string): Promise<void>;
+  connect(endpoint: string, token?: string, remember?: boolean): Promise<void>;
+  check(endpoint: string, token?: string): Promise<string>;
   selectSpace(id: string): Promise<void>;
-  disconnect(): void;
+  disconnect(): Promise<void>;
   enhance(id: string): void;
 }
 
@@ -29,9 +30,18 @@ export function FeedbackConnection({controls}: {controls: FeedbackConnectionCont
   const message = state.serviceAttention || state.message || connection.message;
   const [open, setOpen] = useState(false), [endpoint, setEndpoint] = useState(connection.endpoint), [error, setError] = useState('');
   const [token, setToken] = useState('');
+  const [remember, setRemember] = useState(false), [checking, setChecking] = useState(false), [report, setReport] = useState('');
+  const checkId = useRef(0);
+  function resetCheck() {checkId.current++; setReport(''); setChecking(false); setError('');}
+  async function check() {
+    const id = ++checkId.current; setChecking(true); setReport(''); setError('');
+    try {const result = await controls.check(endpoint, token || undefined); if (id === checkId.current) setReport(result);}
+    catch {if (id === checkId.current) setError('无法检查，请核对完整项目地址。');}
+    finally {if (id === checkId.current) setChecking(false);}
+  }
   let project = false; try {project = !!addressedProject(endpoint);} catch { /* incomplete address */ }
   const trigger = useRef<HTMLButtonElement>(null);
-  useLayoutEffect(() => {if (!open) {setEndpoint(connection.endpoint); setError(''); setToken('');}}, [connection.endpoint, open]);
+  useLayoutEffect(() => {if (!open) {setEndpoint(connection.endpoint); resetCheck(); setToken(''); setRemember(false);}}, [connection.endpoint, open]);
   async function run(action: () => Promise<void>) {try {setError(''); await action();} catch (error) {setError(error instanceof Error ? error.message : String(error));}}
   return <>
     <style>{connectionStyles}</style>
@@ -39,12 +49,15 @@ export function FeedbackConnection({controls}: {controls: FeedbackConnectionCont
       aria-haspopup="dialog" aria-expanded={open} data-attention={!!message} onClick={() => setOpen(true)}><Link2/></StudioTool></ToolPanelTools>
     {open && <span onKeyDown={event => {if (event.key === 'Escape') event.stopPropagation();}}><Dialog open title="反馈连接" returnFocus={trigger.current} onOpenChange={setOpen}>
       <div id={connectionControls.form} className="dv-feedback-connection">
-        <label>服务地址<Input id={connectionControls.endpoint} aria-label="反馈服务地址" value={endpoint} onChange={event => setEndpoint(event.target.value)} disabled={connection.busy || connection.locked}/></label>
-        {project && <label>项目提交令牌<Input id={connectionControls.token} type="password" autoComplete="off" value={token} onChange={event => setToken(event.target.value)} disabled={connection.busy}/></label>}
-        <div><Button id={connectionControls.connect} disabled={connection.busy} onClick={() => void run(() => controls.connect(endpoint, token || undefined))}>{connection.busy ? '连接中…' : '连接 / 重连'}</Button>{connection.status === 'connected' && <Button variant="quiet" onClick={controls.disconnect}>断开连接</Button>}</div>
+        <label>服务地址<Input id={connectionControls.endpoint} aria-label="反馈服务地址" value={endpoint} onChange={event => {resetCheck(); setToken(''); setRemember(false); setEndpoint(event.target.value);}} disabled={connection.busy || connection.locked}/></label>
+        {project && <label>项目提交令牌<Input id={connectionControls.token} type="password" autoComplete="off" value={token} onChange={event => {resetCheck();setToken(event.target.value);}} disabled={connection.busy}/></label>}
+        {project && endpoint === connection.rememberEndpoint && token && <label><span><input type="checkbox" checked={remember} disabled={connection.busy} onChange={e=>setRemember(e.target.checked)}/> 在本标签页保持连接 30 分钟</span></label>}
+        {connection.sessionExpires && <p>短期会话至 {new Date(connection.sessionExpires).toLocaleTimeString()} 有效</p>}
+        <div>{project && <Button variant="quiet" disabled={checking || connection.busy} onClick={()=>void check()}>{checking ? '检查中…' : '检查接入'}</Button>}<Button id={connectionControls.connect} disabled={connection.busy} onClick={() => {resetCheck(); void run(async () => {await controls.connect(endpoint, token || undefined, remember && !!token);setToken('');setRemember(false);});}}>{connection.busy ? '连接中…' : '连接 / 重连'}</Button>{(connection.status === 'connected' || connection.sessionExpires) && <Button variant="quiet" onClick={()=>{resetCheck(); setToken(''); void run(()=>controls.disconnect());}}>断开连接</Button>}</div>
         {!connection.project && connection.spaces.length > 0 && <label>反馈空间<Select aria-label="反馈空间" value={connection.spaceId} disabled={connection.status !== 'connected' || connection.busy || (connection.locked && !!connection.spaceId)} onChange={event => void run(() => controls.selectSpace(event.target.value))}>
           <option value="" disabled>选择空间</option>{connection.spaces.map(space => <option key={space.id} value={space.id}>{space.name}</option>)}</Select></label>}
-        {(error || message) && <p role="status">{error || message}</p>}
+        {report && <p role="status">{report}</p>}
+        {(error || !report && message) && <p role="status">{error || message}</p>}
         {state.enhancements.length > 0 && <div>{state.enhancements.map(action => <Button key={action.id} variant="quiet" aria-pressed={action.active} disabled={action.busy} onClick={() => {setOpen(false); controls.enhance(action.id);}}>{action.label}</Button>)}</div>}
       </div>
     </Dialog></span>}

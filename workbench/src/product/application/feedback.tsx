@@ -168,8 +168,8 @@ function SelectedFeedback({admission,location,revision,changed,conversation,back
     {!exact&&location.resource&&<p role="alert">原反馈未关联指定的 Context：{location.resource}</p>}
     <UI.FeedbackDiscussion count={discussion?.items.length} meta={discussion?.incomplete?'讨论未完整读取':''}>
       {c.discussionLoading&&!discussion&&<p role="status">正在读取回复…</p>}
-      {discussionFailed&&<p role="status">回复暂不可读 <UI.Button variant="quiet" disabled={c.discussionLoading}
-        onClick={c.value&&'discussion'in c.value?c.refresh:c.refreshDiscussion}>重试</UI.Button></p>}
+      {discussionFailed&&<p role="status">{c.discussionError ? `回复读取失败：${c.discussionError}` : '回复暂不可读'} <UI.Button variant="quiet" disabled={c.discussionLoading}
+        onClick={c.refreshDiscussion}>重试读取回复</UI.Button></p>}
       {discussion?.items.map(r=><UI.FeedbackComment key={r.address} author={r.author??'未提供作者'} time={r.createdAt}>
         <p>{r.body??JSON.stringify(r.read)}</p>
         {r.handling?.kind==='handling'&&<UI.HandlingFact title={r.handling.record.metadata.handling.kind==='processing'?'原处理声明':r.handling.record.metadata.handling.choice==='confirm'?'人工核对：确认解决':'人工核对：继续处理'}><pre>{JSON.stringify(r.handling.record.metadata.handling,null,2)}</pre></UI.HandlingFact>}

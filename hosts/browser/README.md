@@ -11,6 +11,10 @@
 
 页面工具栏可收起到圆圈，想法面板完整展开。插件不提供 Sidebar、文件工作区、独立检查界面或网络代理。服务连接仍遵循页面来源、CORS、认证和页面策略；打开工具不代表服务已连接。打开失败时扩展图标显示 `!`，悬停可查看错误；再次成功打开会清除提示。
 
+## 下载并安装
+
+在云端工作台顶栏点击「下载浏览器插件」，或[下载 dev ZIP](https://dancingai-dev.aigotowork.work/tools/dancingai-browser-extension.zip)。解压后打开 Chrome 的 `chrome://extensions/`（Edge 用 `edge://extensions/`），启用开发者模式，点击「加载已解压的扩展程序」，选择含 `manifest.json` 的目录。更新时下载新 ZIP，解压到原目录，再点「重新加载」。
+
 ## 构建与使用
 
 从根 workspace 构建：
@@ -32,7 +36,7 @@ pnpm --dir hosts/browser test:browser
 
 设置页沿用公共 UI tokens，只提供可选服务地址；显示从清单读取的扩展版本，以及读取、未保存、保存中、已保存和失败状态。模式徽标依据已保存地址，不代表服务已连通。保存成功更新基线，失败保留输入以便重试。非空地址在点击扩展时连接已有本地工作区；留空仅唤起，不断开原连接。不提供手填 iframe 网站或申请权限的表单。
 
-旧 `test/`、`docs/`、`.docs/` 中 Sidebar 和文件工作台材料仅保留历史身份。独立 native/capture-preview 配方仍由 `feedback-host`、`profiles/native` 和 `scripts/build-feedback-host.mjs` 拥有，不进入默认构建；本机文件应用见[独立 Native 宿主](../feedback-native/AGENTS.md)。
+Sidebar 和旧文件工作台材料保留为历史。需要独立采样预览、本机文件反馈或原 Native 工作只读恢复时，使用[独立 profile 构建](docs/feedback-host-build.md)。这两个 profile 不随默认下载 ZIP 提供。
 
 ## iframe
 

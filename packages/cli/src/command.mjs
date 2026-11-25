@@ -8,6 +8,8 @@ const hostOptions = {
   project: {type: 'string'}, input: {type: 'string'}, 'token-env': {type: 'string'},
   'native-token-env': {type: 'string'}, 'client-origin': {type: 'string'},
 };
+const projectOptions = Object.fromEntries(['help', 'connection', 'endpoint', 'origin', 'connection-config', 'input', 'token-env']
+  .map(key => [key, hostOptions[key]]));
 const byteLimit = 20 * 1024 * 1024;
 const forbidden = new Set(['__proto__', 'prototype', 'constructor']);
 
@@ -106,12 +108,16 @@ function argumentValue(value, schema, field) {
   return value;
 }
 
-export function commandHelp(commands, executable = 'dancingai', prefix = []) {
+export function commandHelp(commands, executable = 'dancingai', prefix = [], profile) {
   const selected = commands.filter(command => prefix.every((part, index) => command.command[index] === part));
-  const lines = [`${executable} [--connection local|remote] [--connection-config @FILE] [--input JSON|@FILE|-] COMMAND`,
+  const lines = profile === 'project' ? [
+    `${executable} [--endpoint URL] [--connection-config @FILE] [--input JSON|@FILE|-] COMMAND`,
+    'Portable project Feedback and Context. Set DANCINGAI_ENDPOINT to the project URL and DANCINGAI_TOKEN to its token.',
+    'Use --token-env NAME to select another token variable or --connection remote to select remote mode explicitly.',
+  ] : [`${executable} [--connection local|remote] [--connection-config @FILE] [--input JSON|@FILE|-] COMMAND`,
     'JSON output. --endpoint / DANCINGAI_ENDPOINT selects a project endpoint, such as https://service.example/projects/my-project/.',
-    'Credentials: --token-env NAME for Feedback and --native-token-env NAME for native Inspection.',
-    'Commands:', '  catalog  Contract-derived commands and input/output schemas.'];
+    'Credentials: --token-env NAME for Feedback and --native-token-env NAME for native Inspection.'];
+  lines.push('Commands:', '  catalog  Contract-derived commands and input/output schemas.');
   for (const command of selected) {
     const args = bindings(command).filter(binding => binding.positional).map(binding => '[' + binding.field + ']');
     lines.push('  ' + [...command.command, ...args].join(' ') + (command.description ? '  ' + command.description : ''));
@@ -129,8 +135,9 @@ export function commandHelp(commands, executable = 'dancingai', prefix = []) {
 
 /** Bind contract-derived commands to a borrowed official Client; composition owns admission/lifetime. */
 export async function runContractCli(argv, {commands, openConnection, env = process.env, stdin = process.stdin, stdout = process.stdout,
-  stderr = process.stderr, executable = 'dancingai', signal} = {}) {
-  const initial = parseArgs({args: [...argv], allowPositionals: true, tokens: true, strict: false, options: hostOptions});
+  stderr = process.stderr, executable = 'dancingai', signal, profile} = {}) {
+  const connectionFlags = profile === 'project' ? projectOptions : hostOptions;
+  const initial = parseArgs({args: [...argv], allowPositionals: true, tokens: true, strict: false, options: connectionFlags});
   if (initial.positionals[0] === 'catalog' && !initial.values.help) {
     if (initial.positionals.length !== 1 || initial.tokens.some(token => token.kind === 'option')) throw new TypeError('catalog takes no arguments');
     await writeOutput(stdout, JSON.stringify(commands) + '\n'); return 0;
@@ -138,7 +145,7 @@ export async function runContractCli(argv, {commands, openConnection, env = proc
   // Parse against each projected signature so identical option names can have
   // different types in different operations (e.g. directory as text or boolean).
   const matches = commands.flatMap(command => {
-    const options = {...hostOptions, ...optionsFor(command)};
+    const options = {...connectionFlags, ...optionsFor(command)};
     try {
       const parsed = parseArgs({args: [...argv], allowPositionals: true, tokens: true, strict: false, options});
       return command.command.every((part, index) => parsed.positionals[index] === part) ? [{command, parsed}] : [];
@@ -146,10 +153,10 @@ export async function runContractCli(argv, {commands, openConnection, env = proc
   }).sort((left, right) => right.command.command.length - left.command.command.length);
   const command = matches[0]?.command;
   if (initial.values.help || argv.length === 0) {
-    await writeOutput(stdout, commandHelp(commands, executable, command?.command ?? initial.positionals)); return 0;
+    await writeOutput(stdout, commandHelp(commands, executable, command?.command ?? initial.positionals, profile)); return 0;
   }
   if (!command) throw new TypeError('Unknown command');
-  const selected = parseArgs({args: [...argv], allowPositionals: true, tokens: true, strict: true, options: {...hostOptions, ...optionsFor(command)}});
+  const selected = parseArgs({args: [...argv], allowPositionals: true, tokens: true, strict: true, options: {...connectionFlags, ...optionsFor(command)}});
   const seen = new Set();
   for (const token of selected.tokens) {
     if (token.kind !== 'option') continue;

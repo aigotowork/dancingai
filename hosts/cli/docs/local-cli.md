@@ -5,30 +5,30 @@ description: 本机 CLI 的当前文件、契约命令、来源预览与独立�
 
 # 本机 CLI
 
-`icomment` 提供当前文件审阅与共同契约命令，同时独立读取已经保存的历史资料。从仓库根可用 `node hosts/cli/dist/local/cli.js` 调用；开发准备见 [应用入口](../README.md)。命令与参数由 [实际入口](../src/local/cli.ts) 定义。
+`dancingai file` 用于当前文件反馈；`dancingai local` 使用原本地参数布局读取已保存的历史。开发准备见 [应用入口](../README.md)；也可在仓库根用 `pnpm cli` 代替 `dancingai`。原本地命令与参数由 [实际入口](../src/local/cli.ts) 定义。
 
 | 工作 | 入口 | 输入与效果 |
 | --- | --- | --- |
 | 当前文件、回复与资源 | `file` | [文件命令](current-files.md)、[附件](resources.md)；显式工作区，默认 files，也可选择 SQLite |
 | 当前轮次、分享与处理 | `file review/share/handling` | [评审与处理](review-sharing.md)；保留每一步实际写入和 unknown |
 | 当前 native 批次 | `file import preview/submit` | [批量导入](current-import.md)；明确输入和确认版本 |
-| 共同服务操作 | `service COMMAND` | 与 `dancingai` 共用契约目录、参数和官方 Client；[共享宿主](../../cli/README.md) |
-| 来源采集预览 | `inspect` / `import --dry-run` | 只读 native/text 采集，零领域写 |
-| 原项目与记录 | `project` / `list` / `review get` / `annotation get` / `thread get` | 原 config/session 与可选闭合 history-source；[历史读取](intent-history.md) |
-| 原固定 Packet | `packet read/evidence/export` | 原身份、固定槽位与证据，独立历史 reader |
-| 离线固定包 | `packet inspect/review` | 核验本地包或生成新 HTML；[离线页面](packet-review.md) |
-| 原计划与收据 | `recover` / `recover capture` / `recover import` | [只读核对](intent-history.md)；不执行计划或更新 sidecar |
+| 共同服务操作 | `service COMMAND` | `dancingai service COMMAND` 与顶层服务命令共用契约目录、参数和官方 Client；[服务命令](remote/README.md) |
+| 来源采集预览 | `dancingai local inspect` / `dancingai local import --dry-run` | 只读 native/text 采集，零领域写 |
+| 原项目与记录 | `dancingai local project` / `dancingai local list` / `dancingai local review get` / `dancingai local annotation get` / `dancingai local thread get` | 原 config/session 与可选闭合 history-source；[历史读取](intent-history.md) |
+| 原固定 Packet | `dancingai local packet read` / `dancingai local packet evidence` / `dancingai local packet export` | 原身份、固定槽位与证据，独立历史 reader |
+| 离线固定包 | `dancingai local packet inspect` / `dancingai local packet review` | 核验本地包或生成新 HTML；[离线页面](packet-review.md) |
+| 原计划与收据 | `dancingai local recover` / `dancingai local recover capture` / `dancingai local recover import` | [只读核对](intent-history.md)；不执行计划或更新 sidecar |
 
-命令来自显式 argv。无命令和根 `--help` 显示当前能力；已删除或未知命令（包括其 `--help`）退出1并报告 `Unsupported command`，在读取配置或计划前失败。`--request`、`--prepare-only`、`--expected-thread-version` 不再是根参数。当前命令各自验证重复和不适用选项。
+命令来自显式 argv。`dancingai local` 和 `dancingai local --help` 显示本地命令；已删除或未知命令（包括其 `--help`）退出1并报告 `Unsupported command`，在读取配置或计划前失败。`--request`、`--prepare-only`、`--expected-thread-version` 不再是根参数。当前命令各自验证重复和不适用选项。
 
 ## 当前文件与服务
 
 ```sh
-icomment file get note.md --workspace /work/review --format text
-icomment file reply note.md --workspace /work/review --body 'Reviewed against the current file'
-icomment file review --help
-icomment file share --help
-icomment service --help
+dancingai file get note.md --workspace /work/review --format text
+dancingai file reply note.md --workspace /work/review --body 'Reviewed against the current file'
+dancingai file review --help
+dancingai file share --help
+dancingai service --help
 ```
 
 当前文件无需 Project 初始化或历史 session。同一服务命令可通过 `--connection local|remote`、`--connection-config @FILE` 选择接入，公共 schema 与调用结果保持一致。退出码和输入格式分别见对应模块用法；未知写入效果不授权自动重放。
@@ -53,8 +53,8 @@ icomment service --help
 ## Sources 预览
 
 ```sh
-icomment import --config /original/config.json --dry-run --format native --input /source/native.json
-icomment inspect --config /original/config.json --format native --input /source/native.json
+dancingai local import --config /original/config.json --dry-run --format native --input /source/native.json
+dancingai local inspect --config /original/config.json --format native --input /source/native.json
 ```
 
 只调用 Capture 的公开 `runSourcePreview`，不进入 import delivery runner。`import` 必须明确 `--dry-run`；`inspect` 仅接 native。`--prepare`、`--apply-plan`、`--resume`（包括等号形式及与 help 组合）一律拒绝。借用 Client 的 `runBoundSourceCommand` 保留同一预览边界，借用资源不由它关闭。
@@ -66,8 +66,8 @@ Product 只提取 `--config/--session`，其它预览参数交 Sources 原 parse
 ## 固定 Packet 读取
 
 ```sh
-icomment packet read --config /original/config.json --session /original/init.plan.json --packet PACKET_ID --page-size 2 --all
-icomment packet evidence --config /original/config.json --session /original/init.plan.json --packet PACKET_ID --item ITEM_ID --evidence EVIDENCE_ID --revision REVISION_ID
+dancingai local packet read --config /original/config.json --session /original/init.plan.json --packet PACKET_ID --page-size 2 --all
+dancingai local packet evidence --config /original/config.json --session /original/init.plan.json --packet PACKET_ID --item ITEM_ID --evidence EVIDENCE_ID --revision REVISION_ID
 ```
 
 ID 来自原固定 Packet 与槽位。默认每页50，page-size 为正安全整数。单页可传原 `--cursor`；`--all` 从首槽位开始，不能与 cursor 同用。分页保留中间缺口，失败时输出 partialPages。证据 bytes 以 base64 与 `byteEncoding: "base64"` 输出，缺失/过期/不可用状态保留原义。后来的正文或线程变化不会改写固定 Packet。
@@ -77,10 +77,10 @@ ID 来自原固定 Packet 与槽位。默认每页50，page-size 为正安全整
 ## 固定包导出与离线页面
 
 ```sh
-icomment packet export --config /original/config.json --session /original/init.plan.json --packet PACKET_ID --output /copies/new-bundle
-icomment packet export --config /original/config.json --session /original/init.plan.json --packet PACKET_ID --output /copies/new-partial --allow-partial
-icomment packet inspect --bundle /copies/new-partial
-icomment packet review --bundle /copies/new-partial --output /copies/review.html
+dancingai local packet export --config /original/config.json --session /original/init.plan.json --packet PACKET_ID --output /copies/new-bundle
+dancingai local packet export --config /original/config.json --session /original/init.plan.json --packet PACKET_ID --output /copies/new-partial --allow-partial
+dancingai local packet inspect --bundle /copies/new-partial
+dancingai local packet review --bundle /copies/new-partial --output /copies/review.html
 ```
 
 export 只读取原固定 Packet 并创建新绝对目录，默认拒绝缺口；明确 `--allow-partial` 才保存合法 partial。目录必须不存在，不覆盖或追加。inspect 仅核验指定绝对包目录；review 在核验后创建新 HTML，目标不能已存在且必须位于 bundle 外。离线命令不读取 config/session，显式传入这些选项会拒绝；online ENV 不影响离线目标。原资料及附件不被修改，也不自动下载外部 URI。

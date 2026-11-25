@@ -62,9 +62,8 @@ function FeedbackBoard({ args, emit, updateArgs, inspect }: SceneProps) {
 function FeedbackFlow({args, emit}: SceneProps) {
   const [epoch, setEpoch] = useState(0);
   const scenario = String(args.scenario ?? 'default');
-  const target = new URL('/candidate', `${window.location.protocol}//${window.location.hostname}:6212`);
+  const target = new URL('/candidate', String(args.previewOrigin || `${window.location.protocol}//${window.location.hostname}:6267`));
   target.searchParams.set('scenario', scenario);
-  target.hash = '/feedback?space=reading-room-prototype&conversation=reviews%2Freading-experience.yaml&feedback=comments%2FFB-0248.yaml';
   return <div className="product-feedback-flow"><div className="product-topbar"><Badge>实际全工作台 · native-v2受控供给</Badge><Button variant="quiet" onClick={() => {setEpoch(value => value + 1); emit('reset', {scenario});}}>重置本场景</Button><a href={target.href} target="_blank" rel="noreferrer">独立打开</a></div>
     <iframe key={`${scenario}:${epoch}`} className="product-feedback-flow-frame" title="实际Feedback与Context完整流程" src={target.href}/>
   </div>;

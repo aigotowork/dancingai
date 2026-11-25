@@ -1,6 +1,6 @@
 # 调用组件公开方法
 
-本页是 Page JSON operation 的发现、策略和 trace 流程。若任务在页面内通过原生 JS 操作已经公开的 ref/业务对象，可从 `dancingai.inspection.objects` 获取并描述对象，再直接调用；该路径不受下述 operation 名称白名单限制，也不自动继承其 policy/trace。见[原生对象探索](global-inspection.md)。
+本页是 Page JSON operation 的发现、策略和 trace 流程。若任务在页面内通过原生 JS 操作已经公开的 ref/业务对象，可从 `dancingai.inspection.objects` 获取并描述对象，再直接调用；该路径不受下述 operation 名称白名单限制，也不自动继承其 policy/trace。见[原生对象探索](../../../../docs/guides/global-inspection.md)。
 
 组件可通过 object ref + `useImperativeHandle` 提供公开方法。React 19 示例：
 

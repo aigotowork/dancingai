@@ -14,7 +14,8 @@ import {
   createBrowserStructureExploration,
 } from "@dancingai/inspection/overlay";
 import { CONTEXT_MAX_NODES } from "@dancingai/inspection-contracts/context";
-import { readElementContext, type HtmlInspectionProvider } from "@icomment/sources/browser/context";
+import {type HtmlInspectionProvider} from "@icomment/sources/browser/context";
+import {readFeedbackElementContext} from '../../service-feedback/source-positions.js';
 import {
   ProviderCopyActions,
   type InspectionActionHandle,
@@ -198,7 +199,7 @@ export function HtmlInspectionPanel({
     {error && <p className="dv-studio-error" role="alert">{error}</p>}
     <div className="dv-studio-content-mount hui-tool-mount" hidden={picking || compact}><InspectionStudioPanel document={document} provider={provider} nodeId={selectedId} active={open && active && !picking && !compact} onSelect={id => {setSelectedId(id);setError('');}}
       onHover={id => {if(isFrameHtml(provider)){provider.highlight(id ?? selectedId);return;}highlight.current?.show((id ?? selectedId) ? provider.resolveElement((id ?? selectedId)!) : undefined);}}
-      readSnapshot={async (id,signal) => {signal.throwIfAborted();if(isFrameHtml(provider))return provider.readContext(id);const element=provider.resolveElement(id);if(!element)throw Error('所选元素已不可用。');return readElementContext(element,{document,isPagePermitted:provider.isCurrent,isToolUiTarget:isHtmlTool});}}
+      readSnapshot={async (id,signal) => {signal.throwIfAborted();if(isFrameHtml(provider))return provider.readContext(id);const element=provider.resolveElement(id);if(!element)throw Error('所选元素已不可用。');return readFeedbackElementContext(element,{document,isPagePermitted:provider.isCurrent,isToolUiTarget:isHtmlTool});}}
       captureImage={(id,role,signal) => captureStudioHtmlScreenshot(provider,document,id,role,signal)}
       onAddLocal={onAddLocal} onAddRetained={onAddRetained} {...(onAddResource ? {onAddResource} : {})} {...(onStudioActions ? {onStudioActions} : {})} {...(retain ? {retain} : {})}
       {...(designContext ? {advanced:<><DesignSubjectCatalog source={designContext}/>{selectedId && <HtmlDesignReading source={designContext} element={provider.resolveElement(selectedId) ?? undefined}/>}</>} : {})}/></div>

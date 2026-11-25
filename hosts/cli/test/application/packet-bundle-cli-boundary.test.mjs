@@ -71,7 +71,7 @@ test('root and both new help paths run before Sources, configuration, plans and 
   for (const args of [[], ['--help'], ['packet', 'export', '--help'], ['packet', 'inspect', '--help'], ['--config', '/missing', 'packet', 'export', '--session', '/missing', '--help'], ['packet', 'inspect', '--config', '/missing', '--max-bytes', '0', '--help']]) {
     const result = guarded(args, { ...online, ICOMMENT_PACKET_MAX_BYTES: 'invalid' }, true);
     assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, /Usage:.*icomment/);
+    assert.match(result.stdout, /^Usage: dancingai local\b/m);
     assert.match(result.stdout, /Examples:/);
     assert.match(result.stdout, /hosts\/cli\/docs\/local-cli\.md/);
     assert.equal(result.stderr, '');

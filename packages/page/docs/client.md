@@ -4,9 +4,9 @@
 
 完整[生成方法表](../schema/page-capabilities.md)和[参数、结果、错误及元信息](../schema/page-capabilities.json)来自同一合同。运行时 `describe()` 另外加入当前 provider 的 availability；描述本身不会连接服务或创建另一份 Notes。
 
-`page.objects`（别名 `window.dancingai.objects`）统一发现HTML、插桩/本地React、Canvas、状态来源和冻结资源，取得包含Document/来源/scope的JSON句柄后读取、采集及路由原组件operation。精确方法与示例见[统一对象机制](agents/object-handles.md)。原领域client继续拥有专门查询、CSS lease、Notes保存/提交与资源字节操作，所有入口仍由同一套原生合同构建。
+`window.dancingai.page.objects`统一发现HTML、插桩/本地React、Canvas、状态来源和冻结资源，取得包含Document/来源/scope的JSON句柄后读取、采集及路由原组件operation。精确方法与示例见[统一对象机制](agents/object-handles.md)。原领域client继续拥有专门查询、CSS lease、Notes保存/提交与资源字节操作，所有入口仍由同一套原生合同构建。
 
-页面内的原生对象探索使用另一个正式入口 `window.dancingai.inspection`：发现来源、检查对象关系，以 `inspection.objects.describe/get` 理解并取得真实对象，再直接用 JS 读取、调用及探索返回对象。它不经过 Page 的 JSON operation 协议，不能混用句柄，第三方来源也尚未自动投影到 Page JSON。Agent 的完整路径见[全局对象探索](agents/global-inspection.md)。
+页面内的原生对象探索使用另一个正式入口 `window.dancingai.inspection`：发现来源、检查对象关系，以 `inspection.objects.describe/get` 理解并取得真实对象，再直接用 JS 读取、调用及探索返回对象。它不经过 Page 的 JSON operation 协议，不能混用句柄，第三方来源也尚未自动投影到 Page JSON。Agent 的完整路径见[全局对象探索](../../../docs/guides/global-inspection.md)。
 
 `objects.captureImage({handle})`提供HTML、插桩/本地React和四种Canvas库的独立图片资源，成功结果可直接交给`notes.addResource`并在原编辑器中预览。没有取得图像时明确拒绝；原`objects.capture`继续提供JSON观察材料。来源、实际截图范围与自动化示例见[采集图片到想法与反馈](agents/capturing-images.md)。
 

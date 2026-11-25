@@ -94,6 +94,15 @@ test('remote configuration skips local workspace acquisition and never mixes con
   await assert.rejects(connectionOptions({connection: 'local', origin: 'https://central.example'}, {}, local), /requires a remote/);
 });
 
+test('legacy feedback variables require an explicit credential selection and never choose the endpoint', async () => {
+  const legacy = {FEEDBACK_ENDPOINT: 'https://unused.example/', FEEDBACK_TOKEN: 'legacy-value'};
+  await assert.rejects(connectionOptions({}, legacy), /Select --connection local/);
+  const endpoint = 'https://central.example/team/';
+  assert.deepEqual(await connectionOptions({endpoint}, legacy), {mode: 'remote', endpoint});
+  assert.deepEqual(await connectionOptions({endpoint, 'token-env': 'FEEDBACK_TOKEN'}, {...legacy, DANCINGAI_TOKEN: 'other-value'}),
+    {mode: 'remote', endpoint, token: legacy.FEEDBACK_TOKEN});
+});
+
 test('a field name can be text in one operation and boolean in another', async () => {
   const operations = ['string', 'boolean'].map(type => ({...read, path: ['feedback', type], command: ['feedback', type], arguments: [],
     inputSchema: {type: 'object', properties: {directory: {type}}}}));

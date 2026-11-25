@@ -6,7 +6,7 @@
 
 ## 已确认问题与决策
 
-原全局由Runtime和Page分别发布，Page已经占用 `window.dancingai.objects`，其句柄与native对象合同不同。此前讨论中的根objects示意不能直接实现，否则页面先/后加载会让同一个名字出现不同含义。正式入口选为 `window.dancingai.inspection`，其中 `.objects` 是native入口；既有 `window.dancingai.page.objects` 和根Page别名不改语义。Runtime的 `objects/objectInspection` 继续可用，与新门面共享同一个Document内核。
+正式入口是 `window.dancingai.inspection`，其中 `.objects` 访问原生引用。`window.dancingai.page.objects` 使用独立的 JSON 句柄与操作。Runtime 仍为 Document 内核供给对象来源；Page 和 Runtime 不发布同义对象别名。这样无论接入顺序如何，同一名称都有固定含义。
 
 Runtime和Page publication现在都会持有统一门面的借用；纯组件、脚本或插件使用Page时也可发现，未使用之前不会安装额外的对象观察器。
 
@@ -116,5 +116,5 @@ const registration = registerObjectInspectionProvider(provider, { document });
 验证命令：
 
 - `pnpm exec vitest run packages/inspection/test/runtime/objects/global.test.ts packages/inspection/test/runtime/objects/objects.test.ts packages/page/test/client-publication.test.ts`
-- `node examples/object-inspection/test/global-registration.browser.mjs`：正式公共包、Runtime先后接入、实际Page publication的JSON别名互操作。
+- `node examples/object-inspection/test/global-registration.browser.mjs`：正式公共包、Runtime先后接入、Page JSON 入口与原生门面共存，分别释放。
 - `node examples/object-inspection/test/global-script.browser.mjs`：真实独立script产物与独立第三方ESM注入共享注册表，顺序双向验证，无服务；这覆盖插件主世界注入的同一个公共产物，未操作已安装扩展或用户profile。

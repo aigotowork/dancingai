@@ -64,12 +64,14 @@ export async function createInspectionServiceBinding(options) {
     if (sourceBuilds) bindings.push({routes: [{path: layout.basePath + sourcePublicationPath, match: 'exact'}], handle: sourceBuilds.handle,
       stopAdmission() {}, async whenDrained() {}, async dispose() {}});
     const scoped = {...space, feedback};
-    const portable = createFeedbackServiceBinding({endpoint: parsed.url, server: options.server, allowedOrigins, actor, projectId, spaces: [{...scoped, ...(options.managed ? {projectContext: true} : {}), ...(sourceBuilds ? {resolveSourcePositions: sourceBuilds.resolve, readSourceBuilds: sourceBuilds.readBuilds} : {})}], access: {mode: options.access.mode},
+    const portable = createFeedbackServiceBinding({endpoint: parsed.url, server: options.server, allowedOrigins, actor, projectId, spaces: [{...scoped, get name() {return space.name;}, ...(options.managed ? {projectContext: true} : {}), ...(sourceBuilds ? {resolveSourcePositions: sourceBuilds.resolve, readSourceBuilds: sourceBuilds.readBuilds} : {})}], access: {mode: options.access.mode},
       ...(publicInspection ? {inspection: localInspection || options.inspection.connectionMode === 'local' ? {mode: 'local', clientPath: layout.native.clientPath, contextPath: layout.contextPath.slice(0, -1),
         ...(feedbackExport ? {feedbackExport: {projectId: options.inspection.projectId, spaceId: space.id, fields: [...feedbackExport.fields]}} : {})} : {mode: 'authenticated', profile: 'durable-v1', clientPath: layout.native.clientPath, runtimePath: layout.native.runtimePath, contextPath: layout.contextPath.slice(0, -1), ticketPath: layout.native.ticketPath, spaceBindings: [{spaceId: space.id, projectId: options.inspection.projectId}]}} : {})});
     const protectedBindings = new Set([portable]);
     bindings.push(portable);
-    const context = createContextBinding({endpoint: parsed.url, publicOrigin: origin, resources: feedback, directory: space.contextDirectory ?? 'contexts', allowedOrigins,
+    // The managed bearer host handles wildcard CORS before calling the Context binding.
+    const context = createContextBinding({endpoint: parsed.url, publicOrigin: origin, resources: feedback, directory: space.contextDirectory ?? 'contexts',
+      allowedOrigins: options.managed ? allowedOrigins.filter(value => value !== '*') : allowedOrigins,
       async selectStorage(request) {
         const current = await actor(request), expected = request.headers['x-feedback-actor-id'];
         if (!current || expected !== undefined && expected !== current.id) return undefined;
@@ -85,6 +87,7 @@ export async function createInspectionServiceBinding(options) {
     if (inspection && !localInspection) {
       const native = inspection;
       const authenticateNative = async (request, projectId, permission) => {
+        if (options.currentProject && (await options.currentProject(request))?.status !== 'active') throw Object.assign(new Error('not-found'), {status: 404});
         const bearer = request.headers.authorization;
         if (typeof bearer !== 'string' || !/^Bearer [!-~]{1,4096}$/.test(bearer) || request.rawHeaders.filter((value, index) => index % 2 === 0 && value.toLowerCase() === 'authorization').length !== 1) throw Object.assign(new Error('unauthenticated'), {status: 401});
         const principal = await native.service.authenticate(bearer.slice(7));
@@ -181,7 +184,8 @@ export async function createInspectionServiceBinding(options) {
       if (request.headers.host !== new URL(origin).host) {request.resume(); response.writeHead(403).end(); return true;}
       if (inspection && pathname === layout.native.ticketPath) {
         const supplied = request.headers.origin;
-        if (supplied !== undefined && supplied !== origin && !allowedOrigins.includes(supplied)) {request.resume(); response.writeHead(403).end(); return true;}
+        const ticketOrigins = options.currentProject ? (await options.currentProject(request))?.allowedOrigins ?? [] : allowedOrigins;
+        if (supplied !== undefined && supplied !== origin && !ticketOrigins.includes(supplied)) {request.resume(); response.writeHead(403).end(); return true;}
         if (supplied) {response.setHeader('access-control-allow-origin', supplied); response.setHeader('vary', 'Origin');}
         if (request.method === 'OPTIONS') {
           if (!supplied || request.headers['access-control-request-method'] !== 'POST' || String(request.headers['access-control-request-headers'] ?? '').split(',').some(header => header.trim() && !['authorization', 'content-type'].includes(header.trim().toLowerCase()))) {request.resume(); response.writeHead(403).end(); return true;}
@@ -189,7 +193,7 @@ export async function createInspectionServiceBinding(options) {
         }
       }
       for (const binding of bindings) if (binding !== staticBinding && binding.routes.some(route => route.match === 'exact' ? pathname === route.path : pathname.startsWith(route.path))) {
-        if (protectedBindings.has(binding)) {
+        if (protectedBindings.has(binding) && !(options.externalPortableCors && (binding === portable || binding === context))) {
           const cors = portableCors(nodeHttpInput(request), origin, allowedOrigins, options.allowCredentials);
           for (const [name, value] of Object.entries(cors.headers)) response.setHeader(name, value);
           if (cors.status) {request.resume(); response.writeHead(cors.status).end(); return true;}
@@ -202,7 +206,7 @@ export async function createInspectionServiceBinding(options) {
         }
         return await binding.handle(request, response);
       }
-      if (pathname === layout.descriptorPath && request.headers.origin) {
+      if (!options.managed && pathname === layout.descriptorPath && request.headers.origin) {
         const supplied = request.headers.origin;
         if (supplied !== origin && !allowedOrigins.includes(supplied)) {request.resume(); response.writeHead(403).end(); return true;}
         response.setHeader('access-control-allow-origin', supplied); response.setHeader('vary', 'Origin');
@@ -214,8 +218,10 @@ export async function createInspectionServiceBinding(options) {
     async function closeAll() {
       accepting = false;
       for (const socket of upgraded) socket.destroy();
-      for (const binding of bindings) binding.stopAdmission();
+      // Outer admission is closed. Interrupt long polling, but let accepted reads and writes finish their authority checks.
+      portable.interruptObservations();
       await Promise.allSettled([...pending]);
+      for (const binding of bindings) binding.stopAdmission();
       const drained = await Promise.allSettled(bindings.map(async binding => {await binding.whenDrained(); await binding.dispose();}));
       const released = await Promise.allSettled([
         ...(ownsInspection && inspection ? [inspection.close()] : []),

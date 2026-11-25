@@ -3,14 +3,44 @@ name: Cloudflare Worker
 on:
   pull_request:
     branches: [main, dev]
+  pull_request_target:
+    branches: [main]
+    types: [closed]
   push:
-    branches: [main, dev]
+    branches: [dev]
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
 jobs:
+  release-policy:
+    if: |
+      (github.event_name == 'pull_request' && github.base_ref == 'main') ||
+      (github.event_name == 'pull_request_target' && github.event.pull_request.merged) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    name: Release branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.22.2'
+          package-manager-cache: false
+      - name: Require a same-repository dev build that passed deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node deploy/cloudflare/release-policy.mjs
+
   validate:
     if: github.event_name == 'pull_request'
     name: Validate Worker
@@ -23,30 +53,96 @@ jobs:
       - uses: ./.github/actions/build-cloudflare
         with:
           wrangler-env: ${{ github.base_ref == 'dev' && 'dev' || '' }}
+      - name: Verify Source Map release admission policy
+        run: node --test deploy/cloudflare/verify-source-release.test.mjs deploy/cloudflare/release-policy.test.mjs
 
   deploy:
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
+    needs: release-policy
+    if: |
+      !cancelled() && (
+        ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/dev') ||
+        (github.ref == 'refs/heads/main' && needs.release-policy.result == 'success' &&
+          (github.event_name == 'pull_request_target' || github.event_name == 'workflow_dispatch'))
+      )
     name: Deploy Worker
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
       group: cloudflare-${{ github.ref_name }}
       cancel-in-progress: false
     environment:
-      name: ${{ github.ref_name == 'main' && 'production' || 'development' }}
-      url: ${{ github.ref_name == 'main' && 'https://dancingai.aigotowork.work/ui/' || 'https://dancingai-dev.aigotowork.work/ui/' }}
+      name: ${{ github.ref == 'refs/heads/main' && 'production' || 'development' }}
+      url: ${{ github.ref == 'refs/heads/main' && 'https://dancingai.aigotowork.work/ui/' || 'https://dancingai-dev.aigotowork.work/ui/' }}
     env:
       WRANGLER_CONFIG: deploy/cloudflare/wrangler.ci.toml
-      WRANGLER_ENV: ${{ github.ref_name == 'dev' && 'dev' || '' }}
+      WRANGLER_ENV: ${{ github.ref == 'refs/heads/dev' && 'dev' || '' }}
+      DANCINGAI_STAMP_PRODUCTION_BUILD: ${{ github.ref == 'refs/heads/main' && '1' || '' }}
       WRANGLER_SEND_METRICS: 'false'
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          ref: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.merge_commit_sha || github.sha }}
           persist-credentials: false
       - uses: ./.github/actions/build-cloudflare
         with:
           wrangler-env: ${{ env.WRANGLER_ENV }}
+      - name: Select deployment and source publication target
+        env:
+          DANCINGAI_SOURCE_BUILD_TOKEN: ${{ secrets.DANCINGAI_SOURCE_BUILD_TOKEN }}
+        run: |
+          python3 - <<'PYTHON_CONFIG'
+          import json, os, re, tomllib
+          with open(os.environ['WRANGLER_CONFIG'], 'rb') as f:
+              config = tomllib.load(f)
+          env = os.environ['WRANGLER_ENV']
+          variables = (config['env'][env] if env else config)['vars']
+          project = variables.get('WORKBENCH_FEEDBACK_PROJECT_ID', '')
+          if not re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,63}', project) or (env == 'dev' and project != 'xdancingai'):
+              raise SystemExit('Configure the required Workbench Source Map project for the deployment environment.')
+          if not env and project in ('xdancingai', 'reading-room'):
+              raise SystemExit('Select a dedicated production Source Map project, separate from the dev and Reading Room projects.')
+          if not os.environ.get('DANCINGAI_SOURCE_BUILD_TOKEN', '').strip():
+              raise SystemExit('Set DANCINGAI_SOURCE_BUILD_TOKEN to the configured project manage credential in this environment.')
+          endpoint = variables['PUBLIC_ORIGIN'] + variables.get('BASE_PATH', '/')
+          server = json.loads(variables['PROJECTS_CONFIG'])['server']['id']
+          with open(os.environ['GITHUB_ENV'], 'a') as f:
+              print(f'DANCINGAI_WORKER_ENDPOINT={endpoint}', file=f)
+              print(f'DANCINGAI_VERIFY_SELF_PROJECT={project}', file=f)
+              print(f'SERVER_ID={server}', file=f)
+          PYTHON_CONFIG
+      - name: Check the active production Worker and original build
+        if: github.ref == 'refs/heads/main'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          DANCINGAI_SOURCE_MAP_BOOTSTRAP_VERSION: ${{ vars.DANCINGAI_SOURCE_MAP_BOOTSTRAP_VERSION }}
+        run: node deploy/cloudflare/production-worker.mjs observe "$RUNNER_TEMP/production-worker.json"
+      - name: Verify live Source Map project admission before migration
+        env:
+          DANCINGAI_SOURCE_BUILD_TOKEN: ${{ secrets.DANCINGAI_SOURCE_BUILD_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          DANCINGAI_SOURCE_MAP_BOOTSTRAP_VERSION: ${{ vars.DANCINGAI_SOURCE_MAP_BOOTSTRAP_VERSION }}
+        run: |
+          set -euo pipefail
+          if [[ "$WRANGLER_ENV" == '' && -n "$DANCINGAI_SOURCE_MAP_BOOTSTRAP_VERSION" ]]; then
+            DANCINGAI_CURRENT_WORKER_DEPLOYMENTS="$(pnpm exec wrangler deployments list --config "$WRANGLER_CONFIG" --env='' --json)"
+            export DANCINGAI_CURRENT_WORKER_DEPLOYMENTS
+          fi
+          node deploy/cloudflare/verify-source-release.mjs
+      - name: Recheck release and prior Worker under the production lock
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          DANCINGAI_SOURCE_MAP_BOOTSTRAP_VERSION: ${{ vars.DANCINGAI_SOURCE_MAP_BOOTSTRAP_VERSION }}
+        run: |
+          node deploy/cloudflare/release-policy.mjs --verify-checkout
+          node deploy/cloudflare/production-worker.mjs confirm "$RUNNER_TEMP/production-worker.json"
       - name: Apply D1 migrations and deploy
+        id: deploy-worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
@@ -55,9 +151,41 @@ jobs:
             exit 1
           fi
           pnpm exec wrangler d1 migrations apply FEEDBACK_DB --remote --config "$WRANGLER_CONFIG" --env="$WRANGLER_ENV"
-          pnpm exec wrangler deploy --autoconfig=false --config "$WRANGLER_CONFIG" --env="$WRANGLER_ENV" --message "GitHub $GITHUB_SHA"
-      - name: Verify public endpoint and project authorization
+          release="$DANCINGAI_RELEASE_SHA"
+          if [[ "$WRANGLER_ENV" == '' ]]; then
+            release="$DANCINGAI_WORKBENCH_BUILD_ID"
+          fi
+          pnpm exec wrangler deploy --autoconfig=false --config "$WRANGLER_CONFIG" --env="$WRANGLER_ENV" --message "GitHub $release"
+      - name: Publish the Workbench source build privately
+        id: publish-source-build
         env:
-          WORKER_ORIGIN: ${{ github.ref_name == 'main' && 'https://dancingai.aigotowork.work' || 'https://dancingai-dev.aigotowork.work' }}
-          SERVER_ID: ${{ github.ref_name == 'main' && 'dancingai' || 'dancingai-dev' }}
-        run: node deploy/cloudflare/verify-deployment.mjs "$WORKER_ORIGIN" "$SERVER_ID"
+          DANCINGAI_SOURCE_BUILD_TOKEN: ${{ secrets.DANCINGAI_SOURCE_BUILD_TOKEN }}
+        run: node deploy/cloudflare/publish-workbench-source.mjs
+      - name: Verify public endpoint and project authorization
+        id: verify-public
+        env:
+          DANCINGAI_EXPECTED_PROJECT_ID: ${{ vars.DANCINGAI_EXPECTED_PROJECT_ID }}
+          DANCINGAI_VERIFY_ASSETS: deploy/cloudflare/dist/assets
+        run: node deploy/cloudflare/verify-deployment.mjs "$DANCINGAI_WORKER_ENDPOINT" "$SERVER_ID"
+      - name: Retain the exact Workbench candidate for private recovery
+        if: failure() && github.event.repository.private && env.DANCINGAI_VERIFY_SELF_PROJECT != '' && (steps.deploy-worker.outcome == 'failure' || steps.publish-source-build.outcome == 'failure' || steps.verify-public.outcome == 'failure')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: workbench-source-recovery-${{ env.DANCINGAI_WORKBENCH_BUILD_ID }}
+          path: |
+            packages/api/assets/workbench/bundled/index.html
+            packages/api/assets/workbench/bundled/assets/*.js
+            packages/api/assets/workbench/bundled/assets/*.js.map
+          if-no-files-found: error
+          retention-days: 3
+      - name: Retain the exact successful dev candidate for hosted validation
+        if: github.ref == 'refs/heads/dev' && github.event.repository.private
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: hosted-dev-candidate-${{ env.DANCINGAI_WORKBENCH_BUILD_ID }}
+          path: |
+            packages/api/assets/workbench/bundled/
+            deploy/cloudflare/dist/assets/
+          if-no-files-found: error
+          retention-days: 1

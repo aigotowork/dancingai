@@ -10,5 +10,6 @@ export type * from './services/importing/index.js';
 export type {CurrentFileFeedbackInput, CurrentFileDecisionAdmission, FileWorkspaceInput} from './bindings/files/file-composition.js';
 export type {CurrentFileIndexOptions} from './bindings/files/owner-contracts.js';
 export type {CurrentQueryProgress, FeedbackCoverage} from './services/contracts.js';
+export type {DiscussionAncestorObserver} from './services/facade-contracts.js';
 export type {FeedbackObservationOptions, FeedbackCurrentObserver, FeedbackObservationInput, FeedbackObservationResult} from './services/observation/contracts.js';
 export {CURRENT_RESOURCE_MAX_BYTES} from './services/resource-contracts.js';

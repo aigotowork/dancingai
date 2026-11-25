@@ -6,6 +6,7 @@
 !packages/**
 !run.mjs
 !admin.mjs
+!inspection-storage.mjs
 !smoke.mjs
 !scripts/
 !scripts/**

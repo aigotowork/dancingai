@@ -1,8 +1,8 @@
 /** @aiPurpose Compose finite exact Feedback observations without loading query or index resources. */
 import {checkCurrentRecord, isFeedbackAddress} from '../../model/model/index.js';
-import type {CurrentDiagnostic, CurrentDocument, CurrentFailure} from '../../model/model/index.js';
+import type {CurrentDiagnostic, CurrentDocument, CurrentFailure, CurrentResult} from '../../model/model/index.js';
 import {openFileFeedbackReader} from '../../storage/files/index.js';
-import type {FileFeedbackReader, FileFeedbackWorkspace, FileFeedbackScope} from '../../storage/files/index.js';
+import type {FileFeedbackReader, FileFeedbackRecordObservation, FileFeedbackWorkspace, FileFeedbackScope} from '../../storage/files/index.js';
 import {openPathAccess} from '@icomment/xschema/access';
 import type {Coverage, Diagnostic, QueryBudgets, QueryError} from '@icomment/xschema';
 import type {PathAccessResult} from '@icomment/xschema/access';
@@ -16,6 +16,8 @@ import {directRecordSummary} from '../../services/summary.js';
 /** @aiPurpose Borrow one operation's direct reader and exact use cases. @aiUsage Only use inside withDirectReader; hydrate refuses changed indexed versions and never adds query provenance. */
 export interface CurrentDirectReader {
   readonly reader: FileFeedbackReader;
+  /** Use the same disclosure budget as read/hydrate, without expanding outgoing relationships. */
+  exact(address: string): Promise<CurrentResult<FileFeedbackRecordObservation>>;
   read(address: string, options?: CurrentQueryOptions): Promise<CurrentQueryResponse<CurrentRead>>;
   reviewMembers(review: string, options?: CurrentQueryOptions): Promise<CurrentQueryResponse<ReviewMember>>;
   listDirectory(input: CurrentDirectoryQuery): Promise<CurrentQueryResponse<CurrentRecordSummary>>;
@@ -122,6 +124,16 @@ function composeDirect(reader: FileFeedbackReader, paths: Map<string, PathAccess
     const checked = checkCurrentRecord(document); answer.diagnostics.push(...checked.diagnostics.map(diagnostic));
     return checked.valid ? {state: 'valid', record: checked.record, fingerprint} : {state: 'invalid', document, fingerprint};
   }
+  function resultLimit(document: CurrentDocument, address: string): CurrentFailure | undefined {
+    if (Buffer.byteLength(JSON.stringify(document)) > budgets.max_result_bytes)
+      return {code: 'invalid_document', message: 'Record exceeds max_result_bytes.',
+        diagnostics: [{code: 'result_limit', message: 'Complete record exceeds max_result_bytes; body was withheld.', address}]};
+  }
+  async function exact(address: string): Promise<CurrentResult<FileFeedbackRecordObservation>> {
+    if (request(address)) return {ok: false, error: {code: 'invalid_input', address, message: 'Expected a bounded canonical Feedback address.'}};
+    const observed = await reader.observeRecord(address), limit = observed.ok && resultLimit(observed.value.document, address);
+    return limit ? {ok: false, error: limit} : observed;
+  }
   async function load(address: string, answer: CurrentQueryResult<unknown>, fingerprint?: string): Promise<CurrentRead> {
     const observed = await reader.observeRecord(address);
     if (!observed.ok) return failure(answer, address, observed.error);
@@ -130,10 +142,8 @@ function composeDirect(reader: FileFeedbackReader, paths: Map<string, PathAccess
         diagnostics: [{code: 'stale_observation', message: 'Source fingerprint differs from the selected query observation; current body was withheld.', address}]});
     }
     answer.diagnostics.push(...observed.value.diagnostics.map(diagnostic));
-    if (Buffer.byteLength(JSON.stringify(observed.value.document)) > budgets.max_result_bytes) {
-      return failure(answer, address, {code: 'invalid_document', message: 'Record exceeds max_result_bytes.',
-        diagnostics: [{code: 'result_limit', message: 'Complete record exceeds max_result_bytes; body was withheld.', address}]});
-    }
+    const limit = resultLimit(observed.value.document, address);
+    if (limit) return failure(answer, address, limit);
     return document(observed.value.document, observed.value.fingerprint, answer);
   }
   const host = (answer: CurrentQueryResult<unknown>): DirectRelationHost => ({reader,
@@ -143,7 +153,7 @@ function composeDirect(reader: FileFeedbackReader, paths: Map<string, PathAccess
       answer.coverage.omissions.push({reason, subject: {path: address}});
     }});
   const direct: CurrentDirectReader = {
-    reader,
+    reader, exact,
     async hydrate(address, fingerprint) {
       const error = request(address); if (error) return error;
       if (fingerprint !== undefined && (typeof fingerprint !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(fingerprint))) return invalid('Expected a sha256: source fingerprint.');

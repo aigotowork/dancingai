@@ -15,7 +15,7 @@ test('real file help and original root help need no configuration, stdin or writ
   await writeFile(join(root, '.icomment.yaml'), 'invalid: [');
   const before = await readdir(root);
   for (const command of [[], ['query'], ['workspace'], ['get'], ['materials'], ['discussion'], ['handoff'], ['list'], ['create'], ['edit'], ['reply'], ['status'], ['delete'], ['query', 'for-file'], ['query', 'for-project'], ['query', 'file-context'], ['query', 'review-members'], ['query', 'review-responses'], ['query', 'responses-to']]) {
-    assert.match(run([...command, '--help'], { env: { ICOMMENT_FILE_CONFIG: '/missing/explicit/config', ICOMMENT_FILE_FORMAT: 'bad' } }), /icomment file/);
+    assert.match(run([...command, '--help'], { env: { ICOMMENT_FILE_CONFIG: '/missing/explicit/config', ICOMMENT_FILE_FORMAT: 'bad' } }), /dancingai file/);
   }
   assert.deepEqual(await readdir(root), before);
   const original = spawnSync(process.execPath, [entry, 'packet', 'inspect', '--help'], { cwd: root, env: cleanEnv, encoding: 'utf8' });
@@ -130,6 +130,7 @@ test('F2/F3: directory short addresses, current cwd and target queries keep root
   assert.equal(run(['list', '--recursive', '--limit', '1'], { code: 2 }).result.coverage.truncated, true);
   assert.deepEqual(addresses(run(['query', 'for-file', 'admin/src/login.tsx'])), [rootAddress]);
   const recipe = run(['handoff', 'admin/#c100']).result;
+  assert.equal(recipe.executable, 'dancingai');
   assert.equal(recipe.address, childAddress); assert.equal(recipe.workspace, root);
   assert.equal(recipe.observation.coverage.complete, true);
   const copied = spawnSync(process.execPath, [entry, ...recipe.argv], { cwd: base, env: cleanEnv, encoding: 'utf8', timeout: 20000 });

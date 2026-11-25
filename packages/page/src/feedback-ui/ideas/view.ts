@@ -1,11 +1,12 @@
 import {createTransientNotice,createCompactId} from '@dancingai/ui/dom';
 import {prepareConversationCopy} from '../context-composer/handoff.js';
+import {downloadRecoveryFile} from '../recovery-download.js';
 import {copyText} from '../copy-text.js';
 import {mountContextComposer} from '../context-composer/view.js';
 import {formatPromptConversation} from '../context-composer/format.js';
 import {getPromptResources, sameJson} from '../context-composer/model.js';
 import {createButton} from '@dancingai/ui/dom';
-import type {ContextComposer, DraftReply, DraftRequest, Idea, IdeaLibrary, IdeasWorkspaceOptions, PromptContent, PromptDraft} from './contracts.js';
+import type {ContextComposer, DraftReply, DraftRequest, Idea, IdeaLibrary, IdeaReply, IdeasWorkspaceOptions, PromptContent, PromptDraft} from './contracts.js';
 import {clone, contentPresent, emptyContent, emptyLibrary, filteredIdeas, hostname, relatedTo, ideaText, ideaTitle} from './model.js';
 import {createIdeaBlocks, renderIdeaRows} from './blocks.js';
 import {createIdeaMetadata} from './metadata.js';
@@ -60,6 +61,17 @@ export function mountIdeasWorkspace(options: IdeasWorkspaceOptions): ContextComp
     status.textContent = message;
     if (failure) {blocked = true; slots.reload.hidden = false;}
   }
+  function reportLibraryFailure(reply: Extract<IdeaReply, {ok: false}>) {
+    report(reply.error, true);
+    if (!current() || !reply.recovery) return;
+    slots.recovery.replaceChildren(...reply.recovery.map(file => createButton(document, {
+      label: file.label, variant: 'quiet', onClick: () => {
+        try {downloadRecoveryFile(document, file);}
+        catch {report('无法下载草稿原件，请保留此页面。');}
+      },
+    })));
+    slots.recovery.hidden = !reply.recovery.length;
+  }
   function controls() {
     slots.historyProblem.hidden = !blocked && !batchBlocked();
     slots.history.title = blocked ? '反馈记录 · 本地保存未确认，请打开处理' : batchBlocked() ? '反馈记录 · 原提交结果待核对' : '反馈记录';
@@ -73,6 +85,11 @@ export function mountIdeasWorkspace(options: IdeasWorkspaceOptions): ContextComp
     composer?.setEditingSuspended?.(switching || batchBlocked() && !editorOwnsSubmission);
   }
   controls();
+  const releaseLegacyChanges = options.ideas.onLegacyChange?.(() => {
+    void options.ideas.request({operation: 'read-library'}).then(reply => {
+      if (!reply.ok && current()) {reportLibraryFailure(reply); controls();}
+    });
+  });
   showMode(false);
   async function mutate(change: (next: IdeaLibrary) => void, expectedRevision?: number): Promise<boolean> {
     const pending = operations.then(async () => {
@@ -81,7 +98,7 @@ export function mountIdeasWorkspace(options: IdeasWorkspaceOptions): ContextComp
       if (expectedRevision !== undefined && library.revision !== expectedRevision) return false;
       const next = clone(library); change(next);
       const reply = await options.ideas.request({operation: 'write-library', expectedRevision: library.revision, library: next});
-      if (!reply.ok) {report(reply.error, true); controls(); return false;}
+      if (!reply.ok) {reportLibraryFailure(reply); controls(); return false;}
       library = clone(reply.library); renderList(); return true;
     }).catch(error => {report(`本地保存未确认：${String(error)}；请先复制当前内容。`, true); controls(); return false;});
     operations = pending; return pending;
@@ -181,7 +198,8 @@ export function mountIdeasWorkspace(options: IdeasWorkspaceOptions): ContextComp
     const idea = active()!;
     const container = document.createElement('div'); container.className = 'ideas-composer-mount'; editor.append(container);
     const {footer: _collectionFooter, ...editorOptions} = options;
-    composer = mountContextComposer({...editorOptions, historyControl: 'host', ...(options.submission ? {submission: {...options.submission, async submit(content) {
+    composer = mountContextComposer({...editorOptions, historyControl: 'host', ...(options.submission ? {submission: {...options.submission, available: () => !blocked && options.submission?.available?.() !== false, async submit(content) {
+      if (blocked) return {state: 'failed', message: '草稿尚未安全保存，未提交。'};
       editorOwnsSubmission = true; renderBatchResult(); return options.submission!.submit(content);
     }, ...(options.submission.park ? {async park() {
       if (!await options.submission!.park!()) return false;
@@ -223,7 +241,7 @@ export function mountIdeasWorkspace(options: IdeasWorkspaceOptions): ContextComp
     if(saved){
       const latest=await options.ideas.request({operation:'read-library'});
       if(latest.ok){const changed=library.revision!==latest.library.revision;library=clone(latest.library);if(changed&&library.ideas.some(idea=>idea.id===activeId))await mount(activeId);}
-      else report(latest.error,true);
+      else reportLibraryFailure(latest);
     }
     if (current()) {showMode(true); if (!wasOpen) slots.view.focus();}
     } finally {switching = false; controls();}
@@ -341,9 +359,9 @@ export function mountIdeasWorkspace(options: IdeasWorkspaceOptions): ContextComp
     await operations;
     const reply = await options.ideas.request({operation:'read-library'});
     if (!current()) return;
-    if (!reply.ok) {report(reply.error, true); return;}
+    if (!reply.ok) {reportLibraryFailure(reply); return;}
     discarding = true; composer?.dispose(); composer = undefined; discarding = false;
-    library = clone(reply.library); tagEdits.clear(); blocked = false;
+    library = clone(reply.library); tagEdits.clear(); blocked = false; slots.recovery.replaceChildren(); slots.recovery.hidden = true;
     const id = library.ideas.find(idea => idea.id === activeId)?.id ?? library.ideas[0]?.id ?? (await create())?.id;
     if (id && await mount(id)) {slots.reload.hidden = true; controls(); showMode(true); report('已加载最新草稿');}
   }
@@ -352,7 +370,7 @@ export function mountIdeasWorkspace(options: IdeasWorkspaceOptions): ContextComp
   void (async () => {
     const result = await options.ideas.request({operation:'read-library'});
     if (!current()) return false;
-    if (!result.ok) {report(result.error, true); controls(); return false;}
+    if (!result.ok) {reportLibraryFailure(result); controls(); return false;}
     library = clone(result.library);
     if (!library.ideas.length) {
       const previous = await options.persistence.request({operation:'read-draft'});
@@ -422,7 +440,7 @@ export function mountIdeasWorkspace(options: IdeasWorkspaceOptions): ContextComp
     addImage: image => accept(value => value.addImage(image)), addResource: resource => accept(value => value.addResource(resource)),
     addRetainedCapture: (capture, result) => accept(value => value.addRetainedCapture(capture, result)),
     async addCapture(capture) {let pending: Promise<boolean> | undefined; return accept(value => {pending = value.addCapture(capture); return true;}) ? pending! : false;},
-    dispose() {if (disposed) return; toolbarAccessories.clear(); syncToolbarAccessory(); sentReader?.dispose(); copyNotice?.dispose(); releaseSubmissionAvailability?.(); composer?.dispose(); releaseMetadata?.(); releaseMetadata = undefined; disposed = true; settleReady(false); options.onComposer?.(null); slots.submission.dispose(); layout.release();},
+    dispose() {if (disposed) return; releaseLegacyChanges?.(); toolbarAccessories.clear(); syncToolbarAccessory(); sentReader?.dispose(); copyNotice?.dispose(); releaseSubmissionAvailability?.(); composer?.dispose(); releaseMetadata?.(); releaseMetadata = undefined; disposed = true; settleReady(false); options.onComposer?.(null); slots.submission.dispose(); layout.release();},
   };
   const releaseSubmissionAvailability = options.submission?.subscribe?.(restoreBatchOriginal);
   options.onComposer?.(proxy);

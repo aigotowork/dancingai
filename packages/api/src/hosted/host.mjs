@@ -5,6 +5,8 @@ import {createManagedComposition} from './managed.mjs';
 import {Refusal, json} from './http.mjs';
 import {createServiceLocator} from '../service/build-source.js';
 import {createJsonLogger, protectLogger, safeErrorContext, observeRequest, requestContext, elapsed} from './logging/logger.mjs';
+export {registerHostedNativeProject} from './account-native.mjs';
+export {inspectHostedAccountMigration} from './account-migration.mjs';
 
 /** Own the central listener and transport lifetime; the listener-free composition owns providers. */
 export async function createHostedApi(options) {
@@ -30,14 +32,14 @@ export async function createHostedApi(options) {
     pending.add(work);
   });
   server.on('error', error => log({level: 'error', event: 'listener.error', stage: accepting ? 'serving' : 'listen', ...safeErrorContext(error)}));
-  server.on('upgrade', (request, socket, head) => {
+  server.on('upgrade', async (request, socket, head) => {
     const context = requestContext(request), start = performance.now(); sockets.add(socket);
     socket.on('error', error => log({level: 'error', event: 'ws.error', ...context, ...safeErrorContext(error), stage: 'transport', durationMs: elapsed(start)}));
     socket.once('close', hadError => {sockets.delete(socket); log({level: hadError ? 'warn' : 'info', event: 'ws.closed', ...context, durationMs: elapsed(start), hadError});});
     try {
-      const delegated = accepting && composition.handleUpgrade(request, socket, head);
+      const delegated = accepting && await composition.handleUpgrade(request, socket, head);
       log({level: delegated ? 'info' : 'warn', event: 'ws.upgrade', ...context, outcome: delegated ? 'delegated' : 'rejected', durationMs: elapsed(start)});
-      if (!delegated) socket.destroy();
+      if (!delegated || !accepting) socket.destroy();
     } catch (error) {log({level: 'error', event: 'ws.error', ...context, ...safeErrorContext(error), stage: 'upgrade', durationMs: elapsed(start)}); socket.destroy();}
   });
   const close = reason => closing ??= (async () => {

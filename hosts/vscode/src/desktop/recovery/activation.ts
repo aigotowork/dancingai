@@ -9,7 +9,7 @@ import {readQueue, queueText} from './queue.js';
 import type {VscodeCaptureHistory, VscodeHistoryRecord} from '@icomment/sources/vscode/history-reading';
 import {ReceiptSession} from './receipt-session.js';
 import {detectReviewRuntimes, inspectReviewRuntime} from '../../file-feedback/settings/runtime.js';
-import {legacyRecoveryCommands, recoveryHelp} from './destinations.js';
+import {recoveryHelp} from './destinations.js';
 
 type Selection = {directory: string; entries: ProductRecoveryEntry[]};
 const print = (value: unknown) => JSON.stringify(value, null, 2);
@@ -128,7 +128,6 @@ export function activateEditorRecovery(api: ReviewApi, context: ReviewContext, o
   register('icomment.recovery.open', open);
   register('icomment.recovery.list', list);
   register('icomment.recovery.help', () => show('新工作与历史去向', recoveryHelp));
-  for (const id of legacyRecoveryCommands) register(id, () => show('旧入口与原工作', recoveryHelp));
   let closing: Promise<void> | undefined;
   const close = () => closing ??= (async () => {
     stopped = true; ++generation; selection = undefined; selected = undefined;

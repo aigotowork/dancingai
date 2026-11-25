@@ -158,9 +158,15 @@
     {
       "id": "feedback-flow",
       "title": "实际Feedback → Context完整流程",
-      "description": "嵌入6212正式全工作台及同源typed Mock；保会话/评论/草稿和材料往返，独立于旧primitive演示。",
+      "description": "嵌入当前 Workbench 的反馈、材料和恢复组件。受控供给保留原会话、评论与草稿的往返。",
       "kind": "interaction",
       "controls": [
+        {
+          "id": "previewOrigin",
+          "label": "受控场景地址",
+          "type": "text",
+          "default": ""
+        },
         {
           "id": "scenario",
           "label": "受控native场景",

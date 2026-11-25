@@ -17,7 +17,7 @@ export function App({configuration}: {configuration: HostConfiguration}) {
   const sourceId = entry.target.kind === 'object' ? entry.target.location.source : entry.scope.id;
   const source = configuration.sources.find(s => s.id === sourceId);
   useEffect(() => {
-    const pop = () => setEntry(router.pop());
+    const pop = () => {if (location.hash.startsWith('#workbench/v1/')) setEntry(router.pop());};
     window.addEventListener('popstate', pop);
     return () => window.removeEventListener('popstate', pop);
   }, [router]);

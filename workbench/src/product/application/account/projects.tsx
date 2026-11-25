@@ -4,21 +4,36 @@ import {PROJECT_ID_FORMAT, PROJECT_ID_MAX_LENGTH, projectEndpoint} from '@dancin
 import {Button, PageHeading, ProviderBoundary, Status} from '../../presentation';
 import {accountWorkbenchHref, type AccountClient, type AccountProject, type IssuedTokens, type TokenRole} from './client';
 import {AccountFormActions, accountField, CopyAccountValue, submitAccountForm, useAccountAction} from './forms';
+import {ProjectOnboarding} from './project-onboarding';
 import {useAccountList} from './records';
 
 const tokenLabels: Record<TokenRole, string> = {submit: '提交 · submit', manage: '管理 · manage', publish: '源码发布 · publish'};
 const tokenRoles: TokenRole[] = ['submit', 'manage', 'publish'];
+const reconnectByRole: Record<TokenRole, string> = {
+  submit: '在网页的「反馈连接」输入新令牌并点击「连接 / 重连」；其他提交客户端也要更新凭据。',
+  manage: '更新 CLI、SDK 或 Agent 私有环境中的 DANCINGAI_TOKEN，再运行 discovery 核对项目与权限。',
+  publish: '更新 CI 的 DANCINGAI_SOURCE_BUILD_TOKEN 后再发布源码。',
+};
 const projectKey = (project: AccountProject) => project.id;
-type ProjectDialog = {view: 'create'} | {view: 'settings'; project: AccountProject} | {view: 'issued'; project: AccountProject; tokens: IssuedTokens};
+type ProjectDialog = {view: 'create'} | {view: 'settings'; project: AccountProject} | {view: 'issued'; project: AccountProject; tokens: IssuedTokens; rotated?: TokenRole};
 
 export function AccountProjects({base, client, admin}: {base: string; client: AccountClient; admin: boolean}) {
   const list = useAccountList(client.listProjects, projectKey);
   const [dialog, setDialog] = useState<ProjectDialog>();
   const [busy, setBusy] = useState(false);
-  function saved(project: AccountProject, tokens?: IssuedTokens) {
+  function saved(project: AccountProject, tokens?: IssuedTokens, rotated?: TokenRole) {
     list.update(project);
-    if (tokens) setDialog({view: 'issued', project, tokens});
+    if (tokens) setDialog({view: 'issued', project, tokens, rotated});
     else setDialog({view: 'settings', project});
+  }
+  async function allowOrigin(origin: string) {
+    if (!dialog || dialog.view === 'create' || busy) return;
+    setBusy(true);
+    try {
+      const {project} = await client.allowProjectOrigin(dialog.project.id, origin);
+      list.update(project);
+      setDialog({...dialog, project});
+    } finally {setBusy(false);}
   }
   const label = dialog?.view === 'create' ? '创建项目' : dialog?.view === 'settings' ? '项目设置 · ' + dialog.project.name : '项目接入信息';
   return <div className="area-page account-page">
@@ -31,8 +46,8 @@ export function AccountProjects({base, client, admin}: {base: string; client: Ac
       {dialog.view === 'create' && <ProjectForm onBusy={setBusy} save={async input => {
         const {project, tokens} = await client.createProject(input); saved(project, tokens);
       }}/>}
-      {dialog.view === 'settings' && <ProjectSettings base={base} client={client} project={dialog.project} busy={busy} onBusy={setBusy} onSaved={saved}/>}
-      {dialog.view === 'issued' && <IssuedProjectTokens base={base} project={dialog.project} tokens={dialog.tokens}/>}
+      {dialog.view === 'settings' && <ProjectSettings base={base} client={client} project={dialog.project} busy={busy} allowOrigin={allowOrigin} onBusy={setBusy} onSaved={saved}/>}
+      {dialog.view === 'issued' && <IssuedProjectTokens base={base} project={dialog.project} tokens={dialog.tokens} rotated={dialog.rotated} busy={busy} allowOrigin={allowOrigin}/>}
     </Dialog>}
   </div>;
 }
@@ -74,15 +89,16 @@ function ProjectForm({project, save, onBusy}: {
     <Field label="名称">{props => <Input {...props} required maxLength={128} value={name} onChange={event => setName(event.target.value)}/>}</Field>
     {!project && <Field label="项目 ID" hint="保存后不可更改。">{props => <Input {...props} required pattern={PROJECT_ID_FORMAT} maxLength={PROJECT_ID_MAX_LENGTH}
       value={id} onChange={event => setExplicitId(event.target.value)} autoCapitalize="none" spellCheck={false}/>}</Field>}
-    <Field label="允许的网页来源" hint="每行填写一个完整来源（例如 https://example.com），或仅填写 *。">{props =>
+    <Field label="允许的网页来源" hint="跨源接入时，每行填写一个 origin（协议、主机及端口，不含路径），或仅填写 *。">{props =>
       <Textarea {...props} name="origins" rows={3} defaultValue={project?.allowedOrigins.join('\n')} spellCheck={false}/>}</Field>
     <AccountFormActions action={action} label={project ? '保存设置' : '创建项目'}/>
   </form>;
 }
 
-function ProjectSettings({base, client, project, busy, onBusy, onSaved}: {
+function ProjectSettings({base, client, project, busy, allowOrigin, onBusy, onSaved}: {
   base: string; client: AccountClient; project: AccountProject; busy: boolean; onBusy(busy: boolean): void;
-  onSaved(project: AccountProject, tokens?: IssuedTokens): void;
+  allowOrigin(origin: string): Promise<void>;
+  onSaved(project: AccountProject, tokens?: IssuedTokens, rotated?: TokenRole): void;
 }) {
   const [confirm, setConfirm] = useState<TokenRole | 'status'>();
   const action = useAccountAction();
@@ -98,17 +114,19 @@ function ProjectSettings({base, client, project, busy, onBusy, onSaved}: {
         onSaved(updated);
       } else if (confirm) {
         const {token} = await client.rotateToken(project.id, confirm);
-        onSaved(project, {[confirm]: token});
+        onSaved(project, {[confirm]: token}, confirm);
       }
     } finally {onBusy(false);}
   }
   return <div className="account-dialog-sections">
-    <CopyAccountValue label="项目地址" value={projectEndpoint(base, project.id)}/>
+    <div hidden={!!confirm}><ProjectOnboarding endpoint={projectEndpoint(base, project.id)} active={active} allowedOrigins={project.allowedOrigins} allowOrigin={allowOrigin} busy={busy}/></div>
     <div hidden={!!confirm}><ProjectForm key={JSON.stringify([project.name, project.allowedOrigins])} project={project} onBusy={onBusy} save={async ({name, allowedOrigins}) => {
       const {project: updated} = await client.updateProject(project.id, {name, allowedOrigins}); onSaved(updated);
     }}/></div>
     <section className="account-dialog-section" aria-label="令牌">
       <h3>令牌</h3>
+      <p>{project.submitTokenRecovery ? '可再次查看已保存的提交令牌。其他令牌只在签发时显示。' : '令牌只在签发时显示。丢失时请轮换对应角色。'}</p>
+      {project.submitTokenRecovery && active && !confirm && <SubmitTokenReveal client={client} projectId={project.id} disabled={busy}/>}
       <div className="account-actions">{tokenRoles.filter(role => role !== 'publish' || project.publish).map(role =>
         <Button key={role} disabled={busy || !!confirm} onClick={() => setConfirm(role)}>轮换 {tokenLabels[role]}</Button>)}</div>
     </section>
@@ -127,11 +145,32 @@ function ProjectSettings({base, client, project, busy, onBusy, onSaved}: {
   </div>;
 }
 
-function IssuedProjectTokens({base, project, tokens}: {base: string; project: AccountProject; tokens: IssuedTokens}) {
+function SubmitTokenReveal({client, projectId, disabled}: {client: AccountClient; projectId: string; disabled: boolean}) {
+  const action = useAccountAction();
+  const [token, setToken] = useState<string>();
+  return <>
+    <div className="account-actions">
+      <Button disabled={disabled} pending={action.pending} onClick={() => token ? setToken(undefined) : void action.run(async () => {
+        setToken((await client.revealSubmitToken(projectId)).token);
+      })}>{token ? '隐藏提交令牌' : '查看提交令牌'}</Button>
+    </div>
+    {action.error && !token && <p className="account-error" role="alert">{action.error}</p>}
+    {token && <CopyAccountValue label={tokenLabels.submit} value={token}/>}
+  </>;
+}
+
+function IssuedProjectTokens({base, project, tokens, rotated, busy, allowOrigin}: {
+  base: string; project: AccountProject; tokens: IssuedTokens; rotated?: TokenRole; busy: boolean; allowOrigin(origin: string): Promise<void>;
+}) {
   return <div className="account-dialog-sections">
-    <CopyAccountValue label="项目地址" value={projectEndpoint(base, project.id)}/>
-    <p role="status">请复制并妥善保存令牌。关闭后无法再次查看。</p>
-    {tokenRoles.map(role => tokens[role] && <CopyAccountValue key={role} label={tokenLabels[role]} value={tokens[role]}/>)}
+    <section className="account-dialog-section" aria-label="签发的令牌">
+      <h3>签发的令牌</h3>
+      <p>{project.submitTokenRecovery && tokens.submit ? '提交令牌可在项目设置中再次查看。其他令牌请在关闭前妥善保存。' : '请在关闭前妥善保存这些令牌。'}</p>
+      {tokenRoles.map(role => tokens[role] && <CopyAccountValue key={role} label={tokenLabels[role]} value={tokens[role]}/>)}
+      {rotated && <p>旧令牌已失效。{reconnectByRole[rotated]}{rotated !== 'publish' && '结果不明时先核对原请求，勿重复提交。'}</p>}
+    </section>
+    <ProjectOnboarding endpoint={projectEndpoint(base, project.id)} active={project.status === 'active'} allowedOrigins={project.allowedOrigins}
+      busy={busy} allowOrigin={allowOrigin} initialRole={rotated === 'manage' ? 'manage' : 'submit'}/>
     {project.status === 'active' && <div className="account-actions">
       <a className="hui-button" data-variant="primary" href={accountWorkbenchHref(base, project.id)}>进入工作台</a>
     </div>}

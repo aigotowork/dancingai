@@ -22,16 +22,24 @@ export function retainedIssue(value: RetainedAnnotation): IssueRecord {
     createdAt: value.createdAt, revision: value.revision, resolution}) as IssueRecord;
 }
 
-/** Old records are read non-destructively; only a successful write serializes the new form. */
-export function readRetainedIssue(value: unknown): IssueRecord {
-  if (value && typeof value === 'object' && 'schema' in value && value.schema === 'inspection-annotation/1') {
+export function isRetainedAnnotation(value: unknown): value is RetainedAnnotation {
+  return Boolean(value && typeof value === 'object' && 'schema' in value && value.schema === 'inspection-annotation/1');
+}
+
+/** Validate the native record directly; project its capture facts for the existing cross-field checks. */
+export function decodeRetainedAnnotation(value: unknown): {
+  annotation: RetainedAnnotation;
+  issue: IssueRecord;
+  legacy: boolean;
+} {
+  if (isRetainedAnnotation(value)) {
     const parsed = InspectionAnnotationSchema.parse(value);
-    const issue = retainedIssue(parsed as RetainedAnnotation);
+    const issue = retainedIssue(parsed);
     if (!isIssueRecord(issue)) throw new TypeError('Invalid retained Annotation context');
-    return issue;
+    return {annotation: value, issue, legacy: false};
   }
   if (!isIssueRecord(value)) throw new TypeError('Invalid retained Issue');
-  return value;
+  return {annotation: retainedAnnotation(value), issue: value, legacy: true};
 }
 
 export function updateRetainedAnnotation(previous: RetainedAnnotation | undefined, issue: IssueRecord): RetainedAnnotation {
@@ -41,7 +49,5 @@ export function updateRetainedAnnotation(previous: RetainedAnnotation | undefine
 }
 
 export function readRetainedAnnotation(value: unknown): RetainedAnnotation {
-  const issue = readRetainedIssue(value);
-  return value && typeof value === 'object' && 'schema' in value && value.schema === 'inspection-annotation/1'
-    ? structuredClone(value as RetainedAnnotation) : retainedAnnotation(issue);
+  return structuredClone(decodeRetainedAnnotation(value).annotation);
 }

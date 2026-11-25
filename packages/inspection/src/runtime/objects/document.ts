@@ -1,6 +1,6 @@
-import {connectCanvasObjects} from './canvas.js';
+import {connectDocumentCanvasObjects} from './canvas.js';
 import {createDomObjectProvider} from './dom.js';
-import {createReactObjectProvider} from './react.js';
+import {createDocumentReactObjects} from './react.js';
 import {createObjectInspection} from './registry.js';
 import {createNativeObjectAccess} from './native.js';
 import type {ObjectLease} from './contracts.js';
@@ -28,10 +28,10 @@ export function acquireDocumentObjectInspection(document: Document): DocumentObj
     let disposed = false, invalidated = false;
     const isCurrent = () => {if (document.location.href !== url) invalidated = true; return !disposed && !invalidated;};
     const inspection = createObjectInspection({isCurrent}), native = createNativeObjectAccess(inspection);
-    const react = createReactObjectProvider(document, isCurrent);
+    const {provider: react, canvasOwner} = createDocumentReactObjects(document, isCurrent);
     const leases: ObjectLease[] = [];
     try {
-      leases.push(inspection.register(createDomObjectProvider(document, isCurrent)), inspection.register(react), connectCanvasObjects(inspection, document));
+      leases.push(inspection.register(createDomObjectProvider(document, isCurrent)), inspection.register(react), connectDocumentCanvasObjects(inspection, document, canvasOwner));
     } catch (error) {for (const lease of leases) lease.dispose(); react.dispose(); native.dispose(); inspection.dispose(); throw error;}
     installed = {inspection, native, borrowers: 0, isCurrent,
       dispose() {

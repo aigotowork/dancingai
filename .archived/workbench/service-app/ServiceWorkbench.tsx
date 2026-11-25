@@ -1,17 +1,17 @@
 /** @aiPurpose Compose admitted conversation, Annotation and resource readers into one continuous workspace. */
 import {useState} from 'react';
 import {Field, Select, Notice, TaskPage} from '@dancingai/ui';
-import {useService, ServiceAccessNotice} from './admission';
-import {serviceLocation, serviceHref} from './navigation';
-import {FeedbackList, FeedbackFilters} from './FeedbackList';
-import {FeedbackDetail} from './FeedbackDetail';
-import {ConversationWorkspace} from './conversations/ConversationWorkspace';
-import {ContextBrowser} from './ContextBrowser';
-import {NativeInspection} from './NativeInspection';
-import {ResourceLayout} from './layouts/ResourceLayout';
-import {ServicePages} from './ServicePages';
-import './service.css';
-import './product.css';
+import {useService, ServiceAccessNotice} from '../../../workbench/src/service-feedback/admission';
+import {serviceLocation, serviceHref} from '../../../workbench/src/service-feedback/navigation';
+import {FeedbackList, FeedbackFilters} from '../../../workbench/src/service-feedback/FeedbackList';
+import {FeedbackDetail} from '../../../workbench/src/service-feedback/FeedbackDetail';
+import {ConversationWorkspace} from '../../../workbench/src/service-feedback/conversations/ConversationWorkspace';
+import {ContextBrowser} from '../../../workbench/src/service-feedback/ContextBrowser';
+import {NativeInspection} from '../../../workbench/src/service-feedback/NativeInspection';
+import {ResourceLayout} from '../../../workbench/src/service-feedback/layouts/ResourceLayout';
+import {ServicePages} from '../../../workbench/src/service-feedback/ServicePages';
+import '../../../workbench/src/service-feedback/service.css';
+import '../../../workbench/src/service-feedback/product.css';
 
 /** @aiPurpose Select a scope within admitted discovery. @aiUsage Mount in the shell; changing scope clears object selection. */
 export function ServiceScope({hash}:{hash:string}) {

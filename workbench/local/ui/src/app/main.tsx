@@ -2,8 +2,7 @@
 import {SelfInspection} from '../../../../src/experience/SelfInspection';
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter } from "react-router";
-import {ProductLocalApp} from "../../../../src/product/application/local";
+import {ProductLocalApp} from "./focused/ProductLocalApp";
 import "@dancingai/inspection-page/feedback-ui/tokens.css";
 
 const container = document.getElementById("root");
@@ -14,6 +13,6 @@ if (import.meta.env.DEV && new URLSearchParams(window.location.search).get("prev
   application = <CurrentFeedbackPreview />;
 }
 const root = createRoot(container);
-root.render(<StrictMode><SelfInspection localOnly><BrowserRouter>{application}</BrowserRouter></SelfInspection></StrictMode>);
+root.render(<StrictMode><SelfInspection localOnly>{application}</SelfInspection></StrictMode>);
 
 if (import.meta.hot) import.meta.hot.dispose(() => root.unmount());

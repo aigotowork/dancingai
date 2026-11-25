@@ -4,9 +4,9 @@ Workbench的正式站点结构见[sitemap.json](sitemap.json)，设计路径、I
 
 后续[Feedback完整流程](../.controller/workbench-redesign/feedback-flow.delivery.md)已完成可操作的整页与真实服务接入：会话/独立评论、Context往返、回复/处理/人工复核、新建/追加和原回执读取。正式产物及当前数据/进程归[集成Task](../.controller/workbench-redesign/tasks/feedback-integration.task.md)，[最终专业报告](evidence/feedback-native-v2-review-20261116.md)已接受本批整页、披露与最后窄屏修正，业务与专业接受范围分别记录。
 
-当前默认产品源码为 [`workbench/src/product/`](../workbench/src/product/)；实际服务入口由根 workspace 打包到 `/dancingai/ui/`，本机入口由 `workbench/local/ui` 消费。历史真实/受控场景与旧 ServiceShell 仅用于验收记录，见[归档入口](../.archived/workbench/README.md)和[Feedback预览说明](../workbench/feedback-preview/README.md)。[站点结构](http://192.168.2.178:6196/#sitemap)仍保留设计目录。
+当前服务产品源码为 [Workbench](../workbench/src/product/)，本机入口为 [focused Workbench](../workbench/local/ui/src/app/focused/)。[当前 Feedback 场景](../workbench/feedback-preview/README.md)消费正式组件及类型化夹具；旧 ServiceShell 与历史验收见[归档](../.archived/workbench/README.md)。
 
-早期Context独立切片的运行/证据仍见[原preview](../workbench/context-preview/README.md)，交付时曾用6210；最终Feedback发布观察时该端口未监听，本批未替换其资料或重启它，当前Context操作沿6211/6212继续。6196中的无scene定义仍为结构占位；canonical Context代表场景在既有`product/catalogue`目录消费同实际组件与Mock，Feedback完整flow在既有`product/workspace`提供独立宿主入口。
+早期 Context 独立切片见[原 preview](../workbench/context-preview/README.md)。用当前 [Feedback 场景](../workbench/feedback-preview/README.md)验证会话内材料打开、返回和草稿保留。
 
 原型到实现的Layout / UI Block对照见[comparisons](comparisons/README.md)：当前使用工具自带`uiux compare`定位具名区域，保留原始几何并做有限平移的像素初筛。旧项目内脚本是历史试点；通用方法与工具归UIUX，业务流程、数据来源证明和专业设计判断由产品owner承担。
 

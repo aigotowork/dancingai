@@ -1,8 +1,8 @@
 # 统一对象句柄和能力使用
 
-对外传输 JSON 结果时，统一入口为 `window.dancingai.page.objects`，便捷别名是 `window.dancingai.objects`。HTML、插桩React、本地只读React、注册Canvas、具名状态来源和冻结资源使用同一条“来源发现→查询句柄→读取/采集→发现操作→原策略调用”路径。精确参数、结果和错误来自原生oRPC/Zod合同，通过现有describe/invoke和SDK消费。
+对外传输 JSON 结果时，统一入口为 `window.dancingai.page.objects`。HTML、插桩React、本地只读React、注册Canvas、具名状态来源和冻结资源使用同一条“来源发现→查询句柄→读取/采集→发现操作→原策略调用”路径。精确参数、结果和错误来自原生oRPC/Zod合同，通过现有describe/invoke和SDK消费。
 
-页面内需要探索真实 JavaScript 对象或第三方适配器时，使用 `window.dancingai.inspection`；它的原生入口是 `inspection.objects`，不是本页的 JSON `objects`，句柄不能互换。Inspection 与 Runtime 原生访问共享 Document 内核；本页 JSON 路由保留自己的类型和领域合同，不会自动投影新 provider。完整的 Agent 探索顺序和边界见[全局 Inspection 门面](global-inspection.md)。
+页面内需要探索真实 JavaScript 对象或第三方适配器时，使用 `window.dancingai.inspection`；它的原生入口是 `inspection.objects`，不是本页的 JSON `objects`，句柄不能互换。Inspection 与 Runtime 原生访问共享 Document 内核；本页 JSON 路由保留自己的类型和领域合同，不会自动投影新 provider。完整的 Agent 探索顺序和边界见[全局 Inspection 门面](../../../../docs/guides/global-inspection.md)。
 
 ## 句柄和来源
 
@@ -107,4 +107,4 @@ const saved = await api.notes.flush({requestId:crypto.randomUUID()});
 
 扩展本文的 Page JSON 路由时，先定义原领域的Zod值schema和真实provider，再在统一来源/句柄kind与类型化路由中接入；声明适用方法和明确的不支持分支，更新实际consumer与范围失效检查。所有公开procedure继续由原生oRPC声明派生类型、describe/invoke及根generate资产。原生字段与状态语义归所属领域，不能再维护独立的全局方法注册表、JSON schema副本或另一份业务对象。
 
-仅需页面内原生探索的自定义适配器，直接实现并注册 Inspection provider 即可，不需要为了发现它修改上述 Page kind/schema。接入示例和原生 JS 使用见[全局对象探索](global-inspection.md)。
+仅需页面内原生探索的自定义适配器，直接实现并注册 Inspection provider 即可，不需要为了发现它修改上述 Page kind/schema。接入示例和原生 JS 使用见[全局对象探索](../../../../docs/guides/global-inspection.md)。

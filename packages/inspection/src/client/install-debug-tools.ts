@@ -14,16 +14,13 @@ import { createAuthenticatedClientLifecycle } from "./connection/authenticated-c
 import { createClientDocumentConnectionLifecycle } from "./connection/document-connection-lifecycle.js";
 import { createLocalProjectLifecycle } from "./connection/local-project-lifecycle.js";
 import { publishDancingaiRuntime } from "./dancingai-namespace.js";
-import {createPublicApiObjectProvider, type NativeObjectAccess, type ObjectInspection} from '../runtime/objects/index.js';
+import {createPublicApiObjectProvider} from '../runtime/objects/index.js';
 import {acquireDocumentObjectInspection, type DocumentObjectInspectionLease} from '../runtime/objects/browser.js';
 
 export type { DebugToolsInstance, InstallDebugToolsOptions } from "./client-install-options.js";
 
 export interface InstalledDebugToolsInstance extends DebugToolsInstance {
   readonly components: ClientComponentAccess;
-  /** Lazy, same-Document native JS access. No service or UI is required. */
-  readonly objects: NativeObjectAccess;
-  readonly objectInspection: ObjectInspection;
 }
 
 const INSTALLATION_KEY = Symbol.for("@dancingai/client/installation");
@@ -55,8 +52,8 @@ export function installDebugTools(
   }
   let unpublishRuntime = () => {};
   let objectLease: DocumentObjectInspectionLease | undefined, objectUrl: string | undefined, disposed = false;
-  function objects() {
-    if (disposed || typeof document === 'undefined') throw new Error('Object inspection requires an active browser installation');
+  function prepareObjectInspection() {
+    if (disposed || typeof document === 'undefined') return;
     if (objectUrl !== document.location.href || objectLease && !objectLease.isCurrent()) {objectLease?.dispose(); objectLease = undefined;}
     objectUrl = document.location.href;
     if (!objectLease) {
@@ -69,11 +66,8 @@ export function installDebugTools(
         objectLease = {...documentLease, dispose() {publicApis.dispose(); documentLease.dispose();}};
       } catch (error) {documentLease.dispose(); throw error;}
     }
-    return objectLease;
   }
   const instance: InstalledDebugToolsInstance = {
-    get objects() {return objects().native;},
-    get objectInspection() {return objects().inspection;},
     get ready() {
       return documentConnection.ready;
     },
@@ -110,11 +104,8 @@ export function installDebugTools(
       }
     },
   };
-  // Debugger enumeration, spreading and equality diagnostics must not install observers.
-  Object.defineProperty(instance, 'objects', {enumerable: false});
-  Object.defineProperty(instance, 'objectInspection', {enumerable: false});
   try {
-    unpublishRuntime = publishDancingaiRuntime(instance, () => {if (!disposed) objects();});
+    unpublishRuntime = publishDancingaiRuntime(instance, prepareObjectInspection);
   } catch (error) {
     try {
       instance.dispose();

@@ -1,6 +1,6 @@
 # Feedback service API
 
-Agent caller recipe: [用 curl 读取、处理和回复 Feedback](agents/feedback-workflow.md). Covers conversations, individual Annotations, attachment/Context reads, replies with output resources, handling/review and original-request recovery; suitable as a future llms.txt task link.
+Agent caller recipe: [用 curl 读取、处理和回复 Feedback](../../../docs/guides/feedback-workflow.md). Covers conversations, individual Annotations, attachment/Context reads, replies with output resources, handling/review and original-request recovery.
 
 `@dancingai/api/feedback` exports `discoverFeedbackService`, `openFeedbackClient` and the native types in `src/feedback-service/contract.ts`. `protocol/feedback-service.json` and `protocol/feedback-service-schema.json` derive from executable `src/feedback-service/schema.ts` (`node packages/api/scripts/generate-feedback-service.mjs [--check]`). The old `/local-feedback` API remains independent.
 

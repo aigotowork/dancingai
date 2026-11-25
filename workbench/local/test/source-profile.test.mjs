@@ -11,13 +11,15 @@ import {openFocusedFeedbackWorkbench} from '../dist/focused/index.js';
 import {chromium, expect} from '@playwright/test';
 
 test('configured source identities, default readonly, actual files and browser deep links share one listener', {timeout: 60000}, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'workbench-sources-')); t.after(() => rm(root, {recursive: true, force: true}));
+  const root = await mkdtemp(join(tmpdir(), 'workbench-sources-'));
+  let host;
+  t.after(async () => {try {await host?.close();} finally {await rm(root, {recursive:true, force:true});}});
   const a = join(root, 'a'), b = join(root, 'b'); await mkdir(a); await mkdir(b);
   const config = join(root, 'workbench.json');
   await writeFile(config, JSON.stringify({version: 1, port: 0, sources: [{id: 'original-a', label: 'A', directory: a, writable: true}, {id: 'original-b', label: 'B', directory: b}]}));
   const settings = await readWorkbenchConfiguration({configPath: config, overrides: {}});
   assert.equal(settings.roots[1].writable, false); assert.ok(settings.assets.has('/index.html'));
-  const host = await openFocusedFeedbackWorkbench(settings); t.after(() => host.close());
+  host = await openFocusedFeedbackWorkbench(settings);
   const configuration = await fetch(host.address + '/api/governance/config').then(r => r.json());
   assert.deepEqual(configuration.sources.map(s => s.id), ['original-a', 'original-b']);
   const connection = await openLocalFeedbackClient({origin: host.address, clientOrigin: host.address});
@@ -35,20 +37,29 @@ test('configured source identities, default readonly, actual files and browser d
   await assert.rejects(connection.bind({rootId: connection.session.roots[0].rootId, directory: '../b'}));
   await client.revoke({}); assert.equal((await client.reply({requestId: crypto.randomUUID(), address: saved.address, content: 'revoked'})).state, 'refused');
   if (process.env.FOCUSED_BROWSER_EVIDENCE) {
-    const browser = await chromium.launch({executablePath: process.env.CHROME_BIN, headless: true}); t.after(() => browser.close());
-    const page = await browser.newPage({viewport: {width: 1280, height: 900}}), errors = []; page.on('pageerror', error => errors.push(error.message));
-    const locator = '#workbench/v1/' + ['feedback', 'original-a', JSON.stringify({version: 1, directory: '.', mode: 'direct', address: saved.address})].map(encodeURIComponent).join('/');
-    await page.goto(host.address + '/current' + locator);
-    await expect(page.getByText('Consolidated file body', {exact: true}).filter({visible: true}).first()).toBeVisible();
-    await page.getByLabel('工作范围', {exact: true}).selectOption('original-b');
-    await expect(page.getByText('只读', {exact: true})).toBeVisible();
-    await page.goBack(); await expect(page.getByText('Consolidated file body', {exact: true}).filter({visible: true}).first()).toBeVisible();
-    await page.reload(); await expect(page.getByText('Original reply', {exact: true})).toBeVisible();
-    await page.screenshot({path: join(process.env.FOCUSED_BROWSER_EVIDENCE, 'files-desktop.png')});
-    await page.setViewportSize({width: 390, height: 844});
-    await expect(page.getByText('Consolidated file body', {exact: true}).filter({visible: true}).first()).toBeVisible();
-    await page.screenshot({path: join(process.env.FOCUSED_BROWSER_EVIDENCE, 'files-mobile.png')});
-    assert.deepEqual(errors, []);
+    const browser = await chromium.launch({executablePath: process.env.CHROME_BIN, headless: true});
+    try {
+      const page = await browser.newPage({viewport: {width: 1280, height: 900}}), errors = []; page.on('pageerror', error => errors.push(error.message));
+      const locator = '#workbench/v1/' + ['feedback', 'original-a', JSON.stringify({version: 1, directory: '.', mode: 'direct', address: saved.address})].map(encodeURIComponent).join('/');
+      await page.goto(host.address + '/current' + locator);
+      assert.equal(new URL(page.url()).hash,locator);
+      await expect(page.getByLabel('工作范围',{exact:true})).toBeVisible({timeout:15000});
+      await expect(page.getByText('Consolidated file body', {exact: true}).filter({visible: true}).first()).toBeVisible();
+      await page.getByLabel('工作范围', {exact: true}).selectOption('original-b');
+      await expect(page.getByText('只读', {exact: true})).toBeVisible();
+      await page.goBack(); assert.equal(new URL(page.url()).hash,locator); await expect(page.getByText('Consolidated file body', {exact: true}).filter({visible: true}).first()).toBeVisible();
+      await page.reload(); await expect(page.getByText('Original reply', {exact: true})).toBeVisible({timeout:15000});
+      await page.getByRole('link',{name:'操作回执',exact:true}).click();
+      await expect(page.getByRole('heading',{name:'操作恢复',exact:true})).toBeVisible();
+      await page.goBack();
+      assert.equal(new URL(page.url()).hash,locator);
+      await expect(page.getByText('Original reply',{exact:true})).toBeVisible({timeout:15000});
+      await page.screenshot({path: join(process.env.FOCUSED_BROWSER_EVIDENCE, 'files-desktop.png')});
+      await page.setViewportSize({width: 390, height: 844});
+      await expect(page.getByText('Consolidated file body', {exact: true}).filter({visible: true}).first()).toBeVisible();
+      await page.screenshot({path: join(process.env.FOCUSED_BROWSER_EVIDENCE, 'files-mobile.png')});
+      assert.deepEqual(errors, []);
+    } finally {await browser.close();}
   }
   const original = JSON.parse(await readFile(config, 'utf8')); original.sources.push({...original.sources[0], directory: b});
   await writeFile(config, JSON.stringify(original));

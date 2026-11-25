@@ -15,10 +15,11 @@ import {createFeedbackWriteLane} from '../../services/write-lane.js';
 import {composeFeedbackCreation} from '../../services/creation.js';
 import type {CurrentDirectoryQuery} from '../../services/creation-contracts.js';
 import {admitFeedbackCreation} from '../../services/creation-admission.js';
-import type {CreationAdmission, FeedbackCreation, DecisionAdmission, FeedbackFacade} from '../../services/facade-contracts.js';
+import type {CreationAdmission, FeedbackCreation, DecisionAdmission, DiscussionAncestorObserver, FeedbackFacade} from '../../services/facade-contracts.js';
 import type {CurrentFileResources} from '../../services/resource-contracts.js';
 import {composeFeedbackResources} from '../../services/resources.js';
 import {withDirectReader} from './direct.js';
+import {observeFileDiscussion} from './discussion-ancestry.js';
 import type {CurrentFileIndexOptions} from './owner-contracts.js';
 import {composeCurrentFeedbackDecisions} from '../../services/decisions/index.js';
 import type {CurrentFeedbackDecisions} from '../../services/decisions/index.js';
@@ -35,6 +36,7 @@ export type CurrentFileDecisionAdmission = DecisionAdmission;
 export type CurrentFileFeedback = Omit<FeedbackFacade, 'workspace' | 'readingScope'> & {
   workspace: FileFeedbackWorkspace;
   readingScope: FileFeedbackScope;
+  observeDiscussionAncestors: DiscussionAncestorObserver;
 };
 export type {FileWorkspaceInput} from '../../storage/files/index.js';
 /** @aiPurpose Supply finite source budgets and an optional lazy index policy. @aiUsage Direct reads use scan admission but never enumerate the scan. Configuration is re-resolved only at creation/bind. */
@@ -170,6 +172,10 @@ export function composeFileFeedback(prepared: Awaited<ReturnType<typeof prepareF
     submit: conversationWrite(rawConversations.submit), reply: conversationWrite(rawConversations.reply)};
   return {workspace, readingScope, conversations, service, creationWithAdmission, shareResponses, importing, decisions: decisionsWithAdmission(), decisionsWithAdmission, records: {read: queries.read, reviewMembers: queries.reviewMembers},
     discussionRoot: (address, admits) => withDirectReader(prepared, direct => discussionRoot(direct.reader, address, references, undefined, admits)),
+    observeDiscussionAncestors: (input, options) => {
+      const selection = structuredClone(input);
+      return withDirectReader(prepared, direct => observeFileDiscussion(direct, selection, options));
+    },
     createAnnotation: input => creation(value => value.createAnnotation(input)), createReply: input => creation(value => value.createReply(input)),
     importResource: input => {const snapshot = structuredClone(input); return resources(value => value.importResource(snapshot), true);},
     describeResource: address => resources(value => value.describeResource(address)),

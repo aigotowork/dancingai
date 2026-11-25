@@ -13,9 +13,9 @@ import { packetReviewHelp, resolvePacketReviewCommand } from "./packet-review.js
 import { currentFileOptions } from "../current-files/arguments.js";
 import type { ActionPlan } from "@dancingai/feedback/intent-history";
 
-const HELP = `icomment: explicit local file review
-Usage: icomment COMMAND [options] or icomment --help
-  service COMMAND [--connection local|remote] [--connection-config @FILE] (shared contract commands; same as dancingai)
+const HELP = `dancingai local: explicit local file review and original history
+Usage: dancingai local COMMAND [options] or dancingai local --help
+Service commands: dancingai service --help
 Original-history selectors: --config FILE --session INIT_PLAN (absolute, no default).
 Packet export/inspect settings accept ENV overrides; existing routes retain explicit options.
   file COMMAND [--workspace PATH] (current YAML/Markdown records; no config/session required)
@@ -36,17 +36,17 @@ Packet export/inspect settings accept ENV overrides; existing routes retain expl
   thread get --config CONFIG --session INIT_PLAN --thread ID
   recover --config CONFIG --plan ACTION_PLAN [--history-source CLOSED_COPY | --plan-only]
   recover capture --config CONFIG --session INIT_PLAN --journal CLOSED_JOURNAL --reference ID [--history-source CLOSED_COPY | --plan-only]
-  recover import --config CONFIG --session INIT_PLAN --journal CLOSED_BATCH --item INDEX [--plan-only]
+  recover import --config CONFIG --session INIT_PLAN --journal CLOSED_BATCH --item INDEX [--history-source CLOSED_COPY | --plan-only]
   import --config /absolute/config.json --dry-run <Sources import options>
   inspect --config /absolute/config.json <Sources inspect options>
 Help: every current/recovery/source group and Packet export/inspect/review provides --help.
 Original reads accept --history-source ABS_CLOSED_COPY; default ICOMMENT_RECOVERY_HISTORY_SOURCE then config.dataDir.
 Sources import/inspect are preview-only; import requires --dry-run. Current file import owns new native batches.
 Examples:
-  icomment file get 'examples/admin/#c100' --workspace . --format text
-  icomment file list --directory examples/admin --recursive --workspace .
-  icomment packet inspect --bundle /tmp/packet-bundle
-  icomment packet export --config /tmp/config.json --session /tmp/init.json --packet PACKET_ID --output /tmp/packet-bundle
+  dancingai file get 'examples/admin/#c100' --workspace . --format text
+  dancingai file list --directory examples/admin --recursive --workspace .
+  dancingai local packet inspect --bundle /tmp/packet-bundle
+  dancingai local packet export --config /tmp/config.json --session /tmp/init.json --packet PACKET_ID --output /tmp/packet-bundle
 Usage: hosts/cli/docs/local-cli.md
 All online project/source choices and storage durations come from the explicit config.
 Config and Product plan paths are absolute. Backend/dataDir cannot change on recovery.

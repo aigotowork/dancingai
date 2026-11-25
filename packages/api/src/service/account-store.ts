@@ -1,4 +1,4 @@
-import {createHash, randomBytes, timingSafeEqual, webcrypto} from 'node:crypto';
+import {createHash, randomBytes, randomInt, timingSafeEqual, webcrypto} from 'node:crypto';
 import {z} from 'zod';
 import {managedProjectsSchema, openManagedProjects, type ManagedProject, type ProjectRole} from './project-configuration.js';
 
@@ -15,6 +15,10 @@ export const accountSchema = [
   'CREATE TABLE IF NOT EXISTS acl_sessions (digest TEXT PRIMARY KEY, username TEXT NOT NULL REFERENCES acl_users(username), expires INTEGER NOT NULL)',
   'CREATE INDEX IF NOT EXISTS acl_sessions_user ON acl_sessions(username)',
   'CREATE TABLE IF NOT EXISTS acl_projects (id TEXT PRIMARY KEY, storage_id TEXT NOT NULL UNIQUE, name TEXT NOT NULL, status TEXT NOT NULL, owner TEXT NOT NULL REFERENCES acl_users(username), origins TEXT NOT NULL, inspection INTEGER NOT NULL, submit TEXT NOT NULL, manage TEXT NOT NULL, publish TEXT)',
+  'CREATE TABLE IF NOT EXISTS acl_project_submit_tokens (project TEXT PRIMARY KEY REFERENCES acl_projects(id), sealed TEXT NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS acl_submit_sessions (digest TEXT PRIMARY KEY, project TEXT NOT NULL REFERENCES acl_projects(id), origin TEXT NOT NULL, issuer TEXT NOT NULL, expires INTEGER NOT NULL)',
+  'CREATE INDEX IF NOT EXISTS acl_submit_sessions_project ON acl_submit_sessions(project)',
+  'CREATE INDEX IF NOT EXISTS acl_submit_sessions_expires ON acl_submit_sessions(expires)',
   'CREATE INDEX IF NOT EXISTS acl_projects_owner ON acl_projects(owner,id)',
 ];
 
@@ -26,6 +30,14 @@ export const updateProjectInput = z.strictObject({name: fields.name.optional(), 
 
 export const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 export const issueToken = () => randomBytes(32).toString('hex');
+const tokenAlphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+export function issueProjectToken(excludedDigests: readonly string[] = []) {
+  let token: string;
+  do {
+    token = Array.from({length:8}, () => tokenAlphabet[randomInt(tokenAlphabet.length)]).join('');
+  } while (excludedDigests.includes(digest(token)));
+  return token;
+}
 async function derive(password: string, salt: string) {
   const key = await webcrypto.subtle.importKey('raw', Buffer.from(password), 'PBKDF2', false, ['deriveBits']);
   // Workers supports at most 100,000 iterations per PBKDF2 call.
@@ -60,25 +72,39 @@ export function insertProject(project: Pick<ManagedProject, 'id'|'name'|'status'
 export interface AccountOptions {
   db: AccountDatabase; endpoint: string; configuration: unknown;
   resolveSecret(reference: string): unknown; adminPassword?: string | undefined; publication?: boolean;
+  projectTokenKey?: string | undefined;
   onProjectDisabled?(id: string): void | Promise<void>;
 }
+
+export const accountInstanceSql = 'SELECT server FROM acl_instance WHERE singleton=1';
+
+/** Import exactly the validated secret values even if the provider changes during bootstrap. */
+function accountManifest(configuration: unknown, resolveSecret: AccountOptions['resolveSecret']) {
+  const resolved = new Map<string, string>();
+  const manifest = openManagedProjects(configuration, ref => {
+    const value = resolveSecret(ref);
+    if (typeof value === 'string') resolved.set(ref, value);
+    return value;
+  });
+  return {manifest, secret: (project: ManagedProject, role: ProjectRole) => {
+    const reference = project.credentials[role];
+    return reference === undefined ? undefined : resolved.get(reference);
+  }};
+}
+
 export async function initializeAccounts({db,configuration,adminPassword,resolveSecret}: AccountOptions) {
   const identity = managedProjectsSchema.shape.server.parse((configuration as {server?:unknown})?.server);
-  const instance = () => db.first<{server:string}>('SELECT server FROM acl_instance WHERE singleton=1');
+  const instance = () => db.first<{server:string}>(accountInstanceSql);
   let saved = await instance();
   if (!saved && adminPassword !== undefined) {
     passwordInput.parse(adminPassword);
-    const manifest = openManagedProjects(configuration, resolveSecret);
+    const {manifest, secret} = accountManifest(configuration, resolveSecret);
     const statements: AccountStatement[] = [
       {sql:'INSERT INTO acl_instance(singleton,server) VALUES(1,?)',args:[identity.id]},
       {sql:"INSERT INTO acl_users VALUES('admin','admin',?)",args:[await hashPassword(adminPassword)]},
     ];
     for (const {project} of manifest.projects.values()) {
-      const secret = (role: ProjectRole) => {
-        const reference = project.credentials[role];
-        return reference ? resolveSecret(reference) as string : undefined;
-      };
-      statements.push(insertProject(project, 'admin', {submit:secret('submit')!, manage:secret('manage')!, publish:secret('publish')}, project.id));
+      statements.push(insertProject(project, 'admin', {submit:secret(project,'submit')!, manage:secret(project,'manage')!, publish:secret(project,'publish')}, project.id));
     }
     // The singleton insert serializes competing first requests. The adapter commits the entire import atomically.
     try {await db.batch(statements);} catch (error) {if (!(await instance())) throw error;}

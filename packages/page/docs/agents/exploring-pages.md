@@ -2,7 +2,7 @@
 
 从页面的公开能力开始；目标 ID、session、版本和操作 ID 均从当前结果获取。页面内函数、DOM、Fiber 和 client 本身不能作为 JSON 传出 Playwright。
 
-本页介绍 `dancingai.page` 的 JSON 定位流程。需要第三方对象来源、非视觉关系、原生句柄及方法链时，先读[全局 Inspection 探索](global-inspection.md)，使用 `dancingai.inspection`；它不要求增强 Runtime，也不沿用本页的 session/componentId 合同。
+本页介绍 `dancingai.page` 的 JSON 定位流程。需要第三方对象来源、非视觉关系、原生句柄及方法链时，先读[全局 Inspection 探索](../../../../docs/guides/global-inspection.md)，使用 `dancingai.inspection`；它不要求增强 Runtime，也不沿用本页的 session/componentId 合同。
 
 ```js
 await page.waitForFunction(() => Boolean(window.dancingai?.page));

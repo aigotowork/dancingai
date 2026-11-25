@@ -54,16 +54,43 @@ test('normal bin reads pinned original unknown/receipt and serves the actual bro
   if(process.env.FOCUSED_BROWSER_EVIDENCE){
     const browser=await chromium.launch({executablePath:process.env.CHROME_BIN ?? process.env.PLAYWRIGHT_CHROME_EXECUTABLE,headless:true});
     try {
-      const page=await browser.newPage({viewport:{width:1280,height:900}}),requests=[];page.on('request',req=>requests.push(req.url()));
+      const page=await browser.newPage({viewport:{width:1280,height:900}}),requests=[];page.on('request',req=>requests.push({url:req.url(),method:req.method()}));
       await page.goto(origin+'/recovery');
       const retained = {key:'icomment:review-command:original-scope:createReview',raw:JSON.stringify({reference:unknown,input:{title:'Original unsent title'}})};
-      await page.evaluate(value=>localStorage.setItem(value.key,value.raw),retained);await page.getByRole('button',{name:'读取本浏览器原输入',exact:true}).click();await page.getByText('localStorage · '+retained.key,{exact:true}).click();await expect(page.getByText(retained.raw,{exact:true})).toBeVisible();assert.equal(await page.evaluate(key=>localStorage.getItem(key),retained.key),retained.raw);
-      await page.getByRole('link',{name:'createReview · '+known,exact:true}).click();await expect(page.getByRole('article',{name:'原操作资料'})).toContainText('原副本记录了回执');
-      await page.screenshot({path:join(process.env.FOCUSED_BROWSER_EVIDENCE,'original-intent.png'),fullPage:true});
-      await page.getByRole('link',{name:'createReview · '+unknown,exact:true}).click();await expect(page.getByRole('article',{name:'原操作资料'})).toContainText('未记录结果，效果未知');
+      await page.evaluate(value=>localStorage.setItem(value.key,value.raw),retained);await page.getByRole('tab',{name:'浏览器原输入'}).click();await page.getByRole('button',{name:'读取本浏览器原输入',exact:true}).click();await page.getByText('localStorage · '+retained.key,{exact:true}).click();await expect(page.getByText(retained.raw,{exact:true})).toBeVisible();assert.equal(await page.evaluate(key=>localStorage.getItem(key),retained.key),retained.raw);
+      await page.getByRole('tab',{name:'原操作副本'}).click();
+      const knownLink=page.getByRole('link',{name:new RegExp(known)});
+      const unknownLink=page.getByRole('link',{name:new RegExp(unknown)});
+      const knownHref=await knownLink.getAttribute('href'), unknownHref=await unknownLink.getAttribute('href');
+      assert.equal(new URL(knownHref,origin).searchParams.get('source'),'original-actions');
+      assert.equal(new URL(knownHref,origin).searchParams.get('reference'),known);
+      assert.equal(new URL(knownHref,origin).searchParams.get('digest'),sources.sources[0].records.value.find(row=>row.reference===known).digest);
+      assert.equal(new URL(unknownHref,origin).searchParams.get('reference'),unknown);
+      await knownLink.click();await expect(page.getByRole('article',{name:'原操作资料'})).toContainText('原副本记录了回执');
+      await page.getByText('独立原回执',{exact:true}).click();
+      await expect(page.getByRole('region',{name:'原副本回执'})).toContainText(known);
+      await page.screenshot({path:join(process.env.FOCUSED_BROWSER_EVIDENCE,'original-intent-known-1280.png'),fullPage:true});
+      await page.setViewportSize({width:390,height:844});
+      await page.getByRole('button',{name:'返回原操作目录'}).click();
+      await unknownLink.click();
+      const unknownArticle=page.getByRole('article',{name:'原操作资料'});
+      await expect(unknownArticle).toContainText('未记录结果，效果未知');
+      await expect(unknownArticle).not.toContainText(known);
+      const refreshed=page.waitForRequest(req=>req.url()===readUrl(unknown));
+      await page.getByRole('button',{name:'刷新原副本观察'}).click();
+      assert.equal((await refreshed).method(),'GET');
+      await page.screenshot({path:join(process.env.FOCUSED_BROWSER_EVIDENCE,'original-intent-unknown-390.png')});
+      await page.reload();
+      await expect(unknownArticle).toContainText('原效果仍未知');
+      assert.equal(new URL(page.url()).pathname+new URL(page.url()).search,unknownHref);
+      await page.goto(origin+unknownHref.replace(/digest=[^&]+/,'digest=wrong'));
+      await expect(page.getByText('原操作暂不可读',{exact:true})).toBeVisible();
+      await expect(unknownArticle).toHaveCount(0);
+      await page.setViewportSize({width:1280,height:900});
       await page.goto(origin+`/projects/${f.scope.projectId}/review?review=${f.initRequest.initialization.review.reviewId}`);await expect(page.getByRole('link',{name:/original-store/})).toBeVisible();
       await page.goto(origin+'/current?'+new URLSearchParams({workspace:current,address:saved.address}));await expect(page.getByRole('heading',{name:'Current normal bin feedback',exact:true})).toBeVisible();
-      await page.route('**/api/focused/session',route=>route.fulfill({status:404,body:'missing'}));const original=`/projects/${f.scope.projectId}/review?review=${f.initRequest.initialization.review.reviewId}`;await page.goto(origin+original);await expect(page.getByText('工作台配置不可用')).toBeVisible();assert.equal(new URL(page.url()).pathname+new URL(page.url()).search,original);assert.equal(requests.some(url=>new URL(url).pathname.startsWith('/workbench/')),false);
+      await page.route('**/api/focused/session',route=>route.fulfill({status:404,body:'missing'}));const original=`/projects/${f.scope.projectId}/review?review=${f.initRequest.initialization.review.reviewId}`;await page.goto(origin+original);await expect(page.getByText('工作台配置不可用')).toBeVisible();assert.equal(new URL(page.url()).pathname+new URL(page.url()).search,original);assert.equal(requests.some(({url})=>new URL(url).pathname.startsWith('/workbench/')),false);
+      assert.ok(requests.filter(({url})=>url.includes('/api/feedback-recovery/')).every(({method})=>method==='GET'));
     } finally {await browser.close();}
   }
   await running.close('SIGINT'); assert.deepEqual(await Promise.all(roots.map(inventory)),before);await assert.rejects(fetch(origin+'/api/focused/session'));

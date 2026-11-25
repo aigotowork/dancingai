@@ -4,6 +4,8 @@ import {createServiceLayout, parseServiceEndpoint} from './endpoint.js';
 import {projectMount} from './projects.js';
 
 export const SERVICE_PROTOCOL = 'feedback-service/v5' as const;
+export const BROWSER_EXTENSION_FILENAME = 'dancingai-browser-extension.zip';
+export const BROWSER_EXTENSION_SUFFIX = 'tools/' + BROWSER_EXTENSION_FILENAME;
 export const WORKBENCH_BOOTSTRAP_ID = 'inspection-service-bootstrap';
 export const serviceEndpointSchema = z.string().refine(value => {try {return parseServiceEndpoint(value).url === value;} catch {return false;}}, 'Expected canonical service endpoint');
 export const servicePathSchema = z.string().regex(/^\/(?!\/)[^?#\\]*$/);
@@ -14,7 +16,7 @@ export const serviceDescriptorSchema = z.strictObject({protocol: z.literal(SERVI
   capabilities: z.strictObject({feedback: z.literal(true), context: z.literal(true), inspection: z.boolean(), observeCurrent: z.boolean()})});
 export const workbenchBootstrapSchema = z.strictObject({protocol: z.literal(SERVICE_PROTOCOL), endpoint: serviceEndpointSchema,
   uiBase: servicePathSchema, server: serviceDescriptorSchema.shape.server, profile: serviceProfileSchema, access: serviceAccessSchema,
-  managedBase: serviceEndpointSchema.optional(), accounts: z.literal(true).optional()});
+  managedBase: serviceEndpointSchema.optional(), accounts: z.literal(true).optional(), browserExtension: z.literal(true).optional(), selfFeedbackEndpoint: serviceEndpointSchema.optional()});
 export const serviceLocatorSchema = z.strictObject({protocol: z.literal('inspection-locator/v1'), endpoints: z.array(serviceEndpointSchema).max(32)});
 export type ServiceDescriptor = z.infer<typeof serviceDescriptorSchema>;
 export type WorkbenchBootstrap = z.infer<typeof workbenchBootstrapSchema>;
@@ -31,7 +33,13 @@ export function managedWorkbenchBootstrap(base: string, endpoint: string, server
 function validateWorkbenchLocation(value: WorkbenchBootstrap) {
   const layout = createServiceLayout(value.endpoint);
   if (value.uiBase !== layout.uiPath) throw new TypeError('Workbench endpoint and uiBase differ');
+  if (value.browserExtension && value.managedBase === undefined) throw new TypeError('Workbench extension download requires a managed service');
   if (value.accounts && value.managedBase === undefined) throw new TypeError('Workbench accounts require a managed service');
+  if (value.selfFeedbackEndpoint !== undefined) {
+    const feedback = parseServiceEndpoint(value.selfFeedbackEndpoint);
+    const target = value.managedBase && projectMount(value.managedBase, feedback.basePath);
+    if (!target || target.endpoint !== feedback.url) throw new TypeError('Workbench feedback must target a project on the managed service');
+  }
   if (value.managedBase !== undefined) {
     const base = parseServiceEndpoint(value.managedBase);
     const selected = projectMount(base.url, layout.basePath);

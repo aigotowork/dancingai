@@ -43,6 +43,12 @@ sequenceDiagram
     API-->>Page: 原文、当前回复与保存材料
 ```
 
+## 文件原请求恢复
+
+在「反馈记录 → 草稿」的保存结果区，可下载本标签页的原请求记录。记录无法验证（如旧残缺格式、损坏、没有可证原范围或范围不匹配）时，只显示可读的原请求 ID、地址和正文；下载保留原始记录，不探查其他标签或项目，也不能用该记录提交或覆盖。如果当前 conversation intent 有确切原范围，才提供「核对原请求」；按钮只经现有目录 client 查询同一请求 ID。未找到、读取失败和部分完成都继续阻止再次提交。当前单条保存 intent 仍可阅读；它没有 conversation 查询入口。
+
+新 journal 不保存会话回执里的连接 grant token。对已有旧记录的下载是本标签页仍读得到的原件；不会读取或附加连接设置。运行 [文件恢复 Chrome 场景](../test/file-recovery-browser.mjs)：`node --test packages/page/test/file-recovery-browser.mjs`。测试挂载真实反馈面板，用隔离的 client 记录全部调用，核对点击、原件字节和零提交，不连接实际目录。
+
 ## 公共资源与图片单独提交
 
 用户明确添加参考图时可不输入文字。Page 按原文件名提交 `purpose:content`，正文保持真正空字符串；自动 Runtime 截图和 observation 属于证据，不使未输入内容的草稿可提交。API 只有确认用户内容资源保存成功后才创建空正文意见，全部失败时保留草稿和原附件并显示已知材料效果。Legacy Inspection 的文字要求未改变。

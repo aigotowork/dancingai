@@ -3,6 +3,7 @@ import { access, cp, mkdir, open, readFile, rename } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createFeedback } from '@dancingai/feedback/node';
 import {openManagedProjects, createServiceLayout} from '@dancingai/api/hosted/configuration';
+import {projectSecretResolver} from './scripts/project-secrets.mjs';
 import {
   backupSqliteRepositories, createServerServiceFoundation, createSqliteRepositories,
   migrateSqliteRepositories,
@@ -84,6 +85,19 @@ async function configureHosted(directories, input, projectId) {
 /** Finite, stopped-writer administration; authority comes only from the mounted private secret. */
 export async function admin(command, inputPath, directories = { data: '/data', private: '/private' }) {
   process.umask(0o077);
+  if (command === 'inspect-account-migration') {
+    if (inputPath !== '--closed-copy') throw new Error('Expected a closed copy of the managed host');
+    const {inspectHostedAccountMigration} = await import('@dancingai/api/hosted');
+    const {publicOrigin, basePath, ...configuration} = await readJson(join(directories.private, 'projects.json'));
+    const layout = createServiceLayout(publicOrigin + (basePath ?? '/'));
+    if (layout.origin !== publicOrigin || (!publicOrigin.startsWith('https://') && !['localhost', '127.0.0.1', '[::1]'].includes(new URL(publicOrigin).hostname))) throw new Error('Invalid service origin');
+    const report = await inspectHostedAccountMigration({dataDirectory: directories.data, configuration,
+      adminPassword: process.env.DANCINGAI_ADMIN_PASSWORD,
+      resolveSecret: projectSecretResolver(directories.private)});
+    console.log(JSON.stringify(report));
+    if (report.mode === 'blocked' || report.issues.some(issue => issue.code === 'invalid-bootstrap-password')) process.exitCode = 1;
+    return;
+  }
   const database = { filename: join(directories.data, 'service.sqlite') };
   await mkdir(directories.data, { recursive: true, mode: 0o700 });
   await mkdir(directories.private, { recursive: true, mode: 0o700 });
@@ -92,8 +106,7 @@ export async function admin(command, inputPath, directories = { data: '/data', p
     const {publicOrigin, basePath, ...configuration} = input;
     const layout = createServiceLayout(publicOrigin + (basePath ?? '/'));
     if (layout.origin !== publicOrigin || (!publicOrigin.startsWith('https://') && !['localhost', '127.0.0.1', '[::1]'].includes(new URL(publicOrigin).hostname))) throw new Error('Invalid service origin');
-    const secrets = await readJson(join(directories.private, 'project-secrets.json')) ?? {};
-    openManagedProjects(configuration, ref => process.env[ref] ?? (Object.hasOwn(secrets, ref) ? secrets[ref] : undefined));
+    openManagedProjects(configuration, projectSecretResolver(directories.private));
     const previous = await readJson(join(directories.private, 'projects.json'));
     if (previous && (previous.server.id !== configuration.server.id || previous.projects.some(project => !configuration.projects.some(next => next.id === project.id))))
       throw new Error('Preserve service and project IDs; disable projects instead of removing them');
@@ -123,6 +136,9 @@ export async function admin(command, inputPath, directories = { data: '/data', p
     await mkdir(join(directories.private, 'backups'), { recursive: true, mode: 0o700 });
     await mkdir(destination, { mode: 0o700 });
     if (await access(database.filename).then(() => true, error => {if (error.code === 'ENOENT') return false; throw error;})) await backupSqliteRepositories(database, join(destination, 'service.sqlite'));
+    const accounts = join(directories.data, 'accounts.sqlite');
+    if (await access(accounts).then(() => true, error => {if (error.code === 'ENOENT') return false; throw error;}))
+      await backupSqliteRepositories({filename: accounts}, join(destination, 'accounts.sqlite'));
     for (const directory of ['private-assets', 'source-builds', 'projects']) {
       try { await cp(join(directories.data, directory), join(destination, directory), { recursive: true }); }
       catch (error) { if (error.code !== 'ENOENT') throw error; }

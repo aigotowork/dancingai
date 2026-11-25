@@ -98,14 +98,15 @@ async function packageBuild(name, force = true) {
 async function main() {
   const development = process.argv.includes('--development');
   const selected = development ? undefined : process.argv[2];
-  if (selected) {
-    if (!order.includes(selected)) throw new Error(`Unknown package ${selected}`);
-    await packageBuild(selected);
-  } else {
-    let changed = !development;
-    for (const name of order) changed = await packageBuild(name, changed) || changed;
+  if (selected && !order.includes(selected)) throw new Error(`Unknown package ${selected}`);
+  let changed = !development;
+  for (const name of selected ? [selected] : order) {
+    changed = await packageBuild(name, changed) || changed;
+    if (name === 'api') await run('node', ['scripts/build-project-cli.mjs']);
+  }
+  if (!selected) {
     const assets = path.join(root, 'packages/api/assets/workbench/bundled');
-    const workbenchCurrent = development && !changed && await currentOutputs(path.join(root, 'workbench'), {exports: {html: '../packages/api/assets/workbench/bundled/index.html'}}, ['src', 'product.html', 'vite.config.ts', 'scripts', 'tsconfig.product.json']);
+    const workbenchCurrent = development && !process.env.DANCINGAI_WORKBENCH_BUILD_ID && !changed && await currentOutputs(path.join(root, 'workbench'), {exports: {html: '../packages/api/assets/workbench/bundled/index.html'}}, ['src', 'product.html', 'vite.config.ts', 'scripts', 'tsconfig.product.json']);
     if (!workbenchCurrent) {
       await rm(assets, {recursive: true, force: true});
       await run('node', ['scripts/build-current.mjs', '--out', assets], path.join(root, 'workbench'));

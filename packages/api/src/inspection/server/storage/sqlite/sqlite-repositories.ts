@@ -7,11 +7,9 @@ import { foundationLimits } from "../repositories/state.js";
 import { createRepositoryTransaction } from "../repositories/transaction.js";
 import type { ServerRepositories, ServiceTransaction } from "../repository-ports.js";
 import {
-  SQLITE_MIGRATE_1_TO_2,
-  SQLITE_MIGRATE_2_TO_3,
-  SQLITE_MIGRATE_3_TO_4,
   SQLITE_MIGRATION,
   SQLITE_SCHEMA_VERSION,
+  upgradeSqliteSchema,
 } from "./migration.js";
 import { createSqliteReadTransaction } from "./read-transaction.js";
 import { readSqliteState, writeSqliteChanges } from "./row-mapping.js";
@@ -75,23 +73,7 @@ export async function migrateSqliteRepositories(options: SqliteRepositoryOptions
         .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='foundation_meta'")
         .get();
       if (!exists) db.exec(SQLITE_MIGRATION);
-      const row = db.prepare("SELECT version FROM foundation_meta WHERE id=1").get() as {
-        version: number;
-      };
-      if (row.version === 1) {
-        db.exec(SQLITE_MIGRATE_1_TO_2);
-        row.version = 2;
-      }
-      if (row.version === 2) {
-        db.exec(SQLITE_MIGRATE_2_TO_3);
-        row.version = 3;
-      }
-      if (row.version === 3) {
-        db.exec(SQLITE_MIGRATE_3_TO_4);
-        row.version = 4;
-      }
-      if (row.version !== SQLITE_SCHEMA_VERSION)
-        throw new ServerServiceError("corrupt-storage", "Unsupported SQLite schema version");
+      upgradeSqliteSchema(db);
       if ((db.pragma("foreign_key_check") as unknown[]).length)
         throw new ServerServiceError("corrupt-storage");
       db.exec("COMMIT");

@@ -1,5 +1,5 @@
 /** @aiPurpose Project canonical Feedback observations into the prototype-derived product without replacing Annotation, Review, Response, permissions or request state. */
-import {feedbackSchemas, type FeedbackRecord, type FeedbackSubject, type FeedbackListResult, type FeedbackConversationRead, type FeedbackConversationList, type FeedbackContextLink, type FeedbackTarget, type FeedbackAttachmentLink} from '@dancingai/api/feedback';
+import {feedbackSchemas, type FeedbackRecord, type FeedbackSubject, type FeedbackListResult, type FeedbackClient, type FeedbackConversationList, type FeedbackContextLink, type FeedbackTarget, type FeedbackAttachmentLink} from '@dancingai/api/feedback';
 import {readCurrentHandling, currentDecisionActions} from '@dancingai/feedback/model/decisions';
 import type {CurrentRecord} from '@dancingai/feedback/model';
 import {feedbackTitle, feedbackStatusLabel} from '@dancingai/inspection-page/feedback-ui/model';
@@ -86,7 +86,7 @@ export function feedbackDiscussionView(source: FeedbackResponses): {source: Feed
         handling: record ? readCurrentHandling(record) : undefined, materials: record ? feedbackMaterialsView(record) : undefined};
     })};
 }
-export type ConversationValue = Omit<Extract<FeedbackConversationRead, {ok: true}>['value'], 'discussion'>;
+export type ConversationValue = Extract<Awaited<ReturnType<FeedbackClient['readConversationMembers']>>, {ok:true}>['value'];
 type MemberQuery = Exclude<ConversationValue['members'], {error: unknown}>;
 export type ConversationMemberView = {position: number; ref: string; address?: string; title: string; selectable: boolean; selected: boolean; status: FeedbackStatusView; source: MemberQuery['items'][number]};
 /** @aiPurpose Project original ordered member occurrences without selecting a replacement for an explicit unavailable address. @aiUsage Selection identity is an Annotation address; occurrence position/ref stays on every row. Progress comes directly from native Conversation read. */

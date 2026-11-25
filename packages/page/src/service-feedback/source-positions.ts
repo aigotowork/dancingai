@@ -1,22 +1,35 @@
 /** @aiPurpose Capture source evidence at the inspected element and preserve it in a feedback draft. */
 import {sourceEvidenceSchema, sourceBuildSchema, originalSourceLocationSchema, type SourceBuild, type SourceEvidence} from '@dancingai/api/feedback';
-import {readElementFeedbackAnchor} from '@icomment/sources/browser/context';
+import {readElementContext, readElementFeedbackAnchor} from '@icomment/sources/browser/context';
 import type {ContextCapture, ContextSnapshot} from '@dancingai/inspection-contracts/context';
 
 const buildKey = Symbol.for('@dancingai/feedback-source-build/v1');
 const positionKey = Symbol.for('@dancingai/feedback-element-position/v1');
+const destinationKey = Symbol.for('@dancingai/feedback-source-destination/v1');
 const componentLocation = originalSourceLocationSchema.strip();
 
 /** @aiPurpose Associate the Page mount with its real deployed build. @aiUsage Own the returned cleanup for the lifetime of the mount. */
-export function bindFeedbackSourceBuild(document: Document, build: SourceBuild | undefined) {
+export function bindFeedbackSourceBuild(document: Document, build: SourceBuild | undefined, endpoint?: string) {
   const value = build && sourceBuildSchema.parse(build);
-  if (value) Reflect.set(document, buildKey, value);
-  return () => {if (value && Reflect.get(document, buildKey) === value) Reflect.deleteProperty(document, buildKey);};
+  if (value) {
+    Reflect.set(document, buildKey, value);
+    Reflect.set(document, destinationKey, endpoint);
+  }
+  return () => {
+    if (value && Reflect.get(document, buildKey) === value) {
+      Reflect.deleteProperty(document, buildKey);
+      Reflect.deleteProperty(document, destinationKey);
+    }
+  };
 }
 
 /** @aiPurpose Read the deployed build declared by the owning Page mount. @aiUsage Capture it when sealing a new submission; recovery uses the original request. */
 export function readFeedbackSourceBuild(document: Document): SourceBuild | undefined {
   return Reflect.get(document, buildKey) as SourceBuild | undefined;
+}
+
+export function readFeedbackSourceDestination(document: Document): string | undefined {
+  return Reflect.get(document, destinationKey) as string | undefined;
 }
 
 /** @aiPurpose Mark a real application's DOM owner with optional precise source evidence. @aiUsage Pass new Error() at the business call site, or provide an original position; no browser-side map is needed. */
@@ -50,20 +63,39 @@ export function originalComponentEvidence(value: unknown): SourceEvidence | unde
   return source.success ? {kind: 'original', basis: 'component', location: source.data} : undefined;
 }
 
+/** Capture the selected element's build-time JSX coordinate before leaving the live DOM. */
+export function readFeedbackElementContext(...args: Parameters<typeof readElementContext>) {
+  const snapshot = readElementContext(...args);
+  const [element] = args;
+  const marked = markedSourceEvidence(element);
+  if (marked) return {...snapshot, feedbackSource: marked};
+  const attribute = element.closest('[data-dancingai-source]')?.getAttribute('data-dancingai-source');
+  if (!attribute) return snapshot;
+  try {
+    const position = originalSourceLocationSchema.safeParse(JSON.parse(attribute));
+    if (position.success) return {...snapshot, feedbackSource: {kind: 'original', basis: 'application', location: position.data} as const};
+  } catch {/* An authored attribute may be malformed. */}
+  return snapshot;
+}
+
 /** @aiPurpose Look up a marked DOM owner at capture time. @aiUsage Use only on a verified anchor in the current document, before retaining the evidence. */
 export function anchoredSourceEvidence(document: Document, anchor: ContextSnapshot['feedbackAnchor']): SourceEvidence | undefined {
   if (!anchor || anchor.pageUrl !== document.URL) return Reflect.has(document, buildKey) ? {kind: 'unavailable'} : undefined;
   const element = document.getElementById(anchor.domId);
   if (!element || !readElementFeedbackAnchor(element, document)) return;
+  return markedSourceEvidence(element) ?? (readFeedbackSourceBuild(document) ? {kind: 'unavailable'} : undefined);
+}
+
+function markedSourceEvidence(element: Element): SourceEvidence | undefined {
   const position = sourceEvidenceSchema.safeParse(Reflect.get(element, positionKey));
-  const build = readFeedbackSourceBuild(document);
-  if (!position.success) return build ? {kind: 'unavailable'} : undefined;
+  if (!position.success) return;
+  const build = readFeedbackSourceBuild(element.ownerDocument);
   return position.data.kind === 'generated' && !position.data.build && build ? {...position.data, build} : position.data;
 }
 
 /** @aiPurpose Freeze the page's source evidence with a selected HTML capture. @aiUsage Call when adding to the draft, before any transmission or editor recovery. */
 export function withFeedbackSource(document: Document, capture: ContextCapture): ContextCapture {
-  if (capture.snapshot.kind !== 'element') return capture;
+  if (capture.snapshot.kind !== 'element' || capture.snapshot.feedbackSource) return capture;
   const feedbackSource = anchoredSourceEvidence(document, capture.snapshot.feedbackAnchor);
   return feedbackSource ? {...capture, snapshot: {...capture.snapshot, feedbackSource}} : capture;
 }
@@ -71,5 +103,6 @@ export function withFeedbackSource(document: Document, capture: ContextCapture):
 /** @aiPurpose Read only previously retained source evidence from a draft. @aiUsage Does not consult the current DOM, which may have been rebuilt. */
 export function snapshotSourceEvidence(snapshot: ContextSnapshot): SourceEvidence | undefined {
   const retained = sourceEvidenceSchema.safeParse(snapshot.feedbackSource);
-  return componentSourceEvidence(snapshot) ?? (retained.success ? retained.data : undefined);
+  return componentSourceEvidence(snapshot) ?? (retained.success ? retained.data
+    : snapshot.kind === 'element' || snapshot.kind === 'component' ? {kind: 'unavailable'} : undefined);
 }

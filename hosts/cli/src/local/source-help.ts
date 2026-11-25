@@ -1,7 +1,7 @@
 /** Explain the retained, project-free source preview syntax without loading its reader. */
 export function sourcePreviewHelp(command: 'import' | 'inspect'): string {
-  return `icomment ${command} — preview original source facts without domain writes
-Usage: icomment ${command} --config ABS_CONFIG --input FILE${command === 'import' ? ' --dry-run [--format native|text]' : ''} [options]
+  return `dancingai local ${command} — preview original source facts without domain writes
+Usage: dancingai local ${command} --config ABS_CONFIG --input FILE${command === 'import' ? ' --dry-run [--format native|text]' : ''} [options]
 --config FILE  Required absolute original configuration; source.rootDirectory bounds input reads.
 --session FILE Optional absolute original initialization plan; verifies original target only.
 --input FILE   Required source input; - reads stdin. Native stdin requires --bundle-root ABS_DIR.
@@ -17,7 +17,7 @@ source options use explicit CLI values; no ENV mapping or config discovery.
 --help returns before reading config/input. Delivery prepare/apply/resume has retired;
 new native batches use file import preview/submit, original batches use recover import.
 Exit: complete preview=0; invalid input/report=1; partial/gapped=2; interrupted=130.
-Example: icomment ${command} --config /original/local.json --input /source/native.json${command === 'import' ? ' --dry-run' : ''}
+Example: dancingai local ${command} --config /original/local.json --input /source/native.json${command === 'import' ? ' --dry-run' : ''}
 Usage: hosts/cli/docs/local-cli.md
 `;
 }

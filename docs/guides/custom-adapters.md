@@ -115,6 +115,8 @@ const connection = connectExample(document);
 
 可选视觉能力放在每个 `inspect` 结果的 `capabilities` 中：`bounds()`、`highlight()`、`capture()`、`captureScene()`、`exportObject()`。截图函数可异步，返回 `{dataUrl, scope, capturedAt, gaps}`，其中 scope 为 object、scene 或 viewport。`highlight()` 返回带 dispose 的租约。不具备的能力省略，不返回伪造结果。
 
+Canvas 2D 的点选应使用应用的实际绘制顺序：从最后绘制的对象向前查找，让上层图形先匹配；先检查画布在此视口坐标未被遮挡。回传当前 provider 中真实存在的模型 ID，点到空白时返回无命中。绘制模型与像素必须同步，不能把遍历结构或外框本身当成命中证据。在现有 Runtime 来源使用准星，只有命中才拦截业务点击。
+
 Canvas 2D 的场景截图可以使用 `canvas.toDataURL('image/png')`，scope 必须是 scene；跨源污染会使导出失败。简单轴对齐画布可按 `canvas.getBoundingClientRect()` 与像素宽高换算边界，注意边框、缩放和偏移；旋转/倾斜不能只用比例换算。Cocos 的世界坐标/UITransform 包围盒不能直接当浏览器坐标，要结合 Camera、Canvas 缩放和 Y 轴方向。WebGL 截图由应用在正确的渲染阶段实现，不保证任意时刻 toDataURL 都有有效像素。
 
 本仓库 [Canvas/Cocos 完整示例](../../examples/adapter-extension/README.md)含动态场景映射、绘图模型和清理代码，可在根运行 `pnpm exec vite examples/adapter-extension --config examples/adapter-extension/vite.config.mjs`，访问 5463。该链接是可选仓库参考；前面的完整模块可独立验证接口，不要求发布的文档服务提供仓库文件。
@@ -209,7 +211,7 @@ export default defineConfig({plugins: [objectSources()]});
 
 同一种 kind 的重复登记保留最新位置；不同 kind 可同时存在。无需每帧重复登记：可以在模型绑定到绘制器时登记一次。调用标记不会重绘、执行对象方法或创建对象副本。位置 JSON 保持零基列号。源码字段是定位信息，不提供任意文件读取或编辑器远程执行。
 
-报错行列的还原使用构建器的标准 Source Map。接入 `@dancingai/vite-plugin` 后，生产构建默认生成 linked map；不需要在每个项目的 `vite.config` 中重复写 `build.sourcemap:true`。若项目明确维护独立诊断产物，可以显式设置 `build.sourcemap:false`，再按自己的发布流程上传匹配版本的 map。插件会清理生产 map 的 `sourcesContent`，因此 map 能还原文件和行列，但不会把仓库源码直接公开。
+报错行列的还原使用构建器的标准 Source Map。接入 `@dancingai/vite-plugin` 后，生产构建默认生成 linked map；不需要在每个项目的 `vite.config` 中重复写 `build.sourcemap:true`。若需要从线上反馈定位源码，可设为 `build.sourcemap: 'hidden'`，并按[私有发布流程](source-maps.md)上传同次构建的 map。插件会清理生产 map 的 `sourcesContent`，因此 map 能还原文件和行列，但不会把仓库源码直接公开。
 
 源码位置、Source Map 和源码正文是三层能力：组件/对象的 `source` 只保存文件与行列；Source Map 负责把生成代码位置还原到原文件；正文必须来自同版本的源码 provider 或一次提交时保存的源码快照。使用 `dancingAI({service:true})` 时开发 provider 自动采用 `sourceRoot`（默认 Vite root），由 provider 在项目根目录内按相对路径只读访问；服务或公网环境不要把工作目录作为静态目录暴露。工具自身的独立 browser 包仍可通过 `DANCINGAI_BROWSER_SOURCEMAP=inline node scripts/build.mjs page` 生成携带源码正文的诊断产物，体积较大，应只用于受控诊断。
 

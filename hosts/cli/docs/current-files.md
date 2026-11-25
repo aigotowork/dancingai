@@ -1,49 +1,49 @@
 ---
 schema: document
-description: 使用 icomment file 查询和维护文件或 SQLite 中的反馈。
+description: 使用 dancingai file 查询和维护文件或 SQLite 中的反馈。
 ---
 
 # 当前反馈命令
 
-`icomment file` 读取与修改当前反馈，默认使用所选工作区里的 YAML/Markdown 文件，也可[显式选择 SQLite](#选择-sqlite-存储)。文件模式下路径就是记录地址，直接编辑文件后下次读取立即生效。无需初始化项目、登记作者、session 或 plan。旧 `annotation/thread/review/packet` 命令的使用见[历史工作流](local-cli.md)。
+`dancingai file` 读取与修改当前反馈，默认使用所选工作区里的 YAML/Markdown 文件，也可[显式选择 SQLite](#选择-sqlite-存储)。文件模式下路径就是记录地址，直接编辑文件后下次读取立即生效。无需初始化项目、登记作者、session 或 plan。旧 `annotation/thread/review/packet` 命令的使用见[历史工作流](local-cli.md)。
 
 当前业务操作通过 `@dancingai/api/sdk/node` 的同一 Client；本地存储由外层配置装配，命令处理适配输入、输出与独立文件导出。同一个 `file` 命令也可选择远端：
 
 ```sh
-icomment file get notes/note.md --connection local --workspace /work/review
-icomment file get notes/note.md --connection remote --origin https://central.example --project PROJECT
+dancingai file get notes/note.md --connection local --workspace /work/review
+dancingai file get notes/note.md --connection remote --origin https://central.example --project PROJECT
 ```
 
 `--connection-config @FILE` 接受 API 公共 local/remote 配置；ENV 为 `ICOMMENT_CONNECTION` / `ICOMMENT_CONNECTION_CONFIG`（未设时沿用 `DANCINGAI_*`）。远端 project/space 来自显式选择或 API 的唯一 discovery 匹配。远端默认目录是服务器 workspace 根，记录及 share 地址相对该根；`--input`、`--body-file`、附件导入和 create-only 外部导出路径仍由本机读写。远端资源结果不伪造本机 localPath，`handoff` 保留连接选择和凭据变量名，不携带凭据值。
 
-`icomment service COMMAND` 与 `dancingai COMMAND` 共用[契约生成命令](../../cli/README.md)，公开全部 native/portable 操作与 schema 帮助。`file` 保留现有宿主语法、正文/文件输入与 text/exit-code 适配。独立历史读取与固定 `file share inspect/html/asset` 不打开当前 Provider；离线 share 命令不接受连接参数。
+`dancingai service COMMAND` 与 `dancingai COMMAND` 共用[契约生成命令](remote/README.md)，公开全部 native/portable 操作与 schema 帮助。`file` 保留现有宿主语法、正文/文件输入与 text/exit-code 适配。独立历史读取与固定 `file share inspect/html/asset` 不打开当前 Provider；离线 share 命令不接受连接参数。
 
-源码准备仍由 [Feedback 开发入口](../../../.tools/feedback-development/README.md)统一管理；公共依赖构建完成后，用 Node `>=24.21.0 <25` 执行 `node hosts/cli/dist/local/cli.js file --help`，或使用该源码包提供的 `icomment`。这不代表已安装的工具或固定发行已更新。
+源码准备仍由 [Feedback 开发入口](../../../.tools/feedback-development/README.md)统一管理；公共依赖构建完成后，用 `pnpm cli file --help` 查看源码版帮助。已安装的宿主使用 `dancingai file --help`。这不代表已安装的工具或固定发行已更新。
 
 ## 选择命令
 
 | 目的 | 命令 | 输入与结果 |
 | --- | --- | --- |
-| 查看当前根和规则 | `icomment file workspace` | 默认找最近 `.icomment.yaml`，没有则 cwd；只读 |
-| 本目录保存的记录 | `icomment file list [--directory DIR] [--kind annotation]` | 默认 cwd 在 workspace 内的目录；所有状态与类型；只看直属 |
-| 子树保存的记录 | `icomment file list --directory DIR --recursive` | 根及子目录中的记录；与 target 查询不同 |
-| 完整读取一条 | `icomment file get RECORD` | 返回元信息、完整正文与诊断；完整地址或默认集合的短地址 |
-| 原意见及回复 | `icomment file discussion RECORD` | 原记录与当前直接回复分别保留覆盖和失败 |
-| 关联现场与缺口 | `icomment file materials RECORD` | 读取保存的关联材料与诊断，不依赖原页面在线，不下载 URI |
-| 复制给 Agent | `icomment file handoff RECORD --format text` | 先确认记录可读，再输出实际 workspace 与规范地址的正式读取命令；不改状态 |
-| 文件直接意见 | `icomment file query for-file TARGET` | TARGET 是源文件根相对地址，跨目录存放的意见也参与 |
-| 根目录整体意见 | `icomment file query for-project` | 只返回直接针对 workspace 根目录的意见；名称不表示注册 Project |
-| 文件与祖先意见 | `icomment file query file-context TARGET` | direct 与 scope 分开；目录按路径段匹配 |
-| 读一轮成员 | `icomment file query review-members REVIEW` | 保留成员顺序与缺失槽位 |
-| 读一轮讨论 | `icomment file query review-responses REVIEW` | 汇总回复 Review 和当前成员的 Response |
-| 读直接回复 | `icomment file query responses-to RECORD` | 不展开 Review 成员 |
-| 新建四类记录 | `icomment file create --input INPUT_JSON [--body-file BODY] [--path RECORD]` | create-only；正文可来自 input.content 或 body-file |
-| 修改元信息/正文 | `icomment file edit RECORD [--patch PATCH_JSON] [--body-file BODY]` | 只改给出的顶层字段或正文，至少一个输入 |
-| 回复意见/整轮 | `icomment file reply RECORD --body-file BODY [--status addressed]` | 默认回复原记录；可选 status 是另一次写入，仅用于意见 |
-| 改状态 | `icomment file status RECORD VALUE` | VALUE 为非空字符串；常用 open/addressed/resolved，未知词原样保存 |
-| 删除 | `icomment file delete RECORD` | 单文件删除，不级联改引用；missing/坏文件按真实结果报告 |
+| 查看当前根和规则 | `dancingai file workspace` | 默认找最近 `.icomment.yaml`，没有则 cwd；只读 |
+| 本目录保存的记录 | `dancingai file list [--directory DIR] [--kind annotation]` | 默认 cwd 在 workspace 内的目录；所有状态与类型；只看直属 |
+| 子树保存的记录 | `dancingai file list --directory DIR --recursive` | 根及子目录中的记录；与 target 查询不同 |
+| 完整读取一条 | `dancingai file get RECORD` | 返回元信息、完整正文与诊断；完整地址或默认集合的短地址 |
+| 原意见及回复 | `dancingai file discussion RECORD` | 原记录与当前直接回复分别保留覆盖和失败 |
+| 关联现场与缺口 | `dancingai file materials RECORD` | 读取保存的关联材料与诊断，不依赖原页面在线，不下载 URI |
+| 复制给 Agent | `dancingai file handoff RECORD --format text` | 先确认记录可读，再输出实际 workspace 与规范地址的正式读取命令；不改状态 |
+| 文件直接意见 | `dancingai file query for-file TARGET` | TARGET 是源文件根相对地址，跨目录存放的意见也参与 |
+| 根目录整体意见 | `dancingai file query for-project` | 只返回直接针对 workspace 根目录的意见；名称不表示注册 Project |
+| 文件与祖先意见 | `dancingai file query file-context TARGET` | direct 与 scope 分开；目录按路径段匹配 |
+| 读一轮成员 | `dancingai file query review-members REVIEW` | 保留成员顺序与缺失槽位 |
+| 读一轮讨论 | `dancingai file query review-responses REVIEW` | 汇总回复 Review 和当前成员的 Response |
+| 读直接回复 | `dancingai file query responses-to RECORD` | 不展开 Review 成员 |
+| 新建四类记录 | `dancingai file create --input INPUT_JSON [--body-file BODY] [--path RECORD]` | create-only；正文可来自 input.content 或 body-file |
+| 修改元信息/正文 | `dancingai file edit RECORD [--patch PATCH_JSON] [--body-file BODY]` | 只改给出的顶层字段或正文，至少一个输入 |
+| 回复意见/整轮 | `dancingai file reply RECORD --body-file BODY [--status addressed]` | 默认回复原记录；可选 status 是另一次写入，仅用于意见 |
+| 改状态 | `dancingai file status RECORD VALUE` | VALUE 为非空字符串；常用 open/addressed/resolved，未知词原样保存 |
+| 删除 | `dancingai file delete RECORD` | 单文件删除，不级联改引用；missing/坏文件按真实结果报告 |
 
-选项可在 `file` 前后和 action 后提供。`--` 后只解释为位置参数，例如 `icomment file get -- -note.md`。每级 `--help` 均不读取配置、stdin 或工作区；`icomment file` 和 `icomment file query` 显示帮助。重复 scalar、未知选项或不适用选项明确失败。
+使用 `dancingai file` 时，选项可放在 `file` 后或子命令后；若已有脚本将本地选项放在 `file` 前，可使用 `dancingai local --workspace DIR file get RECORD`。`--` 后只解释为位置参数，例如 `dancingai file get -- -note.md`。每级 `--help` 均不读取配置、stdin 或工作区；`dancingai file` 和 `dancingai file query` 显示帮助。重复 scalar、未知选项或不适用选项明确失败。
 
 ## 一个文件的意见与回复
 
@@ -56,11 +56,11 @@ icomment file get notes/note.md --connection remote --origin https://central.exa
 把完整 Markdown 意见写在 `opinion.md`，再运行：
 
 ```sh
-icomment file create --input annotation.json --body-file opinion.md --path .icomments/conclusion.md
-icomment file query file-context report.md
-icomment file reply .icomments/conclusion.md --body-file reply.md --status addressed
-icomment file query responses-to .icomments/conclusion.md
-icomment file get .icomments/conclusion.md --format text
+dancingai file create --input annotation.json --body-file opinion.md --path .icomments/conclusion.md
+dancingai file query file-context report.md
+dancingai file reply .icomments/conclusion.md --body-file reply.md --status addressed
+dancingai file query responses-to .icomments/conclusion.md
+dancingai file get .icomments/conclusion.md --format text
 ```
 
 `reply.md` 需要由调用方写入本次回复。长正文从文件或显式 `--body-file -` 读取，保留 Unicode、换行和末尾换行。一次最多一个输入使用 `-`，没有自动读取 stdin。短回复可用 `--body '已修正文中结论，并补充依据。'`。回复不自动改变状态，只有显式 `--status` 才触发第二次写入。
@@ -78,8 +78,8 @@ icomment file get .icomments/conclusion.md --format text
 ```
 
 ```sh
-icomment file edit .icomments/conclusion.md --patch patch.json
-icomment file edit .icomments/conclusion.md --body-file revised-opinion.md
+dancingai file edit .icomments/conclusion.md --patch patch.json
+dancingai file edit .icomments/conclusion.md --body-file revised-opinion.md
 ```
 
 set 替换对应顶层值，不深度合并；remove 删除字段；未指定字段和正文保留。同一字段不能同时 set/remove；不能换 schema 或用 metadata.content 写正文。带 YAML alias/anchor 的结构化修改若被绑定拒绝，保留原文件并直接编辑；不宣称字节级 YAML 格式不变。
@@ -90,21 +90,21 @@ set 替换对应顶层值，不深度合并；remove 删除字段；未指定字
 
 ```sh
 # 分清本目录存放、含子目录、针对某源文件三种意图。
-icomment file workspace --workspace .
-icomment file list --directory examples/admin --workspace .
-icomment file list --directory examples/admin --recursive --workspace .
-icomment file query file-context examples/admin/src/login.tsx --workspace .
+dancingai file workspace --workspace .
+dancingai file list --directory examples/admin --workspace .
+dancingai file list --directory examples/admin --recursive --workspace .
+dancingai file query file-context examples/admin/src/login.tsx --workspace .
 
 # 先读原意见，再按需读现场、讨论及复制命令。
-icomment file get 'examples/admin/#c100' --workspace . --format text
-icomment file materials 'examples/admin/#c100' --workspace . --format text
-icomment file discussion 'examples/admin/#c100' --workspace . --format text
-icomment file handoff 'examples/admin/#c100' --workspace . --format text
+dancingai file get 'examples/admin/#c100' --workspace . --format text
+dancingai file materials 'examples/admin/#c100' --workspace . --format text
+dancingai file discussion 'examples/admin/#c100' --workspace . --format text
+dancingai file handoff 'examples/admin/#c100' --workspace . --format text
 
 # Agent 修改、验证后写自己的报告；回复与状态是两个明确动作。
-icomment file reply 'examples/admin/#c100' --workspace . --body-file /tmp/reply.md
-icomment file status 'examples/admin/#c100' addressed --workspace .
-icomment file discussion 'examples/admin/#c100' --workspace . --format text
+dancingai file reply 'examples/admin/#c100' --workspace . --body-file /tmp/reply.md
+dancingai file status 'examples/admin/#c100' addressed --workspace .
+dancingai file discussion 'examples/admin/#c100' --workspace . --format text
 ```
 
 完整地址如 `examples/admin/.icomments/comments.yaml#comments/c100` 始终最明确。`examples/admin/#c100` 只读取该目录按有效规则选中的默认集合；裸 `c100` / `#c100` 只在当前目录的默认集合内解析，不在子树搜同号。若 cwd 在显式 workspace 之外，当前目录取 workspace 根。自定义载体和独立长文使用其实际完整地址；缺失、重复 key 或配置歧义显式失败，不猜测另一条同号记录。
@@ -124,10 +124,10 @@ create 同样接受 `feedback-review` 的 `members` 有序路径数组、`feedba
 ```
 
 ```sh
-icomment file create --input review.json --path reviews/round.md
-icomment file query review-members reviews/round.md
-icomment file reply reviews/round.md --body-file round-response.md
-icomment file query review-responses reviews/round.md
+dancingai file create --input review.json --path reviews/round.md
+dancingai file query review-members reviews/round.md
+dancingai file reply reviews/round.md --body-file round-response.md
+dancingai file query review-responses reviews/round.md
 ```
 
 Annotation 与 Response 必须有实际文字或至少一份资源引用；资源独立消息不伪造正文。Review/Resource 正文可省略。Annotation 的 status 必填。作者是可选描述，不要求 Actor 注册。所有已知 schema 在扫描范围内均可发现，`reviews/round.md` 不需要藏在 `.icomments` 中。URI 是数据，不触发下载。图片/通用附件的导入、追加/解除、只发附件和 byte 导出见[资源教程](resources.md)。
@@ -192,11 +192,11 @@ scan: {include: [./], exclude: [], ignore: standard}
 `file` 命令族保留既有文法，默认 `--storage files`。显式选择 `--storage sqlite --database PATH` 后，同一意见、回复、状态、Review、资料和处理命令使用数据库；它不读取或迁移文件后端已有记录。
 
 ```sh
-icomment file create --storage sqlite --database /tmp/review.sqlite --workspace /work --directory notes --input /tmp/opinion.json
-icomment file list --storage sqlite --database /tmp/review.sqlite --workspace /work --directory notes --recursive
-icomment file get notes/RECORD --storage sqlite --database /tmp/review.sqlite --workspace /work
-icomment file reply notes/RECORD --storage sqlite --database /tmp/review.sqlite --workspace /work --body '已核对原问题'
-icomment file handoff notes/RECORD --storage sqlite --database /tmp/review.sqlite --workspace /work
+dancingai file create --storage sqlite --database /tmp/review.sqlite --workspace /work --directory notes --input /tmp/opinion.json
+dancingai file list --storage sqlite --database /tmp/review.sqlite --workspace /work --directory notes --recursive
+dancingai file get notes/RECORD --storage sqlite --database /tmp/review.sqlite --workspace /work
+dancingai file reply notes/RECORD --storage sqlite --database /tmp/review.sqlite --workspace /work --body '已核对原问题'
+dancingai file handoff notes/RECORD --storage sqlite --database /tmp/review.sqlite --workspace /work
 ```
 
 使用 create 返回的实际地址替换 `notes/RECORD`。SQLite 地址是数据库内的逻辑 key，`--directory` 是命名空间，默认 `.`；不要求文件扩展名或目录存在。`--workspace` 仍表示目标资料的工作区，默认当前目录，不能用它推断数据库位置。数据库路径相对当前进程目录解释；每次命令关闭原连接，下次命令用同一数据库路径重开。

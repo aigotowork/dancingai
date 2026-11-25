@@ -10,8 +10,8 @@ export interface HostedApiOptions {
   workbench?: {directory: string};
   inspection: AuthenticatedInspectionOptions;
   projects: FeedbackProject[];
-  /** Explicit byte owner for newly written Feedback resources. Omit to retain SQLite storage. */
-  feedbackBytes?: (projectId: string) => FeedbackBytesStore;
+  /** Explicit byte owner for each physical project scope. Omit to retain SQLite storage. */
+  feedbackBytes?: (storageId: string) => FeedbackBytesStore;
   /** One explicit Feedback/Context space borrows this already-open project's SQLite owner. */
   portable?: {
     server: {id: string; name: string};
@@ -43,5 +43,15 @@ export interface HostedApi {
 export function createHostedApi(options: HostedApiOptions): Promise<HostedApi>;
 export function createHostedApi(options: Omit<HostedApiOptions, 'inspection' | 'projects' | 'portable' | 'developmentLan'> & {
   inspection?: AuthenticatedInspectionOptions;
-  managed: {configuration: import('../service/project-configuration.js').ManagedProjectsConfiguration; dataDirectory: string; resolveSecret(reference: string): unknown};
+  managed: {configuration: import('../service/project-configuration.js').ManagedProjectsConfiguration; dataDirectory: string; resolveSecret(reference: string): unknown;
+    /** Initialize the durable admin account and import the manifest only on first enablement. */
+    adminPassword?: string; projectTokenKey?: string};
 }): Promise<Omit<HostedApi, 'service'> & {readonly service: ServerServiceFoundation | undefined}>;
+/** Register one independently bootstrapped Native project as admin-owned while the listener is stopped. */
+export function registerHostedNativeProject(options: {dataDirectory: string;
+  server: import('../service/project-configuration.js').ManagedProjectsConfiguration['server'];
+  project: import('../service/project-configuration.js').ManagedProjectsConfiguration['projects'][number] & {inspection: true};
+  resolveSecret(reference: string): unknown}): Promise<void>;
+/** Inspect a closed, private copy and report only migration identity and policy. */
+export function inspectHostedAccountMigration(options: {dataDirectory: string; configuration: unknown;
+  resolveSecret(reference: string): unknown; adminPassword?: string}): Promise<import('../service/fetch.js').AccountMigrationReport>;

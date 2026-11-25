@@ -2,7 +2,7 @@
 
 The default service and local Workbench now use `workbench/src/product/application` and `workbench/src/product/presentation`.
 
-`service-app/` preserves the former service shell for the controlled Feedback preview only. It is not a product entry and is not included in the packaged Workbench. Shared service clients, domain operations and provider code remain under `workbench/src` for current consumers.
+`service-app/` preserves the former service shell for historical reference. Its old controlled Feedback host and manual recipes are in [feedback-preview](feedback-preview/README.md); use the recorded Git revision for historical reproduction. The current product and its controlled scene do not import this archive.
 
 The supported Page entry mounts the current Inspection Studio. The former Page renderer has been removed from the checkout.
 

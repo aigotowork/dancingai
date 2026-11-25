@@ -9,7 +9,7 @@ import {currentWatchCommand} from './watch.mjs';
 import {receiverCommand} from './receiver-command.mjs';
 import {readJSONInput} from '@dancingai/cli';
 
-/** Both executable names consume this same contract projection and connection factory. */
+/** The root and service command forms consume the same contract projection and connection factory. */
 export async function runCli(argv = process.argv.slice(2), options = {}) {
   const commands = projectCLI(await describeContract({...apiContract, portable: {...apiContract.portable, feedback: projectFeedbackContract}}));
   const watch = currentWatchCommand(commands);

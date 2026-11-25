@@ -11,7 +11,8 @@ export async function connectionOptions(values, env = process.env, local) {
   const explicitMode = choice === 'local' ? 'in-process' : choice;
   if (explicitMode && config.mode && explicitMode !== config.mode) throw new TypeError('Conflicting connection modes');
   const layer = values.endpoint !== undefined || values.origin !== undefined ? values
-    : env.DANCINGAI_ENDPOINT !== undefined || env.DANCINGAI_ORIGIN !== undefined ? {endpoint: env.DANCINGAI_ENDPOINT, origin: env.DANCINGAI_ORIGIN} : config;
+    : env.DANCINGAI_ENDPOINT !== undefined || env.DANCINGAI_ORIGIN !== undefined ? {endpoint: env.DANCINGAI_ENDPOINT, origin: env.DANCINGAI_ORIGIN}
+    : config;
   if (layer.endpoint !== undefined && layer.origin !== undefined) throw new TypeError('Select --endpoint or --origin, not both');
   const address = layer.endpoint !== undefined ? {endpoint: layer.endpoint} : layer.origin !== undefined ? {origin: layer.origin} : {};
   const mode = explicitMode ?? config.mode ?? (Object.keys(address).length ? 'remote' : local ? 'in-process' : undefined);
@@ -25,6 +26,7 @@ export async function connectionOptions(values, env = process.env, local) {
   }
   if (!Object.keys(address).length) throw new TypeError('Select --endpoint / DANCINGAI_ENDPOINT or --origin / DANCINGAI_ORIGIN');
   const token = values['token-env'] === undefined ? env.DANCINGAI_TOKEN ?? config.token : env[values['token-env']];
+  if (values['token-env'] !== undefined && !token) throw new TypeError('The environment variable selected by --token-env is empty or unset');
   const nativeCredential = values['native-token-env'] === undefined ? env.DANCINGAI_NATIVE_TOKEN ?? config.nativeCredential : env[values['native-token-env']];
   const clientOrigin = values['client-origin'] ?? env.DANCINGAI_CLIENT_ORIGIN ?? config.clientOrigin;
   const projectId = values.project ?? env.DANCINGAI_PROJECT ?? config.projectId;

@@ -12,9 +12,9 @@
 | `dancingai.inspection.objects` | 取真实对象、describe、原生 JS、保留返回对象；原生引用留在页面，外部只接收句柄或选定的 JSON |
 | `dancingai.page`，包括 `page.objects` | 已有 JSON 客户端、React operation、图片资源、Notes；输入/输出由 Page 原生 oRPC/Zod 合同校验 |
 
-根 `dancingai.objects` 是 Page JSON 的兼容别名，**原生入口固定为 `dancingai.inspection.objects`**。Inspection 句柄为 `{scope, source, generation, id}`，Page 句柄为 `{kind, documentId, sourceId, scopeId, id}`，都从实际结果取得，不能互换或按同名对象推断对应关系。
+旧脚本使用根 `dancingai.objects` 时，迁到 `dancingai.page.objects`；使用 Runtime 的 `objects` 或 `objectInspection` 时，迁到 `dancingai.inspection`（原生引用通过其 `objects` 访问）。Inspection 句柄为 `{scope, source, generation, id}`，Page 句柄为 `{kind, documentId, sourceId, scopeId, id}`，都从实际结果取得，不能互换或按同名对象推断对应关系。
 
-Inspection 门面、Runtime 原生对象接口和注入的扩展共享 Document 正式内核。Page 保留自己的 JSON 领域路由；自定义 provider 可从 inspection 发现，不代表自动加入 page.objects、旧 UI 或 Notes。独立适配器也不保证发布 dancingai.page。
+Inspection 门面、Runtime 提供的来源和注入的扩展共享 Document 对象内核。Page 保留自己的 JSON 领域路由；自定义 provider 可从 inspection 发现，不代表自动加入 page.objects、旧 UI 或 Notes。独立适配器也不保证发布 dancingai.page。
 
 ## 1. 发现入口和实际来源
 

@@ -86,6 +86,8 @@ it('retains partial per-item receipts through remount, blocks replay/discard and
   const first = await f.model.submitCompositions([plain('One'), plain('Two')]); expect(first.state).toBe('partial');
   const original = f.model.readOriginal()!; f.model.newDraft(); expect(f.model.getSnapshot().phase).toBe('partial');
   await f.model.submitComposition(plain('Changed')); expect(f.submitConversations).toHaveBeenCalledTimes(1); f.model.dispose();
+  const key = `dancingai.page-tools.file-attempt:${f.options.root.workspace}/.:${document.location.pathname}`;
+  expect(JSON.parse(sessionStorage.getItem(key)!).receipt.scope).not.toHaveProperty('bindingId');
   const remount = createPageFileFeedbackController(f.options, document, f.draft);
   expect(remount.getSnapshot().phase).toBe('partial'); expect(remount.readOriginal()?.contents).toEqual(original.contents);
   f.lookupSubmission.mockResolvedValueOnce(null);
@@ -136,7 +138,9 @@ it('actual local FeedbackPanel submits retained and current comments through sha
   expect(result).toMatchObject({state: 'saved', conversationIds: ['conversation-0.yaml']});
   expect(f.submitConversations).toHaveBeenCalledTimes(1);
   expect(f.submitConversations.mock.calls[0]![0].conversations[0]!.annotations.map(item => item.draft.content)).toEqual(['First independent opinion', 'Second independent opinion']);
-  expect(element.textContent).toContain('原提交逐项结果');
+  await act(async () => {expect(await composer.current!.showLibrary!()).toBe(true);});
+  const history = element.querySelector('[data-harness-ideas]')!.shadowRoot!.querySelector('#ideas-library')!;
+  expect(history.textContent).toContain('原提交逐项结果');
   await act(async () => root.unmount()); f.model.dispose();
 });
 

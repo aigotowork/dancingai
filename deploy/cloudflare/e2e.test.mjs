@@ -12,10 +12,16 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {openFeedbackClient} from '@dancingai/api/feedback';
 import {createContextClient, contextImageUrl} from '@dancingai/api/context';
 import {locateInspectionService} from '@dancingai/api/service';
-import {chromium} from 'playwright';
+import {inspectAccountMigration} from '@dancingai/api/service/fetch';
+import {chromium, selectors} from 'playwright';
 import {projectControls} from '../../workbench/src/product/application/project-controls.ts';
 import {createHash} from 'node:crypto';
 import {crc32, deflateSync} from 'node:zlib';
+import {externalPage, verifyProjectOnboarding} from '../project-onboarding.mjs';
+import {verifyDeployment} from './verify-deployment.mjs';
+import {assertStagedFeedback} from '../../workbench/test/service-feedback/staged-host.mjs';
+import {workbenchSourceIdentity, prepareWorkbenchSourceAcceptance, retainWorkbenchFeedback, verifyOriginalWorkbenchSource,
+  markGeneratedWorkbenchSource, verifyGeneratedWorkbenchSource} from './workbench-source-acceptance.mjs';
 
 const require = createRequire(import.meta.url);
 const wrangler = join(dirname(require.resolve('wrangler/package.json')), 'bin/wrangler.js');
@@ -26,6 +32,7 @@ const otherManageToken = 'disposable-local-other-project-manager-token-654321';
 const otherSubmitToken = 'disposable-local-other-project-submitter-token-654321';
 const unsupportedPublish = 'disposable-local-unsupported-publisher-token-123456';
 const spaceId = 'feedback', projectPath = '/projects/' + spaceId + '/';
+const cliPath = 'tools/dancingai-v5.mjs';
 const allowedOrigin = 'https://page.example.test';
 const headers = {authorization: 'Bearer ' + token};
 const projects = {server: {id: 'dancingai-local', name: 'DancingAI Feedback'}, projects: [
@@ -58,6 +65,7 @@ function screenshot(width = 512, height = 342) {
 }
 
 test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and restart', {timeout: 600_000}, async t => {
+  const sourceIdentity = workbenchSourceIdentity();
   const directory = await mkdtemp(join(tmpdir(), 'dancingai-worker-e2e-'));
   const state = join(directory, 'state'), secrets = join(directory, '.env.test');
   const config = join(directory, 'wrangler.toml'), bundle = join(directory, 'bundle');
@@ -65,7 +73,7 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
   t.after(async () => {await stop(); await rm(directory, {recursive: true, force: true});});
   const legacySecrets = `FEEDBACK_MANAGE=${token}\nFEEDBACK_SUBMIT=${submitToken}\nFEEDBACK_PUBLISH=${unsupportedPublish}\nOTHER_MANAGE=${otherManageToken}\nOTHER_SUBMIT=${otherSubmitToken}\n`;
   // Freeze the bundle and assets so a parallel workspace build cannot change the running test.
-  execFileSync(process.execPath, [wrangler, 'deploy', '--dry-run', '--outdir', bundle, '--config', source],
+  execFileSync(process.execPath, [wrangler, 'deploy', '--dry-run', '--autoconfig=false', '--outdir', bundle, '--config', source],
     {env: cliEnv, stdio: 'pipe', timeout: 120_000});
   await Promise.all([
     cp(join(dirname(source), 'migrations'), join(directory, 'migrations'), {recursive: true}),
@@ -77,18 +85,30 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
   const {port} = server.address();
   await new Promise(resolve => server.close(resolve));
   const origin = `http://127.0.0.1:${port}`, endpoint = origin + projectPath;
+  const candidate = sourceIdentity && {endpoint: origin + '/', projectId: spaceId, ...sourceIdentity};
+  const candidateAssets = candidate && await prepareWorkbenchSourceAcceptance(candidate, join(directory, 'assets'));
   const options = {endpoint, headers};
   function migrate(stateDirectory) {
     execFileSync(process.execPath, [wrangler, 'd1', 'migrations', 'apply', 'FEEDBACK_DB', '--local', '--persist-to', stateDirectory, '--config', config],
       {env: cliEnv, stdio: 'pipe', timeout: 150_000});
   }
+  function queryD1(sql) {
+    return JSON.parse(execFileSync(process.execPath, [wrangler, 'd1', 'execute', 'FEEDBACK_DB', '--local', '--json',
+      '--persist-to', state, '--config', config, '--command', sql], {env: cliEnv, encoding: 'utf8', timeout: 150_000}))[0].results;
+  }
+  const accountState = {
+    async first(sql) {return queryD1(sql)[0];},
+    async all(sql) {return queryD1(sql);},
+  };
   migrate(state);
   let logs = '';
-  async function start({stateDirectory = state, manifest = projects, base = '/', vars = legacySecrets} = {}) {
+  async function start({stateDirectory = state, manifest = projects, base = '/', vars = legacySecrets, selfFeedbackProject} = {}) {
+    vars += 'DANCINGAI_PROJECT_TOKEN_KEY=' + 'cb'.repeat(32) + '\n';
     logs = '';
     await writeFile(secrets, vars, {mode: 0o600});
     processHandle = spawn(process.execPath, [wrangler, 'dev', '--local', '--no-bundle', '--config', config, '--port', String(port), '--inspector-port', '0',
-      '--persist-to', stateDirectory, '--env-file', secrets, '--var', `PUBLIC_ORIGIN:${origin}`, '--var', `BASE_PATH:${base}`, '--var', `PROJECTS_CONFIG:${JSON.stringify(manifest)}`],
+      '--persist-to', stateDirectory, '--env-file', secrets, '--var', `PUBLIC_ORIGIN:${origin}`, '--var', `BASE_PATH:${base}`, '--var', `PROJECTS_CONFIG:${JSON.stringify(manifest)}`,
+      ...(selfFeedbackProject ? ['--var', `WORKBENCH_FEEDBACK_PROJECT_ID:${selfFeedbackProject}`] : [])],
       {env: cliEnv, stdio: ['ignore', 'pipe', 'pipe']});
     for (const stream of [processHandle.stdout, processHandle.stderr]) stream.on('data', buffer => {logs = (logs + buffer).slice(-16000); if (process.env.DANCINGAI_WORKER_DEBUG) process.stderr.write(buffer);});
     for (let i = 0; i < 300 && processHandle.exitCode === null; i++) {
@@ -122,7 +142,49 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
     assert.equal((await get(projectPath + 'service.json')).status, 401);
     assert.equal((await get('/projects/other/service.json', {headers})).status, 401);
     assert.equal((await get('/projects/unknown/service.json', {headers})).status, 404);
-    assert.equal((await get(projectPath + 'docs/guides/feedback-workflow.md')).status, 200);
+    for (const prefix of ['/', projectPath]) {
+      const guide = await get(prefix + 'docs/guides/source-maps.md');
+      assert.equal(guide.status, 200);
+      assert.match(guide.headers.get('content-type'), /^text\/markdown; charset=utf-8$/i);
+      assert.match(await guide.text(), /让线上反馈定位/);
+    }
+    await t.test('project CLI is a public same-origin download with cache revalidation', async () => {
+      const cli = await readFile(new URL('../../packages/api/assets/project-cli/dancingai-v5.mjs', import.meta.url));
+      const path = projectPath + cliPath;
+      const download = await get(path);
+      const head = await get(path, {method: 'HEAD', headers: {origin, 'sec-fetch-site': 'same-origin'}});
+      assert.equal(download.status, 200);
+      assert.equal(head.status, 200);
+      const etag = download.headers.get('etag');
+      assert.match(etag, /^"[^"]+"$/);
+      for (const [name, value] of Object.entries({
+        'content-type': 'application/javascript; charset=utf-8', 'content-disposition': 'attachment; filename="dancingai-v5.mjs"',
+        'cache-control': 'public, no-cache', 'cross-origin-resource-policy': 'same-origin', 'x-content-type-options': 'nosniff',
+        'access-control-allow-origin': null, 'set-cookie': null, etag,
+      })) {
+        assert.equal(download.headers.get(name), value, name);
+        assert.equal(head.headers.get(name), value, name);
+      }
+      assert.deepEqual(Buffer.from(await download.arrayBuffer()), cli);
+      assert.equal(await head.text(), '');
+      const unchanged = await get(path, {headers: {'if-none-match': 'W/' + etag}});
+      assert.equal(unchanged.status, 304);
+      assert.equal(unchanged.headers.get('cache-control'), 'public, no-cache');
+      assert.equal(unchanged.headers.get('etag'), etag);
+      assert.equal(await unchanged.text(), '');
+      const fresh = await get(path, {headers: {'if-none-match': '"previous-build"'}});
+      assert.equal(fresh.status, 200);
+      assert.deepEqual(Buffer.from(await fresh.arrayBuffer()), cli);
+      const write = await get(path, {method: 'POST', body: 'unused'});
+      assert.equal(write.status, 405);
+      assert.equal(write.headers.get('allow'), 'GET, HEAD');
+      assert.equal((await get(path, {headers: {origin: allowedOrigin}})).status, 403);
+      assert.equal((await get(path, {headers: {'sec-fetch-site': 'same-site'}})).status, 403);
+      for (const invalid of ['/' + cliPath, '/projects/unknown/' + cliPath, path + '/', path.replace('/tools/', '/tools//'),
+        path.replace('/tools/', '/%74ools/'), path.replace('-v5', '')]) {
+        assert.equal((await get(invalid, {redirect: 'manual'})).status, 404, invalid);
+      }
+    });
     const location = await locateInspectionService(options);
     assert.equal(location.state, 'found');
     assert.deepEqual(location.descriptor.capabilities, {feedback: true, context: true, inspection: false, observeCurrent: false});
@@ -138,7 +200,41 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
     assert.equal(preflight.status, 204);
     assert.equal(preflight.headers.get('access-control-allow-origin'), allowedOrigin);
     assert.match(preflight.headers.get('access-control-allow-headers'), /x-feedback-upload/);
+    const buildId = 'worker-source-build';
+    const sourceBuild = {projectId: spaceId, buildId};
+    const script = {url: origin + '/assets/app.js?version=7', sha256: '1'.repeat(64),
+      map: {version: 3, sources: ['src/app.tsx'], names: [], mappings: 'AAIE'}};
+    const publication = {...sourceBuild, scripts: [script]};
+    const publish = (body, authorization, extra = {}) => request(endpoint + 'api/v1/source-builds', {
+      method: 'POST', headers: {'content-type': 'application/json', authorization, ...extra}, body: JSON.stringify(body),
+    });
+    for (const invalid of [submitToken, otherManageToken, unsupportedPublish]) {
+      assert.equal((await publish(publication, 'Bearer ' + invalid)).status, 401);
+    }
+    assert.equal((await publish(publication, headers.authorization, {origin})).status, 401);
+    assert.equal((await publish({...publication, projectId: 'other'}, headers.authorization)).status, 403);
+    assert.equal((await publish({...publication, scripts: [{...script, map: {...script.map, sourcesContent: ['private']}}]}, headers.authorization)).status, 400);
+    const repeated = await Promise.all([publish(publication, headers.authorization), publish(publication, headers.authorization)]);
+    assert.deepEqual((await Promise.all(repeated.map(async response => {
+      assert.equal(response.status, 200);
+      return (await response.json()).state;
+    }))).sort(), ['published', 'unchanged']);
+    assert.equal((await publish({...publication, scripts: [{...script, sha256: '2'.repeat(64)}]}, headers.authorization)).status, 409);
     const client = await openFeedbackClient(options);
+    const catalogue = await client.readSourceBuilds({buildId});
+    assert.equal(catalogue.state, 'available');
+    assert.equal(catalogue.items.length, 1);
+    const summary = catalogue.items[0];
+    assert.deepEqual(summary, {...sourceBuild, scripts: 1, publishedAt: summary.publishedAt});
+    assert.ok(summary.publishedAt);
+    assert.deepEqual((await (await openFeedbackClient({endpoint: origin + '/projects/other/',
+      headers: {authorization: 'Bearer ' + otherManageToken}})).readSourceBuilds({buildId})).items, []);
+    assert.equal((await publish({...publication, buildId: 'worker-second-build'}, headers.authorization)).status, 200);
+    const firstBuild = await client.readSourceBuilds({limit: 1});
+    assert.equal(firstBuild.items.length, 1);
+    assert.ok(firstBuild.nextCursor);
+    const nextBuild = await client.readSourceBuilds({limit: 1, cursor: firstBuild.nextCursor});
+    assert.deepEqual(new Set([firstBuild.items[0].buildId, nextBuild.items[0].buildId]), new Set([buildId, 'worker-second-build']));
     const [{id: discoveredSpace, capabilities}] = client.discovery.spaces;
     assert.equal(discoveredSpace, spaceId);
     assert.equal(client.discovery.project.id, spaceId);
@@ -148,7 +244,7 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
     assert.equal(client.discovery.profile, 'feedback-only');
     assert.equal(client.discovery.inspection, undefined);
     assert.equal(capabilities.observeCurrent, false);
-    assert.equal((await client.readSourceBuilds({spaceId})).state, 'unconfigured');
+    await assert.rejects(() => submitter.readSourceBuilds({buildId}), {status: 403});
     assert.equal((await post('list', {}, {'x-feedback-server-id': 'foreign'})).status, 409);
     assert.equal((await post('list', {}, {'x-feedback-actor-id': 'foreign'})).status, 409);
     assert.equal((await post('list', {spaceId: 'foreign'})).status, 409);
@@ -193,8 +289,14 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
       byteLength: proof.byteLength, sha256: '0'.repeat(64)}, proof)).status, 400);
     assert.deepEqual(await client.lookupAttachmentUpload({spaceId, requestId: invalidId}), {state: 'not-found'});
     const {resourceId} = proofUpload.attachment;
+    const generated = {kind: 'generated', script: script.url, line: 1, column: 0};
+    const knownGenerated = {...generated, build: sourceBuild};
+    const sourceCapture = {positions: [
+      knownGenerated, {...knownGenerated, script: script.url.replace('?version=7', '?version=8')},
+      {...knownGenerated, line: 2}, generated, {kind: 'unavailable'},
+    ].map((evidence, index) => ({markerId: index + 1, evidence}))};
     const submit = {spaceId, requestId: 'original-batch', conversations: [{clientId: 'conversation', title: 'Worker test conversation', comments: [
-      {clientId: 'note', title: 'Worker original feedback', body: 'Original Worker feedback [#1]', contextRefs: [{markerId: 1, reference}],
+      {clientId: 'note', title: 'Worker original feedback', body: 'Original Worker feedback [#1]', contextRefs: [{markerId: 1, reference}], sourceBuild, sourceCapture,
         attachmentRefs: [{resourceId}, {resourceId: nearLimit.attachment.resourceId}]},
     ]}]};
     assert.ok(Buffer.byteLength(JSON.stringify(submit)) < 4000);
@@ -235,6 +337,13 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
     assert.deepEqual(Buffer.from((await client.readAttachment({spaceId, feedbackId, resourceId})).bytesBase64, 'base64'), proof);
     const reply = await client.reply({spaceId, feedbackId, requestId: 'worker-reply', body: 'Original Worker reply', attachmentRefs: [{resourceId}]});
     assert.equal(reply.state, 'saved', JSON.stringify(reply));
+    await t.test('staged Workbench reads use the admitted D1/R2 project', async () => {
+      const conversationId = saved.result.value.steps.find(step => step.kind === 'conversation').address;
+      await assertStagedFeedback(client, {spaceId, conversationId, feedbackId, replyId: reply.responseId,
+        body: submit.conversations[0].comments[0].body, resourceIds: [resourceId, nearLimit.attachment.resourceId]});
+      await assert.rejects(() => other.readFeedbackSubject({spaceId: 'other', feedbackId}), {status: 404});
+      await assert.rejects(() => other.readFeedbackDiscussion({spaceId: 'other', feedbackId}), {status: 404});
+    });
     const status = await client.setStatus({spaceId, feedbackId, requestId: 'worker-status', status: 'closed'});
     assert.equal(status.state, 'saved', JSON.stringify(status));
 
@@ -260,14 +369,18 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
 
     // Inspect the persisted D1 projection independently of the client, with the Worker stopped.
     const sql = "SELECT count(*) AS total, sum(instr(metadata_json || content_json, 'bytesBase64') > 0) AS inline_bytes, max(CASE WHEN address LIKE '%project-request-%' THEN document_bytes END) AS largest, sum(CASE WHEN address LIKE '%project-request-%' THEN json_type(json_extract(content_json, '$'), '$.reference') = 'text' ELSE 0 END) AS retained FROM feedback_documents";
-    const rows = JSON.parse(execFileSync(process.execPath, [wrangler, 'd1', 'execute', 'FEEDBACK_DB', '--local', '--json',
-      '--persist-to', state, '--config', config, '--command', sql], {env: cliEnv, encoding: 'utf8', timeout: 150_000}));
-    assert.ok(rows[0].results[0].total > 6);
-    assert.equal(rows[0].results[0].inline_bytes, 0);
-    assert.ok(rows[0].results[0].largest < 8192);
-    assert.equal(rows[0].results[0].retained, 1);
+    const [row] = queryD1(sql);
+    assert.ok(row.total > 6);
+    assert.equal(row.inline_bytes, 0);
+    assert.ok(row.largest < 8192);
+    assert.equal(row.retained, 1);
     await start();
     const restarted = await openFeedbackClient(options);
+    assert.deepEqual(await restarted.readSourceBuilds({buildId}), catalogue);
+    const positionsAfterRestart = await restarted.readFeedbackSourcePositions({feedbackId});
+    assert.deepEqual(positionsAfterRestart.positions.map(item => item.outcome.state),
+      ['located', 'unknown-script', 'unmapped', 'no-build', 'no-position']);
+    assert.deepEqual(positionsAfterRestart.positions[0].outcome.location, {file: 'src/app.tsx', line: 5, column: 2});
     assert.deepEqual(await restarted.lookupRequest({spaceId, requestId: submit.requestId}), found);
     assert.deepEqual(await restarted.lookupRequest({spaceId, requestId:largeRequest.requestId}), largeReceipt);
     assert.deepEqual(await restarted.lookupAttachmentUpload({spaceId, requestId: attachment.requestId}), {state: 'found', result: proofUpload});
@@ -283,10 +396,16 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
     const browser = await chromium.launch({headless: true, executablePath: process.env.CHROME_EXECUTABLE ?? '/usr/bin/google-chrome', args: ['--no-sandbox']});
     try {
       const page = await browser.newPage();
-      const modulesFailed = [], pageErrors = [];
+      const modulesFailed = [], pageErrors = [], workbenchReads = [];
+      const readNames = new Set(['feedback', 'feedback-subject', 'feedback-discussion', 'conversation', 'conversation-members', 'attachments']);
+      page.on('request', request => {
+        const path = new URL(request.url()).pathname;
+        const name = path.split('/').at(-1);
+        if (request.url().startsWith(url('')) && readNames.has(name)) workbenchReads.push(name);
+      });
       page.on('pageerror', error => pageErrors.push(error.message));
       page.on('response', response => {
-        if (new URL(response.url()).pathname.startsWith(projectPath + 'ui/assets/') && response.status() >= 400) modulesFailed.push(response.url());
+        if (new URL(response.url()).pathname.startsWith('/ui/assets/') && response.status() >= 400) modulesFailed.push(response.url());
       });
       const html = await (await request(endpoint + 'ui/')).text();
       const bootstrap = JSON.parse(html.match(/<script type="application\/json" id="inspection-service-bootstrap">([^<]+)<\/script>/)?.[1] ?? 'null');
@@ -294,6 +413,7 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
       await page.goto(endpoint + 'ui/', {waitUntil: 'domcontentloaded', timeout: 60_000});
       assert.equal(bootstrap.endpoint, endpoint);
       assert.deepEqual(bootstrap.access, {mode: 'token'});
+      assert.equal(bootstrap.selfFeedbackEndpoint, undefined);
       assert.ok(!JSON.stringify(bootstrap).includes(token));
       try {
         const manager = page.locator('#' + projectControls.manageToken);
@@ -303,6 +423,19 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
         await page.locator('#' + projectControls.connect).click();
         await page.getByText('Worker test conversation', {exact: true}).first().click({timeout: 30000});
         await page.getByText('Worker original feedback', {exact: true}).first().waitFor({timeout: 20000});
+        await page.getByText('Original Worker reply', {exact: true}).waitFor({timeout: 20000});
+        assert.deepEqual(workbenchReads, ['conversation-members', 'feedback-subject', 'feedback-discussion']);
+        const originalHash = new URL(page.url()).hash;
+        const obsolete = '#/service-inspection?space=' + spaceId + '&feedback=' + encodeURIComponent(feedbackId);
+        await page.setViewportSize({width:390,height:844});
+        await page.evaluate(hash=>{location.hash=hash;},obsolete);
+        await page.getByRole('heading',{name:'工作台入口已不可用'}).waitFor();
+        assert.equal(new URL(page.url()).hash,obsolete);
+        assert.equal(workbenchReads.length,3);
+        await page.evaluate(hash=>{location.hash=hash;},originalHash);
+        await page.getByRole('heading',{name:'Worker original feedback',exact:true}).waitFor();
+        await page.getByText('Original Worker reply',{exact:true}).waitFor();
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
       } catch (error) {
         t.diagnostic(JSON.stringify({pageErrors, modulesFailed, visibleText: (await page.locator('body').innerText()).replaceAll(token, '[redacted]').slice(0, 3000)}));
         throw error;
@@ -313,10 +446,28 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
 
     // Enable accounts around an existing D1/R2 installation; leave the original namespaces intact.
     await stop();
+    const rollbackState = join(directory, 'before-account-import');
+    await cp(state, rollbackState, {recursive: true, force: false, errorOnExist: true});
     const bootstrapPassword = 'disposable-worker-admin-password';
     const changedPassword = 'disposable-worker-new-admin-password';
     const userPassword = 'disposable-worker-user-password';
-    await start({manifest: {...projects, projects: [projects.projects[0]]}, vars: `${legacySecrets}DANCINGAI_ADMIN_PASSWORD=${bootstrapPassword}\n`});
+    const importManifest = {...projects, projects: [projects.projects[0]]};
+    const secretValues = Object.fromEntries(legacySecrets.trim().split('\n').map(line => line.split('=')));
+    const planned = await inspectAccountMigration({configuration: importManifest, db: accountState, publication: false,
+      adminPassword: bootstrapPassword, resolveSecret: ref => secretValues[ref]});
+    assert.equal(planned.mode, 'manifest');
+    assert.equal(planned.readyToImport, true);
+    assert.deepEqual(planned.projects.map(({id, storageId, publish}) => ({id, storageId, publish})), [{id: spaceId, storageId: spaceId, publish: false}]);
+    const verifyOriginal = async () => {
+      const admitted = await openFeedbackClient(options);
+      assert.deepEqual(await admitted.lookupRequest({spaceId, requestId: submit.requestId}), found);
+      assert.deepEqual(await admitted.lookupRequest({spaceId, requestId: largeRequest.requestId}), largeReceipt);
+      assert.deepEqual(Buffer.from((await admitted.readAttachment({spaceId, feedbackId, resourceId})).bytesBase64, 'base64'), proof);
+      assert.equal((await createContextClient(options).readImage({resourceAddress, index: 0})).bytesBase64, PNG);
+      assert.deepEqual(await admitted.readSourceBuilds({buildId}), catalogue);
+      assert.deepEqual(await admitted.readFeedbackSourcePositions({feedbackId}), positionsAfterRestart);
+    };
+    await start({manifest: importManifest, vars: `${legacySecrets}DANCINGAI_ADMIN_PASSWORD=${bootstrapPassword}\n`});
     const account = (path, {method = 'GET', body, cookie, originHeader = origin, authorization, base = '/'} = {}) =>
       get(base + 'account/' + path, {method, body: body === undefined ? undefined : JSON.stringify(body), headers: {
         ...(body === undefined ? {} : {'content-type': 'application/json'}),
@@ -348,14 +499,42 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
     assert.deepEqual(imported[0].allowedOrigins, [allowedOrigin]);
     assert.equal((await writeAccount(`projects/${spaceId}/tokens/publish`, admin, {})).status, 404);
     assert.equal((await get(projectPath + 'service.json', bearer(unsupportedPublish))).status, 401);
-    assert.deepEqual((await (await openFeedbackClient(options)).lookupRequest({spaceId, requestId: submit.requestId})).result, saved);
+    await verifyOriginal();
     assert.deepEqual(Buffer.from(await (await request(proofUpload.attachment.readUrl, {headers: {cookie: admin}})).arrayBuffer()), proof);
     for (const username of ['alice', 'bob']) await readAccount(await writeAccount('users', admin, {username, password: userPassword}), 201);
     const alice = await login('alice', userPassword), bob = await login('bob', userPassword);
     assert.equal((await writeAccount('users', alice, {username: 'new', password: userPassword})).status, 403);
     assert.deepEqual(await readAccount(await account('projects', {cookie: alice})), {projects: []});
     const aliceId = 'alice-project', alicePath = '/projects/' + aliceId + '/', aliceEndpoint = origin + alicePath;
-    const {tokens: aliceTokens} = await readAccount(await writeAccount('projects', alice, {id: aliceId, name: 'Alice project', allowedOrigins: [allowedOrigin]}), 201);
+    const pageFixture = await externalPage();
+    t.after(() => pageFixture.close());
+    const {tokens: aliceTokens} = await readAccount(await writeAccount('projects', alice, {id: aliceId, name: 'Alice project',
+      allowedOrigins: [allowedOrigin]}), 201);
+    const revealPath = `projects/${aliceId}/tokens/submit/reveal`;
+    const recoveredToken = await writeAccount(revealPath, alice, {});
+    assert.equal(recoveredToken.headers.get('cache-control'),'no-store');
+    assert.ok((await readAccount(recoveredToken)).token === aliceTokens.submit);
+    assert.equal((await writeAccount(revealPath, bob, {})).status,404);
+    assert.equal((await writeAccount(`projects/${spaceId}/tokens/submit/reveal`,admin,{})).status,409);
+    const originsPath = `projects/${aliceId}/origins`;
+    assert.equal((await writeAccount(originsPath, bob, {origin: pageFixture.origin})).status, 404);
+    assert.equal((await writeAccount(originsPath, alice, {origin: pageFixture.origin + '/path'})).status, 400);
+    const addedOrigins = [pageFixture.origin, 'https://other-page.example.test'];
+    await Promise.all(addedOrigins.map(async pageOrigin => readAccount(await writeAccount(originsPath, alice, {origin: pageOrigin}))));
+    const {project: withOrigins} = await readAccount(await writeAccount(originsPath, alice, {origin: pageFixture.origin}));
+    assert.deepEqual([...withOrigins.allowedOrigins].sort(), [allowedOrigin, ...addedOrigins].sort());
+    const sessionRequest = (path,token) => get(alicePath + path,{method:'POST',headers:{origin:pageFixture.origin,authorization:'Bearer '+token}});
+    assert.equal((await get(alicePath + 'dancingai.js', {headers:{cookie:bob,'sec-fetch-site':'same-site'}})).status,200);
+    const tab = await sessionRequest('submit-session',aliceTokens.submit);
+    assert.equal(tab.status,200);
+    const {token:tabToken} = await tab.json();
+    const pageAccess = {headers:{origin:pageFixture.origin,authorization:'Bearer '+tabToken}};
+    assert.equal((await get(alicePath+'service.json',pageAccess)).status,200);
+    assert.equal((await sessionRequest('submit-session/revoke',tabToken)).status,204);
+    assert.equal((await get(alicePath+'service.json',pageAccess)).status,401);
+    const cliHead = await get(alicePath + cliPath, {method: 'HEAD'});
+    assert.equal(cliHead.status, 200);
+    assert.equal((await get(alicePath + cliPath, {method: 'HEAD', headers: {cookie: bob}})).status, 200);
     // The other legacy project was not imported. Reusing its public ID must not expose its old storage.
     const {tokens: bobTokens} = await readAccount(await writeAccount('projects', bob, {id: 'other', name: 'Bob project'}), 201);
     assert.deepEqual((await readAccount(await account('projects', {cookie: alice}))).projects.map(project => project.id), [aliceId]);
@@ -396,15 +575,27 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
       {title: 'Account session conversation', comments: [{title: 'Account session feedback', body: 'Written by the owner session', contextRefs: []}]},
     ]});
     assert.equal(ownerFeedback.result?.value?.state, 'complete', JSON.stringify(ownerFeedback));
+    await t.test('external page submission and downloaded CLI readback', () => verifyProjectOnboarding({
+      fixture: pageFixture, endpoint: aliceEndpoint, projectId: aliceId, serverId: 'dancingai-local',
+      submitToken: aliceTokens.submit, manageToken: aliceTokens.manage, download: request,
+    }));
     const {token: rotatedManage} = await readAccount(await writeAccount(`projects/${aliceId}/tokens/manage`, alice, {}));
     assert.equal((await get(alicePath + 'service.json', bearer(aliceTokens.manage))).status, 401);
     assert.equal((await get(alicePath + 'service.json', bearer(aliceTokens.submit))).status, 200);
     assert.equal((await get(alicePath + 'service.json', bearer(rotatedManage))).status, 200);
+    const deployment = {origin, serverId: 'dancingai-local'};
+    assert.equal(await verifyDeployment({...deployment, expectedProjectId: aliceId}), aliceId);
     await readAccount(await writeAccount(`projects/${aliceId}`, alice, {status: 'disabled'}, 'PATCH'));
+    const disabledCli = await get(alicePath + cliPath, {headers: {'if-none-match': cliHead.headers.get('etag')}});
+    assert.equal(disabledCli.status, 404);
+    assert.equal(disabledCli.headers.get('cache-control'), 'no-store');
     assert.equal((await get(alicePath + 'service.json', bearer(rotatedManage))).status, 404);
     assert.equal((await get(alicePath + 'ui/', ownerOptions)).status, 404);
+    assert.equal(await verifyDeployment(deployment), undefined);
+    await assert.rejects(() => verifyDeployment({...deployment, expectedProjectId: aliceId}), /\/projects\/alice-project\/service\.json/);
     await readAccount(await writeAccount(`projects/${aliceId}`, alice, {status: 'active'}, 'PATCH'));
-    assert.equal((await owner.listConversations({spaceId: aliceId})).items.length, 1);
+    assert.equal((await get(alicePath + cliPath, {method: 'HEAD'})).status, 200);
+    assert.equal((await owner.listConversations({spaceId: aliceId})).items.length, 2);
 
     await readAccount(await writeAccount('users/bob/password', admin, {password: 'disposable-bob-reset-password'}));
     assert.equal((await account('me', {cookie: bob})).status, 401);
@@ -417,44 +608,174 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
 
     await stop();
     const emptyManifest = {server: projects.server, projects: []};
-    await start({manifest: emptyManifest, vars: ''});
+    const actual = await inspectAccountMigration({configuration: emptyManifest, db: accountState, publication: false, resolveSecret() {
+      assert.fail('Reading committed accounts must not use manifest secrets');
+    }});
+    assert.equal(actual.mode, 'account');
+    assert.deepEqual(actual.projects.find(item => item.id === spaceId), planned.projects[0]);
+    await start({manifest: emptyManifest, vars: '', selfFeedbackProject: spaceId});
+    await verifyDeployment({...deployment,selfFeedbackProject:spaceId,stagedAssets:join(directory,'assets')});
+    await assert.rejects(()=>verifyDeployment({...deployment,selfFeedbackProject:aliceId}),/destination differs/);
     assert.equal((await account('login', {method: 'POST', body: {username: 'admin', password: bootstrapPassword}})).status, 401);
     const adminRestarted = await login('admin', changedPassword);
+    assert.ok((await readAccount(await writeAccount(revealPath,adminRestarted,{}))).token === aliceTokens.submit);
     assert.equal((await readAccount(await account(`projects/${aliceId}`, {cookie: adminRestarted}))).project.name, 'Owner project updated');
     assert.equal((await get(alicePath + 'service.json', bearer(rotatedManage))).status, 200);
     assert.equal((await get(alicePath + 'service.json', bearer(aliceTokens.manage))).status, 401);
     assert.equal((await get(projectPath + 'service.json', {headers})).status, 200);
     assert.equal((await owner.lookupRequest({spaceId: aliceId, requestId: 'worker-account-write'})).state, 'found');
+    await verifyOriginal();
 
     await t.test('account Workbench browser sign-in and owner feedback', async browserTest => {
+      await selectors.register('workbench-overlay', () => ({
+        query(root, selector) {return this.queryAll(root, selector)[0] ?? null;},
+        queryAll(root, selector) {return window.workbenchRoots.filter(root => root.host.isConnected).flatMap(root => [...root.querySelectorAll(selector)]);},
+      }));
       const accountBrowser = await chromium.launch({headless: true, executablePath: process.env.CHROME_EXECUTABLE ?? '/usr/bin/google-chrome', args: ['--no-sandbox']});
       const page = await accountBrowser.newPage();
+      await page.addInitScript(() => {
+        window.workbenchRoots = [];
+        const attach = Element.prototype.attachShadow;
+        Element.prototype.attachShadow = function(options) {const root = attach.call(this, options); window.workbenchRoots.push(root); return root;};
+        const lookup = Document.prototype.getElementById;
+        Document.prototype.getElementById = function(id) {
+          if (id === 'root' && !window.workbenchEntryStack) {
+            const stack = new Error().stack;
+            if (stack?.includes('/ui/assets/')) window.workbenchEntryStack = stack.split('\n').slice(2).join('\n');
+          }
+          return lookup.call(this, id);
+        };
+      });
       const pageErrors = [];
       page.on('pageerror', error => pageErrors.push(error.message));
       try {
+        await page.goto(endpoint + 'docs/guides/source-maps.md');
+        assert.match(await page.locator('body').innerText(), /让线上反馈定位/);
+        assert.equal(await page.evaluate(() => document.characterSet), 'UTF-8');
         assert.equal((await page.goto(origin + '/ui/', {waitUntil: 'domcontentloaded', timeout: 60_000})).status(), 200);
+        const ui = selector => page.locator('workbench-overlay=' + selector);
+        await ui('button[aria-label="展开 Inspection"]').waitFor();
+        const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', {name:'下载浏览器插件'}).click()]);
+        assert.equal(download.suggestedFilename(), 'dancingai-browser-extension.zip');
+        assert.deepEqual(await readFile(await download.path()), await readFile(join(directory, 'assets/tools/dancingai-browser-extension.zip')));
         await page.getByRole('textbox', {name: '用户名'}).fill('alice');
         await page.getByLabel('密码', {exact: true}).fill(userPassword);
         await page.getByRole('button', {name: '登录', exact: true}).click();
         await page.getByText('Owner project updated', {exact: true}).waitFor();
-        const [discovered] = await Promise.all([
+        const [discovered, feedbackDescriptor] = await Promise.all([
           page.waitForResponse(response => response.url() === aliceEndpoint + 'api/v1/feedback-service/discovery' && response.ok()),
+          page.waitForResponse(response => response.url() === endpoint + 'service.json'),
           page.getByRole('link', {name: '进入工作台'}).click(),
         ]);
         const bootstrap = JSON.parse(await page.locator('#inspection-service-bootstrap').textContent());
         assert.deepEqual(bootstrap.access, {mode: 'session'});
         assert.equal(bootstrap.accounts, true);
+        assert.equal(bootstrap.endpoint, aliceEndpoint);
+        assert.equal(bootstrap.selfFeedbackEndpoint, endpoint);
         assert.equal((await discovered.request().allHeaders()).authorization, undefined);
+        assert.equal(feedbackDescriptor.status(), 401);
+        assert.equal((await feedbackDescriptor.request().allHeaders()).cookie, undefined);
         await page.getByText('Account session conversation', {exact: true}).first().click({timeout: 20_000});
         await page.getByText('Account session feedback', {exact: true}).first().waitFor({timeout: 20_000});
         await page.getByRole('link', {name: '返回项目'}).click();
         await page.getByText('Owner project updated', {exact: true}).waitFor();
+        await page.getByRole('link', {name: '进入工作台'}).click();
+
+        await ui('button[aria-label="展开 Inspection"]').click();
+        await ui('button[aria-label="反馈"]').click();
+        async function connectFeedback(destination, credential, {useDefault = false} = {}) {
+          await ui('button[aria-label="反馈连接"]').click();
+          const address = ui('#page-feedback-endpoint');
+          if (useDefault) assert.equal(await address.inputValue(), destination);
+          else await address.fill(destination);
+          await ui('#page-feedback-project-token').fill(credential);
+          await Promise.all([
+            page.waitForResponse(response => response.url() === destination + 'api/v1/feedback-service/discovery' && response.ok()),
+            ui('#page-feedback-connect').click(),
+          ]);
+          await ui('#page-feedback-connection button').filter({hasText: '断开连接'}).waitFor();
+          await page.keyboard.press('Escape');
+        }
+        await connectFeedback(endpoint, submitToken, {useDefault: true});
+        const target = page.getByRole('button', {name: '独立评论', exact: true});
+        async function capture(element) {
+          if (!await ui('[data-surface="html"]').isVisible()) await ui('button[aria-label="HTML Inspection"]').click();
+          await ui('[data-surface="html"] button[aria-label="选择 HTML 元素"]').click();
+          await element.click();
+          await ui('[data-surface="html"] button[aria-label="加入当前面板上下文"]').filter({visible: true}).first().click();
+        }
+        const editor = ui('textarea.feedback-body').filter({visible:true}).first();
+        async function sendFeedback(destination, text) {
+          if (!await editor.isVisible()) await ui('button[aria-label="反馈"]').click();
+          await editor.fill((await editor.inputValue()) + ' ' + text);
+          const [response] = await Promise.all([
+            page.waitForResponse(response => response.url() === destination + 'api/v1/feedback-service/submit' && response.request().method() === 'POST'),
+            ui('button[aria-label="发送反馈"]').click(),
+          ]);
+          return response;
+        }
+        async function openDetail(feedbackId, destination = endpoint, projectId = spaceId) {
+          const detail = await accountBrowser.newPage();
+          try {
+            const [name, value] = adminRestarted.split('=');
+            await detail.context().addCookies([{name, value, url: origin}]);
+            const query = new URLSearchParams({space: projectId, collection: 'annotations', feedback: feedbackId});
+            assert.equal((await detail.goto(destination + 'ui/#/feedback?' + query)).status(), 200);
+            return detail;
+          } catch (error) {await detail.close(); throw error;}
+        }
+
+        const submitClient = await openFeedbackClient({endpoint, headers: {authorization: 'Bearer ' + submitToken}});
+        assert.equal(submitClient.discovery.project.capabilities.read, false);
+        const manager = await openFeedbackClient({endpoint, headers});
+        await capture(target);
+        const original = await retainWorkbenchFeedback(await sendFeedback(endpoint, 'Feedback about this Workbench'), submitClient, spaceId);
+        assert.deepEqual(original.comment.sourceBuild, candidate && {projectId: spaceId, buildId: candidate.buildId});
+        const jsx = await verifyOriginalWorkbenchSource({target, original, manager, openDetail});
+        if (candidate) {
+          await page.addScriptTag({url: endpoint + 'dancingai.js'});
+          const position = await markGeneratedWorkbenchSource(target);
+          await capture(target);
+          const generated = await retainWorkbenchFeedback(await sendFeedback(endpoint, 'Generated Workbench source'), submitClient, spaceId);
+          const otherManager = await openFeedbackClient({endpoint: aliceEndpoint, ...bearer(rotatedManage)});
+          const closure = await verifyGeneratedWorkbenchSource({candidate, assets: candidateAssets, generated, position, manager, submitter: submitClient,
+            otherManager, endpoint, token, submitToken, otherEndpoint: aliceEndpoint, otherManageToken: rotatedManage, openDetail});
+
+          // The Workbench document still belongs to the default build when the toolbar is pointed at Alice's project.
+          assert.equal(JSON.parse(await page.locator('#inspection-service-bootstrap').textContent()).selfFeedbackEndpoint, endpoint);
+          await connectFeedback(aliceEndpoint, aliceTokens.submit);
+          await markGeneratedWorkbenchSource(target);
+          await capture(target);
+          await capture(page.getByRole('button', {name: '会话', exact: true}));
+          const otherSubmit = await openFeedbackClient({endpoint: aliceEndpoint, ...bearer(aliceTokens.submit)});
+          const override = await retainWorkbenchFeedback(await sendFeedback(aliceEndpoint, 'Workbench source in alternate project'), otherSubmit, aliceId);
+          const [generatedMarker, jsxMarker] = override.comment.sourceCapture.positions;
+          assert.equal(override.comment.sourceBuild, undefined);
+          assert.deepEqual(generatedMarker.evidence, position);
+          assert.equal(jsxMarker.evidence.kind, 'original');
+          assert.equal(jsxMarker.evidence.basis, 'application');
+          assert.deepEqual(jsxMarker.evidence.location, jsx.location);
+          const overrideReadback = await otherManager.readFeedbackSourcePositions({feedbackId: override.feedbackId});
+          assert.deepEqual(overrideReadback.positions, [
+            {markerId: generatedMarker.markerId, outcome: {state: 'no-build'}},
+            {markerId: jsxMarker.markerId, outcome: {state: 'located', basis: 'application', location: jsxMarker.evidence.location}},
+          ]);
+          await assert.rejects(() => manager.readFeedbackSourcePositions({feedbackId: override.feedbackId}), {status: 404});
+          browserTest.diagnostic('Workbench Source Map acceptance: ' + JSON.stringify({jsx, closure,
+            alternate: {projectId: aliceId, requestId: override.requestId, feedbackId: override.feedbackId, outcome: 'no-build'}}));
+        } else browserTest.diagnostic('Generated Workbench source was not requested; set DANCINGAI_WORKER_REQUIRE_SOURCE_MAPS=1 to require it.');
         assert.deepEqual(pageErrors, []);
       } catch (error) {
         browserTest.diagnostic(JSON.stringify({pageErrors, visibleText: (await page.locator('body').innerText()).slice(0, 3000)}));
         throw error;
       } finally {await accountBrowser.close();}
     });
+
+    await stop();
+    await start({stateDirectory: rollbackState});
+    assert.equal((await account('me')).status, 404);
+    await verifyOriginal();
+    assert.equal((await get('/projects/other/service.json', {headers: {authorization: 'Bearer ' + otherManageToken}})).status, 200);
 
     // A blank installation uses the same migration and account path under a configured base.
     await stop();
@@ -465,6 +786,21 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
     const adminClean = await login('admin', bootstrapPassword, prefixedBase);
     assert.deepEqual(await readAccount(await account('projects', {base: prefixedBase, cookie: adminClean})), {projects: []});
     assert.equal((await account('me', {cookie: adminClean})).status, 404);
+    await readAccount(await account('projects', {base: prefixedBase, cookie: adminClean, method: 'POST', body: {id: 'prefixed', name: 'Prefixed project'}}), 201);
+    const prefixedProject = prefixedBase + 'projects/prefixed/';
+    const scriptPath = async path => {
+      const html = await (await get(path, {headers: {cookie: adminClean}})).text();
+      const script = html.match(/<script\b[^>]*\btype="module"[^>]*\bsrc="([^"]+)"/)?.[1];
+      assert.ok(script?.startsWith(prefixedBase + 'ui/assets/'), script);
+      return script;
+    };
+    const sharedScript = await scriptPath(prefixedBase + 'ui/');
+    assert.equal(await scriptPath(prefixedProject + 'ui/'), sharedScript);
+    assert.equal((await get(sharedScript)).status, 200);
+    assert.equal((await get(sharedScript + '.map')).status, 404);
+    assert.equal((await get(prefixedProject + 'api/v1/source-builds', {method: 'POST', headers: {cookie: adminClean, origin}})).status, 401);
+    assert.equal((await get(prefixedBase + 'projects/prefixed/' + cliPath, {method: 'HEAD'})).status, 200);
+    assert.equal((await get('/projects/prefixed/' + cliPath)).status, 404);
   } catch (error) {
     t.diagnostic(logs);
     throw error;

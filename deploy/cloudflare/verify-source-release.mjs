@@ -1,0 +1,51 @@
+import {openFeedbackClient} from '@dancingai/api/feedback';
+import {projectEndpoint} from '@dancingai/api/service/fetch';
+
+/** Confirm the live project and bearer before changing D1 or Worker traffic. */
+export async function verifySourceRelease({endpoint, projectId, serverId, token, environment, bootstrapVersion, deployments}, open = openFeedbackClient) {
+  if (!token?.trim()) throw Error('Source Map preflight: project manage credential is missing.');
+  if (!projectId || !serverId || !endpoint) throw Error('Source Map preflight: service and project configuration are required.');
+  const project = projectEndpoint(endpoint, projectId);
+  let client;
+  try {
+    client = await open({endpoint: project, projectId, serverId, headers: {authorization: 'Bearer ' + token},
+      credentials: 'omit', signal: AbortSignal.timeout(12_000)});
+  } catch {
+    throw Error('Source Map preflight: live project discovery did not admit the configured service and credential.');
+  }
+  if (client.discovery.project?.id !== projectId || client.discovery.server.id !== serverId ||
+      client.discovery.endpoint !== project || client.discovery.project.capabilities.read !== true)
+    throw Error('Source Map preflight: configured credential must be a manage bearer for the active project.');
+  let catalogue;
+  try {catalogue = await client.readSourceBuilds({limit: 1});}
+  catch {throw Error('Source Map preflight: protected build catalogue read failed. Check the active project and its manage credential.');}
+  if (catalogue.state === 'available') return {projectId, serverId, catalogue: 'available'};
+
+  // The approved old Worker can admit a manager but has no R2 registry. Do not
+  // generalize this to a missing route, bad status, or unknown live version.
+  if (catalogue.state === 'unconfigured' && environment === 'production' && bootstrapVersion) {
+    const versions = deployments?.reduce((latest, row) => !latest || row.created_on > latest.created_on ? row : latest, undefined)?.versions;
+    if (versions?.length === 1 && versions[0].version_id === bootstrapVersion && versions[0].percentage === 100)
+      return {projectId, serverId, catalogue: 'unconfigured', firstCutoverFrom: bootstrapVersion};
+  }
+  throw Error('Source Map preflight: protected build catalogue unavailable. First production cutover requires approval for the exact live old Worker; normal releases require a readable catalogue.');
+}
+
+if (import.meta.main) {
+  const {DANCINGAI_WORKER_ENDPOINT: endpoint, DANCINGAI_VERIFY_SELF_PROJECT: projectId, SERVER_ID: serverId,
+    DANCINGAI_SOURCE_BUILD_TOKEN: token, WRANGLER_ENV, DANCINGAI_SOURCE_MAP_BOOTSTRAP_VERSION: bootstrapVersion,
+    DANCINGAI_CURRENT_WORKER_DEPLOYMENTS: currentDeployments} = process.env;
+  try {
+    const receipt = await verifySourceRelease({endpoint, projectId, serverId, token,
+      environment: WRANGLER_ENV === 'dev' ? 'development' : 'production', bootstrapVersion,
+      deployments: currentDeployments && JSON.parse(currentDeployments)});
+    if (receipt.firstCutoverFrom)
+      console.log('::notice::Approved first Source Map cutover from the exact old Worker; its catalogue is unconfigured. Post-deploy publication and readback are required.');
+    console.log(JSON.stringify(receipt));
+  } catch (error) {
+    // Never emit transport errors, response bodies or environment values.
+    console.error(error instanceof Error && error.message.startsWith('Source Map preflight:')
+      ? error.message : 'Source Map preflight: invalid target or deployment metadata.');
+    process.exitCode = 1;
+  }
+}

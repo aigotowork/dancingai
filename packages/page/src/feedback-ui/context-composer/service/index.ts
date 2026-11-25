@@ -15,7 +15,7 @@ export interface FeedbackServiceAdapterOptions {
   spaceId: string;
 }
 export type FeedbackOriginal = FeedbackSubmitInput;
-export type FeedbackBatchPreparation = {requestId: string; target?: FeedbackSubmitInput['conversations'][number]['target']; contents: readonly PromptContent[]; attachments?: readonly CopyMaterial[]; sourceBuild?: SourceBuild};
+export type FeedbackBatchPreparation = {requestId: string; target?: FeedbackSubmitInput['conversations'][number]['target']; contents: readonly PromptContent[]; attachments?: readonly CopyMaterial[]; sourceBuild?: SourceBuild; sourceDestination?: string | undefined};
 export type FeedbackUpload = CopyMaterial & {requestId: string; byteLength: number};
 export type FeedbackBatchPlan = {original: FeedbackSubmitInput; uploads: FeedbackUpload[]};
 export interface FeedbackServiceAdapter {
@@ -61,8 +61,15 @@ export class FeedbackConversationAdapter implements FeedbackServiceAdapter {
   }
   prepareMany(input: FeedbackBatchPreparation): FeedbackBatchPlan {
     this.admitted();
-    const capabilities = this.options.client.discovery.spaces.find(space => space.id === this.scope.spaceId)?.capabilities;
+    const discovery = this.options.client.discovery;
+    const capabilities = discovery.spaces.find(space => space.id === this.scope.spaceId)?.capabilities;
     if (!capabilities?.create || !capabilities.attachmentUpload) throw new Error('当前反馈空间未开放提交和附件上传。');
+    // A new feedback destination does not acquire the original project's maps.
+    // Keep the capture, but only put build identities in the new request when admitted there.
+    const admitsBuild = (build: SourceBuild) =>
+      (!discovery.project || build.projectId === discovery.project.id) &&
+      (!input.sourceDestination || input.sourceDestination === this.endpoint);
+    const sourceBuild = input.sourceBuild && admitsBuild(input.sourceBuild) ? input.sourceBuild : undefined;
     const uploads: FeedbackUpload[] = [];
     const conversations = input.contents.map((content, index) => {
       validatePromptContent(content);
@@ -71,7 +78,7 @@ export class FeedbackConversationAdapter implements FeedbackServiceAdapter {
       const attachments = index === 0 ? input.attachments ?? [] : [];
       if (attachments.length && !content.body.trim() && !content.references.length && !content.images?.length && !content.resources?.length) comments.push({body: '', references: [], nextId: 1});
       return {clientId: `conversation-${index}`, ...(content.title?.trim() ? {title: content.title.trim()} : {}), ...(input.target ? {target: input.target} : {}),
-        comments: comments.map((comment, commentIndex) => ({clientId: `comment-${commentIndex}`, ...(input.sourceBuild ? {sourceBuild: input.sourceBuild} : {}), ...this.comment(comment, commentIndex === comments.length - 1 ? attachments : [], material => {
+        comments: comments.map((comment, commentIndex) => ({clientId: `comment-${commentIndex}`, ...(sourceBuild ? {sourceBuild} : {}), ...this.comment(comment, commentIndex === comments.length - 1 ? attachments : [], admitsBuild, material => {
           const requestId = `upload-${input.requestId}-${uploads.length}`;
           const byteLength = attachmentByteLength(material.bytesBase64);
           const metadata = feedbackAttachmentUploadMetadataSchema.safeParse({spaceId: this.scope.spaceId, requestId, name: material.name, mediaType: material.mediaType, byteLength});
@@ -84,7 +91,7 @@ export class FeedbackConversationAdapter implements FeedbackServiceAdapter {
     this.validateOriginal(original);
     return {original: freezeJson(cloneJson(original)), uploads};
   }
-  private comment(content: PromptContent, attachments: readonly CopyMaterial[], plan: (material: CopyMaterial) => {resourceId: string}) {
+  private comment(content: PromptContent, attachments: readonly CopyMaterial[], admitsBuild: (build: SourceBuild) => boolean, plan: (material: CopyMaterial) => {resourceId: string}) {
     const contextRefs = content.references.flatMap(item => {
       if (item.retention?.state !== 'saved') return [];
       validateRetention(item.retention);
@@ -108,7 +115,11 @@ export class FeedbackConversationAdapter implements FeedbackServiceAdapter {
     const positions = [...content.references.flatMap(({id, context}) => {
       const evidence = snapshotSourceEvidence(context);
       return evidence ? [{markerId: id, evidence}] : [];
-    }), ...resources.flatMap(resource => resource.sourceEvidence ? [{markerId: resource.id, evidence: resource.sourceEvidence}] : [])].slice(0, 16);
+    }), ...resources.flatMap(resource => resource.sourceEvidence ? [{markerId: resource.id, evidence: resource.sourceEvidence}] : [])].slice(0, 16).map(({markerId, evidence}) => {
+      if (evidence.kind !== 'generated' || !evidence.build || admitsBuild(evidence.build)) return {markerId, evidence};
+      const {build: _, ...coordinates} = evidence;
+      return {markerId, evidence: coordinates};
+    });
     return {...(pageAnchors.length ? {pageAnchors} : {}), ...(positions.length ? {sourceCapture: {positions}} : {}), body: local.length || resources.length ? formatFeedbackBody(local, content.body, resources) : content.body, contextRefs, ...((attachments.length || materials.length) ? {attachmentRefs: [...attachments, ...materials].map(plan)} : {})};
   }
   private project(value: unknown, original: FeedbackSubmitInput): CompositionSubmitResult {

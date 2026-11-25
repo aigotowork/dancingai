@@ -3,9 +3,10 @@ import {composeDatabaseFeedback} from '@dancingai/feedback/database';
 import {createD1FeedbackStore, createR2FeedbackBytes, MAX_D1_DOCUMENT_BYTES} from '@dancingai/feedback/storage/cloudflare';
 import {createPortableFetchService, createServiceLayout, createServiceLocator, fetchHttpInput, fetchReply,
   feedbackProjectActor, insertWorkbenchBootstrap, jsonReply, managedProjectsSchema, openAccountService, openManagedProjects,
-  portableCors, projectMount, SERVICE_PROTOCOL, type ManagedProjectAccess,
+  portableCors, projectEndpoint, projectMount, SERVICE_PROTOCOL, type ManagedProjectAccess,
   managedServiceDescriptor, managedWorkbenchBootstrap, SERVICE_LOCATOR_PATH, workbenchAssetPath, WORKBENCH_UI_SUFFIX, PAGE_SCRIPT_SUFFIX,
-  type ServiceDescriptor} from '@dancingai/api/service/fetch';
+  SUBMIT_SESSION_SUFFIX, REVOKE_SUBMIT_SESSION_SUFFIX, allowsProjectCliDownload, PROJECT_CLI_SUFFIX, projectCliHeaders, projectCliNotModified,
+  BROWSER_EXTENSION_FILENAME, BROWSER_EXTENSION_SUFFIX, createCloudflareSourceBuildRegistry, sourcePublicationPath, type CloudflareSourceBuildBucket, type ServiceDescriptor} from '@dancingai/api/service/fetch';
 
 import {createRequestIntents} from './request-intents';
 const inlineRequestBytes = Math.floor(MAX_D1_DOCUMENT_BYTES / 5);
@@ -17,12 +18,14 @@ const writeQueue = (serverId: string, projectId: string) => JSON.stringify([serv
 type Env = {
   ASSETS: Fetcher;
   FEEDBACK_DB: D1Database;
-  FEEDBACK_BYTES: Parameters<typeof createR2FeedbackBytes>[0];
+  FEEDBACK_BYTES: Parameters<typeof createR2FeedbackBytes>[0] & CloudflareSourceBuildBucket;
   FEEDBACK_WRITES: DurableObjectNamespace<FeedbackWrites>;
   PUBLIC_ORIGIN: string;
   BASE_PATH?: string;
   PROJECTS_CONFIG: string;
+  WORKBENCH_FEEDBACK_PROJECT_ID?: string;
   DANCINGAI_ADMIN_PASSWORD?: string;
+  DANCINGAI_PROJECT_TOKEN_KEY?: string;
 };
 
 function configuration(env: Env) {
@@ -34,9 +37,11 @@ function configuration(env: Env) {
   const resolveSecret = (ref: string) => Object.hasOwn(env, ref) ? env[ref as keyof Env] : undefined;
   return {layout, server, async access() {
     const accounts = await openAccountService({db: d1Accounts(env.FEEDBACK_DB), endpoint: layout.endpoint,
-      configuration: manifest, resolveSecret, adminPassword: env.DANCINGAI_ADMIN_PASSWORD, publication: false});
+      configuration: manifest, resolveSecret, adminPassword: env.DANCINGAI_ADMIN_PASSWORD, projectTokenKey: env.DANCINGAI_PROJECT_TOKEN_KEY, publication: false});
     const legacy = accounts ? undefined : openManagedProjects(manifest, resolveSecret).projects;
-    return {accounts, async project(id: string, request: Request): Promise<ProjectAccess | undefined> {
+    return {accounts, async isProjectActive(id: string) {
+      return accounts ? accounts.isProjectActive(id) : legacy?.get(id)?.project.status === 'active';
+    }, async project(id: string, request: Request): Promise<ProjectAccess | undefined> {
       if (accounts) {
         const selection = await accounts.project(id, request);
         if (!selection) return;
@@ -85,7 +90,10 @@ function portable(env: Env, server: ReturnType<typeof configuration>['server'], 
   const bytes = createR2FeedbackBytes(env.FEEDBACK_BYTES, scope);
   const feedback = composeDatabaseFeedback({documents: createD1FeedbackStore(env.FEEDBACK_DB, scope), bytes,
     workspaceRoot: '/feedback', source: JSON.stringify([server.id, storageId])});
-  return createPortableFetchService({server, endpoint, projectId: id, allowedOrigins, space: {...space, feedback, requestIntents: createRequestIntents(bytes, inlineRequestBytes, feedbackWriteBytes)},
+  const sourceBuilds = createCloudflareSourceBuildRegistry(env.FEEDBACK_BYTES, {serverId: server.id, storageId, projectId: id});
+  return createPortableFetchService({server, endpoint, projectId: id, allowedOrigins, space: {...space, feedback,
+    resolveSourcePositions: sourceBuilds.resolve, readSourceBuilds: sourceBuilds.readBuilds,
+    requestIntents: createRequestIntents(bytes, inlineRequestBytes, feedbackWriteBytes)},
     limits: {maxWriteBodyBytes: feedbackWriteBytes},
     authenticate,
   });
@@ -130,14 +138,65 @@ export default {
       if (url.origin !== layout.origin) return new Response(null, {status: 403});
       const {pathname} = url, reading = ['GET', 'HEAD'].includes(request.method);
       const mount = projectMount(layout.endpoint, pathname);
+      if (pathname === layout.basePath + BROWSER_EXTENSION_SUFFIX) {
+        if (!reading) {
+          fetchHttpInput(request).discard();
+          return new Response(null, {status: 405, headers: {allow: 'GET, HEAD', 'cache-control': 'no-store'}});
+        }
+        const asset = await env.ASSETS.fetch(new Request(new URL('/' + BROWSER_EXTENSION_SUFFIX, url), {method: request.method}));
+        if (!asset.ok) return asset;
+        const headers = new Headers(asset.headers);
+        headers.set('content-type', 'application/zip');
+        headers.set('content-disposition', 'attachment; filename="' + BROWSER_EXTENSION_FILENAME + '"');
+        headers.set('cache-control', 'public, no-cache');
+        headers.set('x-content-type-options', 'nosniff');
+        return new Response(asset.body, {headers});
+      }
+      if (mount && [SUBMIT_SESSION_SUFFIX, REVOKE_SUBMIT_SESSION_SUFFIX].includes(mount.suffix)) {
+        const {accounts} = await config.access();
+        return await accounts?.submitSession(mount.id, request, mount.suffix === REVOKE_SUBMIT_SESSION_SUFFIX) ?? new Response(null, {status:404});
+      }
+      if (mount?.suffix === PROJECT_CLI_SUFFIX) {
+        const refuse = (status: number, headers?: Record<string, string>) =>
+          new Response(null, {status, headers: {'cache-control': 'no-store', ...headers}});
+        if (!reading) {fetchHttpInput(request).discard(); return refuse(405, {allow: 'GET, HEAD'});}
+        if (!allowsProjectCliDownload(layout.origin, request.headers.get('origin'), request.headers.get('sec-fetch-site'))) return refuse(403);
+        if (!await (await config.access()).isProjectActive(mount.id)) return refuse(404);
+        // Use a fixed asset URL and never forward cookies, authentication or the caller's query.
+        const asset = await env.ASSETS.fetch(new Request(new URL('/' + PROJECT_CLI_SUFFIX, url), {method: request.method}));
+        if (asset.status !== 200) {await asset.body?.cancel(); return refuse(503);}
+        const etag = asset.headers.get('etag'), headers = new Headers(projectCliHeaders(etag));
+        if (projectCliNotModified(request.headers.get('if-none-match'), etag)) {
+          await asset.body?.cancel();
+          return new Response(null, {status: 304, headers});
+        }
+        if (request.method === 'HEAD') {
+          await asset.body?.cancel();
+          return new Response(null, {headers});
+        }
+        return new Response(asset.body, {headers});
+      }
       const selectedLayout = mount ? createServiceLayout(mount.endpoint) : layout;
+      const sourcePublicationRoute = mount?.suffix === sourcePublicationPath;
       const dataRoute = Boolean(mount && (pathname === selectedLayout.descriptorPath || pathname.startsWith(selectedLayout.feedbackPath) || pathname.startsWith(selectedLayout.contextPath)));
       const shellRoute = reading && (pathname === selectedLayout.basePath || pathname === selectedLayout.uiPath.slice(0, -1) || pathname === selectedLayout.uiPath);
       const browserScript = reading && mount && pathname === selectedLayout.browserScriptPath;
       const accountRoute = pathname.startsWith(layout.basePath + 'account/');
-      const registry = dataRoute || shellRoute || browserScript || accountRoute || pathname === layout.descriptorPath ? await config.access() : undefined;
+      const registry = dataRoute || sourcePublicationRoute || shellRoute || browserScript || accountRoute || pathname === layout.descriptorPath ? await config.access() : undefined;
       if (accountRoute) return await registry?.accounts?.handle(request) ?? new Response(null, {status: 404});
       const access = mount && registry && await registry.project(mount.id, request);
+      if (sourcePublicationRoute && registry) {
+        if (!access || access.denied || access.project.status !== 'active') return unavailableProject(request, layout.origin);
+        const {project: {id}, storageId} = access;
+        const publication = createCloudflareSourceBuildRegistry(env.FEEDBACK_BYTES, {serverId: server.id, storageId, projectId: id});
+        const reply = await publication.handle(fetchHttpInput(request), async () => {
+          if (!request.headers.has('authorization')) return false;
+          const current = await registry.project(id, request);
+          return current?.storageId === storageId && current.actor?.projectRole === 'manage';
+        });
+        if (request.method === 'HEAD') delete reply.body;
+        return fetchReply(reply);
+      }
       if (mount && dataRoute && registry) {
         if (!access || access.denied || access.project.status !== 'active')
           return unavailableProject(request, layout.origin, registry.accounts ? undefined : access?.project.allowedOrigins ?? []);
@@ -165,7 +224,7 @@ export default {
         return fetchReply(reply, cors.headers);
       }
       if (!reading) return new Response(null, {status: 404});
-      if (browserScript && access?.project.status === 'active' && !access.denied) {
+      if (browserScript && access?.project.status === 'active') {
         const asset = await env.ASSETS.fetch(new Request(new URL('/' + PAGE_SCRIPT_SUFFIX, url), {method: request.method}));
         if (!asset.ok) return asset;
         return new Response(asset.body, {headers: {'content-type': 'text/javascript; charset=utf-8', 'x-content-type-options': 'nosniff'}});
@@ -181,13 +240,23 @@ export default {
         if (!asset.ok) return new Response(null, {status: 503});
         if (request.method === 'HEAD') await asset.body?.cancel();
         const bootstrap = managedWorkbenchBootstrap(layout.endpoint, selectedLayout.endpoint, server, !!registry?.accounts);
-        return new Response(request.method === 'HEAD' ? null : insertWorkbenchBootstrap(await asset.text(), bootstrap), {
+        bootstrap.browserExtension = true;
+        if (env.WORKBENCH_FEEDBACK_PROJECT_ID) bootstrap.selfFeedbackEndpoint = projectEndpoint(layout.endpoint, env.WORKBENCH_FEEDBACK_PROJECT_ID);
+        // Every shell uses the service's asset URLs, including projects created after publication.
+        const html = request.method === 'HEAD' ? null : (await asset.text()).replace(/\b(src|href)="\.\/assets\//g, '$1="' + layout.uiAssetsPath);
+        return new Response(html === null ? null : insertWorkbenchBootstrap(html, bootstrap), {
           headers: {'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff'},
         });
       }
       const assetPath = mount ? '/' + mount.suffix : pathname.startsWith(layout.basePath) ? '/' + pathname.slice(layout.basePath.length) : '';
       if (assetPath === '/llms.txt' || /^\/docs\/[A-Za-z0-9_./-]+\.(?:md|json)$/.test(assetPath)) {
-        return env.ASSETS.fetch(new Request(new URL(assetPath, url), {method: request.method}));
+        const asset = await env.ASSETS.fetch(new Request(new URL(assetPath, url), {method: request.method}));
+        if (!asset.ok) return asset;
+        const headers = new Headers(asset.headers);
+        const mediaType = assetPath.endsWith('.md') ? 'text/markdown' : assetPath.endsWith('.json') ? 'application/json' : 'text/plain';
+        headers.set('content-type', mediaType + '; charset=utf-8');
+        headers.set('x-content-type-options', 'nosniff');
+        return new Response(asset.body, {status: asset.status, headers});
       }
       const bundleAsset = workbenchAssetPath(selectedLayout, pathname);
       if (bundleAsset) {

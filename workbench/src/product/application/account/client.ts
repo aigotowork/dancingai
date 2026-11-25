@@ -18,6 +18,9 @@ export function accountMessage(error: unknown) {
   if (error.code === '当前密码错误') return '当前密码错误。';
   if (error.status === 403) return '当前账户无法执行此操作。';
   if (error.status === 404) return '该用户或项目不可用。';
+  if (error.code === 'submit-token-not-recoverable') return '此令牌未保存或当前无法解密。可轮换提交令牌，再从这里查看。';
+  if (error.code === 'project-disabled') return '项目已停用。';
+  if (error.code === 'project-origin-limit') return '网页来源已达上限，请在项目设置删除不再使用的来源。';
   if (error.status === 409) return '此用户名或项目 ID 已存在。';
   if (error.status === 429) return '操作过于频繁，请稍后重试。';
   if (error.status === 400 || error.status === 422) return '无法保存，请核对输入。';
@@ -69,6 +72,9 @@ export function createAccountClient(base: string, signal: AbortSignal, onUnautho
       json<{project: AccountProject; tokens: IssuedTokens}>('projects', 'POST', input),
     updateProject: (id: string, input: ProjectUpdate) =>
       json<{project: AccountProject}>(projectPath(id), 'PATCH', input),
+    allowProjectOrigin: (id: string, origin: string) =>
+      json<{project: AccountProject}>(projectPath(id) + '/origins', 'POST', {origin}),
+    revealSubmitToken: (id: string) => json<{token: string}>(projectPath(id) + '/tokens/submit/reveal', 'POST', {}),
     rotateToken: (id: string, role: TokenRole) => json<{token: string}>(projectPath(id) + '/tokens/' + role, 'POST', {}),
   };
 }

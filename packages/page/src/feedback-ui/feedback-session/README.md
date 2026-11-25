@@ -39,6 +39,6 @@ MAIN 宿主正常销毁原编辑器时，先显式调用其安装 lease 的 `rel
 
 现有原生测试验证双加载顺序、owner 断连、同 ID 重复、迟到结果、全部限额、孤立 subject、两 MessagePort 路由、未知 handler、JSON/权限字段拒绝、安装租约重装以及 BFCache 保留。测试使用真实 MessageChannel 与受控 Window，不声称已验证 Chrome MAIN/isolated world；实际宿主与加载顺序验收由产品 Task 管理。
 
-浏览器桥内部 UUID 优先使用 `crypto.randomUUID()`；普通 HTTP 缺少该方法时，用平台 `crypto.getRandomValues` 生成 RFC4122 v4 ID。未安装全局 polyfill，也不改变 wire 校验、Document 隔离或恢复语义。宿主自己的 ownerId/requestId 仍须独立使用可用的安全随机 ID 生成器。受控 Window + 真实 MessageChannel 回归覆盖 randomUUID 缺失时 MAIN/isolated 连接、show 路由与同 ID 去重；实际普通 HTTP Chrome 准入由宿主验收。
+浏览器桥使用 `crypto.getRandomValues` 生成编码为 22 个字母数字字符的随机 ID。普通 HTTP 无需 `crypto.randomUUID()`，也无需安装全局 polyfill。宿主自己的 ownerId/requestId 仍须独立使用可用的安全随机 ID 生成器。受控 Window + 真实 MessageChannel 回归覆盖 randomUUID 缺失时 MAIN/isolated 连接、show 路由与同 ID 去重；实际普通 HTTP Chrome 准入由宿主验收。
 
 `{requestId, operation: 'add-local', capture}` 只调用原 owner 的 `addLocalCapture(capture): Promise<boolean>`，不携带 retention，也不获得服务写权限。共享验证拒绝 add-local 的额外 retention 字段；clone、原 requestId 去重、超时 unknown、lookup、ack tombstone 与既有操作完全一致。宿主 handler 等待唯一原 Composer ready，再调用其同步 `addLocalCapture`。本地接纳不保证宿主草稿保存，也不表示已提交 Feedback。

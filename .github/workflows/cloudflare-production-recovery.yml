@@ -1,0 +1,39 @@
+name: Recover production Worker deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_pr:
+        description: 'Recovery on new main: merged dev → main PR number'
+        required: true
+        type: string
+      merge_sha:
+        description: 'Exact full merge SHA now at the tip of main'
+        required: true
+        type: string
+      prior_main_sha:
+        description: 'Exact main SHA recorded before merging the PR'
+        required: true
+        type: string
+      prior_worker_deployment:
+        description: 'Production deployment ID recorded before the promotion'
+        required: true
+        type: string
+      prior_worker_version:
+        description: 'Production Worker version at 100% before the promotion'
+        required: true
+        type: string
+      coordinator_clear:
+        description: 'Release coordinator verified no other production job is pending or active'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+
+jobs:
+  recover:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/cloudflare.yml

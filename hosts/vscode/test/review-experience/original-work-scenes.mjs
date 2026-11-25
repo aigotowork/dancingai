@@ -23,8 +23,13 @@ try{
  // The changed copy is task-owned; missing original bytes stay an explicit gap.
  await unlink(join(f.queueRoot,'intents',f.queueIntent,f.bufferIndex+'.bin'));
  await answers([{value:'选择原捕获队列或关闭副本'},{value:f.queueRoot}]);await bridge('command',{id:'icomment.recovery.open'});assert.match(await text(),/原队列|manifest|files/);await c.screenshot('original-material-gap');
- await bridge('command',{id:'icomment.nativeReview.submit'});assert.match(await text(),/新工作与历史去向|现在怎样继续工作/);await c.screenshot('new-work-destinations');
+ const registered=await bridge('registeredCommands');
+ for(const id of ['icomment.files.create','icomment.inline.create','icomment.recovery.open','icomment.recovery.help','icomment.desktop.close']) assert.ok(registered.includes(id),id);
+ for(const id of ['icomment.previewSelection','icomment.nativeReview.submit','icomment.workflow.verify','icomment.openAnnotationHistory']) assert.ok(!registered.includes(id),id);
+ await bridge('command',{id:'icomment.recovery.help'});assert.match(await text(),/dancingai file edit RECORD/);await c.screenshot('new-work-destinations');
  const facts=await bridge('facts');assert.ok(facts.children.length>=2);assert.ok(facts.children.every(child=>String(child.entry).endsWith('/receipt-child.js')||String(child.entry).endsWith('/file-feedback/child.js')));assert.ok(facts.children.filter(child=>String(child.entry).endsWith('/receipt-child.js')).every(child=>child.exited));
+ assert.deepEqual(await bridge('command',{id:'icomment.desktop.close'}),{ok:true});
+ assert.ok(!(await bridge('registeredCommands')).includes('icomment.recovery.open'));
  await writeFile(join(run.evidence,'original-work.json'),JSON.stringify({status:'passed',recorded,capture,facts,originalUnchanged:true,copyUnchangedBeforeDeliberateMissingBytes:true,repositoryDenied:run.repositoryDenied,limits:'Real Code activation and readonly text models; finite native picker/file/modal answers are explicit counted seams. Missing-byte fixture mutation is only an owned copy. No original writer is opened by the extension.'},null,2));
  console.log('original work passed');
 }finally{c.close()}

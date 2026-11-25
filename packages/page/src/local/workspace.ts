@@ -56,7 +56,7 @@ export function createLocalPageWorkspace(document: Document, options: MountLocal
       container: editorContainer,
       presentation: "standard",
       persistence: options.persistence ?? createContextPersistence(document, persistent),
-      ideas: options.ideas ?? createPageIdeaPersistence(document, persistent),
+      ideas: options.ideas ?? createPageIdeaPersistence(document, persistent, undefined, !options.persistence),
       submission: {
         history: {
           subscribeScope(listener) {
@@ -130,9 +130,10 @@ export function createLocalPageWorkspace(document: Document, options: MountLocal
   const presentation = mountWorkspaceHost(document, shadow, {
     editorBinding,
     feedback: () => service?.client?.(),
-    async connect(endpoint:string, token?:string){await connectService(endpoint,token);rememberConnection();},
+    async connect(endpoint:string, token?:string, remember?:boolean){await connectService(endpoint,token,remember);rememberConnection();},
     async selectSpace(id:string){if(!service)throw Error('请先连接反馈服务。');await service.selectSpace(id);rememberConnection();},
-    disconnect:disconnectService,
+    async disconnect(){serviceDisconnected = true; await service?.forgetSession();},
+    async check(endpoint:string, token?:string){await loadService(true); if(!service) throw Error('反馈服务尚未准备。'); return service.check(endpoint,token);},
     react: options.react !== false,
     session: { ...session, mount: { ...session.mount, setOpen(callback: () => void) { session.mount.setOpen(() => { if (!editorPresentation?.show()) callback(); }); } } },
     getComposer: () => composer,
@@ -236,14 +237,14 @@ export function createLocalPageWorkspace(document: Document, options: MountLocal
     let released = false;
     return () => { if (released) return; released = true; if (--owned.leases === 0) { stopEnhancement(owned); enhancements.delete(value.id); syncEnhancements(); } };
   }
-  async function connectService(endpoint: string, token?: string) {
+  async function connectService(endpoint: string, token?: string, remember?: boolean) {
       if (disposed) throw Error('原工作区已结束，请刷新页面。');
       endpoint = parseServiceEndpoint(endpoint).url;
       serviceDisconnected = false;
       if (serviceOptions === false) serviceOptions = {endpoint};
       await loadService(true);
       if (disposed || !service) throw Error('原工作区已结束。');
-      await service.refresh(endpoint, token);
+      await service.refresh(endpoint, token, remember);
       const result = service.state();
       if (result.state === 'unauthorized' && !token && addressedProject(endpoint)) return result;
       if (result.state !== 'connected') throw Error(`反馈服务连接失败：${'message' in result ? result.message : '请检查地址、登录状态或页面跨域配置。'}`);

@@ -11,7 +11,7 @@ import {run,bridge,connect,delay,enterComment} from './driver.mjs';
 const c=await connect(), checkpoints=[], initialClipboard=await bridge('clipboard');
 const source=join(run.workspace,'docs/report.md'), address='docs/.icomments/comments.yaml#comments/c100';
 const carrier=join(run.workspace,'docs/.icomments/comments.yaml');
-const cli=fileURLToPath(new URL('../../../feedback-cli/dist/local/cli.js',import.meta.url));
+const cli=fileURLToPath(new URL('../../../cli/src/cli.mjs',import.meta.url));
 async function until(check,label){for(let i=0;i<150;i++){const value=await check();if(value)return value;await delay(100)}throw Error('Timed out: '+label)}
 async function checkpoint(id,expected){
  const startedAt=new Date().toISOString(),before=await bridge('facts');

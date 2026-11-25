@@ -29,7 +29,7 @@ export async function verifyPageContext({page, v, button, binding, evidenceDir})
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), text);
   for (const expected of [annotation, "组件：OrderCard", "App.tsx:", "count", "原始现场", "截图（单独附加图片）"]) assert(text.includes(expected), expected);
   assert(!text.includes("现场缺口")); assert(!text.includes("图片与使用边界"));
-  assert(!text.includes("icomment file"));
+  assert(!/\b(?:dancingai|icomment) file\b/.test(text));
   await writeFile(join(evidenceDir, "component-context.txt"), text);
   await v('textarea[aria-label="Agent 上下文"]').scrollIntoViewIfNeeded();
   await page.screenshot({path: join(evidenceDir, "component-copy.png")});

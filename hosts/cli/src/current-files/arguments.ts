@@ -74,10 +74,10 @@ export function parseFileInvocation(argv: readonly string[], env: NodeJS.Process
   const grouped = ["query", "resource", "review", "share", "handling", "import"].includes(first ?? "");
   const key = grouped && second ? `${first} ${second}` : first;
   if (!key || ["query", "resource", "review", "share", "handling", "import"].includes(key)) {
-    if (parsed.positionals.length > 2) throw new TypeError(`Unsupported file ${key}; use icomment file ${key} --help`);
+    if (parsed.positionals.length > 2) throw new TypeError(`Unsupported file ${key}; use dancingai file ${key} --help`);
     return { help: fileHelp(key) };
   }
-  if (!Object.hasOwn(routes, key)) throw new TypeError(`Unsupported file command ${key}; use icomment file --help`);
+  if (!Object.hasOwn(routes, key)) throw new TypeError(`Unsupported file command ${key}; use dancingai file --help`);
   const command = key as Command;
   if (parsed.values.help) return { help: fileHelp(command) };
   const operands = parsed.positionals.slice(grouped ? 3 : 2);
@@ -88,7 +88,7 @@ export function parseFileInvocation(argv: readonly string[], env: NodeJS.Process
     if (seen.has(token.name) && !["scan", "attach", "member", "material", "destination"].includes(token.name)) throw new TypeError(`Duplicate --${token.name}`);
     seen.add(token.name);
   }
-  if (operands.length !== route.operands) throw new TypeError(`Usage: icomment file ${route.usage}`);
+  if (operands.length !== route.operands) throw new TypeError(`Usage: dancingai file ${route.usage}`);
   const values: FileInvocation["values"] = { ...parsed.values };
   const offline = ["share inspect", "share html", "share asset"].includes(command);
   if (offline && connection.some(name => seen.has(name))) throw new TypeError("Offline share reads do not use a service connection");
@@ -161,26 +161,26 @@ export function fileHelp(command?: string): string {
   const route = command && Object.hasOwn(routes, command) ? routes[command as Command] : undefined;
   const entries = Object.entries(routes).filter(([name]) => !["query", "resource", "review", "share", "handling", "import"].includes(command ?? "") || name.startsWith(`${command} `));
   const newExamples: Record<string, string> = {
-    import: "  icomment file import preview --input /source/native.json --source-root /source --directory imports --workspace /work\n  icomment file import submit --input /source/native.json --source-root /source --directory imports --workspace /work --expected-version VERSION\n",
-    review: "  icomment file review create round.yaml --member note.md --title 'First review'\n  icomment file review members round.yaml --member note.md --member second.md\n",
-    share: "  icomment file share preview --review round.yaml\n  icomment file share submit --review round.yaml --output ./share.json --title 'Fixed review'\n  icomment file share html ./share.json --output ./review.html\n",
-    handling: "  icomment file handling observe note.md --output ./basis.json\n  icomment file handling report --basis ./basis.json --path processing.md --author Sam --body 'Changed and tested'\n",
+    import: "  dancingai file import preview --input /source/native.json --source-root /source --directory imports --workspace /work\n  dancingai file import submit --input /source/native.json --source-root /source --directory imports --workspace /work --expected-version VERSION\n",
+    review: "  dancingai file review create round.yaml --member note.md --title 'First review'\n  dancingai file review members round.yaml --member note.md --member second.md\n",
+    share: "  dancingai file share preview --review round.yaml\n  dancingai file share submit --review round.yaml --output ./share.json --title 'Fixed review'\n  dancingai file share html ./share.json --output ./review.html\n",
+    handling: "  dancingai file handling observe note.md --output ./basis.json\n  dancingai file handling report --basis ./basis.json --path processing.md --author Sam --body 'Changed and tested'\n",
   };
   const exactExamples: Record<string, string> = {
-    'share responses-preview': '  icomment file share responses-preview ./share.json --input ./responses.json --author Lee --destination reply.md\n',
-    'share responses-import': '  icomment file share responses-import ./share.json --input ./responses.json --author Lee --destination reply.md --expected-version sha256:PREVIEW_DIGEST\n',
-    'share inspect': '  icomment file share inspect ./share.json\n',
-    'share asset': '  icomment file share asset ./share.json --asset sha256:ASSET_DIGEST --output ./copy.bin\n',
-    'handling decide': '  icomment file handling decide --basis ./human-basis.json --path confirmed.md --author Lee --body "Checked original requirement" --choice confirm\n',
-    'handling compare': '  icomment file handling compare --basis ./basis.json\n',
-    'handling read': '  icomment file handling read processing.md\n',
+    'share responses-preview': '  dancingai file share responses-preview ./share.json --input ./responses.json --author Lee --destination reply.md\n',
+    'share responses-import': '  dancingai file share responses-import ./share.json --input ./responses.json --author Lee --destination reply.md --expected-version sha256:PREVIEW_DIGEST\n',
+    'share inspect': '  dancingai file share inspect ./share.json\n',
+    'share asset': '  dancingai file share asset ./share.json --asset sha256:ASSET_DIGEST --output ./copy.bin\n',
+    'handling decide': '  dancingai file handling decide --basis ./human-basis.json --path confirmed.md --author Lee --body "Checked original requirement" --choice confirm\n',
+    'handling compare': '  dancingai file handling compare --basis ./basis.json\n',
+    'handling read': '  dancingai file handling read processing.md\n',
   };
   const offline = ['share inspect', 'share html', 'share asset'].includes(command ?? '');
   const workspaceHelp = offline ? '  Fixed FILE is relative to cwd; original workspace/config is not read.\n' : '  --workspace PATH  Explicit directory or existing file; files: nearest .icomment.yaml, then cwd; sqlite: cwd.\n  --config FILE     Explicit config; default .icomment.yaml in selected root if present.\n';
   const examples = exactExamples[command ?? ''] ?? newExamples[command?.split(" ")[0] ?? ""] ?? (command?.startsWith("resource")
-    ? "  icomment file resource import /tmp/screen.png --media-type image/png\n  icomment file resource export .icomments/resources/screen.yaml --output /tmp/copy.png\n"
-    : "  icomment file --workspace /tmp/review query file-context report.md\n  icomment file reply .icomments/note.md --body-file /tmp/reply.md\n");
-  return `icomment file${route ? ` ${command}` : ""} — ${route?.purpose ?? "Read and edit feedback in files or SQLite."}\nUsage: icomment file ${route?.usage ?? "COMMAND [options]"}\n${route ? "" : entries.map(([, item]) => `  ${item.usage}  ${item.purpose}`).join("\n") + "\n"}Shared options (before or after the command):\n  --connection local|remote  Select an in-process caller or remote Client.\n  --connection-config @FILE  Public API connection options.\n  --origin ORIGIN --project ID [--space ID]  Explicit remote selection.\n  --token-env NAME --native-token-env NAME --client-origin ORIGIN  Credential variables and approved native Origin.\n${workspaceHelp}  --storage files|sqlite  Feedback backend; default files.\n  --database PATH  SQLite database relative to cwd; required with sqlite.\n  --format json|text  Output format; default json.\n  --help            Show help without config, stdin or provider access.\nENV: ICOMMENT_FILE_WORKSPACE, ICOMMENT_FILE_FORMAT, ICOMMENT_FILE_STORAGE; files use ICOMMENT_FILE_CONFIG; SQLite uses ICOMMENT_FILE_DATABASE. CLI overrides ENV.\nRECORD: workspace-relative file[#comments/KEY], c100/#c100 in the current directory, or DIR/#c100.\nFiles: bare keys select only the configured default collection; no subtree search.\nSQLite: RECORD and --path are logical keys; --directory selects a namespace (default .). File config/scan/placement/record-format do not apply.\n${route ? optionHelp(route.options, command) : "New files use shared placement; no initialization or registered Actor is required.\n"}Examples:\n${examples}Usage: hosts/cli/docs/current-files.md\nAttachments: hosts/cli/docs/resources.md\nRounds/sharing/handling: hosts/cli/docs/review-sharing.md\nNative batch import: hosts/cli/docs/current-import.md\nNew scalar settings: ICOMMENT_FILE_<UPPERCASE_OPTION>, hyphens become underscores; CLI overrides ENV; no config-file keys.\n`;
+    ? "  dancingai file resource import /tmp/screen.png --media-type image/png\n  dancingai file resource export .icomments/resources/screen.yaml --output /tmp/copy.png\n"
+    : "  dancingai file --workspace /tmp/review query file-context report.md\n  dancingai file reply .icomments/note.md --body-file /tmp/reply.md\n");
+  return `dancingai file${route ? ` ${command}` : ""} — ${route?.purpose ?? "Read and edit feedback in files or SQLite."}\nUsage: dancingai file ${route?.usage ?? "COMMAND [options]"}\n${route ? "" : entries.map(([, item]) => `  ${item.usage}  ${item.purpose}`).join("\n") + "\n"}Shared options (before or after the command):\n  --connection local|remote  Select an in-process caller or remote Client.\n  --connection-config @FILE  Public API connection options.\n  --origin ORIGIN --project ID [--space ID]  Explicit remote selection.\n  --token-env NAME --native-token-env NAME --client-origin ORIGIN  Credential variables and approved native Origin.\n${workspaceHelp}  --storage files|sqlite  Feedback backend; default files.\n  --database PATH  SQLite database relative to cwd; required with sqlite.\n  --format json|text  Output format; default json.\n  --help            Show help without config, stdin or provider access.\nENV: ICOMMENT_FILE_WORKSPACE, ICOMMENT_FILE_FORMAT, ICOMMENT_FILE_STORAGE; files use ICOMMENT_FILE_CONFIG; SQLite uses ICOMMENT_FILE_DATABASE. CLI overrides ENV.\nRECORD: workspace-relative file[#comments/KEY], c100/#c100 in the current directory, or DIR/#c100.\nFiles: bare keys select only the configured default collection; no subtree search.\nSQLite: RECORD and --path are logical keys; --directory selects a namespace (default .). File config/scan/placement/record-format do not apply.\n${route ? optionHelp(route.options, command) : "New files use shared placement; no initialization or registered Actor is required.\n"}Examples:\n${examples}Usage: hosts/cli/docs/current-files.md\nAttachments: hosts/cli/docs/resources.md\nRounds/sharing/handling: hosts/cli/docs/review-sharing.md\nNative batch import: hosts/cli/docs/current-import.md\nNew scalar settings: ICOMMENT_FILE_<UPPERCASE_OPTION>, hyphens become underscores; CLI overrides ENV; no config-file keys.\n`;
 }
 
 function optionHelp(options: readonly string[], command?: string): string {

@@ -28,6 +28,7 @@ export const saveInput = submitInput.extend({observation});
 const compactMaterial = z.union([unavailableMaterial, availableMaterial.omit({base64: true}).extend({byteLength: z.number().optional(), digest: z.string().optional()})]);
 export const submitIntent = z.strictObject({...submitShape, materials: z.array(compactMaterial).optional()});
 export const saveIntent = submitIntent.extend({observation});
+// Keep the v2 receipt readable by existing deployed clients after a successful write.
 export const recipe = z.strictObject({address: z.string(), workspace: z.string(),
   storage: z.union([z.strictObject({kind: z.literal('files')}), z.strictObject({kind: z.literal('sqlite'), database: z.string(), busyTimeoutMs: z.number().optional()})]).optional(),
   connection: z.union([

@@ -1,10 +1,11 @@
 /** Assemble the service Workbench from admitted scope and independently supplied tooling. */
-import {lazy, Suspense, useEffect, useRef, useState} from 'react';
+import {lazy, Suspense, useEffect, useMemo, useRef, useState} from 'react';
+import {addressedProject, BROWSER_EXTENSION_SUFFIX} from '@dancingai/api/service';
 import {Code2, GitBranch, History, Layers, MessageSquare} from 'lucide-react';
 import {useProductAdmission} from './admission-controller';
 import {projectControls} from './project-controls';
 import {AdmittedServiceProvider} from '../../service-feedback/service-context';
-import {retiredInspectionDestination, serviceLocation, serviceHref, type ServiceLocation} from '../../service-feedback/navigation';
+import {isServiceHash, serviceLocation, serviceHref, type ServiceLocation} from '../../service-feedback/navigation';
 import type {ServiceAdmission} from '../../service-feedback/admission';
 import {ProductFrame, Button, ProviderBoundary, PageHeading, FeedbackDisclosure, type ProductArea} from '../presentation';
 import type {NavigationItem} from '../presentation/frame-regions';
@@ -22,27 +23,38 @@ const ProductContexts = lazy(() => import('./contexts').then(m => ({default:m.Pr
 const ProductContextReader = lazy(() => import('./contexts').then(m => ({default:m.ProductContextReader})));
 const ProductAuthenticatedHistory = lazy(() => import('./history').then(m => ({default:m.ProductAuthenticatedHistory})));
 
+function workbenchSourceBuild(endpoint: string) {
+  const projectId = addressedProject(endpoint);
+  const buildId = import.meta.env.DANCINGAI_WORKBENCH_BUILD_ID;
+  return projectId && typeof buildId === 'string' ? {projectId, buildId} : undefined;
+}
+
 export function ProductApp() {
   const [bootstrap] = useState(() => readMountedWorkbenchBootstrap(document, window.location));
   const mounted = bootstrap.state === 'ready' ? bootstrap.value : undefined;
   if (bootstrap.state === 'invalid') return <main><ProviderBoundary title="工作台入口无效" description={bootstrap.message}/></main>;
+  const accountConsole = mounted?.accounts && mounted.endpoint === mounted.managedBase;
+  const extensionDownload = mounted?.browserExtension && mounted.managedBase ? mounted.managedBase + BROWSER_EXTENSION_SUFFIX : undefined;
   return <NotificationProvider>{mounted?.accounts && mounted.managedBase
-    ? <AccountGate base={mounted.managedBase} project={mounted.endpoint !== mounted.managedBase} server={mounted.server.name}>
+    ? <AccountGate base={mounted.managedBase} project={mounted.endpoint !== mounted.managedBase} server={mounted.server.name} extensionDownload={extensionDownload}>
       {account => <ProductWorkspace bootstrap={bootstrap} account={account}/>}
     </AccountGate>
-    : <ProductWorkspace bootstrap={bootstrap}/>}</NotificationProvider>;
+    : <ProductWorkspace bootstrap={bootstrap}/>}
+    {accountConsole && mounted.selfFeedbackEndpoint && <Suspense fallback={null}><DancingAI endpoint={mounted.selfFeedbackEndpoint} sourceBuild={workbenchSourceBuild(mounted.selfFeedbackEndpoint)}/></Suspense>}
+  </NotificationProvider>;
 }
 
 type InspectionState='fallback'|'unavailable';
-function WorkbenchInspection({endpoint,onState,onMounted}:{endpoint?:string;onState(state?:InspectionState):void;onMounted(mounted:boolean):void}) {
+function WorkbenchInspection({runtimeEndpoint,feedbackEndpoint,onState,onMounted}:{runtimeEndpoint?:string;feedbackEndpoint?:string;onState(state?:InspectionState):void;onMounted(mounted:boolean):void}) {
   const [browserOnly,setBrowserOnly] = useState(false);
-  const useRuntime = !!endpoint && !browserOnly;
+  const useRuntime = !!runtimeEndpoint && !browserOnly;
   function failed() {
     if (useRuntime) setBrowserOnly(true);
     onMounted(false);
     onState(useRuntime?'fallback':'unavailable');
   }
-  return <DancingAI {...(useRuntime ? {endpoint} : {service:false as const})} renderError={()=>null} onError={failed}
+  const endpoint = useRuntime ? runtimeEndpoint : feedbackEndpoint;
+  return <DancingAI {...(endpoint ? {endpoint, sourceBuild:workbenchSourceBuild(endpoint)} : {service:false as const})} renderError={()=>null} onError={failed}
     onReady={()=>{onMounted(true);onState(browserOnly?'fallback':undefined);}}/>;
 }
 
@@ -61,7 +73,9 @@ function workspaceAreas(admission: ServiceAdmission | undefined, spaceId: string
 function ProductWorkspace({bootstrap, account}: {bootstrap: BootstrapState; account?: ProjectAccount}) {
   const endpoint = new URLSearchParams(location.search).get('endpoint') ?? new URL('dancingai/',location.origin+'/').href;
   const connection = useProductAdmission(bootstrap, endpoint, account?.recheck);
-  const [route,setRoute] = useState(() => serviceLocation(location.hash));
+  const [hash,setHash] = useState(() => location.hash);
+  const recognized = isServiceHash(hash);
+  const route = useMemo(() => serviceLocation(recognized ? hash : ''), [hash, recognized]);
   const [inspectWorkbench,setInspectWorkbench] = useState(true), [inspectionReady,setInspectionReady] = useState(false);
   const [inspectionMounted,setInspectionMounted] = useState(false);
   const [inspectionIssue,setInspectionIssue] = useState<InspectionState>(), [inspectionAttempt,setInspectionAttempt] = useState(0);
@@ -71,7 +85,7 @@ function ProductWorkspace({bootstrap, account}: {bootstrap: BootstrapState; acco
   const inspectionEndpoint = mounted?.access.mode === 'public' && mounted.profile === 'inspection' ? mounted.endpoint : undefined;
   const spaces = admission?.client.discovery.spaces ?? [];
   const space = route.spaceId ? spaces.find(item => item.id === route.spaceId) : spaces[0];
-  const source = useProjectSource(space ? admission : undefined);
+  const source = useProjectSource(recognized && space ? admission : undefined);
   const current = {...route, spaceId:route.spaceId || space?.id || ''};
   const area = current.area === 'overview' || current.area === 'connections' ? 'feedback' : current.area;
   const viewLocation = {...current, area};
@@ -89,21 +103,16 @@ function ProductWorkspace({bootstrap, account}: {bootstrap: BootstrapState; acco
     return () => window.clearTimeout(task);
   }, [connectionSettled, inspectionReady, inspectWorkbench]);
   useEffect(() => {
-    function changed() {
-      const destination = retiredInspectionDestination(location.hash);
-      if (destination) window.history.replaceState(window.history.state, '', destination);
-      setRoute(serviceLocation(destination ?? location.hash));
-    }
-    if (retiredInspectionDestination(location.hash)) changed();
+    const changed = () => setHash(location.hash);
     window.addEventListener('hashchange',changed);
     return () => window.removeEventListener('hashchange',changed);
   }, []);
   useEffect(() => {if (route.area === 'connections') connection.setSettingsOpen(true);}, [route]);
   useEffect(() => {
-    if (space && ['feedback','contexts','files','history','source-builds'].includes(current.area)) {
+    if (recognized && space && ['feedback','contexts','files','history','source-builds'].includes(current.area)) {
       positions.current.set(JSON.stringify([scopeKey,current.area]), current);
     }
-  }, [route, scopeKey, space]);
+  }, [hash, scopeKey, space, recognized]);
 
   const areas = workspaceAreas(admission, space?.id ?? '', source);
   const href = (target:ProductArea) => {
@@ -127,7 +136,10 @@ function ProductWorkspace({bootstrap, account}: {bootstrap: BootstrapState; acco
   const projectSelect = connection.managedBase && <select id={projectControls.switch} aria-label="当前项目" value={space?.id ?? ''} onChange={event => event.target.value ? void connection.switchProject(event.target.value) : settings()}>
     <option value="">连接项目…</option>{connection.projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}
   </select>;
-  const content = !admission
+  const content = !recognized
+    ? <div className="area-page"><PageHeading title="工作台入口已不可用"/><ProviderBoundary title="此地址不再受支持"
+      actions={<a href="#/feedback">打开反馈队列</a>}/></div>
+    : !admission
     ? <div className="area-page"><PageHeading title={account ? '项目工作台' : connection.managedBase ? '选择项目' : '连接工作台'}/>
       <ProviderBoundary title={connection.pending ? '正在连接服务' : '尚未连接反馈服务'} description={connection.error}
         actions={!connection.pending && (account ? <Button onClick={() => void connection.connect()}>重试连接</Button>
@@ -147,8 +159,8 @@ function ProductWorkspace({bootstrap, account}: {bootstrap: BootstrapState; acco
     <Suspense fallback={<p className="workbench-inline-state" role="status">正在加载工作区…</p>}>{content}</Suspense>
   </ProductFrame>;
   return <><AdmittedServiceProvider admission={admission}>{frame}</AdmittedServiceProvider>
-    {inspectWorkbench && inspectionReady && <Suspense fallback={null}><WorkbenchInspection key={JSON.stringify([inspectionEndpoint,inspectionAttempt])}
-      endpoint={inspectionEndpoint} onState={setInspectionIssue} onMounted={setInspectionMounted}/></Suspense>}</>;
+    {inspectWorkbench && inspectionReady && <Suspense fallback={null}><WorkbenchInspection key={JSON.stringify([inspectionEndpoint,mounted?.selfFeedbackEndpoint,inspectionAttempt])}
+      runtimeEndpoint={inspectionEndpoint} feedbackEndpoint={mounted?.selfFeedbackEndpoint} onState={setInspectionIssue} onMounted={setInspectionMounted}/></Suspense>}</>;
 }
 
 function WorkspaceContent({admission,location,source,areas,settings}:{admission:ServiceAdmission; location:ServiceLocation; source:ProjectSource; areas:ReturnType<typeof workspaceAreas>; settings():void}) {

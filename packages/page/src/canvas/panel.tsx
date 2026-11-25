@@ -1,5 +1,5 @@
 import {ObjectInspectionPanel,type ObjectPanelActions} from '../context-workspace/objects/panel.js';
-import {useMemo, useState, type ReactNode} from 'react';
+import {useLayoutEffect, useMemo, useState, type ReactNode} from 'react';
 import type {ObjectWorkspaceAdapter} from '../context-workspace/objects/adapter.js';
 import type {CanvasScene} from '@dancingai/inspection/browser';
 import {pickCanvas} from './picker.js';
@@ -26,9 +26,13 @@ export function CanvasObjectPanel({source,active,open,addImage,onBeforePick,onSt
 /** Keep all sources in the original Runtime workspace, retaining the original React panel. */
 export function CanvasRuntime({scenes, remoteSources = [], renderOriginal, ...options}: {onPicking?(active:boolean):void;onStudioActions?(actions:ObjectPanelActions|undefined):void;scenes: readonly CanvasScene[]; remoteSources?:readonly CanvasObjectSource[]; renderOriginal?: (active: boolean) => ReactNode; document: Document; active: boolean; open: boolean; compact: boolean; add(scene: CanvasScene, id: string): Promise<void>; addImage(image: PromptResourceInput): Promise<void>; onBeforePick(): void}) {
   const [selected, setSelected] = useState<string>();
-  const selectedId=selected??remoteSources[0]?.id??(!renderOriginal?scenes[0]?.id:'');
-  const remote=remoteSources.find(item=>item.id===selectedId)??(!renderOriginal&&!scenes.length?remoteSources[0]:undefined);
-  const scene = scenes.find(item => item.id === selectedId) ?? (!renderOriginal&&!remote ? scenes[0] : undefined);
+  const available = selected === '' ? !!renderOriginal : selected !== undefined &&
+    (scenes.some(scene=>scene.id===selected) || remoteSources.some(source=>source.id===selected));
+  const selectedId = available ? selected : remoteSources[0]?.id ?? (renderOriginal ? '' : scenes[0]?.id);
+  // Late discovery of another source must not unmount an open object reader.
+  useLayoutEffect(() => {if (options.open && selected !== selectedId) setSelected(selectedId);}, [options.open, selected, selectedId]);
+  const remote = remoteSources.find(item=>item.id===selectedId);
+  const scene = scenes.find(item=>item.id===selectedId);
   return <>
     {scenes.length + remoteSources.length + (renderOriginal ? 1 : 0) > 1 && !options.compact && <select className="dv-object-source" aria-label="检查数据来源" value={scene?.id??remote?.id??''} onChange={event=>setSelected(event.currentTarget.value)}>
       {renderOriginal && <option value="">React</option>}

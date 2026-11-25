@@ -33,8 +33,7 @@ function scene(document,label,fill='red') {
   return {adapter,lease,remove(){removed=true;},dispose(){lease.dispose();element.remove();}};
 }
 test('one discovery and native invocation chain supplies DOM, Canvas and resource handles',async t=>{
-  const {api,host,document,dom}=await fixture(t),canvas=scene(document,'Design');t.after(()=>canvas.dispose());
-  assert.equal(dom.window.dancingai.objects,api.objects);
+  const {api,host,document}=await fixture(t),canvas=scene(document,'Design');t.after(()=>canvas.dispose());
   assert.ok(host.describe({method:'objects.read'}).operations[0].outputSchema);
   const sources=await api.objects.listSources({}),html=sources.items.find(item=>item.source.kind==='html').source;
   const methodIds=new Set(host.describe().operations.map(item=>item.id));assert.ok(sources.items.every(item=>item.methods.every(method=>methodIds.has(method))));

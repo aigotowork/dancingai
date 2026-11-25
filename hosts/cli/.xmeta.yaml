@@ -1,5 +1,5 @@
 schema: package
-description: 统一 DancingAI 命令应用；icomment 兼容入口共享实现。
+description: 统一 DancingAI 命令应用；使用 dancingai 统一入口。
 artifacts:
   - {kind: guidance, path: ./AGENTS.md, description: 命令应用的行为与资源边界。}
   - {kind: usage, path: ./README.md, description: 构建、公开入口和使用路线。}

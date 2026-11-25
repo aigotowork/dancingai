@@ -4,9 +4,19 @@ import {createIdeaStore, createMemoryIdeaStore, type IdeaPersistence} from '../f
 import {createPageIdeaStorage} from './idea-storage.js';
 export const CONTEXT_DRAFT_KEY = 'harness:inspection-page:context-draft:1';
 /** A host may borrow a shared store; the default remains confined to this origin. */
-export function createPageIdeaPersistence(document: Document, persistent = true, key = CONTEXT_DRAFT_KEY): IdeaPersistence {
+export function createPageIdeaPersistence(document: Document, persistent = true, key = CONTEXT_DRAFT_KEY, adoptSingle = true): IdeaPersistence {
   if (!persistent) return createMemoryIdeaStore();
-  return createIdeaStore(createPageIdeaStorage(document, `${key}:ideas:1`));
+  const libraryKey = `${key}:ideas:1`, window = document.defaultView!;
+  const store = createIdeaStore(createPageIdeaStorage(document, libraryKey, adoptSingle ? key : undefined));
+  return {...store, onLegacyChange(listener) {
+    const changed = (event: StorageEvent) => {
+      try {
+        if (event.storageArea === window.localStorage && (event.key === null || event.key === libraryKey || adoptSingle && event.key === key)) listener();
+      } catch { /* A revoked Document cannot read its storage. */ }
+    };
+    window.addEventListener('storage', changed);
+    return () => window.removeEventListener('storage', changed);
+  }};
 }
 export type FeedbackDraftScope = {serverId: string; spaceId: string; actorId: string; endpoint?: string | null};
 /** Destination identity is separate from the legacy global draft and filesystem paths. */
