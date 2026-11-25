@@ -241,7 +241,7 @@ async function checkAccountFeedback(browser, candidate, entry, tag, diagnose) {
       await page.route(submitURL, async route => {
         try {
           const result = await route.fetch({maxRetries: 0, maxRedirects: 0, timeout: 12_000});
-          savedAtWorker.resolve(result.status());
+          savedAtWorker.resolve({status: result.status(), receipt: await result.json()});
           await finishResponse.promise;
           await route.fulfill({response: result});
         } catch {
@@ -255,14 +255,16 @@ async function checkAccountFeedback(browser, candidate, entry, tag, diagnose) {
       const newer = tag + ' newer edit while awaiting receipt';
       try {
         await Promise.all([attempted, button(page, '发送反馈').click()]);
-        assert.equal(await savedAtWorker.promise, 200);
+        assert.equal((await savedAtWorker.promise)?.status, 200);
         await expect(field(page)).toBeVisible();
         await field(page).fill(newer);
       } finally {finishResponse.resolve();}
       const response = await succeeding;
+      assert.equal(response.status(), 200);
       const headers = await response.request().allHeaders();
       assert.ok(headers.cookie && !headers.authorization, 'Default submission must use only the normal Worker session');
-      const wire = await response.json();
+      // Read the original Worker response before releasing it to the browser; CDP does not always retain fulfilled response bodies.
+      const wire = (await savedAtWorker.promise).receipt;
       const originalRequest = response.request().postDataJSON();
       const {requestId} = originalRequest;
       const [annotation] = wire.result.value.steps.filter(step => step.kind === 'annotation' && step.effect === 'saved');
