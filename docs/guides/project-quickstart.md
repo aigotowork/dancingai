@@ -109,7 +109,7 @@ printf 'Authorization: Bearer %s\n' "$DANCINGAI_TOKEN" | \
 | 工具栏出现，连接失败 | 确认项目地址和令牌来自同一环境。跨源时核对浏览器实际 origin 是否已在项目中允许，以及 CSP `connect-src` 是否允许项目服务。 |
 | 已连接，发送结果不明 | 到「反馈记录」核对原请求，保留原草稿和回执。 |
 
-需要按版本还原源码行列时，再走[源码定位接入](source-maps.md)。Docker / Node 用 CI 的 manage 凭据上传同版私有映射；Cloudflare Worker 跳过上传步骤。
+需要用生成坐标还原源码行列时，按[源码定位接入](source-maps.md)操作。无论反馈服务运行在 Docker / Node 还是 Cloudflare Worker，外部应用都要在 CI 中用同一项目的 **manage** 凭据，私有发布与已部署 JS 同次构建的 Source Map。只有官方 Workbench 自身的映射由它的发布 CI 处理。
 
 这是浏览器 Page 入口，可用于本地检查、Notes 和普通项目反馈。Native Runtime 是独立能力：需要已开通 Native 的项目、已插桩的 Runtime，以及由可信宿主向服务获取的短期连接票据。普通 `submit` / `manage` 令牌不能用于 Native 连接。
 
