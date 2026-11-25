@@ -12,7 +12,6 @@ import {setTimeout as delay} from 'node:timers/promises';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const wrangler = join(dirname(createRequire(import.meta.url).resolve('wrangler/package.json')), 'bin/wrangler.js');
-const cleanEnv = {PATH: process.env.PATH, NODE_ENV: 'production', CI: 'true', WRANGLER_SEND_METRICS: 'false'};
 
 async function getPort() {
   const server = createServer();
@@ -25,10 +24,15 @@ async function getPort() {
 
 export async function withLocalFixture(candidate, run) {
   const directory = await mkdtemp(join(tmpdir(), 'dancingai-release-journey-'));
+  const cleanEnv = {PATH: process.env.PATH, NODE_ENV: 'production', CI: 'true', WRANGLER_SEND_METRICS: 'false',
+    TMPDIR: directory, XDG_CONFIG_HOME: join(directory, 'config'), XDG_CACHE_HOME: join(directory, 'cache'),
+    CHOKIDAR_USEPOLLING: process.env.CHOKIDAR_USEPOLLING ?? 'true',
+    ...(process.env.CHOKIDAR_INTERVAL ? {CHOKIDAR_INTERVAL: process.env.CHOKIDAR_INTERVAL} : {}),
+  };
   const port = await getPort(), origin = 'http://127.0.0.1:' + port, baseURL = origin + '/';
   const defaultProjectId = 'release-fixture', defaultEndpoint = baseURL + 'projects/' + defaultProjectId + '/';
   const admin = {username: 'admin', password: 'fixture-' + randomUUID()};
-  const tokens = {submit: randomUUID(), manage: randomUUID()};
+  const tokens = {submit: randomUUID(), manage: randomUUID()}, tokenKey = randomBytes(32).toString('hex');
   const projects = {server: {id: 'release-fixture', name: 'Release journey fixture'}, projects: [{
     id: defaultProjectId, name: 'Release journey default', credentials: {submit: 'RELEASE_FIXTURE_SUBMIT', manage: 'RELEASE_FIXTURE_MANAGE'},
   }]};
@@ -41,7 +45,7 @@ export async function withLocalFixture(candidate, run) {
       .replace('migrations_dir = "migrations"', 'migrations_dir = ' + JSON.stringify(join(root, 'migrations'))));
     await writeFile(secrets, [
       'DANCINGAI_ADMIN_PASSWORD=' + admin.password,
-      'DANCINGAI_PROJECT_TOKEN_KEY=' + randomBytes(32).toString('hex'),
+      'DANCINGAI_PROJECT_TOKEN_KEY=' + tokenKey,
       'RELEASE_FIXTURE_SUBMIT=' + tokens.submit, 'RELEASE_FIXTURE_MANAGE=' + tokens.manage, '',
     ].join('\n'), {mode: 0o600});
     execFileSync(process.execPath, [wrangler, 'd1', 'migrations', 'apply', 'FEEDBACK_DB',
@@ -63,7 +67,7 @@ export async function withLocalFixture(candidate, run) {
       } catch {}
       await delay(200);
     }
-    for (const secret of [admin.password, ...Object.values(tokens)]) log = log.replaceAll(secret, '<synthetic-secret>');
+    for (const secret of [admin.password, tokenKey, ...Object.values(tokens)]) log = log.replaceAll(secret, '<synthetic-secret>');
     assert.ok(ready, 'Temporary Worker failed to start: ' + (spawnError?.message ?? log));
     return await run(Object.freeze({origin, baseURL, defaultProjectId, defaultEndpoint, admin,
       syntheticToken(projectId, role) {
