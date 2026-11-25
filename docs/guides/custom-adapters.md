@@ -215,4 +215,4 @@ export default defineConfig({plugins: [objectSources()]});
 
 源码位置、Source Map 和源码正文是三层能力：组件/对象的 `source` 只保存文件与行列；Source Map 负责把生成代码位置还原到原文件；正文必须来自同版本的源码 provider 或一次提交时保存的源码快照。使用 `dancingAI({service:true})` 时开发 provider 自动采用 `sourceRoot`（默认 Vite root），由 provider 在项目根目录内按相对路径只读访问；服务或公网环境不要把工作目录作为静态目录暴露。工具自身的独立 browser 包仍可通过 `DANCINGAI_BROWSER_SOURCEMAP=inline node scripts/build.mjs page` 生成携带源码正文的诊断产物，体积较大，应只用于受控诊断。
 
-对于使用浏览器 Runtime 观察的 React 项目，`objectSources({reactComponents:true})` 还会记录项目中具名的顶层组件定义位置（包括 memo/forwardRef 的具名变量）。原有概览的对象信息会收到 `component.source`，不会新增面板布局。它只补源码定义，不提供 Hook 变量名或稳定源码身份。压缩后的显示名称可使用这份定义信息恢复；没有登记的第三方/匿名内联组件仍明确缺失。此选项需在组件压缩前运行；仅更新浏览器工具脚本不会为已编译应用补出定义位置。
+对于使用浏览器只读 React 观察的项目，`objectSources({reactComponents:true})` 记录 Vite 应用根内的具名顶层组件定义位置，包括通过 React 导入的 `memo`、`forwardRef`、`lazy` 创建的具名绑定。概览通过 `component.source` 显示定义位置，并可恢复压缩前的名称。第三方或匿名内联组件可能没有定义位置；Hook 变量名和稳定源码身份需要增强 Runtime。此选项必须在应用构建时启用。

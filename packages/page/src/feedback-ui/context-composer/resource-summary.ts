@@ -8,6 +8,7 @@ import {componentPropsSummary} from './component-summary.js';
 
 const routineGaps = new Set([
   '未安装源码插桩：没有源码位置、Hook 变量名和稳定源码定位。',
+  '当前组件没有构建提供的定义位置；只读 React 观察不提供 Hook 变量名或稳定源码定位。',
   '未取得 renderer 版本证据；当前仅通过 Fiber 结构探测，状态按槽位展示。',
   '本次未请求画布图片。',
 ]);

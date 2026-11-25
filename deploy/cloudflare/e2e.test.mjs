@@ -21,7 +21,7 @@ import {externalPage, verifyProjectOnboarding} from '../project-onboarding.mjs';
 import {verifyDeployment} from './verify-deployment.mjs';
 import {assertStagedFeedback} from '../../workbench/test/service-feedback/staged-host.mjs';
 import {workbenchSourceIdentity, prepareWorkbenchSourceAcceptance, retainWorkbenchFeedback, verifyOriginalWorkbenchSource,
-  markGeneratedWorkbenchSource, verifyGeneratedWorkbenchSource} from './workbench-source-acceptance.mjs';
+  verifyWorkbenchReactFeedback, markGeneratedWorkbenchSource, verifyGeneratedWorkbenchSource} from './workbench-source-acceptance.mjs';
 
 const require = createRequire(import.meta.url);
 const wrangler = join(dirname(require.resolve('wrangler/package.json')), 'bin/wrangler.js');
@@ -698,10 +698,10 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
         }
         await connectFeedback(endpoint, submitToken, {useDefault: true});
         const target = page.getByRole('button', {name: '独立评论', exact: true});
-        async function capture(element) {
+        async function capture(element, options) {
           if (!await ui('[data-surface="html"]').isVisible()) await ui('button[aria-label="HTML Inspection"]').click();
           await ui('[data-surface="html"] button[aria-label="选择 HTML 元素"]').click();
-          await element.click();
+          await element.click(options);
           await ui('[data-surface="html"] button[aria-label="加入当前面板上下文"]').filter({visible: true}).first().click();
         }
         const editor = ui('textarea.feedback-body').filter({visible:true}).first();
@@ -732,6 +732,10 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
         const original = await retainWorkbenchFeedback(await sendFeedback(endpoint, 'Feedback about this Workbench'), submitClient, spaceId);
         assert.deepEqual(original.comment.sourceBuild, candidate && {projectId: spaceId, buildId: candidate.buildId});
         const jsx = await verifyOriginalWorkbenchSource({target, original, manager, openDetail});
+        const react = await verifyWorkbenchReactFeedback({page, ui, capture, openDetail, manager, spaceId, submitter: submitClient,
+          submit: () => sendFeedback(endpoint, 'Built-in React feedback on the empty reading pane'),
+          expectedBuild: candidate && {projectId: spaceId, buildId: candidate.buildId}});
+        browserTest.diagnostic('Workbench built-in React acceptance: ' + JSON.stringify(react));
         if (candidate) {
           await page.addScriptTag({url: endpoint + 'dancingai.js'});
           const position = await markGeneratedWorkbenchSource(target);
