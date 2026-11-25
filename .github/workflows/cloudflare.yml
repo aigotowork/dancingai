@@ -161,8 +161,14 @@ jobs:
         env:
           DANCINGAI_SOURCE_BUILD_TOKEN: ${{ secrets.DANCINGAI_SOURCE_BUILD_TOKEN }}
         run: node deploy/cloudflare/publish-workbench-source.mjs
+      - name: Verify public endpoint and project authorization
+        id: verify-public
+        env:
+          DANCINGAI_EXPECTED_PROJECT_ID: ${{ vars.DANCINGAI_EXPECTED_PROJECT_ID }}
+          DANCINGAI_VERIFY_ASSETS: deploy/cloudflare/dist/assets
+        run: node deploy/cloudflare/verify-deployment.mjs "$DANCINGAI_WORKER_ENDPOINT" "$SERVER_ID"
       - name: Retain the exact Workbench candidate for private recovery
-        if: failure() && github.event.repository.private && env.DANCINGAI_VERIFY_SELF_PROJECT != '' && (steps.deploy-worker.outcome == 'failure' || steps.publish-source-build.outcome == 'failure')
+        if: failure() && github.event.repository.private && env.DANCINGAI_VERIFY_SELF_PROJECT != '' && (steps.deploy-worker.outcome == 'failure' || steps.publish-source-build.outcome == 'failure' || steps.verify-public.outcome == 'failure')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: workbench-source-recovery-${{ env.DANCINGAI_WORKBENCH_BUILD_ID }}
@@ -172,11 +178,6 @@ jobs:
             packages/api/assets/workbench/bundled/assets/*.js.map
           if-no-files-found: error
           retention-days: 3
-      - name: Verify public endpoint and project authorization
-        env:
-          DANCINGAI_EXPECTED_PROJECT_ID: ${{ vars.DANCINGAI_EXPECTED_PROJECT_ID }}
-          DANCINGAI_VERIFY_ASSETS: deploy/cloudflare/dist/assets
-        run: node deploy/cloudflare/verify-deployment.mjs "$DANCINGAI_WORKER_ENDPOINT" "$SERVER_ID"
       - name: Retain the exact successful dev candidate for hosted validation
         if: github.ref == 'refs/heads/dev' && github.event.repository.private
         continue-on-error: true
