@@ -11,7 +11,7 @@ import {createProjectInput, digest, hashPassword, initializeAccounts, insertProj
 export {accountSchema, type AccountDatabase, type AccountStatement} from './account-store.js';
 export type AccountProject = ReturnType<typeof projectView> & {submitTokenRecovery?: true};
 export type AccountUser = User;
-const sessionSeconds = 12 * 60 * 60;
+const sessionSeconds = 90 * 24 * 60 * 60;
 const credentials = z.strictObject({username: usernameInput, password: passwordInput});
 const newPassword = z.strictObject({password:passwordInput});
 const allowOrigin = z.strictObject({origin: z.string().refine(isPageOrigin)});
