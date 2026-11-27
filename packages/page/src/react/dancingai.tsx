@@ -10,6 +10,7 @@ export interface DancingAIProps {
   service?: false;
   endpoint?: string;
   feedbackToken?: string;
+  feedbackAccountSession?: BrowserDancingAIOptions['feedbackAccountSession'];
   sourceBuild?: BrowserDancingAIOptions['sourceBuild'];
   frames?: false | import('../frames/protocol.js').InspectionFrameOptions;
   /** Customize failure presentation, e.g. return null when onError reports through host toasts. */
@@ -19,7 +20,7 @@ export interface DancingAIProps {
 }
 
 /** @aiPurpose Lease React/HTML inspection for the mounted Document, preserving tools across SPA navigation. @aiUsage Works without a plugin; dancingAI() adds source identities and full Runtime. */
-export function DancingAI({endpoint, feedbackToken, service, frames, sourceBuild, onReady, onError, renderError}: DancingAIProps) {
+export function DancingAI({endpoint, feedbackToken, feedbackAccountSession, service, frames, sourceBuild, onReady, onError, renderError}: DancingAIProps) {
   const callbacks = useRef({onReady, onError}); callbacks.current = {onReady, onError};
   const [error, setError] = useState('');
   const projectId = sourceBuild?.projectId, buildId = sourceBuild?.buildId;
@@ -33,13 +34,13 @@ export function DancingAI({endpoint, feedbackToken, service, frames, sourceBuild
       try {
         if (service === false && endpoint) throw Error('纯浏览器模式不能同时配置 endpoint。');
         const instrumented=Reflect.get(window,Symbol.for('@dancingai/component-runtime/v1'));
-        mount = mountBrowserPage({endpoint, ...(feedbackToken ? {feedbackToken} : {}), frames, ...(projectId !== undefined && buildId !== undefined ? {sourceBuild: {projectId, buildId}} : {}),
+        mount = mountBrowserPage({endpoint, ...(feedbackToken ? {feedbackToken} : {}), feedbackAccountSession, frames, ...(projectId !== undefined && buildId !== undefined ? {sourceBuild: {projectId, buildId}} : {}),
           ...((service === false || !endpoint && !instrumented) ? {service: false} : {})});
         void mount.ready.then(() => {if (active) callbacks.current.onReady?.();}, failed);
       } catch (cause) {failed(cause);}
     });
     return () => {active = false; mount?.dispose();};
-  }, [endpoint, feedbackToken, service, frames, projectId, buildId]);
+  }, [endpoint, feedbackToken, feedbackAccountSession, service, frames, projectId, buildId]);
   return error ? renderError ? renderError(error) : <Notice role="alert" title="DancingAI 接入失败" tone="warning">{error}</Notice> : null;
 }
 // This component is a tool owner, not an application inspection target.

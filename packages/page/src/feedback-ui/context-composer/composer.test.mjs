@@ -501,7 +501,7 @@ test('copy of unsent local Feedback includes full state/source/depth3 tags and i
   assert.equal(ui.button('复制给 AI').closest('.composer-actions') !== null, true);
   assert.match(copied, /Unsent words/); assert.match(copied, /Account.tsx:12/); assert.match(copied, /full-state-tail/);
   assert.match(copied, /<Form>/); assert.match(copied, /<SaveButton \/>/);
-  assert.match(copied, /图片：所选对象/); assert.doesNotMatch(copied, /未随文字复制/);assert.match(copied,/https:\/\/service.test\/material/); assert.match(copied, /\[#2\] 粘贴图片：same.png/); assert.doesNotMatch(copied, /iVBORw0KGgo|context-1-selected.png/);
+  assert.match(copied, /Images: Selected object/); assert.doesNotMatch(copied, /are not included in the copied text/);assert.match(copied,/https:\/\/service.test\/material/); assert.match(copied, /\[#2\] Pasted image: same.png/); assert.doesNotMatch(copied, /iVBORw0KGgo|context-1-selected.png/);
   assert.equal(retains, 0); assert.equal(submits, 0); assert.equal(ui.requests.length, 1);
   const assets = getPromptAttachments(ui.composer.getContent());
   assert.equal(assets.find(item => item.name === 'context-1-selected.png').bytesBase64, png);
@@ -570,7 +570,7 @@ test('resource toolbar exposes supplied actions, uploads text files, previews bo
   assert.equal(ui.composer.getContent().resources[0].source, 'file');
   ui.button('查看资源 #1').click(); await new Promise(resolve => setImmediate(resolve));
   assert.match(ui.root.querySelector('.resource-text').textContent, /# uploaded/);
-  assert.match(ui.root.querySelector('.resource-text').textContent, /已省略/);
+  assert.match(ui.root.querySelector('.resource-text').textContent, /omitted/);
   ui.button('关闭材料详情').click(); await new Promise(resolve => setImmediate(resolve));
   assert.equal(ui.composer.addImage({...pastedImage(), basis: 'runtime'}), true);
   ui.button('查看资源 #2').click(); await new Promise(resolve => setImmediate(resolve));
@@ -600,7 +600,7 @@ test('optional title persists in draft/export and precedes the unchanged body in
   assert.equal(await ui.composer.flush(), true);
   assert.equal(ui.saved().title, '标题保留');
   ui.button('复制给 AI').click(); await settle();
-  assert.match(copied, /标题：标题保留\n\nbody \[#1\] stays verbatim/);assert.match(copied,/我正在反馈一个页面问题/);assert.match(copied,/所在页面：https:\/\/example.test/);
+  assert.match(copied, /Title: 标题保留\n\nbody \[#1\] stays verbatim/);assert.match(copied,/I am reporting a page issue/);assert.match(copied,/Page: https:\/\/example.test/);
   let downloaded;
   t.mock.method(URL, 'createObjectURL', blob => {downloaded = blob; return 'blob:title';});
   t.mock.method(URL, 'revokeObjectURL', () => {});
@@ -751,14 +751,24 @@ test('success cleanup CAS conflict preserves original local content and exposes 
  assert.match(ui.root.querySelector('.composer-settings small').textContent,/cleanup conflict/);
 });
 
-test('an earlier success timer cannot erase a later pending submission status',async t=>{
- let calls=0;
- const ui=await setup(t,{callbacks:{submission:{submit:()=>++calls===1?Promise.resolve({state:'saved',address:'saved'}):new Promise(()=>{})}}});
+test('each success keeps its own notice and link lifetime without erasing a later pending status',async t=>{
+ let calls=0, finish;
+ const ui=await setup(t,{callbacks:{submission:{
+  submit:()=>++calls===1?Promise.resolve({state:'saved',address:'first'}):new Promise(resolve=>{finish=resolve;}),
+  savedFeedbackUrl:result=>`https://example.test/feedback/${result.address}`,
+ }}});
+ const status=ui.root.querySelector('[aria-label="提交结果"]'), link=ui.root.querySelector('.composer-saved-link');
  ui.edit('first');ui.button('提交反馈').click();await settle();await settle();
+ assert.equal(status.textContent,'已提交');assert.equal(link.hidden,false);assert.match(link.href,/\/first$/);
+ t.mock.timers.tick(1000);await settle();
  ui.edit('second');ui.button('提交反馈').click();await settle();
- t.mock.timers.tick(3000);await settle();
- assert.equal(ui.root.querySelector('[aria-label="提交结果"]').textContent,'正在提交…');
- assert.equal(ui.body.value,'second');assert.equal(calls,2);
+ assert.equal(status.textContent,'正在提交…');assert.equal(link.hidden,true);assert.equal(ui.body.value,'second');
+ finish({state:'saved',address:'second'});await settle();await settle();
+ t.mock.timers.tick(2999);await settle();
+ assert.equal(status.textContent,'已提交');assert.equal(link.hidden,false);assert.match(link.href,/\/second$/);
+ t.mock.timers.tick(1);await settle();
+ assert.equal(status.textContent,'');assert.equal(link.hidden,true);assert.equal(link.hasAttribute('href'),false);
+ assert.equal(ui.body.disabled,false);assert.equal(calls,2);
 });
 
 test('restored saved journal preserves a newer draft without replaying success or dispatch',async t=>{
@@ -948,10 +958,10 @@ test('HTML material details show compact debugging facts first and preserve raw 
   const detail = ui.root.querySelector('.composer-material-detail');
   const text = detail.querySelector('.resource-text').textContent;
   assert.match(text,/HTML <aside> · role=complementary/);
-  assert.match(text,/位置：0, 0 · 尺寸：180 × 962/);
-  assert.match(text,/元素结构：当前元素 · 向下 2 层/);
+  assert.match(text,/Position: 0, 0 · Size: 180 × 962/);
+  assert.match(text,/Element structure: Selected element · 2 descendant levels/);
   assert.match(text,/<nav label="开发场景" \/>/);
-  assert.match(text,/读取限制：Stylesheet read failed: denied/);
+  assert.match(text,/Read limitations: Stylesheet read failed: denied/);
   assert.doesNotMatch(text,/DOM-derived semantics|gaps|capturedAt|nodeId|"capture"/);
   const raw = [...detail.querySelectorAll('details')].find(node => node.querySelector('summary')?.textContent === '原始数据');
   assert.equal(raw.open,false);

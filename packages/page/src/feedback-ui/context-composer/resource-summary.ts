@@ -4,7 +4,8 @@ import type {PromptResource} from './contracts.js';
 import {resourceText} from './model.js';
 import {promptFields, promptRecord, promptValue} from './prompt-values.js';
 import {summarizeInspectionMaterial, cssPromptText} from './inspection-summary.js';
-import {componentPropsSummary} from './component-summary.js';
+import {promptGap} from './prompt-gaps.js';
+import {componentPropsSummary, sourceLocation, sourceSummary} from './component-summary.js';
 
 const routineGaps = new Set([
   '未安装源码插桩：没有源码位置、Hook 变量名和稳定源码定位。',
@@ -23,18 +24,18 @@ export function summarizePromptResource(resource: PromptResource, limit: number)
   if (/application\/json(?:;|$)/i.test(resource.mediaType) || /\.json$/i.test(resource.name)) {
     try {
       const value: unknown = JSON.parse(resourceText(resource, 8 * 1024 * 1024) ?? '');
-      const inspection = summarizeInspectionMaterial(value);
+      const inspection = summarizeInspectionMaterial(value, resource.sourceEvidence);
       if (inspection) {
         ({label, content} = inspection);
         gaps = [];
       } else if (reactDetail(value)) {
-        label = `React 组件 ${value.component.displayName}`;
-        content = [value.component.source?`源码：${value.component.source.file}:${value.component.source.line}${value.component.source.column===undefined?'':':'+value.component.source.column}`:'源码：未提供', componentPropsSummary(value.props), ...(value.state === undefined ? [] : [`状态：${promptFields(value.state)}`]),
-          ...(value.slots.length ? [`状态槽位：${value.slots.slice(0, 8).map(slot => `[${slot.index}]=${promptValue(slot.preview)}`).join('; ')}${value.slots.length > 8 ? '; …[已省略]' : ''}`] : [])].join('\n');
+        label = `React component ${value.component.displayName}`;
+        content = [sourceSummary(sourceLocation(value.component.source), resource.sourceEvidence), componentPropsSummary(value.props), ...(value.state === undefined ? [] : [`State: ${promptFields(value.state)}`]),
+          ...(value.slots.length ? [`State slots: ${value.slots.slice(0, 8).map(slot => `[${slot.index}]=${promptValue(slot.preview)}`).join('; ')}${value.slots.length > 8 ? '; …[omitted]' : ''}`] : [])].join('\n');
         gaps = [...gaps, ...(Array.isArray(value.gaps) ? value.gaps : [])];
       } else if (promptRecord(value) && value.kind === 'canvas-object' && promptRecord(value.node) && promptRecord(value.scene)) {
-        label = `${String(value.scene.library ?? 'Canvas')} 对象 ${String(value.node.label ?? value.node.type ?? '')}`;
-        content = [`画布：${String(value.scene.label ?? '')}`, `属性：${promptFields(value.properties)}`].join('\n');
+        label = `${String(value.scene.library ?? 'Canvas')} object ${String(value.node.label ?? value.node.type ?? '')}`;
+        content = [`Canvas: ${String(value.scene.label ?? '')}`, `Properties: ${promptFields(value.properties)}`].join('\n');
         image = typeof value.screenshot === 'string';
         if (Array.isArray(value.gaps)) gaps = [...gaps, ...value.gaps.filter((gap): gap is string => typeof gap === 'string')];
       } else content = promptFields(value);
@@ -47,9 +48,9 @@ export function summarizePromptResource(resource: PromptResource, limit: number)
     content = content.split(/\r?\n/).filter(line => !metadata.has(line)).join('\n').trim();
   }
   if (resource.name === 'inspection-css.txt' && content) {
-    label = 'CSS 样式';
+    label = 'CSS styles';
     content = cssPromptText(content, gaps);
     gaps = [];
   }
-  return {label, content, image, gaps: [...new Set(gaps.filter(gap => !routineGaps.has(gap)))]};
+  return {label, content, image, gaps: [...new Set(gaps.filter(gap => !routineGaps.has(gap)).map(promptGap))]};
 }

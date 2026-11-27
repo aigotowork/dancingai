@@ -10,7 +10,7 @@ import type {ObjectHandle,ObjectImage,ObjectLease,ObjectRelation} from '@dancing
 import {createObjectWorkspaceAdapter,type ObjectWorkspaceAdapter,type ObjectWorkspaceCaptureKind,type ObjectWorkspaceObject} from './adapter.js';
 import type {PromptResourceInput} from '../../feedback-ui/context-composer/contracts.js';
 import {StudioValues,studioResource} from '../studio-panel.js';
-import {summarizeInspectionMaterial} from '../../feedback-ui/context-composer/inspection-summary.js';
+import {formatInspectionPanelCopy} from '../../feedback-ui/context-composer/inspection-summary.js';
 import {contextImagePng} from '../copy-actions.js';
 import {useCopyNotice} from '../interaction.js';
 import {ObjectStructurePanel, objectStructureMaterial, type ObjectStructureRange} from './structure.js';
@@ -96,7 +96,7 @@ export function ObjectInspectionPanel({document,active,onAddResource,sourceFilte
  function preview(handle?:ObjectHandle){lease.current?.dispose();lease.current=undefined;if(!handle)return;try{if(adapter.inspect(handle).capabilities.highlight)lease.current=adapter.highlight(handle);}catch(reason){failed(reason);}}
  async function capture(captureKind:ObjectWorkspaceCaptureKind){if(!detail)return;const ticket=++epoch.current;setKind(captureKind);setBusy(true);setImage(undefined);setError('');try{const image=await adapter.capture(detail.handle,captureKind);if(ticket===epoch.current&&current.current)setImage(image);}catch(reason){if(ticket===epoch.current)failed(reason);}finally{if(ticket===epoch.current)setBusy(false);}}
  function context(){if(!detail)throw Error('请先选择对象。');if(tab==='structure'){if(!structureObservation.current)throw Error('结构尚未读取。');return {...objectStructureMaterial(adapter,detail.handle,structureRange,structureObservation.current),object:detail};}return {...adapter.context(detail.handle),capturedAt:observedAt.current,view:tab,object:detail};}
- async function copy(anchor:HTMLElement){try{const value=context(),summary=summarizeInspectionMaterial(value);await document.defaultView!.navigator.clipboard.writeText(summary?`${summary.label}\n页面：${value.pageUrl}\n${summary.content}`:JSON.stringify(value,null,2));copyNotice(anchor,'已复制当前面板');}catch(reason){failed(reason);}}
+ async function copy(anchor:HTMLElement){try{const value=context();await document.defaultView!.navigator.clipboard.writeText(formatInspectionPanelCopy(value, value.pageUrl) ?? JSON.stringify(value,null,2));copyNotice(anchor,'已复制当前面板');}catch(reason){failed(reason);}}
  async function add(anchor:HTMLElement){try{if(!await onAddResource({...studioResource(document,`inspection-object-${tab}.json`,context()),...(adapter.context(detail!.handle).page?{page:adapter.context(detail!.handle).page}:{})}))throw Error('当前草稿未接纳材料。');copyNotice(anchor,'已加入当前面板内容');}catch(reason){failed(reason);}}
  const selected=detail&&snapshot.selection, scopeLabel=image?.scope==='object'?'对象':image?.scope==='scene'?'整个场景':'当前视口';
  const imageType=/^data:image\/([^;,]+)/.exec(image?.dataUrl??'')?.[1], imageName=`inspection-${image?.scope??'object'}.${imageType==='jpeg'?'jpg':imageType==='svg+xml'?'svg':imageType??'png'}`;

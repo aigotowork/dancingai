@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {formatPageContextPrompt, serializeContextBundle, getPromptAttachments} from '../../../dist/feedback-ui/context-composer/index.js';
+import {formatPageContextPrompt, formatPromptConversation, serializeContextBundle, getPromptAttachments} from '../../../dist/feedback-ui/context-composer/index.js';
 
 const capturedAt = '2026-11-15T20:05:28.377Z';
 const outer = {url: 'http://example.test/', title: '外壳'};
@@ -19,7 +19,7 @@ test('iframe React copy is concise while original exports and attachments retain
   const content = {body: '[#1][#2]', references: [reference()], resources: [resource(detail(), {gaps: routine})], nextId: 3};
   const before = structuredClone(content);
   const text = formatPageContextPrompt(content.references, content.body, content.resources, undefined, outer);
-  assert.equal(text, '页面：http://example.test/child.html（iframe：内部业务）\n\n[#1] HTML 元素\n目标：button「内部业务按钮」\n定位：[id="target"]\n\n[#2] React 组件 FrameCounter\n源码：未提供\nProps：label="iframe React 无插桩"\n状态槽位：[0]=0');
+  assert.equal(text, 'Page: http://example.test/child.html (iframe: 内部业务)\n\n[#1] HTML element\nTarget: button「内部业务按钮」\nLocator: [id="target"]\n\n[#2] React component FrameCounter\nSource: not provided\nProps: label="iframe React 无插桩"\nState slots: [0]=0');
   assert.doesNotMatch(text, /capturedAt|采集|缺口|browser-react|application\/json|DOM 语义|来源：/);
   assert.deepEqual(content, before);
   const bundle = JSON.parse(serializeContextBundle(content));
@@ -35,8 +35,8 @@ test('typed props, state slots and real failures remain readable without fabrica
   const text = formatPageContextPrompt([], '  请修复 [#2]\n保留这些文字。  ', [resource(value, {gaps: value.gaps})]);
   assert.ok(text.startsWith('  请修复 [#2]\n保留这些文字。  '));
   assert.match(text, /enabled=false; count=0; value=null; config=\{theme="dark"\}/);
-  assert.match(text, /状态槽位：\[0\]=false; \[1\]=null/);
-  assert.equal(text.split('组件在采集过程中卸载').length - 1, 1);
+  assert.match(text, /State slots: \[0\]=false; \[1\]=null/);
+  assert.equal(text.split('The component unmounted during capture').length - 1, 1);
   assert.doesNotMatch(text, /useState|Hook 变量名/);
 });
 
@@ -44,11 +44,11 @@ test('multiple pages and identical URLs in different frames keep unambiguous num
   const first = reference(), second = reference(); second.id = 3; second.context.page = framePage(1);
   second.context.page.frame.path[1].frameElement.title = '另一个业务';
   const text = formatPageContextPrompt([first, second], '修改 [#1] 和 [#3]', [resource(detail())], undefined, outer);
-  assert.match(text, /页面1：.*（iframe：内部业务）\n页面2：.*（iframe：另一个业务）/);
-  assert.match(text, /\[#1\] HTML 元素 · 页面1/); assert.match(text, /\[#3\] HTML 元素 · 页面2/);
-  assert.match(text, /\[#2\] React 组件 FrameCounter · 页面1/);
+  assert.match(text, /Page 1: .*\(iframe: 内部业务\)\nPage 2: .*\(iframe: 另一个业务\)/);
+  assert.match(text, /\[#1\] HTML element · Page 1/); assert.match(text, /\[#3\] HTML element · Page 2/);
+  assert.match(text, /\[#2\] React component FrameCounter · Page 1/);
   assert.doesNotMatch(text, /来源：/);
-  assert.equal(formatPageContextPrompt([], '纯文字', [], undefined, outer), '纯文字\n\n页面：http://example.test/');
+  assert.equal(formatPageContextPrompt([], '纯文字', [], undefined, outer), '纯文字\n\nPage: http://example.test/');
 });
 
 test('Canvas screenshots stay out of text and one notice covers all images', () => {
@@ -57,17 +57,40 @@ test('Canvas screenshots stay out of text and one notice covers all images', () 
   const file = resource(value, {name: 'canvas.json'});
   const image = {id: 3, source: 'clipboard', name: '截图.png', mediaType: 'image/png', base64: 'PRIVATE_PIXELS'};
   const text = formatPageContextPrompt([], '[#2][#3]', [file, image]);
-  assert.match(text, /konva 对象 确认按钮/); assert.match(text, /x=0; visible=false/);
-  assert.equal(text.split('未随文字复制').length - 1, 1);
+  assert.match(text, /konva object 确认按钮/); assert.match(text, /x=0; visible=false/);
+  assert.equal(text.split('are not included in the copied text').length - 1, 1);
   assert.doesNotMatch(text, /PRIVATE_PIXELS|data:image|本次未请求/);
   assert.equal(JSON.parse(Buffer.from(file.base64, 'base64')).screenshot, value.screenshot);
 });
 
 test('generic and invalid JSON keep bounded useful content with explicit omissions', () => {
   const text = formatPageContextPrompt([], '', [resource({rows: Array.from({length: 20}, (_, index) => ({index, enabled: false})), payload: 'data:image/png;base64,PRIVATE_PIXELS'}, {name: 'data.json'})]);
-  assert.match(text, /rows=\[\{index=0; enabled=false\}/); assert.match(text, /已省略/);
+  assert.match(text, /rows=\[\{index=0; enabled=false\}/); assert.match(text, /omitted/);
   assert.doesNotMatch(text, /PRIVATE_PIXELS/);
   const invalid = resource(null, {base64: Buffer.from('{bad JSON ' + 'x'.repeat(3000)).toString('base64')});
   const copy = formatPageContextPrompt([], '', [invalid]);
-  assert.match(copy, /bad JSON/); assert.match(copy, /已省略/); assert.ok(copy.length < 2300);
+  assert.match(copy, /bad JSON/); assert.match(copy, /omitted/); assert.ok(copy.length < 2300);
+});
+
+test('reformatted conversations keep each comment, generated coordinates and original materials', () => {
+  const original = detail();
+  original.component.displayName = '计数Counter';
+  const generated = {kind: 'generated', script: new URL('https://example.test/业务.js').href, line: 4, column: 0, build: {projectId: 'project', buildId: 'build-a'}};
+  const attachment = resource(original, {name: '原始组件.json', sourceEvidence: generated});
+  const dom = reference();
+  dom.context.feedbackSource = generated;
+  const title = '组件 · Feedback';
+  const comment = '  Fix [#1]：请保留第一行 \n原样.  ';
+  const draft = {title, body: 'Then check [#2] again.', references: [], resources: [attachment], nextId: 3,
+    comments: [{body: comment, references: [dom], nextId: 2}]};
+  const before = structuredClone(draft);
+  const text = formatPromptConversation(draft);
+  assert.ok(text.startsWith(title + '\n\nComment 1\n' + comment));
+  assert.match(text, /Comment 2\nThen check \[#2\] again/);
+  assert.match(text, /\[#1\] HTML element\nTarget: button「内部业务按钮」/);
+  assert.match(text, /\[#2\] React component 计数Counter/);
+  assert.equal(text.split(`Generated source: ${generated.script}:4:0`).length - 1, 2);
+  assert.doesNotMatch(text, /Original source:|Source: not provided/);
+  assert.deepEqual(draft, before);
+  assert.deepEqual(JSON.parse(serializeContextBundle(draft)).resources, [attachment]);
 });

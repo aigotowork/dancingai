@@ -82,7 +82,7 @@ export function resourceText(resource: PromptResource, limit = 2_000): string | 
   const bytes = atob(resource.base64);
   try {
     const text = new TextDecoder('utf-8', {fatal: true}).decode(Uint8Array.from(bytes.slice(0, limit * 4 + 4), character => character.charCodeAt(0)), {stream: bytes.length > limit * 4 + 4});
-    return text.length > limit || bytes.length > limit * 4 + 4 ? text.slice(0, limit - 8) + '…[已省略]' : text;
+    return text.length > limit || bytes.length > limit * 4 + 4 ? text.slice(0, limit - '…[omitted]'.length) + '…[omitted]' : text;
   } catch {return undefined;}
 }
 export function validatePromptImage(image: PromptImageInput): void {

@@ -5,6 +5,9 @@ import {serviceHref, type ServiceLocation} from '../../service-feedback/navigati
 import {useServiceRead} from '../../service-feedback/use-service-read';
 import type {FeedbackSubjectView} from '../model/feedback';
 
+const agentMissing = {'no-position': 'No source coordinates captured', 'no-build': 'Build identity missing', 'unregistered-project': 'Source mapping not configured for this project',
+  'missing-build': 'Waiting for this build’s source map', 'unknown-script': 'Script not in this build’s manifest', unmapped: 'No mapping at this position', unavailable: 'Source mapping unavailable'};
+
 const missing = { 'no-position': '未采集到源码坐标', 'no-build': '缺少构建标识', 'unregistered-project': '项目未配置映射',
   'missing-build': '等待上传此构建的映射', 'unknown-script': '脚本不在此构建的清单中', unmapped: '此行列没有映射', unavailable: '映射暂不可用'};
 
@@ -20,9 +23,9 @@ export function useFeedbackSourcePositions(admission: ServiceAdmission, item: Fe
 }
 
 /** @aiPurpose Use the same readable location in Workbench and copied Agent context. @aiUsage Omit the display section for legacy feedback with no source capture. */
-export function describeSourcePosition({markerId, build, outcome}: FeedbackSourcePositions['positions'][number]) {
+export function describeSourcePosition({markerId, build, outcome}: FeedbackSourcePositions['positions'][number], language: 'ui' | 'agent' = 'ui') {
   const origin = build ? ` (${build.projectId} / ${build.buildId})` : '';
-  if (outcome.state !== 'located') return `[#${markerId}] ${missing[outcome.state]}${origin}`;
+  if (outcome.state !== 'located') return `[#${markerId}] ${(language === 'agent' ? agentMissing : missing)[outcome.state]}${origin}`;
   const {file, line, column} = outcome.location;
   return `[#${markerId}] ${file}:${line}${column === undefined ? '' : `:${column + 1}`}${origin}`;
 }

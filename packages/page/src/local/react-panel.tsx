@@ -21,7 +21,7 @@ import {captureLocalReactImage} from './react-image.js';
 import {localReactStructure, localReactPanelPayload, type LocalReactInventory, type LocalReactView} from './react-studio.js';
 import {originalComponentEvidence} from '../service-feedback/source-positions.js';
 import type {PromptResourceInput} from '../feedback-ui/context-composer/contracts.js';
-import {summarizeInspectionMaterial} from '../feedback-ui/context-composer/inspection-summary.js';
+import {formatInspectionPanelCopy} from '../feedback-ui/context-composer/inspection-summary.js';
 
 export function LocalReactPanel({document, active, open, compact, add, addImage, remote}: {
   remote?: FrameTarget; document: Document; active: boolean; open: boolean; compact: boolean;
@@ -134,7 +134,7 @@ export function LocalReactPanel({document, active, open, compact, add, addImage,
   async function run(action: () => Promise<void>) {const ticket = epoch.current; setMessage(''); try {await action();} catch (error) {if (ticket === epoch.current && latest.current.active) setMessage(String(error));}}
   function payload() {return {...localReactPanelPayload(detail, inventory, view, range), page: remote ? {url: remote.url, title: remote.title} : {url: document.location.href, title: document.title, frame: readFrameContext(document)}, capturedAt: new Date().toISOString()};}
   async function copy(anchor: HTMLElement) {
-    const value = payload(), summary = summarizeInspectionMaterial(value), text = summary ? `${summary.label}\n页面：${value.page.url}\n${summary.content}` : value.structure ? formatContextStructure(value.structure) : JSON.stringify(value, null, 2);
+    const value = payload(), text = formatInspectionPanelCopy(value, value.page.url) ?? (value.structure ? formatContextStructure(value.structure) : JSON.stringify(value, null, 2));
     try {await document.defaultView!.navigator.clipboard.writeText(text); copyNotice(anchor, '已复制');} catch {setManual(text);}
   }
   async function addPanel(anchor: HTMLElement) {

@@ -21,7 +21,7 @@ test('selected DOM semantics are shared by direct and composed copy without dupl
   assert.doesNotMatch(facts, /aria-label/);
   assert.ok(formatContextCapture({snapshot: context}).includes(facts));
   const copy = formatPageContextPrompt([{id: 1, context}], 'Fix [#1]');
-  assert.match(copy, /目标：button「Save」/);
+  assert.match(copy, /Target: button「Save」/);
   assert.match(copy, /description="Saves this draft"; aria-expanded="false"; aria-controls="details"/);
   assert.doesNotMatch(copy, /role=button|name="Save"|focusable/);
   const originalDescription = 'Long '.repeat(1000);
@@ -37,8 +37,8 @@ test('mixed DOM and Runtime references remain concise and retain source provenan
   const element = {kind: 'element', basis: 'dom-derived', page, element: {tag: 'button', role: 'button', text: 'Save'}, locators: [{kind: 'css', value: '#save', matches: 1}]};
   const snapshot = component(); snapshot.gaps = ['private gap'];
   const text = formatPageContextPrompt([{id: 3, context: element}, {id: 9, context: snapshot}], 'Change [#3] and [#9]');
-  assert.match(text, /定位：#save/); assert.match(text, /源码：ToolPanel.tsx:12:4/);
-  assert.match(text, /状态：expanded=true/); assert.doesNotMatch(text, /private gap/);
+  assert.match(text, /Locator: #save/); assert.match(text, /Original source: ToolPanel.tsx:12:4/);
+  assert.match(text, /State: expanded=true/); assert.doesNotMatch(text, /private gap/);
   assert.ok(text.length < 400);
 });
 
@@ -54,15 +54,15 @@ test('React handoff prioritizes source, component tree, props and actual state',
     {id: 'button-uuid', parentId: 'selected-uuid', label: 'NavigationItem'},
   ], {selectedId: 'selected-uuid'});
   const text = formatPageContextPrompt([{id: 1, context: snapshot, structure: graph}], 'Fix [#1]');
-  assert.match(text, /源码：ToolPanel\.tsx:12:4/);
-  assert.match(text, /组件路径：Workbench > ToolPanel/);
+  assert.match(text, /Original source: ToolPanel\.tsx:12:4/);
+  assert.match(text, /Component path: Workbench > ToolPanel/);
   assert.match(text, /<ToolPanel>\n  <NavigationItem \/>\n<\/ToolPanel>/);
-  assert.match(text, /Props：title="Navigation"; compact=false/);
-  assert.doesNotMatch(text, /缺口：|Rendered DOM:|low-value|分别采样/);
+  assert.match(text, /Props: title="Navigation"; compact=false/);
+  assert.doesNotMatch(text, /Gaps: |Rendered DOM:|low-value|分别采样/);
 
   delete snapshot.props;
   const missing = formatPageContextPrompt([{id: 1, context: snapshot, structure: graph}], '');
-  assert.match(missing, /Props：未提供/);
+  assert.match(missing, /Props: not provided/);
 });
 
 test('portable copies retain enriched HTML tags and independent Runtime props and rendered content', () => {
@@ -75,9 +75,9 @@ test('portable copies retain enriched HTML tags and independent Runtime props an
     {id: 'buy', parentId: 'pricing', tag: 'button', label: 'button Buy Pro', semantic: true},
   ]};
   const text = formatPageContextPrompt([{id: 1, context: snapshot}, {id: 2, context: pageSnapshot(), structure: graph}], 'Compare [#1] and [#2]');
-  assert.match(text, /Props：title="Pricing"; compact=true/);
+  assert.match(text, /Props: title="Pricing"; compact=true/);
   assert.match(text, /Hook mapping unavailable/);
-  assert.match(text, /Props：.*Pricing/);
+  assert.match(text, /Props: .*Pricing/);
   assert.doesNotMatch(text, /Rendered DOM:|Choose a plan/);
   assert.match(text, /<section label="region Pricing &amp; plans">\n  <button label="button Buy Pro" \/>\n<\/section>/);
   assert.doesNotMatch(text, /<Element|selected-uuid/);
@@ -106,9 +106,9 @@ test('Console summaries omit acquisition metadata and retain real diagnostics', 
   assert.match(copy, /count=0 enabled=false/); assert.match(copy, /fixture.js:2:3/);
   assert.match(copy, /timeline-truncated/); assert.deepEqual(resource, original);
   const partial = formatPageContextPrompt([], '', [{...resource, base64: btoa('Error: ' + 'x'.repeat(2500) + '\nPage: ' + page.url + '\nCaptured: ' + capturedAt)}]);
-  assert.match(partial, /页面：https:\/\/example.test\//); assert.match(partial, /已省略/); assert.doesNotMatch(partial, /Captured:|采集：/);
+  assert.match(partial, /Page: https:\/\/example.test\//); assert.match(partial, /omitted/); assert.doesNotMatch(partial, /Captured:|采集：/);
   const fileCopy = formatPageContextPrompt([], '', [{...resource, source: 'file'}]);
-  assert.match(fileCopy, /页面：https:\/\/example.test\//);
+  assert.match(fileCopy, /Page: https:\/\/example.test\//);
 });
 
 test('copied local text is self-contained and reports available image roles without claiming file delivery', () => {
@@ -116,9 +116,9 @@ test('copied local text is self-contained and reports available image roles with
   const reference = {id: 1, context: snapshot, visual: ['selected', 'parent', 'page'].map(role => ({role, mediaType: 'image/png', base64: 'PRIVATE_PIXELS'}))};
   const image = {id: 2, source: 'clipboard', name: 'pasted.png', mediaType: 'image/png', base64: 'OTHER_PRIVATE_PIXELS'};
   const text = formatPageContextPrompt([reference], 'Describe [#1] with [#2]', [image]);
-  assert.match(text, /\[#1\] 组件上下文/); assert.match(text, /所选对象、父级、可见页面/); assert.match(text, /图片未随文字复制/);
-  assert.match(text, /\[#2\] 粘贴图片：pasted.png/);
-  assert.doesNotMatch(text, /context-1|附件：|读取：|PRIVATE_PIXELS|见 JSON|session-uuid|selected-uuid/);
+  assert.match(text, /\[#1\] Component context/); assert.match(text, /Selected object, Parent, Visible page/); assert.match(text, /Images are not included in the copied text/);
+  assert.match(text, /\[#2\] Pasted image: pasted.png/);
+  assert.doesNotMatch(text, /context-1|附件：|Read: |PRIVATE_PIXELS|见 JSON|session-uuid|selected-uuid/);
 });
 
 test('ToolPanel below global level3 retains semantic ancestry and its own subtree3 without wrapper names or UUID attributes', () => {
@@ -137,8 +137,8 @@ test('ToolPanel below global level3 retains semantic ancestry and its own subtre
   ], {selectedId: 'selected-uuid'});
   const original = structuredClone({snapshot, graph});
   const text = formatPageContextPrompt([{id: 5, context: snapshot, structure: graph}], 'Fix [#5]');
-  assert.match(text, /组件路径：App > Shell > Workspace > ToolPanel/);
-  assert.match(text, /所选子树（3层）：\n<ToolPanel>\n  <Form>\n    <SaveButton>…\[下级未展开\]<\/SaveButton>/);
+  assert.match(text, /Component path: App > Shell > Workspace > ToolPanel/);
+  assert.match(text, /Selected subtree \(3 levels\):\n<ToolPanel>\n  <Form>\n    <SaveButton>…\[children not expanded\]<\/SaveButton>/);
   assert.doesNotMatch(text, /Context.Provider|Memo|UnrelatedSidebar|ButtonLabel|uuid| id=/);
   assert.deepEqual({snapshot, graph}, original);
 });
@@ -147,16 +147,16 @@ test('actual selected technical component remains visible and native graph sourc
   const snapshot = component(); snapshot.component.displayName = 'Context.Provider'; delete snapshot.component.source;
   const graph = structure([{id: 'app', label: 'App'}, {id: 'selected-uuid', parentId: 'app', label: 'Context.Provider', semantic: false, source: {file: 'Provider.tsx', line: 30}}]);
   const text = formatPageContextPrompt([{id: 1, context: snapshot, structure: graph}], '');
-  assert.match(text, /源码：Provider.tsx:30/); assert.match(text, /组件路径：App > Context.Provider/); assert.match(text, /<Context.Provider \/>/);
+  assert.match(text, /Original source: Provider.tsx:30/); assert.match(text, /Component path: App > Context.Provider/); assert.match(text, /<Context.Provider \/>/);
 });
 
 test('Runtime and HTML whole-page quick envelopes have page structure labels and no generic html target or locator', () => {
   for (const basis of ['runtime', 'dom-derived']) {
     const snapshot = pageSnapshot(); snapshot.element.text = 'Full page text'; snapshot.locators = [{kind: 'css', value: 'html', matches: 1}];
     const text = formatPageContextPrompt([{id: 4, context: snapshot, structure: structure([{id: 'root', label: basis === 'runtime' ? 'App' : '<body>'}], {basis})}], '');
-    assert.match(text, /\[#4\] 页面结构/); assert.match(text, basis === 'runtime' ? /页面结构（Runtime 组件，3层）/ : /页面结构（HTML，3层）/);
-    assert.doesNotMatch(text, /HTML 元素|目标：html|定位：|需结合页面内容确认/);
-    assert.equal(formatElementContext(snapshot), '页面：https://example.test/');
+    assert.match(text, /\[#4\] Page structure/); assert.match(text, basis === 'runtime' ? /Page structure \(Runtime components, 3 levels\)/ : /Page structure \(HTML, 3 levels\)/);
+    assert.doesNotMatch(text, /HTML element|Target: html|Locator: |需结合页面内容确认/);
+    assert.equal(formatElementContext(snapshot), 'Page: https://example.test/');
   }
 });
 
@@ -164,18 +164,18 @@ test('state projection shows named Hooks and external state rather than RPC meta
   const snapshot = component();
   snapshot.state = {status: 'found', componentId: 'selected-uuid', cacheStatus: 'hit', snapshot: {componentId: 'selected-uuid', capturedAt: 1900000000000, hooks: [{index: 0, name: 'collapsed', kind: 'useState', value: false}, {index: 1, kind: 'useRef', value: null}], relatedGlobalState: [{adapter: 'app-store', capturedAt: 1900000000000, value: {theme: 'dark'}}]}, adapterErrors: [{adapterId: 'failed-store', code: 'collector-failed', message: 'timeout'}]};
   const text = formatContextState(snapshot);
-  assert.match(text, /Hooks：collapsed=false；useRef\[1\]=null/); assert.match(text, /外部状态：app-store=\{"theme":"dark"\}/); assert.match(text, /1 个外部状态读取失败/);
+  assert.match(text, /Hooks: collapsed=false; useRef\[1\]=null/); assert.match(text, /External state: app-store=\{"theme":"dark"\}/); assert.match(text, /1 external state reads failed/);
   assert.doesNotMatch(text, /cacheStatus|capturedAt|componentId|adapterErrors|selected-uuid|collector-failed/);
   assert.ok(text.includes(formatContextState(snapshot)));
   const large = formatContextState({...snapshot, state: {large: 'x'.repeat(8000)}});
-  assert.ok(large.length <= 800); assert.match(large, /已省略/);
+  assert.ok(large.length <= 800); assert.match(large, /omitted/);
 });
 
 test('missing state gives the actual captured reason and missing selected graph remains an explicit gap', () => {
   const snapshot = component(); delete snapshot.state; snapshot.gaps = ['Runtime 未提供源码位置。', '状态读取失败：collector unavailable'];
   const text = formatPageContextPrompt([{id: 1, context: snapshot, structure: structure([{id: 'only-page', label: 'App'}])}], '');
-  assert.match(text, /collector unavailable/); assert.match(text, /所选组件不在已采集结构中/); assert.match(text, /所选子树：未采集/);
-  assert.doesNotMatch(text, /所选子树（3层）：\n<App/);
+  assert.match(text, /collector unavailable/); assert.match(text, /selected component is missing from the captured structure/); assert.match(text, /Selected subtree: not captured/);
+  assert.doesNotMatch(text, /Selected subtree \(3 levels\):\n<App/);
 });
 
 test('provided HTTP read location wins over service identity without inventing local or remote links', () => {
@@ -183,7 +183,7 @@ test('provided HTTP read location wins over service identity without inventing l
   const retention = saved(readUrl, {serverId: 'server', spaceId: 'space'});
   assert.equal(formatRetainedContextLocation(retention.reference), readUrl);
   const text = formatPageContextPrompt([{id: 1, context: component(), retention}], '');
-  assert.ok(text.includes(`读取：${readUrl}`)); assert.doesNotMatch(text, /server \/ space|context-1.json/);
+  assert.ok(text.includes(`Read: ${readUrl}`)); assert.doesNotMatch(text, /server \/ space|context-1.json/);
   delete retention.reference.readUrl;
   assert.equal(formatRetainedContextLocation(retention.reference), 'server / space / original-context');
 });
@@ -191,8 +191,8 @@ test('provided HTTP read location wins over service identity without inventing l
 test('actual ToolPanel collector failure preserves provider reason and incomplete-map detail', () => {
   const snapshot = component(); snapshot.state = {status: 'error', componentId: 'selected-uuid', error: {code: 'collector-failed', message: 'Hooks could not be read', providerStatus: 'unsupported', providerReason: 'source-map-incomplete', providerDetail: 'map-marked-incomplete'}};
   const text = formatPageContextPrompt([{id: 1, context: snapshot}], '');
-  assert.match(formatContextState(snapshot), /Hooks could not be read；source-map-incomplete；map-marked-incomplete；unsupported/); assert.match(text, /Hooks could not be read/);
-  assert.doesNotMatch(text, /状态：未采集|Hooks：无|componentId|collector-failed/);
+  assert.match(formatContextState(snapshot), /Hooks could not be read; source-map-incomplete; map-marked-incomplete; unsupported/); assert.match(text, /Hooks could not be read/);
+  assert.doesNotMatch(text, /State: not captured|Hooks: none|componentId|collector-failed/);
 });
 
 test('canonical saved links expose only available detail lanes and actual screenshot roles in original order', () => {
@@ -201,20 +201,20 @@ test('canonical saved links expose only available detail lanes and actual screen
   retention.reference.summary.lanes = ['summary', 'snapshot', 'structure', 'visual'];
   const visual = [{role: 'page'}, {role: 'selected'}, {role: 'parent'}];
   const text = formatPageContextPrompt([{id: 1, context: component(), retention, visual}], '');
-  assert.ok(text.includes(`详情：${readUrl}&lane=snapshot`)); assert.ok(text.includes(`结构详情：${readUrl}&lane=structure`));
-  assert.ok(text.includes('可见页面图片：https://feedback.example.test/api/v1/context/image?resourceAddress=original-context&index=0'));
-  assert.ok(text.includes('所选对象图片：https://feedback.example.test/api/v1/context/image?resourceAddress=original-context&index=1'));
-  assert.ok(text.includes('父级图片：https://feedback.example.test/api/v1/context/image?resourceAddress=original-context&index=2'));
-  assert.doesNotMatch(text, /状态详情：|源码详情：|index=3|localhost|context-1.png/);
+  assert.ok(text.includes(`Snapshot details: ${readUrl}&lane=snapshot`)); assert.ok(text.includes(`Structure details: ${readUrl}&lane=structure`));
+  assert.ok(text.includes('Visible page image: https://feedback.example.test/api/v1/context/image?resourceAddress=original-context&index=0'));
+  assert.ok(text.includes('Selected object image: https://feedback.example.test/api/v1/context/image?resourceAddress=original-context&index=1'));
+  assert.ok(text.includes('Parent image: https://feedback.example.test/api/v1/context/image?resourceAddress=original-context&index=2'));
+  assert.doesNotMatch(text, /State details: |Source details: |index=3|localhost|context-1.png/);
   retention.reference.summary.lanes.push('state');
-  assert.ok(formatPageContextPrompt([{id: 1, context: component(), retention}], '').includes(`状态详情：${readUrl}&lane=state`));
+  assert.ok(formatPageContextPrompt([{id: 1, context: component(), retention}], '').includes(`State details: ${readUrl}&lane=state`));
 });
 
 test('legacy retained readers and service-only locators never acquire guessed detail or image links', () => {
   for (const retention of [saved('https://reader.example.test/context/original'), saved(undefined, {serverId: 'server', spaceId: 'space'})]) {
     retention.reference.summary.lanes = ['snapshot', 'state', 'structure', 'visual'];
     const text = formatPageContextPrompt([{id: 1, context: component(), retention, visual: [{role: 'selected'}]}], '');
-    assert.match(text, /读取：/); assert.doesNotMatch(text, /详情：|\/api\/v1\/context\/image|index=0/);
+    assert.match(text, /Read: /); assert.doesNotMatch(text, /Snapshot details: |\/api\/v1\/context\/image|index=0/);
   }
 });
 
@@ -224,15 +224,15 @@ test('local copy retains the admitted mount and resource spelling through the pu
   const retention = saved(readUrl); retention.reference.resourceAddress = 'contexts/a.json';
   retention.reference.summary.lanes = ['snapshot', 'visual'];
   const text = formatPageContextPrompt([{id: 1, context: component(), retention, visual: [{role: 'selected'}]}], 'Keep the original link');
-  assert.ok(text.includes(`读取：${readUrl}`));
-  assert.ok(text.includes(`详情：${readUrl}&lane=snapshot`));
-  assert.ok(text.includes(`所选对象图片：${base}api/v1/context/image?resourceAddress=contexts%2Fa.json&index=0`));
-  assert.doesNotMatch(text, /状态详情：|源码详情：|index=1|https:\/\/feedback\.example\.test\/api\//);
+  assert.ok(text.includes(`Read: ${readUrl}`));
+  assert.ok(text.includes(`Snapshot details: ${readUrl}&lane=snapshot`));
+  assert.ok(text.includes(`Selected object image: ${base}api/v1/context/image?resourceAddress=contexts%2Fa.json&index=0`));
+  assert.doesNotMatch(text, /State details: |Source details: |index=1|https:\/\/feedback\.example\.test\/api\//);
   // An aliased mount is not canonical. Keep the supplied location without deriving new routes.
   retention.reference.readUrl = `${base}%2e%2e/api/v1/context/read?resourceAddress=contexts%2Fa.json`;
   const aliased = formatPageContextPrompt([{id: 1, context: component(), retention, visual: [{role: 'selected'}]}], '');
-  assert.ok(aliased.includes(`读取：${retention.reference.readUrl}`));
-  assert.doesNotMatch(aliased, /详情：|图片：https:|index=0/);
+  assert.ok(aliased.includes(`Read: ${retention.reference.readUrl}`));
+  assert.doesNotMatch(aliased, /Snapshot details: |图片：https:|index=0/);
 });
 
 test('lazy retained visuals stay discoverable through the real visual list lane without inventing image indices', () => {
@@ -240,13 +240,13 @@ test('lazy retained visuals stay discoverable through the real visual list lane 
   const retention = saved(readUrl); retention.reference.summary.lanes = ['summary', 'snapshot', 'visual'];
   const reference = {id: 1, context: component(), retention};
   const lazyText = formatPageContextPrompt([reference], '');
-  assert.ok(lazyText.includes(`截图清单：${readUrl}&lane=visual`)); assert.doesNotMatch(lazyText, /\/context\/image|index=/);
+  assert.ok(lazyText.includes(`Screenshot list: ${readUrl}&lane=visual`)); assert.doesNotMatch(lazyText, /\/context\/image|index=/);
   const loadedText = formatPageContextPrompt([{...reference, visual: [{role: 'page'}]}], '');
-  assert.match(loadedText, /可见页面图片：https:\/\/feedback.example.test\/api\/v1\/context\/image\?resourceAddress=original-context&index=0/);
-  assert.doesNotMatch(loadedText, /截图清单：/);
-  assert.doesNotMatch(formatPageContextPrompt([{...reference, visual: []}], ''), /截图清单：|\/context\/image/);
+  assert.match(loadedText, /Visible page image: https:\/\/feedback.example.test\/api\/v1\/context\/image\?resourceAddress=original-context&index=0/);
+  assert.doesNotMatch(loadedText, /Screenshot list: /);
+  assert.doesNotMatch(formatPageContextPrompt([{...reference, visual: []}], ''), /Screenshot list: |\/context\/image/);
   retention.reference.summary.lanes = ['snapshot'];
-  assert.doesNotMatch(formatPageContextPrompt([reference], ''), /截图清单：|lane=visual/);
+  assert.doesNotMatch(formatPageContextPrompt([reference], ''), /Screenshot list: |lane=visual/);
 });
 
 test('summary budgets preserve verbatim long user prose and every marker/source/retained locator', () => {
@@ -258,9 +258,9 @@ test('summary budgets preserve verbatim long user prose and every marker/source/
   });
   const text = formatPageContextPrompt(refs, body);
   assert.equal(text.slice(0, body.length), body);
-  for (const reference of refs) {assert.ok(text.includes(`[#${reference.id}] 组件上下文`)); assert.ok(text.includes(reference.retention.reference.readUrl));}
-  assert.equal(text.match(/源码：ToolPanel.tsx:12:4/g).length, refs.length);
-  assert.match(text, /已省略/); assert.ok(text.length - body.length < 20_000);
+  for (const reference of refs) {assert.ok(text.includes(`[#${reference.id}] Component context`)); assert.ok(text.includes(reference.retention.reference.readUrl));}
+  assert.equal(text.match(/Original source: ToolPanel.tsx:12:4/g).length, refs.length);
+  assert.match(text, /omitted/); assert.ok(text.length - body.length < 20_000);
 });
 
 test('large hook lists keep both categories compact and retained child counts do not become fake leaf tags', () => {
@@ -268,7 +268,7 @@ test('large hook lists keep both categories compact and retained child counts do
   snapshot.state = {hooks: Array.from({length: 30}, (_, index) => ({index, name: `value${index}`, value: 'x'.repeat(300)})), relatedGlobalState: [{adapter: 'app-store', value: {theme: 'dark'}}]};
   const graph = structure([{id: 'selected-uuid', label: 'ToolPanel', childCount: 4}]);
   const text = formatPageContextPrompt([{id: 1, context: snapshot, structure: graph}], '');
-  assert.match(text, /Hooks：/); assert.match(text, /外部状态：app-store/); assert.match(text, /<ToolPanel>…\[下级未展开\]<\/ToolPanel>/); assert.doesNotMatch(text, /<ToolPanel \/>/);
+  assert.match(text, /Hooks: /); assert.match(text, /External state: app-store/); assert.match(text, /<ToolPanel>…\[children not expanded\]<\/ToolPanel>/); assert.doesNotMatch(text, /<ToolPanel \/>/);
 });
 
 test('partially captured children and omissions below filtered wrappers remain explicit', () => {
@@ -278,7 +278,7 @@ test('partially captured children and omissions below filtered wrappers remain e
     [{id: 'selected-uuid', label: 'ToolPanel'}, {id: 'memo', parentId: 'selected-uuid', label: 'Memo', semantic: false, childCount: 2}],
   ]) {
     const text = formatPageContextPrompt([{id: 1, context: component(), structure: structure(nodes)}], '');
-    assert.match(text, /下级未展开/);
+    assert.match(text, /children not expanded/);
     assert.doesNotMatch(text, /<ToolPanel \/>|<Memo/);
     if (nodes.some(node => node.id === 'visible')) assert.match(text, /<VisibleChild \/>/);
   }
@@ -290,7 +290,7 @@ test('fully captured children below filtered wrappers are not falsely marked inc
     {id: 'visible', parentId: 'memo', label: 'VisibleChild', childCount: 0}]);
   const text = formatPageContextPrompt([{id: 1, context: component(), structure: graph}], '');
   assert.match(text, /<ToolPanel>\n  <VisibleChild \/>\n<\/ToolPanel>/);
-  assert.doesNotMatch(text, /下级未展开|已省略/);
+  assert.doesNotMatch(text, /children not expanded|omitted/);
 });
 
 test('inspection panel attachments summarize source, tree and props without expanding transport or gaps', () => {
@@ -300,17 +300,17 @@ test('inspection panel attachments summarize source, tree and props without expa
   const resource = {id: 1, source: 'file', name: 'inspection-runtime-overview.json', mediaType: 'application/json', base64: Buffer.from(JSON.stringify(value)).toString('base64')};
   const original = structuredClone(resource);
   const text = formatPageContextPrompt([], 'Fix [#1]', [resource]);
-  assert.match(text, /React 组件 ToolPanel/);
-  assert.match(text, /源码：ToolPanel.tsx:12:4/);
-  assert.match(text, /组件结构：\n<ToolPanel(?: selected="true")?>\n  <SaveButton \/>\n<\/ToolPanel>/);
-  assert.match(text, /Props：label="Save"; count=0; enabled=false; value=null/);
+  assert.match(text, /React component ToolPanel/);
+  assert.match(text, /Original source: ToolPanel.tsx:12:4/);
+  assert.match(text, /Component structure:\n<ToolPanel(?: selected="true")?>\n  <SaveButton \/>\n<\/ToolPanel>/);
+  assert.match(text, /Props: label="Save"; count=0; enabled=false; value=null/);
   assert.doesNotMatch(text, /scopeId|nodeId|capturedAt|gaps|not an atomic|kind=|version=/);
   assert.deepEqual(resource, original);
   assert.equal(formatFeedbackBody([], 'Fix [#1]', [resource]), text);
   delete value.capture.snapshot.props;
   delete value.capture.structure;
   const old = formatPageContextPrompt([], '', [{...resource, base64: Buffer.from(JSON.stringify(value)).toString('base64')}]);
-  assert.match(old, /Props：未提供/); assert.match(old, /组件结构：未提供/);
+  assert.match(old, /Props: not provided/); assert.match(old, /Component structure: not provided/);
 });
 
 test('HTML panel material supplies locator, accessibility state, geometry and tree instead of its JSON envelope', () => {
@@ -319,7 +319,7 @@ test('HTML panel material supplies locator, accessibility state, geometry and tr
  const payload={kind:'inspection-panel',version:1,capture:{snapshot,structure:graph}};
  const resource={id:1,source:'file',name:'inspection-html-overview.json',mediaType:'application/json',base64:Buffer.from(JSON.stringify(payload)).toString('base64')};
  const text=formatPageContextPrompt([],'',[resource]);
- assert.match(text,/HTML <button>「Save」/);assert.match(text,/定位：#save/);assert.match(text,/80 × 32/);assert.match(text,/aria-disabled="true"/);assert.match(text,/元素结构：/);assert.doesNotMatch(text,/kind=|capturedAt|snapshot=|basis=/);
+ assert.match(text,/HTML <button>「Save」/);assert.match(text,/Locator: #save/);assert.match(text,/80 × 32/);assert.match(text,/aria-disabled="true"/);assert.match(text,/Element structure:/);assert.doesNotMatch(text,/kind=|capturedAt|snapshot=|basis=/);
 });
 
 test('object and Canvas materials prioritize original data and relationships in all views', () => {
@@ -327,7 +327,7 @@ test('object and Canvas materials prioritize original data and relationships in 
  const payload={kind:'object-inspection',capturedAt:'2026-11-17T12:00:00Z',source:{id:'canvas',label:'Konva scene'},object,view:'overview',structure:structure([{id:'shape-1',label:'Rect'},{id:'shape-child',parentId:'shape-1',label:'Text'}])};
  const resource={id:1,source:'file',name:'inspection-object-overview.json',mediaType:'application/json',base64:Buffer.from(JSON.stringify(payload)).toString('base64')};
  const text=formatPageContextPrompt([],'',[resource]);
- assert.match(text,/Rect Blue shape/);assert.match(text,/来源：Konva scene/);assert.match(text,/visible: false/);assert.match(text,/x: 0/);assert.match(text,/contains → shape-child/);assert.match(text,/<Rect>/);assert.doesNotMatch(text,/generation|capabilities|gaps|kind=|capturedAt|handle/);
+ assert.match(text,/Rect Blue shape/);assert.match(text,/Source: Konva scene/);assert.match(text,/visible: false/);assert.match(text,/x: 0/);assert.match(text,/contains → shape-child/);assert.match(text,/<Rect>/);assert.doesNotMatch(text,/generation|capabilities|gaps|kind=|capturedAt|handle/);
 });
 
 test('CSS prompts retain current values and declaration locations while showing real read failures once', () => {
@@ -338,5 +338,5 @@ test('CSS prompts retain current values and declaration locations while showing 
 test('local React overview and structure files expose props and slots without pretending they have source names', () => {
  const payload={kind:'react-local-panel',view:'overview',component:{id:'counter',displayName:'Counter'},props:{enabled:false,onClick:{$type:'function',value:'increment'},children:{$type:'react-element'}},slots:[{index:0,preview:0}],structure:structure([{id:'counter',label:'Counter'},{id:'button',parentId:'counter',label:'Button'}]),gaps:['No source instrumentation']};
  const resource={id:1,source:'file',name:'react-overview.json',mediaType:'application/json',base64:Buffer.from(JSON.stringify(payload)).toString('base64')};
- const text=formatPageContextPrompt([],'',[resource]);assert.match(text,/React 组件 Counter/);assert.match(text,/enabled=false/);assert.match(text,/\[函数 increment\]/);assert.match(text,/\[React 元素\]/);assert.match(text,/状态槽位：\[0\]=0/);assert.match(text,/<Button \/>/);assert.doesNotMatch(text,/No source instrumentation|kind=|view=|\$type|useState/);
+ const text=formatPageContextPrompt([],'',[resource]);assert.match(text,/React component Counter/);assert.match(text,/enabled=false/);assert.match(text,/\[function increment\]/);assert.match(text,/\[React element\]/);assert.match(text,/State slots: \[0\]=0/);assert.match(text,/<Button \/>/);assert.doesNotMatch(text,/No source instrumentation|kind=|view=|\$type|useState/);
 });

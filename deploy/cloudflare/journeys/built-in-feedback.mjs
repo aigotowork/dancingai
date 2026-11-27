@@ -7,6 +7,7 @@ import {openFeedbackClient} from '@dancingai/api/feedback';
 import {expect as playwrightExpect} from '@playwright/test';
 import {chromium, selectors} from 'playwright';
 import {originalWorkbenchLocation, retainWorkbenchFeedback} from '../workbench-source-acceptance.mjs';
+import {withLocalFixture} from './local-fixture.mjs';
 
 const expect = playwrightExpect.configure({timeout: 12_000});
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -35,7 +36,7 @@ function observeWrites(page) {
   return seen;
 }
 
-async function login(context, fixture) {
+async function observeTools(context) {
   await context.addInitScript(() => {
     const roots = [];
     const attachShadow = Element.prototype.attachShadow;
@@ -46,12 +47,21 @@ async function login(context, fixture) {
     };
     window.__feedbackJourneyShadowRoots = roots;
   });
+}
+
+async function signIn(page, account) {
+  await page.getByRole('textbox', {name: '用户名', exact: true}).fill(account.username);
+  await page.getByLabel('密码', {exact: true}).fill(account.password);
+  await page.getByRole('button', {name: '登录', exact: true}).click();
+  await expect(page.getByRole('button', {name: '退出登录', exact: true})).toBeVisible();
+}
+
+async function login(context, fixture) {
+  await observeTools(context);
   const page = await context.newPage();
   page.setDefaultTimeout(12_000);
   await page.goto(new URL('ui/', fixture.baseURL).href);
-  await page.getByRole('textbox', {name: '用户名', exact: true}).fill(fixture.admin.username);
-  await page.getByLabel('密码', {exact: true}).fill(fixture.admin.password);
-  await page.getByRole('button', {name: '登录', exact: true}).click();
+  await signIn(page, fixture.admin);
   await expect(page.getByRole('link', {name: '进入工作台'}).first()).toBeVisible();
   return page;
 }
@@ -166,6 +176,7 @@ async function send(page, project, text) {
   assert.deepEqual(wireReceipt.result, settled.receipt.result.result, 'Original lookup must preserve the received result');
   assert.ok(settled.comment.body.includes(text));
   await expect(field(page)).toHaveValue('');
+  await expect(field(page)).toBeVisible();
   return settled;
 }
 
@@ -176,6 +187,156 @@ async function openDetail(page, project, receipt, text) {
   assert.equal(new URL(page.url()).pathname, new URL(projectUI(project)).pathname);
   assert.equal(new URLSearchParams(new URL(page.url()).hash.split('?')[1]).get('feedback'), receipt.feedbackId);
   return detail;
+}
+
+async function checkAccountFeedback(browser, candidate, entry, tag, diagnose) {
+  await withLocalFixture(candidate, async fixture => {
+    const admin = await browser.newContext(), owner = await browser.newContext(), outsider = await browser.newContext();
+    const session = (context, path, data) => context.request.post(new URL('account/' + path, fixture.baseURL).href, {data, headers: {origin: fixture.origin}});
+    const accounts = ['feedback-owner', 'feedback-outsider'].map(username => ({username, password: 'fixture-' + randomUUID()}));
+    const project = {id: fixture.defaultProjectId, endpoint: fixture.defaultEndpoint, name: 'Account session feedback destination'};
+    try {
+      assert.equal((await session(admin, 'login', fixture.admin)).status(), 200);
+      for (const account of accounts) assert.equal((await session(admin, 'users', account)).status(), 201);
+      const loginResponse = await session(owner, 'login', accounts[0]);
+      assert.equal((await loginResponse.json()).user.role, 'user');
+      assert.equal((await session(owner, 'projects', {id: project.id, name: project.name})).status(), 201);
+      await owner.clearCookies(); // The actual scenario signs in through the UI; no token is read or filled.
+      await Promise.all([observeTools(owner), observeTools(outsider)]);
+      const page = await owner.newPage();
+      const descriptorURL = new URL('service.json', project.endpoint).href;
+      const descriptor = response => response.url() === descriptorURL;
+      const writes = observeWrites(page);
+      await page.goto(new URL('ui/', fixture.baseURL).href);
+      const rootDiscovery = page.waitForResponse(response => descriptor(response) && response.status() === 200, {timeout: 5000}).catch(() => undefined);
+      await signIn(page, accounts[0]);
+      const rootResult = await rootDiscovery;
+      const projectDescriptor = page.waitForResponse(descriptor);
+      await enterWorkbench(page, project, project, entry);
+      const located = await projectDescriptor;
+      const locationHeaders = await located.request().allHeaders();
+      assert.equal((await owner.request.get(descriptorURL)).status(), 200, 'Ordinary owner is already authorized by the Worker');
+
+      await button(page, '展开 Inspection').click();
+      await button(page, 'React / Runtime Inspection').click();
+      await overlay(page, '[data-surface="runtime"] button[aria-label="选择 Runtime 组件"]').click();
+      await page.locator('article[aria-label="当前反馈"] .feedback-empty-state').filter({hasText: '选择一条反馈'}).click({position: {x: 12, y: 12}});
+      await overlay(page, '[data-surface="runtime"] button[aria-label="加入当前面板上下文"]').click();
+      await expect(field(page)).toBeVisible();
+      await expect(overlay(page, '[aria-label="查看资源 #1"]')).toContainText('react-overview.json');
+      const text = tag + ' normal account React';
+      await field(page).fill(text);
+      if (await button(page, '保存到本地').isVisible()) {
+        await button(page, '保存到本地').click();
+        await expect(field(page)).toBeHidden();
+        diagnose('F1 account baseline', {descriptor: located.status(), cookie: Boolean(locationHeaders.cookie), writes: writes.length, visibleAfterClick: await field(page).isVisible()});
+        assert.fail('Ordinary owner fell back to local save instead of sending through the admitted account');
+      }
+      assert.ok(rootResult, 'Signing in without a reload must restore the Workbench default connection');
+      assert.equal(located.status(), 200);
+      assert.ok(locationHeaders.cookie && !locationHeaders.authorization, 'Default discovery must use only the normal Worker session');
+
+      const submitURL = api(project.endpoint, 'submit');
+      const savedAtWorker = Promise.withResolvers(), finishResponse = Promise.withResolvers();
+      await page.route(submitURL, async route => {
+        try {
+          const result = await route.fetch({maxRetries: 0, maxRedirects: 0, timeout: 12_000});
+          savedAtWorker.resolve({status: result.status(), receipt: await result.json()});
+          await finishResponse.promise;
+          await route.fulfill({response: result});
+        } catch {
+          savedAtWorker.resolve(undefined);
+          await route.abort().catch(() => {});
+        }
+      });
+      const attempted = page.waitForRequest(request => isPost(request, submitURL), {timeout: 12_000});
+      const succeeding = page.waitForResponse(response => isPost(response.request(), submitURL), {timeout: 20_000});
+      void succeeding.catch(() => {});
+      const newer = tag + ' newer edit while awaiting receipt';
+      try {
+        await Promise.all([attempted, button(page, '发送反馈').click()]);
+        assert.equal((await savedAtWorker.promise)?.status, 200);
+        await expect(field(page)).toBeVisible();
+        await field(page).fill(newer);
+      } finally {finishResponse.resolve();}
+      const response = await succeeding;
+      assert.equal(response.status(), 200);
+      const headers = await response.request().allHeaders();
+      assert.ok(headers.cookie && !headers.authorization, 'Default submission must use only the normal Worker session');
+      // Read the original Worker response before releasing it to the browser; CDP does not always retain fulfilled response bodies.
+      const wire = (await savedAtWorker.promise).receipt;
+      const originalRequest = response.request().postDataJSON();
+      const {requestId} = originalRequest;
+      const [annotation] = wire.result.value.steps.filter(step => step.kind === 'annotation' && step.effect === 'saved');
+      const confirmation = overlay(page, '[aria-label="提交结果"]').filter({hasText: /^已提交$/});
+      const link = overlay(page, 'a.composer-saved-link').filter({hasText: /^打开已保存反馈$/});
+      await Promise.all([expect(confirmation).toBeVisible({timeout: 2000}), expect(link).toBeVisible({timeout: 2000})]);
+      const shownAt = performance.now();
+      const expired = expect.poll(async () => Promise.all([confirmation.isVisible(), link.isVisible()]), {
+        message: 'The success notice and saved feedback link should both expire', intervals: [100], timeout: 4500,
+      }).toEqual([false, false]).then(() => Math.round(performance.now() - shownAt));
+      void expired.catch(() => {});
+      const [detail] = await Promise.all([page.waitForEvent('popup'), link.click({timeout: 2000})]);
+      await expect(detail.getByRole('article', {name: '当前反馈'}).getByText(text, {exact: false}).first()).toBeVisible();
+      assert.equal(new URLSearchParams(new URL(detail.url()).hash.split('?')[1]).get('feedback'), annotation.address);
+      await detail.close();
+      const expiryMs = await expired;
+      assert.ok(expiryMs >= 2300, `The notice disappeared too early: ${expiryMs} ms`);
+      await expect(field(page)).toBeEditable();
+      await expect(field(page)).toHaveValue(newer);
+
+      await button(page, '反馈记录').click();
+      await overlay(page, '#feedback-sent-tab').click();
+      await overlay(page, '.composer-history-row').filter({hasText: text}).click();
+      const history = overlay(page, 'textarea[aria-label="已发送反馈正文"]');
+      await expect(history).toHaveValue(new RegExp(text));
+      const historyLink = await overlay(page, '.composer-history-actions a').getAttribute('href');
+      assert.equal(new URLSearchParams(new URL(historyLink, page.url()).hash.split('?')[1]).get('feedback'), annotation.address);
+      await button(page, '关闭反馈记录').click();
+      await expect(field(page)).toHaveValue(newer);
+
+      assert.equal(wire.result.value.state, 'complete');
+      assert.deepEqual(wire.originalRequest, originalRequest);
+      const original = await owner.request.post(api(project.endpoint, 'request'), {headers: {
+        origin: fixture.origin, 'x-feedback-server-id': headers['x-feedback-server-id'], 'x-feedback-actor-id': headers['x-feedback-actor-id'],
+      }, data: {requestId}});
+      assert.equal(original.status(), 200);
+      assert.deepEqual(await original.json(), {state: 'found', projectId: wire.projectId, serverId: wire.serverId, result: wire});
+      assert.ok(originalRequest.conversations[0].comments[0].body.includes(text));
+      assert.ok(!originalRequest.conversations[0].comments[0].body.includes(newer));
+      assert.deepEqual(writes, [{url: submitURL, operation: 'submit', requestId}]);
+
+      const [afterNavigation] = await Promise.all([
+        page.waitForResponse(response => descriptor(response) && response.ok(), {timeout: 12_000}),
+        page.getByRole('link', {name: '现场材料', exact: true}).click(),
+      ]);
+      assert.ok((await afterNavigation.request().allHeaders()).cookie);
+      await revealFeedback(page);
+      await expect(field(page)).toHaveValue(newer);
+      await button(page, '反馈连接').click();
+      await overlay(page, '#page-feedback-connection button').filter({hasText: '断开连接'}).click();
+      await page.keyboard.press('Escape');
+      await button(page, '发送反馈').click();
+      await expect(overlay(page, '[aria-label="提交结果"]')).toContainText('未发送');
+      await expect(field(page)).toHaveValue(newer);
+      await expect(field(page)).toBeEditable();
+      assert.equal(writes.length, 1, 'Disconnect must neither close nor send the new draft');
+
+      const guest = await outsider.newPage(), guestWrites = observeWrites(guest);
+      await guest.goto(new URL('ui/', fixture.baseURL).href);
+      const denied = guest.waitForResponse(result => descriptor(result) && result.status() === 404);
+      await signIn(guest, accounts[1]);
+      const refusal = await denied;
+      assert.ok((await refusal.request().allHeaders()).cookie, 'Worker must enforce the ordinary non-owner boundary');
+      await addText(guest, tag + ' non-owner');
+      await button(guest, '发送反馈').click();
+      await expect(overlay(guest, '[aria-label="提交结果"]')).toContainText('未发送');
+      await expect(field(guest)).toHaveValue(tag + ' non-owner');
+      await expect(field(guest)).toBeEditable();
+      assert.deepEqual(guestWrites, []);
+      diagnose('F1 account', {requestId, feedbackId: annotation.address, expiryMs, writes: writes.length, owner: located.status(), nonOwner: refusal.status()});
+    } finally {await Promise.all([admin.close(), owner.close(), outsider.close()]);}
+  }, {seedDefault: false});
 }
 
 async function downloadBytes(page, click) {
@@ -299,6 +460,7 @@ async function checkRecovery(context, fixture, project, entry, tag, diagnose) {
   const conversationId = receipt.result.value.steps.find(step => step.kind === 'conversation')?.address;
   assert.ok(feedbackId && conversationId, 'Lost reply must contain actual saved identities');
   await expect(overlay(page, '[aria-label="提交结果"]')).toContainText('提交结果未确认');
+  await expect(field(page)).toBeVisible();
   await expect(field(page)).toHaveValue(originalText);
   await expect(button(page, '发送反馈')).toBeDisabled();
 
@@ -321,6 +483,7 @@ async function checkRecovery(context, fixture, project, entry, tag, diagnose) {
   assert.deepEqual(result.result, receipt);
   await expect(original).toContainText('原会话已保存。');
   await expect(checkOriginal).toBeHidden();
+  await expect(button(page, '反馈记录')).toBeVisible();
   const persisted = await project.sender.lookupRequest({spaceId: project.id, requestId: request.requestId});
   assert.equal(persisted.state, 'found');
   assert.equal(persisted.result.spaceId, project.id);
@@ -373,6 +536,7 @@ export default async function run({t, check, fixture, candidate}) {
     let initial, compound, draft, png, cssColor, detailHeading;
 
     await check('F1', async () => {
+      await checkAccountFeedback(browser, candidate, entry, tag, diagnose);
       await page.reload(); // The comparison project was created through the account API.
       await enterWorkbench(page, alternate, fallback, entry);
       await connect(page, fallback, true);
@@ -424,6 +588,8 @@ export default async function run({t, check, fixture, candidate}) {
       compound = await send(page, fallback, compositeText);
       assert.deepEqual(writes, [{url: api(fallback.endpoint, 'submit'), operation: 'submit', requestId: compound.requestId}]);
       await openDetail(detail, fallback, compound, compositeText);
+      assert.match(compound.comment.body, /CSS styles/);
+      assert.doesNotMatch(compound.comment.body, /CSS 样式|读取限制：/);
       const original = draft.resources.find(resource => resource.name === 'inspection-css.txt');
       assert.ok(original);
       const css = await readSavedMaterial(detail, fallback, compound, materialName(original));
@@ -437,6 +603,8 @@ export default async function run({t, check, fixture, candidate}) {
 
     await check('F5', async () => {
       assert.equal(draft.resources.length, 3);
+      assert.match(compound.comment.body, /Element structure:/);
+      assert.match(compound.comment.body, /Image file: inspection-selected\.png/);
       const markers = draft.resources.map(resource => resource.id);
       assert.equal(new Set(markers).size, 3);
       for (const id of markers) assert.ok(compound.comment.body.includes('[#' + id + ']'));

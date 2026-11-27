@@ -1,7 +1,7 @@
 /** @aiPurpose Prepare an Agent handoff that preserves original material bytes through service links. */
 import type {PromptContent,ContextComposerOptions} from './contracts.js';
 import {promptComments,getPromptResources} from './model.js';
-import {formatPromptConversation} from './format.js';
+import {formatPromptConversation, imageRole} from './format.js';
 import {formatAgentHandoff} from '../agent-handoff.js';
 export interface CopyMaterial {name:string;mediaType:string;bytesBase64:string}
 export interface CopyMaterialLink {name:string;mediaType:string;readUrl:string}
@@ -16,20 +16,20 @@ export async function prepareConversationCopy(content:PromptContent,options:{sou
     const bytes=Uint8Array.from(atob(material.bytesBase64),char=>char.charCodeAt(0));
     if(bytes.length<=131072&&inlineBytes+bytes.length<=262144){
      const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);inlineBytes+=bytes.length;
-     inline.push(`${label}（完整文字内容）\n${text}`);return;
+     inline.push(`${label} (complete text)\n${text}`);return;
     }
    }catch{/* Non-text bytes retain their attachment identity. */}
   }
   materials.push(material);labels.push(label);
  }
  for(const [index,comment] of promptComments(content).entries()){
-  for(const resource of getPromptResources(comment)){add({name:resource.name,mediaType:resource.mediaType,bytesBase64:resource.base64},`评论 ${index+1} · [#${resource.id}] ${resource.name}`);}
+  for(const resource of getPromptResources(comment)){add({name:resource.name,mediaType:resource.mediaType,bytesBase64:resource.base64},`Comment ${index+1} · [#${resource.id}] ${resource.name}`);}
   for(const reference of comment.references){
    if(reference.retention?.state==='saved'&&reference.retention.reference.readUrl)continue;
    const data=JSON.stringify({snapshot:reference.context,...(reference.structure?{structure:reference.structure}:{}),...(reference.visual?{visual:reference.visual.map(({base64,...metadata})=>metadata)}:{})},null,2);
    const bytes=new TextEncoder().encode(data);let binary='';for(const byte of bytes)binary+=String.fromCharCode(byte);
-   add({name:`context-${index+1}-${reference.id}.json`,mediaType:'application/json',bytesBase64:btoa(binary)},`评论 ${index+1} · [#${reference.id}] 完整上下文`);
-   for(const [imageIndex,image]of(reference.visual??[]).entries()){materials.push({name:`context-${index+1}-${reference.id}-${imageIndex+1}.${image.mediaType.split('/')[1]}`,mediaType:image.mediaType,bytesBase64:image.base64});labels.push(`评论 ${index+1} · [#${reference.id}] ${image.role??'截图'}`);}
+   add({name:`context-${index+1}-${reference.id}.json`,mediaType:'application/json',bytesBase64:btoa(binary)},`Comment ${index+1} · [#${reference.id}] Full context`);
+   for(const [imageIndex,image]of(reference.visual??[]).entries()){materials.push({name:`context-${index+1}-${reference.id}-${imageIndex+1}.${image.mediaType.split('/')[1]}`,mediaType:image.mediaType,bytesBase64:image.base64});labels.push(`Comment ${index+1} · [#${reference.id}] ${image.role ? imageRole(image.role) + ' screenshot' : 'Screenshot'}`);}
   }
  }
  if(materials.length&&!options.publish)throw Error('带资源复制需要连接反馈服务；原图片和文件保留，可先连接服务或导出材料。');

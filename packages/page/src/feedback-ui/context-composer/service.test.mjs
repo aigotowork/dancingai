@@ -87,7 +87,7 @@ test('one original conversation submission carries local JSON, labelled visual b
   const material = JSON.parse(Buffer.from(uploads[2].bytesBase64, 'base64').toString('utf8'));
   assert.equal(material.markerId, 1); assert.equal(material.snapshot.component.id, 'button'); assert.equal(material.visual[0].role, 'page');
   assert.equal(material.visual[0].name, 'context-1-page.png'); assert.equal('base64' in material.visual[0], false);
-  assert.match(input.conversations[0].comments[0].body, /图片：可见页面/); assert.match(input.conversations[0].comments[0].body, /\[#3\] 粘贴图片：用户.png/); assert.doesNotMatch(input.conversations[0].comments[0].body, /context-1.json|文字复制不含/);
+  assert.match(input.conversations[0].comments[0].body, /Images: Visible page/); assert.match(input.conversations[0].comments[0].body, /\[#3\] Pasted image: 用户.png/); assert.doesNotMatch(input.conversations[0].comments[0].body, /context-1.json|文字复制不含/);
   content.images[0].base64 = 'Yw=='; assert.equal(uploads[3].bytesBase64, 'Yg==');
   assert.equal((await adapter.submit(input)).state, 'saved'); assert.equal(calls.length, 1);
 });
@@ -97,9 +97,9 @@ test('saved file descriptions retain markers and bytes without clipboard-only no
   const resource = {id: 1, source: 'file', name: 'original.bin', mediaType: 'application/octet-stream', base64: 'AP8='};
   const content = {body: 'Original false / 0 [#1]', references: [], resources: [resource], nextId: 2};
   const {original: input, uploads} = plan(adapter, content, [], 'file-original');
-  assert.equal(input.conversations[0].comments[0].body, 'Original false / 0 [#1]\n\n[#1] 文件资源：original.bin');
+  assert.equal(input.conversations[0].comments[0].body, 'Original false / 0 [#1]\n\n[#1] File: original.bin');
   assert.deepEqual(uploads.map(({requestId, byteLength, ...attachment}) => attachment), [{name: '[#1] original.bin', mediaType: 'application/octet-stream', bytesBase64: 'AP8='}]);
-  assert.match(formatPageContextPrompt([], content.body, content.resources), /文件未随文字复制/);
+  assert.match(formatPageContextPrompt([], content.body, content.resources), /Files are not included in the copied text/);
   assert.equal(content.body, 'Original false / 0 [#1]');
 });
 

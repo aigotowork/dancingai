@@ -144,6 +144,7 @@ async function verifyExternalSource({t, fixture, candidate}, recovery = false) {
     assert.equal(original.comment.sourceCapture.positions.length, 1);
     assert.equal(markerId, 1);
     assert.deepEqual(evidence.build, built.build);
+    assert.ok(original.comment.body.includes(`Generated source: ${evidence.script}:${evidence.line}:${evidence.column}`));
     const position = {markerId, build: built.build, outcome: {state: 'located', basis: 'source-map', location: built.sourceLocation(evidence)}};
     const originalReceipt = await lookupOriginal(project, original);
     await page.close();

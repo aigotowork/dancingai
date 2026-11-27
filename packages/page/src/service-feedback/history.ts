@@ -45,8 +45,9 @@ export function createMessageHistory(client: FeedbackClient, spaceId: string, is
     },
     async read(id: string, signal: AbortSignal) {
       const {title, body, sourceUrl, href, apiUrl, attachments, attachmentNotice} = await readDetail(id, signal);
-      const lines = [title, body, sourceUrl && `原页面：${sourceUrl}`, apiUrl && `反馈详情：${apiUrl}`,
-        ...attachments.map(item => `${item.name}：${item.href ?? item.error ?? '读取地址不可用'}`), attachmentNotice];
+      const lines = [title, body, sourceUrl && `Original page: ${sourceUrl}`, apiUrl && `Feedback details: ${apiUrl}`,
+        ...attachments.map(item => `${item.name}: ${item.href ?? item.error ?? 'read URL unavailable'}`),
+        attachmentNotice === '部分材料目录暂不可用' ? 'Part of the material list is unavailable' : attachmentNotice];
       return {text: lines.filter(value => typeof value === 'string' && value.length).join('\n\n'), ...(href ? {href} : {})};
     },
   } satisfies CompositionHistory & {readDetail: typeof readDetail};

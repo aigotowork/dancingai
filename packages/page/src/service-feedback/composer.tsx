@@ -28,22 +28,22 @@ export function formatSavedFeedbackHandoff(input: {uiUrl: string; apiBase: strin
   const read = query('feedback', {spaceId: input.spaceId, feedbackId: input.feedbackId});
   const resources = query('resources', {spaceId: input.spaceId, feedbackId: input.feedbackId});
   const lines = [
-    '有新的反馈内容',
-    '你收到一个反馈，请通过下面的地址读取反馈详情和附件图片，结合原页面定位并处理问题。',
+    'New feedback',
+    'Read the feedback and its attachments at the addresses below, then use the original page to investigate the issue.',
     '',
-    `原页面：${input.sourceUrl ?? '原反馈未记录'}`,
-    `反馈详情（GET）：${read}`,
-    `反馈页面：${input.uiUrl}`,
+    `Original page: ${input.sourceUrl ?? 'not recorded'}`,
+    `Feedback details (GET): ${read}`,
+    `Feedback page: ${input.uiUrl}`,
   ];
   if (input.resources?.length) {
-    lines.push('', '附件与材料（GET）');
+    lines.push('', 'Attachments and materials (GET):');
     for (const resource of input.resources) {
       const label = resource.name ?? resource.ref;
-      if (resource.resourceId) lines.push(`${label}：${query('attachments', {spaceId: input.spaceId, feedbackId: input.feedbackId, resourceId: resource.resourceId})}`);
-      else lines.push(`${label}：未提供读取地址`);
+      if (resource.resourceId) lines.push(`${label}: ${query('attachments', {spaceId: input.spaceId, feedbackId: input.feedbackId, resourceId: resource.resourceId})}`);
+      else lines.push(`${label}: read URL not provided`);
     }
   }
-  lines.push('', `材料目录（GET）：${resources}`);
+  lines.push('', `Material list (GET): ${resources}`);
   return lines.join('\n');
 }
 
@@ -226,7 +226,7 @@ function ConversationReceipt({result, service, document, sourceUrl, onNotice}: {
     reference.hash = '/feedback?' + new URLSearchParams({space: spaceId, conversation: conversationId});
     const read = service.client.discovery.endpoint.replace(/\/+$/, '') + '/api/v1/feedback-service/conversation';
     try {
-      await copyText(document, ['有新的反馈内容', `原页面：${sourceUrl ?? '原反馈未记录'}`, `反馈页面：${reference.href}`, `会话读取（POST）：${read}`, JSON.stringify({spaceId: spaceId, conversationId})].join('\n'), anchor);
+      await copyText(document, ['New feedback', `Original page: ${sourceUrl ?? 'not recorded'}`, `Feedback page: ${reference.href}`, `Read conversation (POST): ${read}`, JSON.stringify({spaceId: spaceId, conversationId})].join('\n'), anchor);
       onNotice('会话读取信息已复制');
     } catch {onNotice('复制失败，请重试。');}
   }
