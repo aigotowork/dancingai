@@ -57,10 +57,18 @@ function cloudflareProof(expectedVersion, buildId, env) {
   return {id: active.id, version: version.id};
 }
 
+async function hasExpectedAccountLoginCookie(login, path) {
+  const headers = (await login.headerValues('set-cookie')).filter(header => /^dancingai_session_[^=]+=/.test(header));
+  if (headers.length !== 1) return false;
+  const attributes = headers[0].split(';').slice(1).map(part => part.trim());
+  return ['Max-Age=7776000', 'Path=' + path, 'HttpOnly', 'SameSite=Strict', 'Secure'].every(part => attributes.includes(part)) &&
+    !attributes.some(part => /^domain=/i.test(part));
+}
+
 // Keep the retained site fixture read-only apart from normal session lifecycle.
-export async function revokeSyntheticSession(context, endpoint) {
+export async function revokeSyntheticSession(context, endpoint, requireSession = false) {
   const cookies = (await context.cookies(endpoint)).filter(cookie => cookie.name.startsWith("dancingai_session_"));
-  if (!cookies.length) return;
+  if (!cookies.length && !requireSession) return;
   assert.equal(cookies.length, 1);
   const original = cookies[0];
   const logout = await context.request.post(new URL("account/logout", endpoint).href, {
@@ -88,6 +96,7 @@ async function syntheticReadOnly(browser, receipt, endpoint, env) {
   const reads = new Set(['discovery', 'list', 'conversations', 'conversation', 'conversation-members', 'record', 'feedback',
     'feedback-subject', 'feedback-discussion', 'feedback-source-positions']);
   const context = await browser.newContext({viewport: {width: 390, height: 844}, serviceWorkers: 'block'});
+  let signedIn = false, cookieMismatch = false;
   try {
     // Same-origin login is the only page-initiated non-read call. Scope requests before
     // visiting the fixture; no request can read/write a different project's feedback.
@@ -112,6 +121,9 @@ async function syntheticReadOnly(browser, receipt, endpoint, env) {
       page.waitForResponse(response => new URL(response.url()).pathname === '/account/projects' && response.ok()),
       page.getByRole('button', {name: '登录', exact: true}).click(),
     ]);
+    signedIn = true;
+    cookieMismatch = !await hasExpectedAccountLoginCookie(login, new URL(endpoint).pathname);
+    assert.ok(!cookieMismatch);
     assert.equal((await login.json()).user?.role, 'user', 'Synthetic fixture account must be nonadmin');
     const projectIds = (await projects.json()).projects.map(item => item.id);
     assert.ok(projectIds.length === 1 && projectIds[0] === project, 'Synthetic reader is not confined to the configured project');
@@ -126,10 +138,11 @@ async function syntheticReadOnly(browser, receipt, endpoint, env) {
     return 'pass';
   } catch {
     // Playwright's locator logs can include filled values; do not expose them.
-    throw new Error('Authorized synthetic dev read-only journey did not reach the fixed feedback.');
+    throw new Error(cookieMismatch ? 'Synthetic dev login issued unexpected account Cookie attributes.'
+      : 'Authorized synthetic dev read-only journey did not reach the fixed feedback.');
   } finally {
     try {
-      await revokeSyntheticSession(context, endpoint);
+      await revokeSyntheticSession(context, endpoint, signedIn);
     } catch {
       throw new Error("The authorized synthetic dev session could not be confirmed revoked.");
     } finally {
@@ -160,8 +173,10 @@ if (import.meta.main) {
       await page.close();
     }
     const syntheticReadOnlyState = origin === dev ? await syntheticReadOnly(browser, receipt, endpoint, env) : 'unavailable';
-    await writeReceipt(file, {...receipt, deployed: {...deployment, origin, publicReadOnly: 'pass', syntheticReadOnly: syntheticReadOnlyState}});
-    console.log(JSON.stringify({publicReadOnly: 'pass', syntheticReadOnly: syntheticReadOnlyState, ...deployment}));
+    const checks = {publicReadOnly: 'pass', syntheticReadOnly: syntheticReadOnlyState,
+      ...(origin === dev ? {accountCookieAndLogout: syntheticReadOnlyState} : {})};
+    await writeReceipt(file, {...receipt, deployed: {...deployment, origin, ...checks}});
+    console.log(JSON.stringify({...checks, ...deployment}));
   } finally {
     await browser.close();
   }

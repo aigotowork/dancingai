@@ -131,6 +131,64 @@ test('account migration retries atomically and competing instances cannot bootst
   await assert.rejects(openAccountService({...legacy, configuration:{server:{id:'different', name:'Team'}}}), /another server/);
 });
 
+async function accountSessionFixture(t) {
+  const endpoint = 'https://service.example/team/', origin = new URL(endpoint).origin;
+  const adminPassword = 'fixture-admin-password';
+  const service = await openAccountService({db:database(t), endpoint, adminPassword, resolveSecret(){},
+    configuration:{server:{id:'test',name:'Test'},projects:[]}});
+  const request = (path, session = '', body) => service.handle(new Request(endpoint + 'account/' + path, body === undefined
+    ? {headers:{cookie:session}}
+    : {method:'POST',headers:{cookie:session,origin,'content-type':'application/json'},body:JSON.stringify(body)}));
+  const login = async (username, password) => {
+    const response = await request('login', '', {username,password});
+    assert.equal(response.status, 200);
+    const header = response.headers.get('set-cookie');
+    assert.ok(header, 'Login must issue an account cookie');
+    const [session, ...attributes] = header.split(';').map(part => part.trim());
+    return {session, attributes};
+  };
+  return {request, login, adminPassword};
+}
+
+test('new account cookies and server sessions expire together after 90 days', async t => {
+  const {request, login, adminPassword} = await accountSessionFixture(t);
+  const issuedAt = Date.UTC(2026, 0, 1);
+  t.mock.timers.enable({apis:['Date'], now:issuedAt});
+  const {session, attributes} = await login('admin', adminPassword);
+  assert.deepEqual(new Set(attributes), new Set(['Path=/team/', 'HttpOnly', 'SameSite=Strict', 'Secure', 'Max-Age=7776000']));
+
+  for (const elapsed of [12 * 60 * 60 * 1000 + 1, 7_776_000_000 - 1]) {
+    t.mock.timers.setTime(issuedAt + elapsed);
+    assert.equal((await request('me', session)).status, 200);
+  }
+  t.mock.timers.setTime(issuedAt + 7_776_000_000);
+  assert.equal((await request('me', session)).status, 401);
+});
+
+test('logout revokes the current account session and password changes revoke all affected sessions', async t => {
+  const {request, login, adminPassword} = await accountSessionFixture(t);
+  const username = 'session-test', password = 'fixture-initial-password', changedPassword = 'fixture-changed-password';
+  const {session:admin} = await login('admin', adminPassword);
+  assert.equal((await request('users', admin, {username,password})).status, 201);
+  const open = async secret => (await login(username, secret)).session;
+
+  const first = await open(password), second = await open(password);
+  const logout = await request('logout', first, {});
+  assert.equal(logout.status, 200);
+  assert.ok(logout.headers.get('set-cookie')?.split(';').some(part => part.trim() === 'Max-Age=0'));
+  assert.equal((await request('me', first)).status, 401);
+  assert.equal((await request('me', second)).status, 200);
+
+  const third = await open(password);
+  assert.equal((await request('password', second, {currentPassword:password,password:changedPassword})).status, 200);
+  for (const session of [second, third]) assert.equal((await request('me', session)).status, 401);
+
+  const fourth = await open(changedPassword), fifth = await open(changedPassword);
+  assert.equal((await request('users/' + username + '/password', admin, {password:'fixture-reset-password'})).status, 200);
+  for (const session of [fourth, fifth]) assert.equal((await request('me', session)).status, 401);
+  assert.equal((await request('me', admin)).status, 200);
+});
+
 test('temporary submit grants expire and revoke independently of the project token', async t => {
   const db = database(t), endpoint = 'https://service.example/team/', origin = 'https://app.example';
   const secret = 'submit-credential-for-this-fixture-only';
