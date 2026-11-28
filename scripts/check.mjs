@@ -7,6 +7,8 @@ const nodeTests=[
  'packages/feedback/test/unified-conversations.test.mjs',
  'packages/api/test/hosted/binding.test.mjs','packages/api/test/hosted/binding-native.test.mjs',
  'packages/api/test/hosted/portable.test.mjs','packages/api/test/feedback-service.test.mjs',
+ 'packages/api/test/account-service.test.mjs', 'packages/api/test/hosted/accounts.test.mjs',
+ 'packages/api/test/project-cli.test.mjs', 'service/test/native-registration.test.mjs',
  'packages/api/test/feedback-conversations.test.mjs',
  'packages/api/test/local-feedback-conversations.test.mjs',
  'packages/page/src/feedback-ui/context-composer/composer.test.mjs','packages/page/src/feedback-ui/ideas/ideas.test.mjs','packages/page/test/client.test.mjs','packages/page/test/panel-distribution.test.mjs',

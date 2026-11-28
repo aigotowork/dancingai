@@ -12,7 +12,7 @@ const log = createJsonLogger({component: 'inspection-central'});
 const started = performance.now();
 let stage = 'configuration';
 const startup = value => {stage = value; log({level: 'info', event: 'central.startup', stage});};
-const administration = ['configure-projects', 'inspect-account-migration', 'init', 'migrate', 'bootstrap', 'rotate', 'backup', 'inspect-project', 'configure-origins'];
+const administration = ['configure-projects', 'inspect-account-migration', 'init', 'migrate', 'bootstrap', 'register-native-project', 'rotate', 'backup', 'inspect-project', 'configure-origins'];
 const readPrivate = async name => JSON.parse(await readFile(join(directories.private, name), 'utf8'));
 try {
   if (!isAbsolute(directories.data) || !isAbsolute(directories.private)) throw new Error();

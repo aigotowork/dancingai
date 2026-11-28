@@ -4,6 +4,7 @@
 
 | 任务 | 入口 | 前提 |
 | --- | --- | --- |
+| 在网页接入反馈，或用 CLI / SDK / curl 连接项目 | [项目快速入门](guides/project-quickstart.md) | 从项目设置获取项目地址和网页脚本，按操作使用对应角色的令牌 |
 | 实现 Canvas/Cocos/业务对象的适配器并接入面板 | [自定义适配器接入](guides/custom-adapters.md) | 应用真实实例、目标浏览器 Document、同版 SDK；UI 可选 |
 | 探索页面与业务对象、执行原生 JS | [全局对象指南](guides/global-inspection.md) | 能在目标 Document 执行 JS；已有 Runtime/Page 或适配器注入 |
 | 读取、处理、回复和审查已发送反馈 | [Feedback 工作流](guides/feedback-workflow.md) | 真实 endpoint、space、持久对象身份及宿主要求的 HTTP 权限 |

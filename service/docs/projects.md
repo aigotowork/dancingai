@@ -19,6 +19,8 @@ In manifest mode, update the manifest and rerun `configure-projects` before rest
 
 Feedback and Context do not require a Native project. To opt in before account import, use `init`, `migrate` and `bootstrap` with the Native bootstrap recipe and add the issued `projectId` to the project manifest with `inspection: true`. Give the Native project the exact client and page origins it needs. Use the separate Native credential and project-scoped ticket, `/runtime` and `/client` paths. If using a custom `basePath`, configure it before issuing developer connection files. Source Map publication uses the project's manage token or, on Node, its existing configured `publish` token. Neither grants Native access.
 
+After account import, stop the service and all writers before registering a newly bootstrapped Native project. Write a single project manifest entry with the issued `projectId` as `id`, set `inspection: true` and reference its distinct project secrets. Run `node run.mjs register-native-project /private/project.input.json` with the same data and private mounts, then restart the service. An existing account project cannot be replaced by this command.
+
 The independent service uses project addresses and the v5 contract directly. An account import preserves v5 data; it does not migrate earlier protocols or add route redirects. Vite embedding remains a separate local entry and requires no registration or token.
 
 协议 v5 保留项目 URL。启用账户可接收原 v5 项目，保留数据和回执。托管项目停用时关闭整个项目；Native Inspection 自身停用只影响该子能力，其他 Feedback 和 Context 路径按项目原有权限工作。

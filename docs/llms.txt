@@ -6,6 +6,7 @@ In-page exploration uses `window.dancingai.inspection`; native objects stay in t
 
 ## Tasks
 
+- [Set up feedback for a project](guides/project-quickstart.md): Add the feedback script to a webpage or connect the CLI, Node SDK or curl. Use the full project URL and the credential for the intended operation.
 - [Integrate a custom object adapter](guides/custom-adapters.md): Implement and register a provider for Canvas 2D, Cocos or application objects; includes complete code, native method metadata, optional UI, verification and cleanup. Requires access to the application's real instances and the matching SDK.
 - [Explore page and business objects](guides/global-inspection.md): Discover sources, inspect structure and relationships, describe native objects, execute ordinary JavaScript and retain/release returned objects. Requires JavaScript access to the target page, not a Feedback server.
 - [Read, process and reply to feedback](guides/feedback-workflow.md): A curl workflow for conversations and independent Annotations, attachments and retained Context, replies with evidence, handling reports, review decisions and original-request recovery.
@@ -14,4 +15,4 @@ In-page exploration uses `window.dancingai.inspection`; native objects stay in t
 
 - [Feedback API usage](api/feedback.md): Endpoint/mount selection, authentication, identity headers, domain results, HTTP errors and the distinction between portable Feedback and other APIs.
 - [Operation index](api/feedback-operations.md): Generated routes, native operation names, effects and meanings; select an operation before reading its full schema.
-- [OpenAPI 3.1](api/feedback.openapi.json): Generated request/response schemas, supported POST/GET forms, identity headers and HTTP errors for feedback-service/v3. Runtime validation and host authorization remain authoritative.
+- [OpenAPI 3.1](api/feedback.openapi.json): Generated request/response schemas, supported POST/GET forms, identity headers and HTTP errors for feedback-service/v5. Runtime validation and host authorization remain authoritative.
