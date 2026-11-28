@@ -76,3 +76,19 @@ it('instruments TanStack split modules after the route transform and traces thei
  expect(code).toContain('"file":"src/routes/account.tsx","line":3,"column":0,"kind":"definition","name":"Account"');
  expect(code).toContain('data-dancingai-source');
 });
+
+it('marks authored shared UI definitions only when explicitly included', () => {
+ const id = '/repo/packages/ui/src/Heading.tsx';
+ const source = 'export function Heading() {return <h1>Feedback</h1>;}';
+ const plugin = objectSources({sourceRoot:'..', reactComponents:true, htmlElements:true, includeInBuild:true,
+  reactDefinitionRoots:['packages/ui/src']});
+ (plugin.configResolved as Function)({root:'/repo/workbench', command:'build'});
+ const {handler} = plugin.transform as {handler:Function};
+ const context = {getCombinedSourcemap:()=>new MagicString(source).generateMap({source:id,hires:true})};
+ const result = handler.call(context, source, id);
+ expect(result.code).toContain('"file":"packages/ui/src/Heading.tsx","line":1,"column":7,"kind":"definition","name":"Heading"');
+ expect(result.code).not.toContain('data-dancingai-source');
+ for (const excluded of ['/repo/packages/ui/src-neighbor/Heading.tsx', '/repo/packages/other/src/Heading.tsx',
+   '/repo/packages/ui/src/node_modules/dependency/Heading.tsx'])
+  expect(handler(source, excluded)).toBeNull();
+});

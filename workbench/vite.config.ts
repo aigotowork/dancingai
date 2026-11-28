@@ -1,4 +1,5 @@
 /** @aiPurpose Build one browser runtime from shared feedback features and host clients. */
+import {fileURLToPath} from 'node:url';
 import {defineConfig} from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -15,11 +16,19 @@ export default defineConfig(({command}) => {
     define: {'import.meta.env.DANCINGAI_ENDPOINT': JSON.stringify(endpoint ?? null), 'import.meta.env.DANCINGAI_WORKBENCH_BUILD_ID': JSON.stringify(buildId ?? null)},
     plugins: [
       dancingAI({includeInBuild: true, projectId: 'workbench-self', ...(command === 'serve' && endpoint ? {endpoint} : {})}),
-      objectSources({sourceRoot: '..', reactComponents: true, htmlElements: true, includeInBuild: true}),
+      objectSources({reactDefinitionRoots: ['packages/ui/src'], sourceRoot: '..', reactComponents: true, htmlElements: true, includeInBuild: true}),
       react(),
       tailwindcss(),
     ],
-    resolve: {dedupe: ['react', 'react-dom']},
+    resolve: {
+      dedupe: ['react', 'react-dom'],
+      // Preserve the authored shared UI definitions in this inspectable build.
+      alias: [
+        {find: /^@dancingai\/ui$/, replacement: fileURLToPath(new URL('../packages/ui/src/index.ts', import.meta.url))},
+        {find: /^@dancingai\/ui\/dom$/, replacement: fileURLToPath(new URL('../packages/ui/src/dom/index.ts', import.meta.url))},
+        {find: /^@dancingai\/ui\/styles$/, replacement: fileURLToPath(new URL('../packages/ui/src/styles/install.ts', import.meta.url))},
+      ],
+    },
     server: {proxy: {
       '/api': {target, changeOrigin: true, ws: true},
       '/service.json': {target, changeOrigin: true},
