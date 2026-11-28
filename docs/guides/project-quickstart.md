@@ -7,27 +7,35 @@
 
 网页脚本和「交给 Agent」的默认指令都不包含令牌值。把令牌单独交给获得相应权限的人或进程；不要把它写入网页源码、公开配置、URL 或日志。
 
-在「项目接入」里填入实际的目标网页 URL，再点「交给 Agent」。生成的指令会同时列出网页和项目地址。测试、生产分别生成指令，分别使用各自的项目和令牌。用运行环境的秘密注入功能提供 `DANCINGAI_TOKEN`，不要把令牌粘贴进对话。没注入时，仍可安装和检查网页入口；认证发现和实际提交要等令牌可用。
+在「设置 → 项目接入 → 交给 Agent」复制指令。默认的 **manage** 任务可以留空目标网页，首次运行会下载 CLI、验证身份和读取权限，再列出反馈。接入网页时切换到 **submit**，填入实际部署的网页 URL。测试和生产分别使用各自的项目地址与令牌。
 
 <a id="cli"></a>
 ## CLI：连接项目
 
-CLI 支持 **Node.js 24.21.0 至 24.x**。在 Bash 的任务目录中执行；替换示例项目地址。如果宿主已注入令牌，下面的命令会直接使用它；否则请在自己的终端按隐藏提示输入。只想核对项目连接，也可直接用下文的 [curl](#http)，无需 Node.js。
+CLI 支持 **Node.js 24.21.0 至 24.x**。用 Bash 和 curl 在空任务目录运行。优先使用 Workbench 复制的项目命令，或替换下例的完整项目地址和项目 ID。让 Agent 宿主私下为进程注入 `DANCINGAI_TOKEN`。在自己的终端也可用 Bash 的 `read -rs DANCINGAI_TOKEN` 隐藏输入，再用 `export DANCINGAI_TOKEN` 提供给 CLI。
 
 ```bash
 export DANCINGAI_ENDPOINT='https://feedback.example.com/team/projects/acme/'
-if [ -z "$DANCINGAI_TOKEN" ]; then read -rsp 'DancingAI token: ' DANCINGAI_TOKEN; printf '\n'; fi
-export DANCINGAI_TOKEN
-curl --fail --silent --show-error --output dancingai-v5.mjs "${DANCINGAI_ENDPOINT}tools/dancingai-v5.mjs" &&
-node ./dancingai-v5.mjs discover
+export DANCINGAI_PROJECT='acme'
+unset DANCINGAI_ORIGIN DANCINGAI_CONNECTION_CONFIG
+export DANCINGAI_CONNECTION=remote
+(
+  set -eu
+  umask 077
+  download="$(mktemp ./.dancingai-cli.XXXXXX)"
+  trap 'rm -f -- "$download"' EXIT
+  status="$(env -u DANCINGAI_TOKEN curl --disable --globoff --fail --silent --show-error \
+    --output "$download" --write-out '%{http_code}' -- "${DANCINGAI_ENDPOINT}tools/dancingai-v5.mjs")"
+  if [ "$status" != 200 ]; then printf 'CLI download returned HTTP %s. Check the project URL.\n' "$status" >&2; exit 1; fi
+  mv -f -- "$download" ./dancingai-v5.mjs
+  node ./dancingai-v5.mjs discover
+)
 ```
 
-下载无需认证。CLI 是自包含的单文件，无需安装包或克隆仓库。只将 `DANCINGAI_TOKEN` 提供给该项目的 API；不要把令牌写进网页源码、命令历史或日志。
+下载无需认证。CLI 是自包含的单文件，无需安装包或克隆仓库。确认 discovery 的 `protocol` 为 `feedback-service/v5`、`endpoint` 和 `project.id` 与交接一致，再检查 `actor` 和 `project.capabilities`。目标不符时停止并从 Workbench 重新获取完整项目地址和项目 ID。缺令牌时请宿主私下注入对应角色。遇到 401 时检查地址、凭据和轮换状态。
 
-确认 discovery 的 `protocol` 为 `feedback-service/v5`、`endpoint` 与交接一致、`project.id` 与目标一致，并检查 `actor` 和 `project.capabilities`：
-
-- **manage：** `read` 为 true 后运行 `node ./dancingai-v5.mjs feedback list`。新项目可返回空列表。提交报告还需 `handling` 为 true，见[处理报告流程](#manage)。
-- **submit：** `create` 为 true 后继续[网页接入](#submit)。此角色可核对自己的请求，不用于列出待办。
+- **manage：** `read` 为 true 后，在同一任务 shell 运行 `node ./dancingai-v5.mjs feedback list`。新项目可返回空列表。选定一条反馈后，将它的原始 address 放入 `FEEDBACK_ID`，运行 `node ./dancingai-v5.mjs feedback read -- "$FEEDBACK_ID"`。处理报告还需 `handling` 为 true，见[处理报告流程](#manage)。
+- **submit：** `create` 为 true 且 `read` 为 false 后继续[网页接入](#submit)。可用 `node ./dancingai-v5.mjs feedback request -- "$REQUEST_ID"` 核对原请求。缺令牌时可安装并检查网页入口，认证保持待验证。
 
 需要持久保存连接时，可将项目地址保存在不含凭据的 `dancingai.connection.json`：
 
@@ -35,7 +43,7 @@ node ./dancingai-v5.mjs discover
 {"mode":"remote","endpoint":"https://feedback.example.com/team/projects/acme/"}
 ```
 
-改用配置文件时，运行 `unset DANCINGAI_ENDPOINT`，再运行 `export DANCINGAI_CONNECTION_CONFIG=@./dancingai.connection.json`，避免环境中的旧地址覆盖配置。保持 `DANCINGAI_TOKEN` 由私有环境提供。再次 discovery 核对目标，401 时检查地址和凭据。
+改用配置文件时，运行 `unset DANCINGAI_ENDPOINT DANCINGAI_PROJECT`，再运行 `export DANCINGAI_CONNECTION_CONFIG=@./dancingai.connection.json`，避免环境中的旧地址覆盖配置。保持 `DANCINGAI_TOKEN` 由私有环境提供。再次 discovery 核对目标，401 时检查地址和凭据。
 
 下文示例使用这两个环境变量。若改用了配置文件，核对文件中的项目地址后恢复 shell 变量，再使用这些示例：
 
@@ -75,7 +83,7 @@ console.log(client.discovery);
 处理报告使用 `client.observeDecision({feedback: feedbackId})` 读取原始依据；检查 `ok`、保留整个 `value`，按 [处理报告流程](#manage) 保存包含原 `requestId` 和 `basis` 的请求。只选一个客户端发送该请求：SDK 用 `client.reportHandling(reportRequest)`，核对用 `client.lookupRequest({requestId: reportRequest.requestId})`。处理步骤、部分效果与恢复规则在各入口相同。
 
 <a id="http"></a>
-## HTTP / curl：直接验证连接
+## HTTP / curl：连接排障
 
 ```bash
 printf 'Authorization: Bearer %s\n' "$DANCINGAI_TOKEN" | \
@@ -184,7 +192,7 @@ jq -e '.record.state == "valid" and .record.record.metadata.status == "addressed
 
 ```bash
 REQUEST_ID="$(jq -er '.requestId' "$RUN_DIR/report.request.json")"
-node ./dancingai-v5.mjs feedback request "$REQUEST_ID" > "$RUN_DIR/lookup.json"
+node ./dancingai-v5.mjs feedback request -- "$REQUEST_ID" > "$RUN_DIR/lookup.json"
 jq . "$RUN_DIR/lookup.json"
 ```
 

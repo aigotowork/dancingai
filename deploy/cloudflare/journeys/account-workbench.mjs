@@ -8,6 +8,7 @@ import {createContextClient} from '@dancingai/api/context';
 import {openFeedbackClient} from '@dancingai/api/feedback';
 import {createServiceLayout, projectEndpoint} from '@dancingai/api/service';
 import {publishWorkbenchSource} from '../publish-workbench-source.mjs';
+import {verifyAgentHandoff} from './project-agent-handoff.mjs';
 
 const expect = baseExpect.configure({timeout: 12_000});
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGMQjqr+DwADVAHou4r+HgAAAABJRU5ErkJggg==', 'base64');
@@ -231,7 +232,7 @@ export default async function run({t, check, fixture, candidate}) {
     await owner.goto(consoleURL);
     await signIn(owner, ownerName, initialPassword);
     await expect(owner.getByText('暂无项目', {exact: true})).toBeVisible();
-    primary = await createProject(owner, baseURL, tag + '-alpha', 'Alpha ' + tag);
+    primary = await createProject(owner, baseURL, tag + '-alpha', "Alpha 项目 ' " + tag);
     alternate = await createProject(owner, baseURL, tag + '-alt', 'Alternate ' + tag);
     for (const [page, hidden, admitted] of [[owner, foreign, primary], [outsider, primary, foreign]]) {
       await expect(button(page, '用户')).toHaveCount(0);
@@ -281,6 +282,18 @@ export default async function run({t, check, fixture, candidate}) {
     const settings = dialog(owner);
     const onboarding = settings.getByRole('region', {name: '项目接入', exact: true});
     assert.equal(await copyField(owner, onboarding, '项目地址'), primary.endpoint);
+    const target = exact(onboarding, '目标网页 URL');
+    await expect(target).toHaveValue('');
+    await onboarding.getByText('交给 Agent', {exact: true}).click();
+    const role = exact(onboarding, '选择任务');
+    await expect(role).toHaveValue('manage');
+    const manage = await copyField(owner, onboarding, 'Agent 指令');
+    await role.selectOption('submit');
+    await expect(exact(onboarding, 'Agent 指令')).toHaveCount(0);
+    const webpage = 'https://App.Example.com:443/test?mode=feedback&side=right#item';
+    await target.fill(webpage);
+    const submit = await copyField(owner, onboarding, 'Agent 指令');
+    await verifyAgentHandoff({candidate, project: primary, alternate, inbox, manage, submit, webpage});
     await onboarding.getByText('网页脚本 · submit', {exact: true}).click();
     const script = await copyField(owner, onboarding, '网页脚本');
     assert.ok(script.includes('src="' + primary.endpoint + 'dancingai.js"'));

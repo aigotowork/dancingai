@@ -119,7 +119,7 @@ function ProjectSettings({base, client, project, busy, allowOrigin, onBusy, onSa
     } finally {onBusy(false);}
   }
   return <div className="account-dialog-sections">
-    <div hidden={!!confirm}><ProjectOnboarding endpoint={projectEndpoint(base, project.id)} active={active} allowedOrigins={project.allowedOrigins} allowOrigin={allowOrigin} busy={busy}/></div>
+    <div hidden={!!confirm}><ProjectOnboarding project={project} endpoint={projectEndpoint(base, project.id)} active={active} allowedOrigins={project.allowedOrigins} allowOrigin={allowOrigin} busy={busy} initialRole="manage"/></div>
     <div hidden={!!confirm}><ProjectForm key={JSON.stringify([project.name, project.allowedOrigins])} project={project} onBusy={onBusy} save={async ({name, allowedOrigins}) => {
       const {project: updated} = await client.updateProject(project.id, {name, allowedOrigins}); onSaved(updated);
     }}/></div>
@@ -169,7 +169,7 @@ function IssuedProjectTokens({base, project, tokens, rotated, busy, allowOrigin}
       {tokenRoles.map(role => tokens[role] && <CopyAccountValue key={role} label={tokenLabels[role]} value={tokens[role]}/>)}
       {rotated && <p>旧令牌已失效。{reconnectByRole[rotated]}{rotated !== 'publish' && '结果不明时先核对原请求，勿重复提交。'}</p>}
     </section>
-    <ProjectOnboarding endpoint={projectEndpoint(base, project.id)} active={project.status === 'active'} allowedOrigins={project.allowedOrigins}
+    <ProjectOnboarding project={project} endpoint={projectEndpoint(base, project.id)} active={project.status === 'active'} allowedOrigins={project.allowedOrigins}
       busy={busy} allowOrigin={allowOrigin} initialRole={rotated === 'manage' ? 'manage' : 'submit'}/>
     {project.status === 'active' && <div className="account-actions">
       <a className="hui-button" data-variant="primary" href={accountWorkbenchHref(base, project.id)}>进入工作台</a>
