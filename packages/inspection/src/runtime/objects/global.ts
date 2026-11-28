@@ -11,9 +11,26 @@ export type ObjectInspectionFacade = Pick<ObjectInspection, 'sources' | 'list' |
   register(provider: ObjectInspectionProvider): ObjectLease;
   describe(): ReturnType<typeof describeObject>;
 };
+/** Small, serializable index. Exact contracts and native objects remain at their owning entries. */
+export interface BrowserPageDiscovery {
+  readonly apiVersion: string;
+  readonly documentId: string;
+  readonly current: boolean;
+  readonly catalog: readonly {name: string; total: number; available: number}[];
+  readonly webMcp: 'unsupported' | 'registering' | 'ready' | 'partial' | 'unavailable';
+}
+export interface BrowserAgentDiscovery {
+  readonly version: 1;
+  readonly document: {url: string; title: string};
+  readonly page: BrowserPageDiscovery | null;
+  readonly inspection: {protocolVersion: ObjectInspectionFacade['protocolVersion']};
+  /** Older entry names, which may still require a live provider. */
+  readonly legacyEntries: readonly ('runtime' | 'feedback')[];
+}
 /** Canonical namespace shape. Client and Page add their own typed slots through declaration merging. */
 export interface DancingaiNamespace {
   readonly inspection?: ObjectInspectionFacade;
+  readonly discover?: () => BrowserAgentDiscovery;
   [key: string]: unknown;
 }
 declare global {interface Window {dancingai?: DancingaiNamespace}}
@@ -21,11 +38,15 @@ export interface GlobalObjectInspectionLease extends ObjectLease {readonly inspe
 export interface GlobalObjectInspectionOptions {
   /** Runtime composition hook: prepare existing public sources lazily before a consumer reads them. */
   readonly beforeUse?: () => void;
+  /** Page supplies its current catalog without inspecting lazy native sources. */
+  readonly describePage?: () => BrowserPageDiscovery | undefined;
 }
 interface Publication {
   readonly facade: ObjectInspectionFacade;
   readonly namespace: Record<string, unknown>;
   readonly hooks: Set<() => void>;
+  readonly describePages: Set<() => BrowserPageDiscovery | undefined>;
+  discover(): BrowserAgentDiscovery;
   borrowers: number;
   active: boolean;
   refreshIfActive(): void;
@@ -49,6 +70,7 @@ export function acquireGlobalObjectInspection(document: Document, options: Globa
     state = createPublication(document, namespace, existing === undefined);
     try {
       Object.defineProperty(namespace, 'inspection', {value: state.facade, configurable: true, enumerable: true});
+      if (!('discover' in namespace)) Object.defineProperty(namespace, 'discover', {value: state.discover, configurable: true, enumerable: true});
       if (existing === undefined && !Reflect.set(view, 'dancingai', namespace)) throw new ObjectInspectionError('CONFLICT', 'Cannot publish window.dancingai');
       Reflect.set(document, slot, state);
     } catch (error) {state.dispose(); throw error;}
@@ -61,16 +83,20 @@ export function acquireGlobalObjectInspection(document: Document, options: Globa
     owner.hooks.add(hook);
     try {owner.refreshIfActive();} catch (error) {owner.hooks.delete(hook); if (--owner.borrowers === 0) owner.dispose(); throw error;}
   }
+  const describePage = options.describePage ? () => options.describePage!() : undefined;
+  if (describePage) owner.describePages.add(describePage);
   let released = false;
   return {inspection: owner.facade, dispose() {
     if (released) return; released = true;
     if (hook) owner.hooks.delete(hook);
+    if (describePage) owner.describePages.delete(describePage);
     if (--owner.borrowers === 0) owner.dispose();
   }};
 }
 
 function createPublication(document: Document, namespace: Record<string, unknown>, created: boolean): Publication {
   const hooks = new Set<() => void>(), listeners = new Set<(event: ObjectInspectionEvent) => void>();
+  const describePages = new Set<() => BrowserPageDiscovery | undefined>();
   let documentLease: DocumentObjectInspectionLease | undefined, url: string | undefined, unsubscribe: (() => void) | undefined, preparing = false;
   const view = document.defaultView!;
   function assertActive() {if (!state.active) throw new ObjectInspectionError('STALE', 'Global object inspection has ended');}
@@ -133,16 +159,27 @@ function createPublication(document: Document, namespace: Record<string, unknown
   ]});
   Object.defineProperty(facade, 'objects', {enumerable: false});
   Object.freeze(facade);
-  const state: Publication = {facade, namespace, hooks, borrowers: 0, active: true,
+  const state: Publication = {facade, namespace, hooks, describePages, borrowers: 0, active: true,
+    discover() {
+      assertActive();
+      let page: BrowserPageDiscovery | undefined;
+      for (const describe of [...describePages].reverse()) {page = describe(); if (page) break;}
+      return {
+        version: 1, document: {url: document.URL, title: document.title}, page: page ?? null,
+        inspection: {protocolVersion: facade.protocolVersion},
+        legacyEntries: (['runtime', 'feedback'] as const).filter(name => Object.hasOwn(namespace, name)),
+      };
+    },
     refreshIfActive() {if (documentLease) current();},
     dispose() {
     if (!state.active) return; state.active = false;
     view.removeEventListener('pagehide', state.dispose);
     unsubscribe?.(); unsubscribe = undefined;
     try {documentLease?.dispose();} finally {
-      publish({type: 'disposed'}); listeners.clear(); hooks.clear();
+      publish({type: 'disposed'}); listeners.clear(); hooks.clear(); describePages.clear();
       if (Reflect.get(document, slot) === state) Reflect.deleteProperty(document, slot);
       if (Object.getOwnPropertyDescriptor(namespace, 'inspection')?.value === facade) Reflect.deleteProperty(namespace, 'inspection');
+      if (Object.getOwnPropertyDescriptor(namespace, 'discover')?.value === state.discover) Reflect.deleteProperty(namespace, 'discover');
       if (created && Reflect.get(view, 'dancingai') === namespace && Reflect.ownKeys(namespace).length === 0) Reflect.deleteProperty(view, 'dancingai');
     }
   }};

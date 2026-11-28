@@ -37,13 +37,15 @@ Use role and accessible name to operate a visible action when you do not know it
 
 ## Discover a callable operation from the Console
 
-If you need to inspect the host application or work with Notes, prefer the admitted Page API. The uppercase `window.DancingAI` is the browser loader; the lowercase `window.dancingai` namespace exposes the capabilities installed in the current Document.
+Open the toolbar's **浏览器自动化** help if you start with only a page. In the selected Document, `window.dancingai.discover()` returns a compact versioned index: Document URL/title, installed Inspection and legacy entry names, Page identity, capability group counts and WebMCP registration status. It does not mount tools, start observers, or read business objects. When the page only has native Inspection, `page` is null; use [native object discovery](global-inspection.md). The uppercase `window.DancingAI` is the loader.
 
 ```js
+const installed = window.dancingai?.discover?.();
+console.table(installed?.page?.catalog);
 const api = window.dancingai?.page;
 if (!api?.getStatus().current) throw new Error('No current DancingAI Page client in this frame');
 
-console.table(api.describe().operations.map(({id, availability}) => ({id, status: availability.status})));
+console.table(api.describe({capability: 'html'}).operations.map(({id, availability}) => ({id, status: availability.status})));
 console.dir(api.describe({method: 'html.query'}).operations[0]); // input, output and metadata
 const {items, truncated} = await api.invoke({
   method: 'html.query',
@@ -53,3 +55,23 @@ console.log({items, truncated});
 ```
 
 From Playwright, put the calls inside `page.evaluate()` or run them in the selected frame. See the [Page client](../../packages/page/docs/client.md) for readiness, operation schemas and request receipts. An integration may expose only `window.dancingai.inspection`; use the [object discovery guide](global-inspection.md) in that case. The Page query API inspects the host application; use the UI locators above to operate DancingAI's own controls.
+
+## Use native WebMCP tools
+
+When the browser exposes [`document.modelContext`](https://webmachinelearning.github.io/webmcp/), the installed Page registers these tools in its own Document. Chrome documents a [testing flag and origin trial](https://developer.chrome.com/docs/ai/webmcp/). If native registration is absent or blocked, keep using the Console or Playwright calls above. For iframes, select the target frame; browser Permissions Policy and the existing frame admission still apply.
+
+| Tool | Call it to |
+| --- | --- |
+| `dancingai_catalog` | List groups with `{}`, or page through all operation IDs in a group with `{capability, offset?, limit?}`. Follow `nextOffset` until it is null. |
+| `dancingai_prepare` | Read the exact input schema, availability and effects with `{method}`. Add `include: ["output", "errors"]` for output and error schemas. With `register: true` it also attempts to register an operation-specific tool and returns its name, or a fallback reason. |
+| `dancingai_call` | Run any operation with `{method, input?}`. The original Page contract validates the input and owns dispatch. This route covers every operation, including writes, even if a typed tool could not register or the client has a fixed tool list. |
+
+For example, prepare `html.query`, then call `dancingai_call` with `{method: "html.query", input: {selector: "main button", limit: 10}}`. If you requested typed registration and got a name, invoke that tool with the original input directly. Typed tools are cached for the current Page; if a name is no longer listed, prepare it again or use `dancingai_call`. Tools are withdrawn when the Page owner changes or is disposed; discover again after navigation.
+
+WebMCP returns `{ok:true,result}` for a completed call and `{ok:false,error:{code,message}}` for an invocation failure. Read the native result inside `result`: a completed request can still report a refusal, conflict, partial or unknown outcome. Local drafts and submissions retain their existing version, request ID and receipt rules. WebMCP adds no write allowlist or extra app confirmation; it does not supply a user confirmation, browser gesture or permission that the original operation requires. If a response is lost after dispatch, look up the original request instead of creating a new ID. Live native objects still stay in the Console realm; the WebMCP tools use the Page JSON contract.
+
+Maintainer verification: after building the Page browser asset, use a Chrome build with the testing feature (verified with Chrome for Testing 156):
+
+```sh
+CHROME_EXECUTABLE=/absolute/path/to/chrome node packages/page/test/webmcp.browser.mjs
+```

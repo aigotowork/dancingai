@@ -7,3 +7,4 @@ export {getDancingaiPageClient} from './publication.js';
 export type {DancingaiPageClient} from './publication.js';
 export {objectContract, objectHandleSchema, objectSourceRefSchema, objectImageSchema} from './objects/contract.js';
 export type {ObjectClient, ObjectHandle, ObjectSourceRef, ObjectSource, ObjectDescriptor, ObjectImage} from './objects/contract.js';
+export type {BrowserAgentDiscovery, BrowserPageDiscovery} from '@dancingai/inspection/objects/browser';

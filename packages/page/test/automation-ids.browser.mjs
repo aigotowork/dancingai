@@ -5,7 +5,9 @@ import {readFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {chromium, expect} from '@playwright/test';
 
-const asset = await readFile(new URL('../../api/assets/browser/dancingai.js', import.meta.url));
+const asset = process.env.DANCINGAI_BROWSER_ASSET
+  ? await readFile(process.env.DANCINGAI_BROWSER_ASSET)
+  : await readFile(new URL('../../api/assets/browser/dancingai.js', import.meta.url));
 const server = createServer((request, response) => {
   if (request.url === '/dancingai.js') {
     response.writeHead(200, {'content-type': 'text/javascript'}).end(asset);

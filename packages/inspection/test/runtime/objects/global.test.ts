@@ -24,6 +24,10 @@ describe('unified object registration',()=>{
  it('publishes a lazy self-described facade and keeps extension ownership independent of later Runtime publishers',()=>{
   const document=documentFixture(),view=document.defaultView!,object={value:1};
   const query=vi.spyOn(document,'querySelectorAll'),publication=acquireGlobalObjectInspection(document);
+  expect(view.dancingai!.discover!()).toMatchObject({
+    version: 1, document: {url: 'http://localhost/app'}, page: null,
+    inspection: {protocolVersion: publication.inspection.protocolVersion}, legacyEntries: [],
+  });
   expect(publication.inspection.describe().type).toBe('ObjectInspectionFacade');Object.entries(publication.inspection);expect(query).not.toHaveBeenCalled();
   const registration=registerObjectInspectionProvider(provider(object),{document});const facade=publication.inspection,handle=facade.objects.find({source:'custom'})!;expect(facade.objects.get(handle)).toBe(object);
   vi.stubGlobal('window',view);vi.stubGlobal('document',document);const runtime={} as InstalledDebugToolsInstance,unpublish=publishDancingaiRuntime(runtime);

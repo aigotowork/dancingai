@@ -1,3 +1,5 @@
+import {serviceUrl} from '@dancingai/api/service';
+import {AutomationHelp} from './lightweight/automation-help.js';
 import {usePageIds} from '../automation.js';
 import {captureStudioHtmlScreenshot,captureStudioRuntimeScreenshot} from '../context-workspace/studio-capture.js';
 import {ObjectInspectionPanel,type ObjectPanelActions} from '../context-workspace/objects/panel.js';
@@ -352,7 +354,7 @@ export function Workspace({
   const targetStale = !!inlineTarget && !targetIsCurrent();
   function suspend() { setShowPageFeedback(false); cancelInlinePick(); capture.current?.abort(); cancelCssPick(); htmlPicker.current?.cancelPick(); runtimePicker.current?.cancelPick(); controller?.cancelRead(); setHtmlPicking(false); }
   useImperativeHandle(presentation, () => ({ htmlTarget: element => ({kind:'html',id:rootHtmlProvider.registerElement(element),scopeId:rootHtmlProvider.scopeId}), reveal: () => setLightExpanded(true), suspend, open: openFeedback, pick: pickInline, closeFeedback, hide: collapseLight }));
-  const controls = {scope, controller, runtimeAvailable, local, options, visibleSurfaces, htmlCompact, runtimeCompact, cssCompact, foreground, openInspection, closeFeedback, closeObjects, openFeedback, setCssOpen, setObjectsOpen, changeMode, setHtmlCompact, setRuntimeCompact, setCssCompact, activate, suspend, beforePick};
+  const controls = {scope, controller, runtimeAvailable, local, options, visibleSurfaces, htmlCompact, runtimeCompact, cssCompact, foreground, openInspection, closeFeedback, closeObjects, openFeedback, setCssOpen, setObjectsOpen, changeMode, setHtmlCompact, setRuntimeCompact, setCssCompact, activate, suspend, setTextPicking, beforePick};
   const capabilityPorts = useRef(controls);
   capabilityPorts.current = controls;
   const capabilityHost = useRef<ReturnType<typeof createPageCapabilityHost> | undefined>(undefined);
@@ -361,16 +363,22 @@ export function Workspace({
     const nextRender = () => new Promise<void>(resolve => options.document.defaultView!.requestAnimationFrame(() => resolve()));
     const openPanel = async (panel: 'html' | 'runtime' | 'css' | 'objects' | 'notes') => {
       const value = capabilityPorts.current;
+      if (panel === 'runtime' && !value.runtimeAvailable) return {accepted: false};
+      value.setTextPicking(false);
+      value.changeMode('standard');
       if (panel === 'notes') await value.openFeedback();
       else if (panel === 'css') {value.setCssCompact(false); value.setCssOpen(true); value.activate('css');}
-      else if (panel === 'objects') {value.changeMode('standard'); value.setObjectsOpen(true); value.activate('objects');}
-      else {if (panel === 'runtime' && !value.runtimeAvailable) return {accepted: false}; if (panel === 'html') value.setHtmlCompact(false); value.openInspection(panel);}
+      else if (panel === 'objects') {value.setObjectsOpen(true); value.activate('objects');}
+      else {if (panel === 'html') value.setHtmlCompact(false); value.openInspection(panel);}
       const deadline = Date.now() + 2000;
       while (Date.now() < deadline && options.document.defaultView?.document === options.document) {
         await nextRender();
         const state = capabilityPorts.current, surface = panel === 'notes' ? 'feedback' : panel;
         const compact = panel === 'html' ? state.htmlCompact : panel === 'runtime' ? state.runtimeCompact : panel === 'css' ? state.cssCompact : false;
-        if (state.visibleSurfaces[surface] && !compact && state.foreground === surface) return {accepted: true};
+        if (state.visibleSurfaces[surface] && !compact && state.foreground === surface) {
+          const panel = tools.current?.querySelector(`[data-surface="${surface}"]`);
+          if (panel && panel.getClientRects().length && panel.ownerDocument.defaultView!.getComputedStyle(panel).visibility === 'visible') return {accepted: true};
+        }
       }
       return {accepted: false};
     };
@@ -451,6 +459,16 @@ export function Workspace({
     } finally { referencePending.current = false; }
   }
   const ids = usePageIds();
+  const feedbackConnection = local?.connection?.getSnapshot().connection;
+  const managementUrl = local?.managementUrl ?? options.feedbackService?.managementUrl;
+  const automationGuide = (() => {
+    try {
+      if (feedbackConnection?.status === 'connected') return serviceUrl(feedbackConnection.endpoint, 'docs/guides/browser-automation.md');
+      const url = managementUrl && new URL(managementUrl, options.document.URL);
+      if (url && /^https?:$/.test(url.protocol) && url.pathname.endsWith('/ui/')) return new URL('../docs/guides/browser-automation.md', url).href;
+    } catch { /* Standalone mode has the inline Console help. */ }
+    return undefined;
+  })();
   return (
     <TwoPanelLayout
       mode={mode}
@@ -503,7 +521,8 @@ export function Workspace({
               onCss={() => { if (!lightweight && cssOpen && activeInspection === "css") closeCss(); else { changeMode("standard"); setCssOpen(true); activate("css"); } }}
             />
           )}
-          {(mode === "standard" || lightExpanded) && (local?.managementUrl ?? options.feedbackService?.managementUrl) && <ManagementLink url={(local?.managementUrl ?? options.feedbackService?.managementUrl)!} />}
+          {(mode === "standard" || lightExpanded) && managementUrl && <ManagementLink url={managementUrl} />}
+          {options.role !== 'subject' && (mode === "standard" || lightExpanded) && <AutomationHelp guide={automationGuide}/>}
         </>
       }
       status={

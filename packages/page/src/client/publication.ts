@@ -1,4 +1,6 @@
 /** @aiPurpose Publish a borrowed Page client without replacing the existing Runtime, Feedback or foreign namespace slots. */
+import {describeBrowserPage} from './browser-catalog.js';
+import {registerPageWebMcp} from './webmcp.js';
 import type {PageCapabilityHost} from './host.js';
 import {acquireGlobalObjectInspection, type GlobalObjectInspectionLease} from '@dancingai/inspection/objects/browser';
 export type DancingaiPageClient = PageCapabilityHost['client'] & Pick<PageCapabilityHost, 'apiVersion' | 'describe' | 'invoke' | 'getStatus' | 'whenReady' | 'subscribe'>;
@@ -22,7 +24,13 @@ declare module '@dancingai/inspection/client' {
 export function getDancingaiPageClient(view?: Window | null): DancingaiPageClient | undefined {return (view === undefined ? globalThis.window : view)?.dancingai?.page;}
 
 const publicationSlot = Symbol.for('@dancingai/page-capabilities/publication/1');
-type Publication = {namespace: NonNullable<Window['dancingai']>; original: boolean; entries: DancingaiPageClient[]; published: Set<string>};
+type Publication = {
+  namespace: NonNullable<Window['dancingai']>;
+  original: boolean;
+  entries: DancingaiPageClient[];
+  published: Set<string>;
+  webMcp?: ReturnType<typeof registerPageWebMcp>;
+};
 function aliases(facade: DancingaiPageClient) {return {page: facade, describe: facade.describe, invoke: facade.invoke, getStatus: facade.getStatus, whenReady: facade.whenReady, subscribe: facade.subscribe, html: facade.html, css: facade.css, notes: facade.notes, resources: facade.resources, panels: facade.panels, events: facade.events};}
 
 export function publishPageCapabilityClient(document: Document, host: PageCapabilityHost): () => void {
@@ -37,6 +45,15 @@ export function publishPageCapabilityClient(document: Document, host: PageCapabi
   const facade = Object.freeze({...host.client, apiVersion: host.apiVersion, describe: host.describe, invoke: host.invoke, getStatus: host.getStatus, whenReady: host.whenReady, subscribe: host.subscribe});
   const previous = state.entries.at(-1), values = aliases(facade), before = previous && aliases(previous);
   const changed: string[] = [];
+  const owned = state;
+  const isCurrent = (entry: DancingaiPageClient) =>
+    view.dancingai === namespace && namespace.page === entry && owned.entries.at(-1) === entry;
+  function syncWebMcp() {
+    owned.webMcp?.dispose();
+    const active = owned.entries.at(-1);
+    owned.webMcp = active && isCurrent(active) && active.getStatus().current
+      ? registerPageWebMcp(document, active, () => isCurrent(active)) : undefined;
+  }
   let inspection: GlobalObjectInspectionLease | undefined;
   try {
     for (const [key, value] of Object.entries(values)) {
@@ -44,10 +61,12 @@ export function publishPageCapabilityClient(document: Document, host: PageCapabi
       Object.defineProperty(namespace, key, {value, configurable: true, enumerable: true}); state.published.add(key); changed.push(key);
     }
     if (!original) view.dancingai = namespace;
-    inspection = acquireGlobalObjectInspection(document);
+    inspection = acquireGlobalObjectInspection(document, {
+      describePage: () => isCurrent(facade) ? describeBrowserPage(facade, owned.webMcp?.status() ?? 'unavailable') : undefined,
+    });
   } catch (error) {inspection?.dispose(); for (const key of changed) {if (before) Object.defineProperty(namespace, key, {value: Reflect.get(before, key), configurable: true, enumerable: true}); else {Reflect.deleteProperty(namespace, key); state.published.delete(key);}} throw error;}
   state.entries.push(facade); Reflect.set(document, publicationSlot, state);
-  const owned = state;
+  syncWebMcp();
   let released = false;
   return () => {
     if (released) return; released = true;
@@ -60,6 +79,7 @@ export function publishPageCapabilityClient(document: Document, host: PageCapabi
           if (next) Object.defineProperty(namespace, key, {value: Reflect.get(next, key), configurable: true, enumerable: true}); else Reflect.deleteProperty(namespace, key);
         }
       }
+      if (active) syncWebMcp();
       if (!owned.entries.length && Reflect.get(document, publicationSlot) === owned) Reflect.deleteProperty(document, publicationSlot);
     } finally {
       try {inspection?.dispose();} finally {
