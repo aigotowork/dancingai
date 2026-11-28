@@ -5,7 +5,7 @@ import {createPortableFetchService, createServiceLayout, createServiceLocator, f
   feedbackProjectActor, insertWorkbenchBootstrap, jsonReply, managedProjectsSchema, openAccountService, openManagedProjects,
   portableCors, projectEndpoint, projectMount, SERVICE_PROTOCOL, type ManagedProjectAccess,
   managedServiceDescriptor, managedWorkbenchBootstrap, SERVICE_LOCATOR_PATH, workbenchAssetPath, WORKBENCH_UI_SUFFIX, PAGE_SCRIPT_SUFFIX,
-  SUBMIT_SESSION_SUFFIX, REVOKE_SUBMIT_SESSION_SUFFIX, allowsProjectCliDownload, PROJECT_CLI_SUFFIX, projectCliHeaders, projectCliNotModified,
+  SUBMIT_SESSION_SUFFIX, REVOKE_SUBMIT_SESSION_SUFFIX, allowsProjectToolDownload, projectTool, projectToolHeaders, projectToolNotModified,
   BROWSER_EXTENSION_FILENAME, BROWSER_EXTENSION_SUFFIX, createCloudflareSourceBuildRegistry, sourcePublicationPath, type CloudflareSourceBuildBucket, type ServiceDescriptor} from '@dancingai/api/service/fetch';
 
 import {createRequestIntents} from './request-intents';
@@ -156,17 +156,18 @@ export default {
         const {accounts} = await config.access();
         return await accounts?.submitSession(mount.id, request, mount.suffix === REVOKE_SUBMIT_SESSION_SUFFIX) ?? new Response(null, {status:404});
       }
-      if (mount?.suffix === PROJECT_CLI_SUFFIX) {
+      const tool = mount && projectTool(mount.suffix);
+      if (mount && tool) {
         const refuse = (status: number, headers?: Record<string, string>) =>
           new Response(null, {status, headers: {'cache-control': 'no-store', ...headers}});
         if (!reading) {fetchHttpInput(request).discard(); return refuse(405, {allow: 'GET, HEAD'});}
-        if (!allowsProjectCliDownload(layout.origin, request.headers.get('origin'), request.headers.get('sec-fetch-site'))) return refuse(403);
+        if (!allowsProjectToolDownload(layout.origin, request.headers.get('origin'), request.headers.get('sec-fetch-site'))) return refuse(403);
         if (!await (await config.access()).isProjectActive(mount.id)) return refuse(404);
         // Use a fixed asset URL and never forward cookies, authentication or the caller's query.
-        const asset = await env.ASSETS.fetch(new Request(new URL('/' + PROJECT_CLI_SUFFIX, url), {method: request.method}));
+        const asset = await env.ASSETS.fetch(new Request(new URL('/' + tool.suffix, url), {method: request.method}));
         if (asset.status !== 200) {await asset.body?.cancel(); return refuse(503);}
-        const etag = asset.headers.get('etag'), headers = new Headers(projectCliHeaders(etag));
-        if (projectCliNotModified(request.headers.get('if-none-match'), etag)) {
+        const etag = asset.headers.get('etag'), headers = new Headers(projectToolHeaders(tool, etag));
+        if (projectToolNotModified(request.headers.get('if-none-match'), etag)) {
           await asset.body?.cancel();
           return new Response(null, {status: 304, headers});
         }

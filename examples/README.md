@@ -12,7 +12,7 @@
 | 油猴／浏览器插件注入 | [userscript](userscript/README.md)、[browser-extension](browser-extension/README.md) | 向页面注入同一个脚本 | 使用独立或已有挂载的服务 | 页面 5437，服务 8834 |
 | 纯浏览器本地使用 | [local-only](local-only/README.md) | `data-service="false"` 或 `<DancingAI service={false} />` | 无需 DancingAI 服务端 | 静态页面 5438 |
 | iframe 同源自动接入／跨域协作 | [iframes](iframes/README.md) | 原组件或 script，按 origin 配置跨域协作 | 无服务或各文档原 endpoint | 5446、5447 用于模拟不同 origin |
-| React 无 DancingAI 构建插件 | [react-browser](react-browser/README.md) | `<DancingAI />` 自动本地检查 | 无需服务端，可显式指定 endpoint | 页面 5439 |
+| React 基础检查与源码定位 | [react-browser](react-browser/README.md) | `<DancingAI />`，可选 `objectSources` | 无需服务端，可显式指定 endpoint | 页面 5439 |
 | 第三方对象适配（原生 Canvas 2D / Cocos Creator 3.x） | [adapter-extension](adapter-extension/README.md) | 通用 ObjectInspectionProvider + registerObjectInspectionProvider | 无服务，使用正式对象面板 | 页面 5463 |
 | Konva / Fabric / Pixi / Three 画布开发调试 | [canvas](canvas/README.md) | `<DancingAI />` + 画布实例注册 | 无服务示例，复用原反馈存储 | 页面 5460 |
 | 统一对象洞察独立实验 | [object-inspection](object-inspection/README.md) | 复用已有Konva适配器，桥接对象/关系/可选能力；含无视觉地图数据 | 无服务，与原runtime隔离 | 页面 5462 |

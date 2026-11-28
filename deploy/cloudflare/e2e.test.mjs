@@ -12,7 +12,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {openFeedbackClient} from '@dancingai/api/feedback';
 import {createContextClient, contextImageUrl} from '@dancingai/api/context';
 import {locateInspectionService} from '@dancingai/api/service';
-import {inspectAccountMigration} from '@dancingai/api/service/fetch';
+import {inspectAccountMigration, REACT_VITE_SUFFIX} from '@dancingai/api/service/fetch';
 import {chromium, selectors} from 'playwright';
 import {projectControls} from '../../workbench/src/product/application/project-controls.ts';
 import {createHash} from 'node:crypto';
@@ -151,6 +151,17 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
       assert.match(guide.headers.get('content-type'), /^text\/markdown; charset=utf-8$/i);
       assert.match(await guide.text(), /让线上反馈定位/);
     }
+    await t.test('React/Vite kit is a same-origin project download', async () => {
+      const path = projectPath + REACT_VITE_SUFFIX;
+      const response = await get(path);
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get('content-type'), 'application/zip');
+      assert.deepEqual(Buffer.from(await response.arrayBuffer()),
+        await readFile(join(directory, 'assets', REACT_VITE_SUFFIX)));
+      assert.equal((await get(path, {headers:{origin:allowedOrigin}})).status, 403);
+      assert.equal((await get('/' + REACT_VITE_SUFFIX)).status, 404);
+      assert.equal((await get('/projects/unknown/' + REACT_VITE_SUFFIX)).status, 404);
+    });
     await t.test('project CLI is a public same-origin download with cache revalidation', async () => {
       const cli = await readFile(new URL('../../packages/api/assets/project-cli/dancingai-v5.mjs', import.meta.url));
       const path = projectPath + cliPath;
@@ -595,6 +606,7 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
     const disabledCli = await get(alicePath + cliPath, {headers: {'if-none-match': cliHead.headers.get('etag')}});
     assert.equal(disabledCli.status, 404);
     assert.equal(disabledCli.headers.get('cache-control'), 'no-store');
+    assert.equal((await get(alicePath + REACT_VITE_SUFFIX)).status, 404);
     assert.equal((await get(alicePath + 'service.json', bearer(rotatedManage))).status, 404);
     assert.equal((await get(alicePath + 'ui/', ownerOptions)).status, 404);
     assert.equal(await verifyDeployment(deployment), undefined);
@@ -669,6 +681,14 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
         await page.getByLabel('密码', {exact: true}).fill(userPassword);
         await page.getByRole('button', {name: '登录', exact: true}).click();
         await page.getByText('Owner project updated', {exact: true}).waitFor();
+        await page.getByRole('button', {name:'Owner project updated 设置'}).click();
+        const settings = page.getByRole('dialog', {name:'项目设置 · Owner project updated'});
+        await settings.getByText('网页反馈接入 · submit', {exact:true}).click();
+        const [kit] = await Promise.all([page.waitForEvent('download'),
+          settings.getByRole('link', {name:'下载 React / Vite 接入包'}).click()]);
+        assert.equal(kit.suggestedFilename(), 'dancingai-react-vite.zip');
+        assert.deepEqual(await readFile(await kit.path()), await readFile(join(directory, 'assets', REACT_VITE_SUFFIX)));
+        await page.keyboard.press('Escape');
         const [discovered, feedbackDescriptor] = await Promise.all([
           page.waitForResponse(response => response.url() === aliceEndpoint + 'api/v1/feedback-service/discovery' && response.ok()),
           page.waitForResponse(response => response.url() === endpoint + 'service.json'),

@@ -22,9 +22,14 @@ type ConnectionValues = Record<string, string | boolean | undefined>;
 async function openProject(values: ConnectionValues, env: NodeJS.ProcessEnv, options: ServiceRequestOptions & {
   token?: string; serverId?: string; expectedActorId?: string;
 } = {}, cli = false) {
-  const requested = values.connection ?? env.DANCINGAI_CONNECTION;
+  const configPath = values['connection-config'] ?? env.DANCINGAI_CONNECTION_CONFIG;
+  const requested = values.connection ?? (configPath === undefined ? env.DANCINGAI_CONNECTION : undefined);
   if (requested !== undefined && requested !== 'remote') throw new TypeError('Select a remote project endpoint');
-  const config = await connectionOptions({...values, connection: 'remote'}, env);
+  if (configPath !== undefined && (values.endpoint !== undefined || values.origin !== undefined))
+    throw new TypeError('Choose --connection-config or an explicit endpoint, not both');
+  // Do not send the selected project's credential to an inherited shell address.
+  const connectionEnv = configPath === undefined ? env : {...env, DANCINGAI_ENDPOINT: undefined, DANCINGAI_ORIGIN: undefined, DANCINGAI_PROJECT: undefined};
+  const config = await connectionOptions({...values, 'connection-config': configPath, connection: 'remote'}, connectionEnv);
   const {endpoint, origin, projectId, expectedRole} = config;
   if (endpoint !== undefined && typeof endpoint !== 'string' || origin !== undefined && typeof origin !== 'string' ||
       projectId !== undefined && typeof projectId !== 'string') throw new TypeError('Invalid project connection configuration');

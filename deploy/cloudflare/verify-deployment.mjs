@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {setTimeout} from 'node:timers/promises';
 import {liveBuildId} from './production-worker.mjs';
-import {BROWSER_EXTENSION_FILENAME, BROWSER_EXTENSION_SUFFIX, createServiceLayout, projectEndpoint, PROJECT_CLI_FILENAME, PROJECT_CLI_SUFFIX, SERVICE_PROTOCOL} from '@dancingai/api/service/fetch';
+import {BROWSER_EXTENSION_FILENAME, BROWSER_EXTENSION_SUFFIX, createServiceLayout, projectEndpoint, PROJECT_CLI_FILENAME, PROJECT_CLI_SUFFIX, REACT_VITE_FILENAME, REACT_VITE_SUFFIX, SERVICE_PROTOCOL} from '@dancingai/api/service/fetch';
 
 export async function verifyDeployment({origin, endpoint = origin + '/', serverId, expectedProjectId, selfFeedbackProject, stagedAssets, productionBuild}) {
   const layout = createServiceLayout(endpoint);
@@ -18,13 +18,18 @@ export async function verifyDeployment({origin, endpoint = origin + '/', serverI
   async function verifyProject(projectId) {
     const path = projectPath(projectId);
     await request(path + 'service.json', 401);
-    const files = ['dancingai.js', PROJECT_CLI_SUFFIX, 'llms.txt', 'docs/guides/project-quickstart.md'];
+    const files = ['dancingai.js', PROJECT_CLI_SUFFIX, REACT_VITE_SUFFIX, 'llms.txt', 'docs/guides/project-quickstart.md'];
     const digest = bytes => createHash('sha256').update(bytes).digest('hex');
     for (const file of files) {
       const response = await request(path + file);
       if (file === 'dancingai.js' || file === PROJECT_CLI_SUFFIX) assert.match(response.headers.get('content-type') ?? '', /javascript/);
       if (file === PROJECT_CLI_SUFFIX) assert.equal(response.headers.get('content-disposition'), `attachment; filename="${PROJECT_CLI_FILENAME}"`);
       const body = Buffer.from(await response.arrayBuffer());
+      if (file === REACT_VITE_SUFFIX) {
+        assert.equal(response.headers.get('content-type'), 'application/zip');
+        assert.equal(response.headers.get('content-disposition'), 'attachment; filename="' + REACT_VITE_FILENAME + '"');
+        assert.equal(body.readUInt32LE(0), 0x04034b50);
+      }
       assert.ok(body.length, `Empty project asset: ${file}`);
       if (stagedAssets) assert.equal(digest(body), digest(await readFile(join(stagedAssets, file))), `Deployed asset differs from this build: ${file}`);
     }

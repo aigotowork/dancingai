@@ -59,7 +59,7 @@ export async function fingerprint(candidate) {
   assert.ok((await readFile(join(candidate.assetsDir, 'ui', entry))).includes(candidate.buildId), 'Staged Workbench build stamp differs');
   return {worker: hash(await readFile(candidate.workerEntry)), assets: hash(JSON.stringify(assets)),
     workbench: {entry: 'ui/' + entry, js: asset('ui/' + entry), private: hash(JSON.stringify(workbench))},
-    extension: asset('tools/dancingai-browser-extension.zip'), cli: asset('tools/dancingai-v5.mjs'), browser: asset('dancingai.js')};
+    extension: asset('tools/dancingai-browser-extension.zip'), cli: asset('tools/dancingai-v5.mjs'), reactVite: asset('tools/dancingai-react-vite.zip'), browser: asset('dancingai.js')};
 }
 
 export function candidateReceipt(candidate, digests, checks) {
@@ -76,6 +76,8 @@ export function assertFullReceipt(receipt, expected) {
   assert.equal(receipt.buildId, buildIdFor(receipt));
   const {digests} = receipt;
   for (const key of ['worker', 'assets', 'extension', 'cli', 'browser']) assert.match(digests[key], isDigest);
+  // Older recovery receipts predate the kit; every new fingerprint includes it.
+  if (digests.reactVite !== undefined) assert.match(digests.reactVite, isDigest);
   for (const key of ['js', 'private']) assert.match(digests.workbench[key], isDigest);
   assert.match(digests.workbench.entry, /^ui\/assets\/[\w.-]+\.js$/);
   assert.deepEqual(Object.keys(receipt.checks).sort(), requiredJourneys, 'Required journey receipt set is incomplete');

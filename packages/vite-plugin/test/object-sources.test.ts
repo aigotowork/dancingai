@@ -1,7 +1,8 @@
 /** @aiPurpose Test original source injection, alias binding and untouched production defaults. */
 import {expect, it} from 'vitest';
 import MagicString from 'magic-string';
-import {transformObjectSources, objectSources} from '../src/object-sources.js';
+import {objectSources} from '../src/object-sources.js';
+import {transformObjectSources} from '../src/object-source-transform.js';
 it('injects original locations for imported aliases and preserves render metadata', () => {
  const source=`import {defineObjectSource as mark} from '@dancingai/inspection/objects';\nconst mesh = mark(new Mesh());\nmark(mesh, {kind:'render'});\nfunction other(mark: Function) { mark({}); }`;
  const result=transformObjectSources(source,'/app/src/scene.ts','/app')!;
@@ -48,4 +49,30 @@ it('keeps original JSX line and column after a preceding Vite transform', () => 
  expect(result.code).toContain(JSON.stringify(JSON.stringify({file:'app/src/Card.tsx',line:2,column:9})));
  expect(result.code).toContain('"file":"app/src/Card.tsx","line":1,"column":7,"kind":"definition","name":"Card"');
  expect(handler(source,'/sibling/Card.tsx')).toBeNull();
+});
+
+it('can isolate component instrumentation from downstream virtual or rewritten route modules', () => {
+ const plugin=objectSources({reactComponents:true,htmlElements:true,include:file=>file.startsWith('src/components/')});
+ (plugin.configResolved as Function)({root:'/app',command:'serve'});
+ const {handler}=plugin.transform as {handler:Function};
+ const source='export function View(){return <main/>;}';
+ expect(handler(source,'/app/src/routes/index.tsx')).toBeNull();
+ expect(handler(source,'/app/src/components/View.tsx?split')).toBeNull();
+ const code=handler.call({getCombinedSourcemap:()=>new MagicString(source).generateMap({source:'/app/src/components/View.tsx',hires:true})},
+   source,'/app/src/components/View.tsx').code;
+ expect(code).toContain('__dancingaiSourceDefinition(View,');
+ expect(code).toContain('data-dancingai-source');
+});
+
+it('instruments TanStack split modules after the route transform and traces their authored positions', () => {
+ const file='/app/src/routes/account.tsx';
+ const transformed='function Account() { return <main/>; }';
+ const previous=new MagicString('\n\n' + transformed).remove(0,2);
+ const plugin=objectSources({reactComponents:true,htmlElements:true});
+ (plugin.configResolved as Function)({root:'/app',command:'serve'});
+ const {handler}=plugin.transform as {handler:Function; order?: string};
+ const code=handler.call({getCombinedSourcemap:()=>previous.generateMap({source:file,hires:true})},
+   transformed,file+'?tsr-split=component').code;
+ expect(code).toContain('"file":"src/routes/account.tsx","line":3,"column":0,"kind":"definition","name":"Account"');
+ expect(code).toContain('data-dancingai-source');
 });

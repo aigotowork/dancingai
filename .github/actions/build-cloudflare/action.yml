@@ -46,6 +46,7 @@ runs:
         set -euo pipefail
         CHROME_EXECUTABLE="$(command -v google-chrome)" || { echo 'Google Chrome is required for Worker acceptance.' >&2; exit 1; }
         export CHROME_EXECUTABLE
+        PLAYWRIGHT_CHROME_EXECUTABLE="$CHROME_EXECUTABLE" pnpm verify:react-vite deploy/cloudflare/dist/assets/tools/dancingai-react-vite.zip
         xvfb-run -a node deploy/cloudflare/journeys/run.mjs
         node deploy/cloudflare/journeys/candidate.mjs "$DANCINGAI_HOSTED_RECEIPT"
     - name: Retain failed hosted journey receipt

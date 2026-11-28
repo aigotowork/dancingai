@@ -1,5 +1,7 @@
 # 让线上反馈定位到发布版本的源码
 
+本指南处理已经捕获到的生成脚本坐标。如果你的目标是开发时点选组件或元素就能看到原始位置，先看[页面源码定位](project-quickstart.md#inspect-source)。
+
 Docker / Node 和 Cloudflare Worker 都支持私有 Source Map。网页用 **submit** 提交反馈，CI 用同一项目的 **manage** 发布构建。项目所有者可在项目设置中获取或签发凭据。
 
 | 页面能提供的证据 | 反馈能定位到哪里 |
@@ -12,20 +14,21 @@ Docker / Node 和 Cloudflare Worker 都支持私有 Source Map。网页用 **sub
 
 ## 构建页面与映射
 
-在应用的 CI 中一次确定项目 ID、构建 ID 和静态文件部署地址。示例使用项目 `acme`，Vite 将 HTML 中的 `%VITE_...%` 替换为本次构建值。其他构建器使用等价的模板替换。每份不同输出使用唯一 ID（字母、数字、下划线或短横线，最多 128 位）；回滚使用原产物和原 ID。
+在应用的 CI 中一次确定项目 ID、构建 ID 和静态文件部署地址。DancingAI 地址读取[应用根目录的共享配置](project-quickstart.md#connection)。示例使用项目 `acme`，Vite 将 HTML 中的 `%VITE_...%` 替换为本次构建值。其他构建器使用等价的模板替换。每份不同输出使用唯一 ID（字母、数字、下划线或短横线，最多 128 位）；回滚使用原产物和原 ID。
 
 ```bash
 export VITE_PROJECT_ID=acme
 export VITE_BUILD_ID="release-123"   # 换成此次 CI 的唯一构建号
 export ASSETS_BASE=https://app.example.com/shop/
-export DANCINGAI_ENDPOINT=https://feedback.example.com/team/projects/acme/
+VITE_DANCINGAI_ENDPOINT="$(jq -er '.endpoint' dancingai.connection.json)" &&
+  export VITE_DANCINGAI_ENDPOINT
 ```
 
-在业务应用的 Vite HTML 入口中，将脚本放在 `<body>` 内、业务入口模块之前，让工具先登记页面版本。地址替换为该项目真实地址。React 组件或浏览器 mount 接口同样支持 `sourceBuild: {projectId, buildId}`。
+在业务应用的 Vite HTML 入口中，将脚本放在 `<body>` 内、业务入口模块之前，让工具先登记页面版本。地址由共享配置填入。[React 接入包](project-quickstart.md#react)的组件和浏览器 mount 接口同样支持 `sourceBuild: {projectId, buildId}`。
 
 ```html
-<script src="https://feedback.example.com/team/projects/acme/dancingai.js"
-        data-endpoint="https://feedback.example.com/team/projects/acme/"
+<script src="%VITE_DANCINGAI_ENDPOINT%dancingai.js"
+        data-endpoint="%VITE_DANCINGAI_ENDPOINT%"
         data-project-id="%VITE_PROJECT_ID%" data-build-id="%VITE_BUILD_ID%"></script>
 ```
 
@@ -58,7 +61,7 @@ const publication = await collectSourceBuild({
   sourcePaths: env.DANCINGAI_SOURCE_PATHS,
 });
 console.log(await publishSourceBuild({
-  endpoint: env.DANCINGAI_ENDPOINT, token: env.DANCINGAI_TOKEN, publication,
+  endpoint: env.VITE_DANCINGAI_ENDPOINT, token: env.DANCINGAI_TOKEN, publication,
 }));
 JS
 ```
@@ -69,12 +72,12 @@ JS
 
 在工作台「源码版本」查到本次构建，再在实际部署页面用 submit 连接，选取一个已标记的元素提交测试反馈。用 manage 打开这条反馈，核对项目、版本、源码路径与行列。如果原始位置来自 map，其依据为 `source-map`。版本列表本身不能证明页面加载了该构建。
 
-也可用已下载的 SDK 从 CI 或 Agent 验证。保持项目地址和 manage 令牌，设置 `FEEDBACK_ID` 为实际反馈地址，运行：
+也可用已下载的 SDK 从 CI 或 Agent 验证。沿用同一份项目配置和 manage 令牌，设置 `FEEDBACK_ID` 为实际反馈地址，运行：
 
 ```bash
 node --input-type=module <<'JS'
 import {openProjectClient} from './dancingai-v5.mjs';
-const client = await openProjectClient();
+const client = await openProjectClient({connectionConfig: '@./dancingai.connection.json'});
 console.log(await client.readSourceBuilds({buildId: process.env.VITE_BUILD_ID}));
 console.log(await client.readFeedbackSourcePositions({feedbackId: process.env.FEEDBACK_ID}));
 JS

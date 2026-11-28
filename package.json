@@ -21,6 +21,8 @@
     "build:hosts": "node scripts/build-hosts.mjs",
     "verify:distribution": "node scripts/verify-distribution.mjs",
     "verify:browser": "node scripts/verify-browser.mjs",
+    "build:react-vite": "node scripts/build-react-vite.mjs",
+    "verify:react-vite": "node scripts/verify-react-vite.mjs",
     "service:prepare": "node service/prepare.mjs",
     "pack:hosts": "node scripts/pack-hosts.mjs",
     "verify:hosts": "node scripts/verify-hosts.mjs",

@@ -48,6 +48,7 @@ Workbench 服务版的当前导航、连接设置、项目源码和旧链接组�
 | `pnpm check:page-client` / `pnpm verify:page-client` | 统一页面合同、对象句柄及失效、Notes会话、包外声明检查，以及独立Chrome真实消费；入口与完整方法表见 [Page client](../packages/page/docs/client.md) |
 | `pnpm check:agent-docs` | 根 docs 的 llms 入口与任务文档链接检查，及原生Feedback合同/OpenAPI/操作表的无写入漂移检查 |
 | `pnpm check:runtime-queries` / `pnpm verify:page-agent` | 具名状态/布局原生边界及隔离真实Vite/API/WS/React/Chrome探索，包含四库Canvas统一句柄/PNG、公开组件操作与Notes材料保存；使用和恢复见[Agent文档](../packages/page/docs/agents/README.md)，统一主体入口见[对象句柄](../packages/page/docs/agents/object-handles.md)，图片见[图片采集](../packages/page/docs/agents/capturing-images.md) |
+| `pnpm build:react-vite` / `pnpm verify:react-vite` | 生成 React/Vite 接入目录，并验证真实包外 React、SSR 和源码点选。项目下载 ZIP 由 `pnpm build:deploy` 生成；[应用接入说明](../docs/guides/project-quickstart.md#react)。 |
 | `pnpm pack:all` / `verify:distribution` | 公共 tarball 和隔离包外安装、声明/SSR/资源/SQLite |
 | `pnpm pack:hosts` / `verify:hosts` | 宿主 tarball 与包外资源、CLI help；不做系统注册 |
 | `pnpm service:prepare /absolute/new-candidate` | 构建并 pack 后生成 API 闭包及独立生产锁；拒绝现有目录 |

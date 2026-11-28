@@ -7,7 +7,7 @@
 | Docker | SQLite | 本地持久卷 | Feedback、Workbench、Native Inspection |
 | Cloudflare Workers | D1 | 私有 R2 桶 | Feedback、Workbench 和私有 Source Map；不提供 Native Inspection 的实时连接与宿主文件访问 |
 
-两种部署都先从根仓 `pnpm build:deploy` 编译共享 API、Page 和同版 Workbench。之后 Docker 打包并准备自包含镜像上下文；Cloudflare 整理静态资源并用 Wrangler 打包 Worker。完整命令与配置见 [Docker](docker/README.md) 和 [Cloudflare](cloudflare/README.md)。共用的存储端口与附件流程见[设计](../.docs/designs/deployment.md)。
+两种部署的构建环境都需要系统 `zip` 来打包 React/Vite 接入包。先从根仓 `pnpm build:deploy` 编译共享 API、Page 和同版 Workbench。之后 Docker 打包并准备自包含镜像上下文；Cloudflare 整理静态资源并用 Wrangler 打包 Worker。完整命令与配置见 [Docker](docker/README.md) 和 [Cloudflare](cloudflare/README.md)。共用的存储端口与附件流程见[设计](../.docs/designs/deployment.md)。
 
 独立部署可通过私有环境变量 `DANCINGAI_ADMIN_PASSWORD` 首次启用账户模式。在 `/ui/` 以 `admin` 登录即可创建用户、管理所有项目；普通用户在同一入口创建和管理自己的项目。首次启用会保留清单内的项目地址和 token，之后在项目设置中轮换凭据、修改来源或启停项目。操作步骤见[项目管理](../service/docs/projects.md)。
 

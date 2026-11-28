@@ -59,7 +59,7 @@ The gate reports the original receipts and resolved coordinates for disposable p
 | `main` | `production` | `dancingai-feedback-v5` (top level) | [Production](https://dancingai.aigotowork.work/ui/) |
 | `dev` | `development` | `dancingai-dev` (`--env dev`) | [Test](https://dancingai-dev.aigotowork.work/ui/) |
 
-The Worker asset bundle contains the packaged Workbench, browser script and project CLI assembled by [`prepare-assets.mjs`](prepare-assets.mjs). Each deployment build must produce and stage its own matching set from the same checkout; retain the reviewed candidate output rather than overwriting assets used by a different running validation.
+The Worker asset bundle contains the packaged Workbench, browser script, project CLI and React/Vite kit assembled by [`prepare-assets.mjs`](prepare-assets.mjs). Each deployment build must produce and stage its own matching set from the same checkout; retain the reviewed candidate output rather than overwriting assets used by a different running validation.
 
 [Cloudflare Worker](../../.github/workflows/cloudflare.yml) builds and checks pull requests targeting either branch without deployment credentials. A push to dev builds and deploys development; dev can also be selected for a manual rerun. Production starts only after a same-repository dev-to-main PR is merged and that exact dev revision has passed development deployment. Both routes apply pending D1 migrations and check the live descriptor, Workbench and project authorization.
 

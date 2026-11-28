@@ -2,9 +2,15 @@
 
 页内检查 React / HTML、提交反馈，并在工作台查看与处理记录。
 
-## 最简单的接入
+## 连接已有的反馈项目
 
-React 页面渲染一个组件：
+从项目设置复制一份 `dancingai.connection.json` 到应用根目录。React 应用在根布局挂载 [官方组件](docs/guides/project-quickstart.md#react)。React 接入包可从项目设置下载；使用其他框架时，按指南加载[托管脚本](docs/guides/project-quickstart.md#script)。页面与[官方 CLI](docs/guides/project-quickstart.md#cli)共用这份文件的项目地址。页面使用 submit 提交，Agent 使用 manage 读取和处理；令牌都在使用时提供。
+
+完整步骤见[项目快速入门](docs/guides/project-quickstart.md)。需要在页面点选时看到源码文件和行号，按[页面源码定位](docs/guides/project-quickstart.md#inspect-source)加 `objectSources`。连接已有项目无需另启本地服务。
+
+## 本地检查与内嵌服务
+
+仅需本地 React／HTML 检查时，在 React 页面渲染：
 
 ```tsx
 import {DancingAI} from '@dancingai/inspection-page/react';
@@ -12,7 +18,7 @@ import {DancingAI} from '@dancingai/inspection-page/react';
 <DancingAI />
 ```
 
-仅需本地 React／HTML 检查时，这样即可。需要源码增强和内嵌服务时，Vite 加入一个插件，**API、Runtime 和管理 UI 都挂在应用自身的 `/dancingai/` 路径，共用原端口**：
+需要完整 Runtime 和内嵌服务时，Vite 加入一个插件，**API、Runtime 和管理 UI 都挂在应用自身的 `/dancingai/` 路径，共用原端口**：
 
 ```ts
 import {dancingAI} from '@dancingai/vite-plugin';

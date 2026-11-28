@@ -26,6 +26,7 @@
   "files": [
     "src/design-context/index.ts",
     "src/index.ts",
+    "src/object-source-runtime.ts",
     "src/next/index.ts",
     "src/next/registries.ts",
     "src/next/transform.ts",

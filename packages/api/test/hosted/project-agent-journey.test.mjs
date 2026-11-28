@@ -6,8 +6,10 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import test from 'node:test';
+import {createServer} from 'node:http';
 import {promisify} from 'node:util';
 import {createHostedApi} from '@dancingai/api/hosted';
+import {REACT_VITE_FILENAME, REACT_VITE_SUFFIX} from '@dancingai/api/service/fetch';
 
 const run = promisify(execFile);
 
@@ -36,6 +38,18 @@ test('a new project supplies its command and SDK to an Agent outside the checkou
   const cookie = login.headers.get('set-cookie').split(';')[0];
   const {project,tokens} = await (await account('projects', {id:'demo', name:'Demo'}, cookie)).json();
   const endpoint = service.endpoint + 'projects/' + project.id + '/';
+  const kit = await fetch(endpoint + REACT_VITE_SUFFIX, {redirect:'error'});
+  assert.equal(kit.status, 200);
+  assert.equal(kit.headers.get('content-type'), 'application/zip');
+  assert.equal(kit.headers.get('content-disposition'), 'attachment; filename="' + REACT_VITE_FILENAME + '"');
+  const kitPath = join(cwd, REACT_VITE_FILENAME);
+  const kitBytes = Buffer.from(await kit.arrayBuffer());
+  await writeFile(kitPath, kitBytes);
+  const {stdout:files} = await run('unzip', ['-Z1', kitPath], {cwd});
+  assert.deepEqual(files.trim().split('\n').sort(), ['DancingAI.d.mts','DancingAI.mjs','object-source-runtime.js',
+    'object-sources.d.mts','object-sources.mjs','package.json'].map(file => 'dancingai/' + file).sort());
+  const {stdout:kitContents} = await run('unzip', ['-p', kitPath], {cwd, maxBuffer:8*1024*1024});
+  assert.ok(!kitContents.includes(tokens.manage) && !kitContents.includes(tokens.submit) && !kitContents.includes(endpoint), 'Project-specific data entered the generic kit');
   const filename = 'dancingai-v5.mjs';
   const download = await fetch(endpoint + 'tools/' + filename, {redirect:'error'});
   assert.equal(download.status, 200);
@@ -96,6 +110,35 @@ test('a new project supplies its command and SDK to an Agent outside the checkou
     assert.match(failure.error, /401/);
     return true;
   });
+  // Fail closed before any inherited project address can receive the test credential.
+  let unexpectedRequests = 0;
+  const other = createServer((_request, response) => {unexpectedRequests++; response.writeHead(500).end();});
+  await new Promise(resolve => other.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => other.close(resolve)));
+  const inherited = {DANCINGAI_CONNECTION:'local', DANCINGAI_ENDPOINT:'http://127.0.0.1:' + other.address().port + '/wrong/', DANCINGAI_PROJECT:'wrong'};
+  const file = ['--connection-config','@./dancingai.connection.json'];
+  for (const address of [file, []]) {
+    const {stdout} = await run(process.execPath, [filename, ...address, 'discover'], {
+      cwd, env:{...env, ...inherited}, timeout:30_000,
+    });
+    assert.equal(JSON.parse(stdout).endpoint, endpoint);
+  }
+  for (const token of [undefined, '', 'invalid-project-token']) {
+    await assert.rejects(run(process.execPath, [filename, ...file, 'discover'], {
+      cwd, env:{...(token === undefined ? {} : {DANCINGAI_TOKEN:token})}, timeout:30_000,
+    }), error => {
+      assert.equal(JSON.parse(error.stderr).code === 'missing-project-token', !token);
+      return true;
+    });
+  }
+  await assert.rejects(run(process.execPath, [filename, ...file, ...direct], {
+    cwd, env, timeout:30_000,
+  }), error => {
+    assert.match(JSON.parse(error.stderr).error, /Choose --connection-config or an explicit endpoint/);
+    return true;
+  });
+  assert.equal(unexpectedRequests, 0);
+
   const manager = await command(['discover']);
   assert.equal(manager.project.id, project.id);
   assert.equal(manager.project.capabilities.read, true);
@@ -174,10 +217,10 @@ test('a new project supplies its command and SDK to an Agent outside the checkou
   // The import example uses the exact same download in an empty consumer project.
   const script = [
     "import {openProjectClient} from './dancingai-v5.mjs';",
-    "const client = await openProjectClient();",
+    "const client = await openProjectClient({connectionConfig: '@./dancingai.connection.json'});",
     "console.log(JSON.stringify(await client.lookupRequest({requestId:process.argv[1]})));",
   ].join('\n');
-  const sdk = await run(process.execPath, ['--input-type=module','-e',script, requestId], {cwd, env, timeout:30_000});
+  const sdk = await run(process.execPath, ['--input-type=module','-e',script, requestId], {cwd, env:{...inherited, DANCINGAI_TOKEN:tokens.manage}, timeout:30_000});
   assert.equal(JSON.parse(sdk.stdout).state, 'found');
   if (process.env.DANCINGAI_HOSTED_CLI_PROOF)
     await writeFile(process.env.DANCINGAI_HOSTED_CLI_PROOF, 'I2', {flag: 'wx', mode: 0o600});

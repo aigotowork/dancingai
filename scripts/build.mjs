@@ -103,6 +103,7 @@ async function main() {
   for (const name of selected ? [selected] : order) {
     changed = await packageBuild(name, changed) || changed;
     if (name === 'api') await run('node', ['scripts/build-project-cli.mjs']);
+    if (!selected && name === 'page') await run('node', ['scripts/build-react-vite.mjs', '--stage-download']);
   }
   if (!selected) {
     const assets = path.join(root, 'packages/api/assets/workbench/bundled');
