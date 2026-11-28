@@ -10,6 +10,7 @@ import type {
   OverlaySurfacePort,
   OverlayVisualContextUnavailableReason,
 } from "../contracts.js";
+import {bindModalSurface} from '@dancingai/ui/dom';
 import { COMPONENT_OUTLINE, INSPECTION_LAYERS } from "./presentation.js";
 
 const MAX_ABSOLUTE_COORDINATE = 10_000_000;
@@ -35,6 +36,7 @@ export class BrowserOverlaySurface implements OverlaySurfacePort {
   readonly root: HTMLElement;
   private readonly layer: HTMLElement;
   private readonly window: Window | undefined;
+  private readonly releaseModalSurface: () => void;
   private disposed = false;
 
   constructor(options: BrowserOverlaySurfaceOptions = {}) {
@@ -54,6 +56,7 @@ export class BrowserOverlaySurface implements OverlaySurfacePort {
     this.layer.style.cssText = layerStyle();
     renderRoot.append(this.layer);
     mount.append(this.root);
+    this.releaseModalSurface = bindModalSurface(this.root);
   }
 
   highlightComponent(highlight: OverlayComponentHighlight): void {
@@ -140,6 +143,7 @@ export class BrowserOverlaySurface implements OverlaySurfacePort {
     if (this.disposed) return;
     this.disposed = true;
     this.layer.replaceChildren();
+    this.releaseModalSurface();
     this.root.remove();
   }
 

@@ -13,6 +13,7 @@ import type { PageFileFeedbackOptions } from "./file-feedback/contracts.js";
 export type { PageFileFeedbackOptions, PagePreparedSubmission } from "./file-feedback/contracts.js";
 import { createInspectionPaths, inspectionWebSocketBasePath } from "@dancingai/inspection-contracts/protocol";
 import type { IssueRecord } from "@dancingai/inspection-contracts/protocol";
+import {bindModalSurface} from '@dancingai/ui/dom';
 import { createPageV2Root } from "./v2/root.js";
 import {
   createBrowserDevtoolsTransport,
@@ -153,8 +154,10 @@ export function mountInspectionPage(
   let workspaceFrames: ReturnType<typeof mountFrameWorkspace> | undefined;
   let releaseFramePick: (() => void) | undefined;
   let releaseConsoleFeedback: (() => void) | undefined;
+  let releaseModalSurface: (() => void) | undefined;
   try {
     parent.append(host);
+    if (options.role !== 'subject') releaseModalSurface = bindModalSurface(host);
     controller = createPageInspectionController(bridge, transport, {
       ...(options.reconnectOnDisconnect && !options.authentication ? {reconnectOnDisconnect: true} : {}),
       ...(options.onNavigate === undefined ? {} : { onNavigate: options.onNavigate }),
@@ -238,6 +241,7 @@ export function mountInspectionPage(
             control?.dispose();
           } finally {
             transport.dispose();
+            releaseModalSurface?.();
             host.remove();
           }
         }
@@ -261,6 +265,7 @@ export function mountInspectionPage(
       controller?.dispose();
     } finally {
       transport.dispose();
+      releaseModalSurface?.();
       host.remove();
     }
     throw error;

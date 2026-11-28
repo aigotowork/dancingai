@@ -312,9 +312,10 @@ export function Workspace({
         await report(reply);
         if (attempt !== inlineAttempt.current || reply.state !== "accepted") { cancelInlinePick(); return; }
         setInlinePending(false);
-        view.addEventListener("click", point, true);
         const handle = kind === "runtime" ? runtimePicker.current : htmlPicker.current;
         if (!handle) { setNotice("检查面板正在准备，请再次选择。"); inlinePick.current = undefined; return; }
+        view.addEventListener("pointerup", point, true);
+        view.addEventListener("click", point, true);
         handle.startPick({
           onSelect: (id) => {
             if (attempt !== inlineAttempt.current) return;
@@ -334,7 +335,7 @@ export function Workspace({
               } catch (error) { if (attempt === inlineAttempt.current && !abort.signal.aborted) { setNotice(error instanceof Error ? error.message : "对象引用未添加，请重选。"); openFeedback(); } }
             })();
           },
-          onFinish: () => { view.removeEventListener("click", point, true); if (attempt === inlineAttempt.current) { inlinePick.current = undefined; focusLightControl(); } },
+          onFinish: () => { view.removeEventListener("pointerup", point, true); view.removeEventListener("click", point, true); if (attempt === inlineAttempt.current) { inlinePick.current = undefined; focusLightControl(); } },
         });
       })
       .catch((error) => { if (attempt === inlineAttempt.current) { cancelInlinePick(); setNotice(String(error)); } });

@@ -8,6 +8,7 @@ import {expect as playwrightExpect} from '@playwright/test';
 import {chromium, selectors} from 'playwright';
 import {originalWorkbenchLocation, retainWorkbenchFeedback} from '../workbench-source-acceptance.mjs';
 import {withLocalFixture} from './local-fixture.mjs';
+import {verifyWorkbenchModalSelection} from './workbench-modal-selection.mjs';
 
 const expect = playwrightExpect.configure({timeout: 12_000});
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -649,6 +650,9 @@ export default async function run({t, check, fixture, candidate}) {
     await check('F6', async () => {
       const recovery = await browser.newContext({viewport: {width: 1440, height: 1000}});
       await checkRecovery(recovery, fixture, fallback, entry, tag, diagnose);
+    });
+    await check('F7', async () => {
+      diagnose('F7', await verifyWorkbenchModalSelection(browser, fixture.baseURL));
     });
   } finally {
     await browser.close();
