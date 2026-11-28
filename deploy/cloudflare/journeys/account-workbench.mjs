@@ -293,7 +293,10 @@ export default async function run({t, check, fixture, candidate}) {
     const webpage = 'https://App.Example.com:443/test?mode=feedback&side=right#item';
     await target.fill(webpage);
     const submit = await copyField(owner, onboarding, 'Agent 指令');
-    await verifyAgentHandoff({candidate, project: primary, alternate, inbox, manage, submit, webpage});
+    await onboarding.getByText('安装 dancingai 命令', {exact: true}).click();
+    const install = await copyField(owner, onboarding, '安装命令');
+    await expect(onboarding.getByRole('link', {name: '下载 CLI 文件'})).toHaveAttribute('href', primary.endpoint + 'tools/dancingai-v5.mjs');
+    await verifyAgentHandoff({candidate, project: primary, alternate, inbox, install, manage, submit, webpage});
     await onboarding.getByText('网页脚本 · submit', {exact: true}).click();
     const script = await copyField(owner, onboarding, '网页脚本');
     assert.ok(script.includes('src="' + primary.endpoint + 'dancingai.js"'));

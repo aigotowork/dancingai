@@ -5,6 +5,7 @@ import {Button, Field, Input} from '@dancingai/ui';
 import {PageCheck} from './page-check';
 import {AgentHandoff} from './agent-handoff';
 import {CopyAccountValue, useAccountAction} from './forms';
+import {projectCliInstall} from './project-cli-install';
 
 function targetPage(value: string) {
   try {
@@ -59,11 +60,20 @@ export function ProjectOnboarding({project, endpoint, active, allowedOrigins, al
       </details>
       <AgentHandoff project={project} endpoint={endpoint} page={page} pageHref={target.trim()} mayConnect={mayConnect} initialRole={initialRole}/>
       <details className="account-disclosure">
-        <summary>CLI / SDK / curl</summary>
+        <summary>安装 dancingai 命令</summary>
         <div className="account-dialog-section">
-          <div className="account-actions"><a className="hui-button" data-variant="secondary" href={cliUrl} download>下载 CLI</a></div>
-          <p>将项目地址设为 <code>DANCINGAI_ENDPOINT</code>，从私有环境提供 <code>DANCINGAI_TOKEN</code>。用 <code>manage</code> 读取和处理反馈；<code>submit</code> 可以提交和核对自己的请求。</p>
-          <p>下载后用 Node.js 24.21.0 至 24.x 执行 <code>node ./{PROJECT_CLI_FILENAME} discover</code>。SDK 示例保存到下载文件所在目录，以 Node.js 运行。</p>
+          <p>Linux · Bash · curl · Node.js 24.21.0 至 24.x</p>
+          <CopyAccountValue label="安装命令" value={projectCliInstall(endpoint)} rows={4}/>
+          <div className="account-actions">
+            <a className="hui-button" data-variant="secondary" href={guideUrl + '#cli'} target="_blank" rel="noreferrer">连接项目</a>
+            <a className="hui-button" data-variant="quiet" href={cliUrl} download>下载 CLI 文件</a>
+          </div>
+        </div>
+      </details>
+      <details className="account-disclosure">
+        <summary>脚本集成与排障</summary>
+        <div className="account-dialog-section">
+          <p>用 Node.js 运行与下载文件同目录的 <a href={guideUrl + '#sdk'} target="_blank" rel="noreferrer">SDK 示例</a>。</p>
           <CopyAccountValue label="SDK 示例" value={sdkExample} rows={3}/>
           <CopyAccountValue label="curl 示例" value={curlExample} rows={4}/>
         </div>

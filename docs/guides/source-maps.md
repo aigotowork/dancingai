@@ -36,11 +36,17 @@ export DANCINGAI_ENDPOINT=https://feedback.example.com/team/projects/acme/
 在 Vite 配置中设置 `build.sourcemap: 'hidden'`。从应用根目录构建一次，保留同次生成的 JS 与相邻的 `.js.map`。示例假设产物目录为 `dist`，部署时其内容挂在 `ASSETS_BASE` 下（含子路径和末尾斜线）。使用 CDN 时填写浏览器实际加载业务 JS 的地址。
 
 ```bash
-pnpm exec vite build --base="$ASSETS_BASE"
-curl -fsS "${DANCINGAI_ENDPOINT}tools/dancingai-v5.mjs" -o dancingai-v5.mjs
+pnpm exec vite build --base="$ASSETS_BASE" && (
+  tmp="$(mktemp -d ./.dancingai-source-map.XXXXXX)" || exit 1
+  trap 'rm -rf -- "$tmp"' EXIT
+  status="$(env -u DANCINGAI_TOKEN curl --disable --globoff --fail --silent --show-error \
+    --output "$tmp/dancingai-v5.mjs" --write-out '%{http_code}' -- "${DANCINGAI_ENDPOINT}tools/dancingai-v5.mjs")" &&
+  { [ "$status" = 200 ] || { printf 'SDK download returned HTTP %s\n' "$status" >&2; exit 1; }; } &&
+  mv -f -- "$tmp/dancingai-v5.mjs" ./dancingai-v5.mjs
+)
 ```
 
-把项目 **manage** 令牌注入 CI 私有变量 `DANCINGAI_TOKEN`。在刚才的工作目录使用 Node.js 24.21+ 执行以下代码。普通 Vite map 默认按 map 文件目录解析路径。如果使用 DancingAI Vite 插件生产构建，其 map 中的路径已经相对项目根目录，请先设置 `export DANCINGAI_SOURCE_PATHS=project-relative`。
+这个步骤从下载文件导入 Source Map 发布 SDK。使用 Node.js 24.21.0 至 24.x，将同一项目的 **manage** 令牌注入 CI 私有变量 `DANCINGAI_TOKEN`，在应用根目录执行以下代码。普通 Vite map 默认按 map 文件目录解析路径。如果使用 DancingAI Vite 插件生产构建，其 map 中的路径已经相对项目根目录，请先设置 `export DANCINGAI_SOURCE_PATHS=project-relative`。日常查看及提交反馈使用 [`dancingai` 命令](project-quickstart.md#cli)。
 
 ```bash
 node --input-type=module <<'JS'

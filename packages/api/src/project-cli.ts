@@ -75,7 +75,7 @@ async function runProjectCli(argv: string[], signal: AbortSignal) {
     const inputSchema = {...command.inputSchema, required: (command.inputSchema.required ?? []).filter(field => field !== 'contextRefs')};
     return {...command, inputSchema, help: 'Omitted --context-refs defaults to []. Keep the original --request-id for feedback request.'};
   });
-  return runContractCli(argv, {commands, executable: 'node dancingai-v5.mjs', profile: 'project', signal,
+  return runContractCli(argv, {commands, executable: 'dancingai', profile: 'project', signal,
     async openConnection(values, env) {
       const {feedback, project, request} = await openProject(values, env, {signal}, true);
       const discovery = feedback.discovery;

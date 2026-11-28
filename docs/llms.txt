@@ -6,7 +6,8 @@ In-page exploration uses `window.dancingai.inspection`; native objects stay in t
 
 ## Tasks
 
-- [Set up feedback for a project](guides/project-quickstart.md): Copy a Workbench handoff to download the project CLI and confirm identity and access before reading feedback, or choose the submit task to integrate a webpage. The guide also covers Node SDK access and curl troubleshooting.
+- [Set up feedback for a project](guides/project-quickstart.md): Install the `dancingai` command on Linux, confirm the project and role, then read feedback or submit once and look up the original receipt. The submit guide covers the React and hosted-script page entry points.
+- [Publish private Source Maps for a web build](guides/source-maps.md): Use the same project’s manage credential in CI to publish the maps from the deployed JavaScript build and verify a source location from real feedback.
 - [Integrate a custom object adapter](guides/custom-adapters.md): Implement and register a provider for Canvas 2D, Cocos or application objects; includes complete code, native method metadata, optional UI, verification and cleanup. Requires access to the application's real instances and the matching SDK.
 - [Explore page and business objects](guides/global-inspection.md): Discover sources, inspect structure and relationships, describe native objects, execute ordinary JavaScript and retain/release returned objects. Requires JavaScript access to the target page, not a Feedback server.
 - [Read, process and reply to feedback](guides/feedback-workflow.md): A curl workflow for conversations and independent Annotations, attachments and retained Context, replies with evidence, handling reports, review decisions and original-request recovery.

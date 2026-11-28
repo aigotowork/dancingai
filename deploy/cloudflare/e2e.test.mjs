@@ -578,9 +578,11 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
       {title: 'Account session conversation', comments: [{title: 'Account session feedback', body: 'Written by the owner session', contextRefs: []}]},
     ]});
     assert.equal(ownerFeedback.result?.value?.state, 'complete', JSON.stringify(ownerFeedback));
-    await t.test('external page submission and downloaded CLI readback', async () => {
-      await verifyProjectOnboarding({fixture: pageFixture, endpoint: aliceEndpoint, projectId: aliceId, serverId: 'dancingai-local',
-        submitToken: aliceTokens.submit, manageToken: aliceTokens.manage, download: request});
+    await t.test('external page, installed CLI and Workbench share original feedback', async (journey) => {
+      const evidence = await verifyProjectOnboarding({fixture: pageFixture, endpoint: aliceEndpoint, projectId: aliceId, serverId: 'dancingai-local',
+        submitToken: aliceTokens.submit, manageToken: aliceTokens.manage, alternateEndpoint: origin + '/projects/other/',
+        alternateSubmitToken: otherSubmitToken, ownerCookie: alice, download: request});
+      journey.diagnostic(JSON.stringify(evidence));
       hostedProof.add('I1');
     });
     const {token: rotatedManage} = await readAccount(await writeAccount(`projects/${aliceId}/tokens/manage`, alice, {}));
