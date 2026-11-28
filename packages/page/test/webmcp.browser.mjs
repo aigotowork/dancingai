@@ -30,7 +30,7 @@ const server = createServer((request, response) => {
     void binding.handle(request, response).then(handled => {if (!handled) response.writeHead(404).end();}).catch(error => response.destroy(error));
     return;
   }
-  const attributes = request.url === '/connected' ? '' : ' data-mode="html" data-service="false" data-frames="false"';
+  const attributes = ['/connected', '/collision'].includes(request.url) ? '' : ' data-mode="html" data-service="false" data-frames="false"';
   response.writeHead(200, {'content-type': 'text/html'}).end(`<!doctype html><title>WebMCP fixture</title>
     <main><button id="fixture-target">Fixture button</button></main>
     <script src="/dancingai.js"${attributes}></script>`);
@@ -135,6 +135,23 @@ try {
   assert.notEqual(current.result.items[0].target.scopeId, typed.result.items[0].target.scopeId);
   await page.evaluate(() => document.querySelector('script[data-service]').dancingai.dispose());
   await expect.poll(() => page.evaluate(async () => (await document.modelContext.getTools()).filter(tool => tool.name.startsWith('dancingai_')).length)).toBe(0);
+  const collision = await browser.newPage();
+  await collision.goto(url + 'collision');
+  await collision.evaluate(async () => {
+    await document.modelContext.registerTool({
+      name:'dancingai_catalog',description:'Foreign fixture owned by the embedding page',inputSchema:{type:'object'},
+      execute:async () => ({owner:'foreign'}),
+    });
+    window.collisionMount = window.DancingAI.mount({service:false,mode:'html',frames:false});
+    await window.collisionMount.ready;
+  });
+  await expect.poll(() => collision.evaluate(() => window.dancingai.discover().page.webMcp)).toBe('partial');
+  assert.deepEqual(await invoke(collision, 'dancingai_catalog'), {owner:'foreign'});
+  assert.equal((await invoke(collision, 'dancingai_call', {method:'html.query',input})).result.items.length, 1);
+  await collision.evaluate(() => window.collisionMount.dispose());
+  await expect.poll(() => collision.evaluate(async () => (await document.modelContext.getTools()).map(tool => tool.name))).toEqual(['dancingai_catalog']);
+  await collision.close();
+
   fixtureDirectory = await mkdtemp(join(tmpdir(), 'dancingai-webmcp-feedback-'));
   feedback = await createFeedback({cwd: fixtureDirectory, workspaceRoot: fixtureDirectory, configFile:false,
     storage: {kind:'sqlite', database:join(fixtureDirectory, 'feedback.db')}});

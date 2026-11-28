@@ -40,6 +40,25 @@ describe('unified object registration',()=>{
   expect(()=>registerObjectInspectionProvider(provider(),{document})).toThrow();expect(facade.sources().filter(source=>source.id==='custom')).toHaveLength(1);lease.dispose();expect(document.defaultView!.dancingai).toBeUndefined();
   expect(()=>registerObjectInspectionProvider(provider({},'canvas-1'),{document})).toThrow('reserved');expect(document.defaultView!.dancingai).toBeUndefined();
  });
+ it('borrows the original Inspection lifecycle when it was installed by a version without discovery',()=>{
+  const document=documentFixture(),view=document.defaultView!,inspection=Object.freeze({protocolVersion:1});
+  const namespace={inspection};
+  const oldState={facade:inspection,namespace,hooks:new Set(),borrowers:1,active:true,refreshIfActive:vi.fn(),dispose:vi.fn()};
+  Object.seal(oldState);
+  Reflect.set(view,'dancingai',namespace);
+  Reflect.set(document, Symbol.for('@dancingai/objects/publication/v1'), oldState);
+  const summary={apiVersion:'1',documentId:'original',current:true,catalog:[],webMcp:'unsupported'} as const;
+  const lease=acquireGlobalObjectInspection(document,{describePage:()=>summary});
+  expect(lease.inspection).toBe(inspection);
+  const discover=view.dancingai!.discover!;
+  expect(discover().page).toEqual(summary);
+  lease.dispose();
+  expect(view.dancingai?.discover).toBeUndefined();
+  expect(view.dancingai?.inspection).toBe(inspection);
+  expect(oldState.borrowers).toBe(1);
+  expect(oldState.dispose).not.toHaveBeenCalled();
+  expect(discover).toThrow('ended');
+ });
  it('accepts extensions after a cold Runtime publication without eagerly starting object observation',()=>{
   const document=documentFixture(),view=document.defaultView!,prepare=vi.fn(),object={value:1};vi.stubGlobal('window',view);vi.stubGlobal('document',document);
   const releaseRuntime=publishDancingaiRuntime({} as InstalledDebugToolsInstance,prepare),facade=view.dancingai!.inspection!;
