@@ -48,10 +48,10 @@ export async function createConsumerProject(fixture, site, idPrefix, targetLabel
   const id = idPrefix + '-' + randomUUID().slice(0, 8), name = 'Release test ' + id;
   const created = await accountPost('projects', {id, name, allowedOrigins: [site.origin]}, session);
   assert.equal(created.status, 201, 'Synthetic owner could not create its project');
-  const {project, tokens} = await created.json();
+  const {project, token} = await created.json();
   assert.deepEqual({id: project.id, allowedOrigins: project.allowedOrigins}, {id, allowedOrigins: [site.origin]});
-  assert.ok(tokens.submit && tokens.manage && tokens.submit !== tokens.manage, 'Separate synthetic submit and manage roles are required');
-  return {id, name, targetLabel, endpoint: new URL('projects/' + id + '/', base).href, submit: tokens.submit, manage: tokens.manage};
+  assert.ok(token, 'The synthetic project issues one project token');
+  return {id, name, targetLabel, endpoint: new URL('projects/' + id + '/', base).href, token};
 }
 
 export async function verifyHostedGuide(project, assetsDir) {
@@ -133,14 +133,11 @@ export async function downloadProjectClient(directory, project, assetsDir) {
       env: {PATH: process.env.PATH, DANCINGAI_ENDPOINT: project.endpoint, DANCINGAI_TOKEN: token, ...env}});
     return JSON.parse(stdout);
   }
-  const discover = role => node(['./' + cliName, 'discover'], project[role]);
-  const sdk = (body, token = project.manage, env) => node(['--input-type=module', '-e', body], token, env);
+  const cli = await node(['./' + cliName, 'discover'], project.token);
+  const sdk = (body, token = project.token, env) => node(['--input-type=module', '-e', body], token, env);
   const commonDiscovery = {endpoint: project.endpoint, protocol: 'feedback-service/v5', id: project.id};
-  for (const role of ['manage', 'submit']) {
-    const cli = await discover(role);
-    assert.deepEqual({endpoint: cli.endpoint, protocol: cli.protocol, id: cli.project.id}, commonDiscovery);
-    assert.equal(cli.project.capabilities.read, role === 'manage');
-  }
+  assert.deepEqual({endpoint: cli.endpoint, protocol: cli.protocol, id: cli.project.id}, commonDiscovery);
+  assert.equal(cli.project.capabilities.read && cli.project.capabilities.create, true);
   const discovery = await sdk(`
     import {openProjectClient} from './${cliName}';
     const client = await openProjectClient();

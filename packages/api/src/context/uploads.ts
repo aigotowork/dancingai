@@ -31,7 +31,7 @@ export function createContextUploadAccess(space: FeedbackServiceSpaceConfigurati
       const resource = await space.feedback.describeResource(image.resourceId);
       if (!resource.ok) return;
       const source = resource.value.record.metadata.source as Record<string, unknown> | undefined;
-      if (typeof source?.actorId !== 'string' || actor.projectRole === 'submit' && source.actorId !== actor.id) return;
+      if (typeof source?.actorId !== 'string') return;
       const saved = await resolveUploadedAttachment(space, serverId, source.actorId, image.resourceId, 'context-image', admit);
       if (!saved || 'sha256:' + saved.sha256 !== image.digest || saved.byteLength !== image.byteLength || saved.mediaType !== image.mediaType) return;
       const original = await space.feedback.readResource(image.resourceId, {maxBytes});

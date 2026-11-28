@@ -36,9 +36,9 @@ async function withChrome(directory, run) {
 }
 
 async function lookupOriginal(project, original) {
-  const client = await openFeedbackClient({endpoint: project.endpoint, headers: {authorization: 'Bearer ' + project.submit}});
+  const client = await openFeedbackClient({endpoint: project.endpoint, headers: {authorization: 'Bearer ' + project.token}});
   assert.equal(client.discovery.project.id, project.id);
-  assert.equal(client.discovery.project.capabilities.read, false);
+  assert.equal(client.discovery.project.capabilities.read, true);
   const result = await client.lookupRequest({spaceId: project.id, requestId: original.requestId});
   assert.equal(result.state, 'found');
   assert.equal(result.result.state, 'returned');

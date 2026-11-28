@@ -36,7 +36,7 @@ test('a new project supplies its command and SDK to an Agent outside the checkou
   }
   const login = await account('login', {username:'admin', password:adminPassword});
   const cookie = login.headers.get('set-cookie').split(';')[0];
-  const {project,tokens} = await (await account('projects', {id:'demo', name:'Demo'}, cookie)).json();
+  const {project,token: projectToken} = await (await account('projects', {id:'demo', name:'Demo'}, cookie)).json();
   const endpoint = service.endpoint + 'projects/' + project.id + '/';
   const kit = await fetch(endpoint + REACT_VITE_SUFFIX, {redirect:'error'});
   assert.equal(kit.status, 200);
@@ -49,7 +49,7 @@ test('a new project supplies its command and SDK to an Agent outside the checkou
   assert.deepEqual(files.trim().split('\n').sort(), ['DancingAI.d.mts','DancingAI.mjs','object-source-runtime.js',
     'object-sources.d.mts','object-sources.mjs','package.json'].map(file => 'dancingai/' + file).sort());
   const {stdout:kitContents} = await run('unzip', ['-p', kitPath], {cwd, maxBuffer:8*1024*1024});
-  assert.ok(!kitContents.includes(tokens.manage) && !kitContents.includes(tokens.submit) && !kitContents.includes(endpoint), 'Project-specific data entered the generic kit');
+  assert.ok(!kitContents.includes(projectToken) && !kitContents.includes(endpoint), 'Project-specific data entered the generic kit');
   const filename = 'dancingai-v5.mjs';
   const download = await fetch(endpoint + 'tools/' + filename, {redirect:'error'});
   assert.equal(download.status, 200);
@@ -64,11 +64,11 @@ test('a new project supplies its command and SDK to an Agent outside the checkou
   const configName = 'dancingai.connection.json';
   const config = {mode:'remote', endpoint, projectId:project.id};
   await writeFile(join(cwd, configName), JSON.stringify(config));
-  await writeFile(join(cwd, 'submit.json'), JSON.stringify({...config, expectedRole:'submit', tokenEnv:'PROJECT_SUBMIT_TOKEN'}));
+  await writeFile(join(cwd, 'alternate-env.json'), JSON.stringify({...config, tokenEnv:'PROJECT_TEST_TOKEN'}));
   await writeFile(join(cwd, 'wrong-project.json'), JSON.stringify({...config, projectId:'other'}));
-  const env = {DANCINGAI_CONNECTION_CONFIG:configName, DANCINGAI_TOKEN:tokens.manage};
+  const env = {DANCINGAI_CONNECTION_CONFIG:configName, DANCINGAI_TOKEN:projectToken};
   const invoke = (args, commandEnv) => run(process.execPath, [filename, ...args], {cwd, env:commandEnv, timeout:30_000});
-  async function command(args, token = tokens.manage) {
+  async function command(args, token = projectToken) {
     return JSON.parse((await invoke(args, {...env, DANCINGAI_TOKEN:token})).stdout);
   }
   async function rejects(args, env, code, message) {
@@ -80,21 +80,19 @@ test('a new project supplies its command and SDK to an Agent outside the checkou
       return true;
     });
   }
-  const submitConfig = ['--connection-config','submit.json'];
+  const alternateConfig = ['--connection-config','alternate-env.json'];
   for (const path of [configName, '@' + configName]) {
     const args = ['--connection-config',path,'discover'];
     const staleEnv = {...env, DANCINGAI_ENDPOINT:'https://stale.invalid/projects/other/', DANCINGAI_PROJECT:'other'};
     assert.equal(JSON.parse((await invoke(args, staleEnv)).stdout).project.id, project.id);
     await rejects(args, {}, 'missing-project-token', /DANCINGAI_TOKEN/);
   }
-  await rejects([...submitConfig,'discover'], env, 'missing-project-token', /PROJECT_SUBMIT_TOKEN/);
-  await rejects([...submitConfig,'discover'], {...env, PROJECT_SUBMIT_TOKEN:tokens.manage}, 'project-role-mismatch');
+  await rejects([...alternateConfig,'discover'], env, 'missing-project-token', /PROJECT_TEST_TOKEN/);
   await rejects(['--connection-config','wrong-project.json','discover'], {}, 'project-identity-changed', /projectId/);
-  const submitEnv = {...env, PROJECT_SUBMIT_TOKEN:tokens.submit};
-  const submitActor = JSON.parse((await invoke([...submitConfig,'discover'], submitEnv)).stdout);
-  assert.match(submitActor.actor.id, /:submit$/);
-  assert.equal(submitActor.project.capabilities.read, false);
-  const legacyEnv = {FEEDBACK_ENDPOINT: 'https://unused.invalid/', FEEDBACK_TOKEN: tokens.manage};
+  const alternateEnv = {...env, PROJECT_TEST_TOKEN:projectToken};
+  const alternateActor = JSON.parse((await invoke([...alternateConfig,'discover'], alternateEnv)).stdout);
+  assert.equal(alternateActor.project.capabilities.read, true);
+  const legacyEnv = {FEEDBACK_ENDPOINT: 'https://unused.invalid/', FEEDBACK_TOKEN: projectToken};
   const direct = ['--endpoint', endpoint, 'discover'];
   await assert.rejects(run(process.execPath, [filename, ...direct], {cwd, env:legacyEnv, timeout:30_000}), error => {
     assert.equal(JSON.parse(error.stderr).code, 'missing-project-token');
@@ -142,7 +140,7 @@ test('a new project supplies its command and SDK to an Agent outside the checkou
   const manager = await command(['discover']);
   assert.equal(manager.project.id, project.id);
   assert.equal(manager.project.capabilities.read, true);
-  assert.equal((await command(['discover'], tokens.submit)).project.capabilities.read, false);
+  assert.equal(manager.project.capabilities.create, true);
   const {collectSourceBuild, publishSourceBuild, openProjectClient} = await import(pathToFileURL(join(cwd, filename)).href);
   const build = {projectId: project.id, buildId: 'ci-123'};
   const output = join(cwd, 'dist');
@@ -151,20 +149,17 @@ test('a new project supplies its command and SDK to an Agent outside the checkou
   await writeFile(join(output, 'main.js.map'), JSON.stringify({version:3, sources:['../src/app.ts'], names:[], mappings:'AAAA'}));
   const assetsBase = 'https://app.example/shop/';
   const publication = await collectSourceBuild({...build, assetsBase, output, sourceRoot:cwd});
-  await assert.rejects(publishSourceBuild({endpoint, token:tokens.submit, publication}), /HTTP 401/);
-  assert.equal((await publishSourceBuild({endpoint, token:tokens.manage, publication})).state, 'published');
+  await assert.rejects(publishSourceBuild({endpoint, token:'invalid-project-token', publication}), /HTTP 401/);
+  assert.equal((await publishSourceBuild({endpoint, token:projectToken, publication})).state, 'published');
   const sourceCapture = {positions:[{markerId:1, evidence:{kind:'generated', script:assetsBase + 'main.js', line:1, column:0, build}}]};
-  const created = await command(['--input', JSON.stringify({requestId:'first-feedback', body:'New feedback', contextRefs:[]}), 'feedback','create'], tokens.submit);
+  const created = await command(['--input', JSON.stringify({requestId:'first-feedback', body:'New feedback', contextRefs:[]}), 'feedback','create'], projectToken);
   assert.equal(created.state, 'saved');
   const simpleRequestId = randomUUID(), simpleBody = '-- Minimal CLI feedback';
   await writeFile(join(cwd, 'minimal.request.json'), JSON.stringify({requestId:simpleRequestId, body:simpleBody, contextRefs:[]}));
-  await rejects([...submitConfig,'feedback','create','--request-id',simpleRequestId,'--body=' + simpleBody], {
-    ...submitEnv, PROJECT_SUBMIT_TOKEN:tokens.manage,
-  }, 'project-role-mismatch');
-  assert.equal(JSON.parse((await invoke([...submitConfig,'feedback','request',simpleRequestId], submitEnv)).stdout).state, 'not-found');
-  const simple = JSON.parse((await invoke([...submitConfig,'feedback','create','--request-id',simpleRequestId,'--body=' + simpleBody], submitEnv)).stdout);
+  assert.equal(JSON.parse((await invoke([...alternateConfig,'feedback','request',simpleRequestId], alternateEnv)).stdout).state, 'not-found');
+  const simple = JSON.parse((await invoke([...alternateConfig,'feedback','create','--request-id',simpleRequestId,'--body=' + simpleBody], alternateEnv)).stdout);
   assert.equal(simple.state, 'saved');
-  const simpleReceipt = JSON.parse((await invoke([...submitConfig,'feedback','request','--',simpleRequestId], submitEnv)).stdout);
+  const simpleReceipt = JSON.parse((await invoke([...alternateConfig,'feedback','request','--',simpleRequestId], alternateEnv)).stdout);
   assert.equal(simpleReceipt.state, 'found');
   assert.equal(simpleReceipt.result.state, 'saved');
   assert.equal(simpleReceipt.result.feedbackId, simple.feedbackId);
@@ -183,18 +178,18 @@ test('a new project supplies its command and SDK to an Agent outside the checkou
     };
   `);
   const lost = await run(process.execPath, ['--import','./lose-create-response.mjs',filename,
-    ...submitConfig,'--input','@lost.request.json','feedback','create'], {cwd, env:submitEnv, timeout:30_000});
+    ...alternateConfig,'--input','@lost.request.json','feedback','create'], {cwd, env:alternateEnv, timeout:30_000});
   const lostOutcome = JSON.parse(lost.stdout);
   assert.equal(lostOutcome.state, 'unknown');
   assert.deepEqual(lostOutcome.originalRequest, lostRequest);
-  const recovered = JSON.parse((await invoke([...submitConfig,'feedback','request',lostRequest.requestId], submitEnv)).stdout);
+  const recovered = JSON.parse((await invoke([...alternateConfig,'feedback','request',lostRequest.requestId], alternateEnv)).stdout);
   assert.equal(recovered.state, 'found');
   assert.equal(recovered.result.state, 'saved');
   assert.deepEqual(recovered.result.originalRequest, lostRequest);
   assert.equal(await readFile(join(cwd,'create-attempts.txt'), 'utf8'), 'create\n');
   assert.equal((await command(['feedback','list'])).items.length, 3);
-  const client = await openProjectClient({endpoint, token:tokens.manage});
-  const page = await openProjectClient({endpoint, token:tokens.submit});
+  const client = await openProjectClient({endpoint, token:projectToken});
+  const page = await openProjectClient({endpoint, token:projectToken});
   const submission = await page.submitFeedback({requestId:'page-feedback', conversations:[{comments:[
     {body:'Marked element', contextRefs:[], sourceBuild:build, sourceCapture},
   ]}]});
@@ -220,7 +215,7 @@ test('a new project supplies its command and SDK to an Agent outside the checkou
     "const client = await openProjectClient({connectionConfig: '@./dancingai.connection.json'});",
     "console.log(JSON.stringify(await client.lookupRequest({requestId:process.argv[1]})));",
   ].join('\n');
-  const sdk = await run(process.execPath, ['--input-type=module','-e',script, requestId], {cwd, env:{...inherited, DANCINGAI_TOKEN:tokens.manage}, timeout:30_000});
+  const sdk = await run(process.execPath, ['--input-type=module','-e',script, requestId], {cwd, env:{...inherited, DANCINGAI_TOKEN:projectToken}, timeout:30_000});
   assert.equal(JSON.parse(sdk.stdout).state, 'found');
   if (process.env.DANCINGAI_HOSTED_CLI_PROOF)
     await writeFile(process.env.DANCINGAI_HOSTED_CLI_PROOF, 'I2', {flag: 'wx', mode: 0o600});

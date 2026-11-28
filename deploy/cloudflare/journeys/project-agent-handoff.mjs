@@ -12,7 +12,7 @@ const commands = text => Array.from(text.matchAll(/^```bash\n([\s\S]*?)^```$/gm)
 const invalid = 'invalid-' + crypto.randomUUID();
 
 export async function verifyAgentHandoff({candidate, project, alternate, inbox, install, manage, submit, webpage}) {
-  const secrets = [project.manage, project.submit, alternate.manage, invalid];
+  const secrets = [project.token, alternate.token, invalid];
   function assertNoCredentials(text) {
     assert.ok(!secrets.some(token => text.includes(token)), 'A project credential was exposed');
   }
@@ -43,7 +43,7 @@ export async function verifyAgentHandoff({candidate, project, alternate, inbox, 
       if (script.includes('DANCINGAI_CONNECT')) {
         const configFile = await readFile(join(cwd, '.dancingai', 'connection.json'), 'utf8');
         assertNoCredentials(configFile);
-        assert.deepEqual(Object.keys(JSON.parse(configFile)).sort(), ['endpoint', 'expectedRole', 'projectId', 'tokenEnv']);
+        assert.deepEqual(Object.keys(JSON.parse(configFile)).sort(), ['endpoint', 'projectId', 'tokenEnv']);
       }
       return result;
     } finally {await rm(cwd, {recursive: true, force: true});}
@@ -52,7 +52,7 @@ export async function verifyAgentHandoff({candidate, project, alternate, inbox, 
   const installed = await execute(install + ' && dancingai --help');
   assert.equal(installed.code, 0, installed.stderr);
   assert.match(installed.stdout, /^dancingai \[/);
-  const success = await execute(bootstrap + '\n' + read, project.manage, {FEEDBACK_ID: inbox.feedbackId,
+  const success = await execute(bootstrap + '\n' + read, project.token, {FEEDBACK_ID: inbox.feedbackId,
     DANCINGAI_ENDPOINT: `https://unused.invalid/projects/${project.id}/`, DANCINGAI_ORIGIN: 'https://unused.invalid',
     DANCINGAI_CONNECTION_CONFIG: '@absent.json'});
   assert.equal(success.code, 0, success.stderr);
@@ -69,24 +69,19 @@ export async function verifyAgentHandoff({candidate, project, alternate, inbox, 
   for (const [script, token, error] of [
     [bootstrap, undefined, /missing-project-token/],
     [bootstrap, invalid, /401/],
-    [bootstrap, project.submit, /project-role-mismatch/],
-    [bootstrap.replace(JSON.stringify(project.endpoint), JSON.stringify(alternate.endpoint)), alternate.manage, /project-identity-changed/],
+    [bootstrap.replace(JSON.stringify(project.endpoint), JSON.stringify(alternate.endpoint)), alternate.token, /project-identity-changed/],
   ]) {
     const refused = await execute(script, token);
     assert.equal(refused.code, 1);
     assert.equal(refused.stdout, '');
     assert.match(refused.stderr, error);
   }
-  const submitResult = await execute(submitBootstrap, project.submit);
+  const submitResult = await execute(submitBootstrap, project.token);
   assert.equal(submitResult.code, 0, submitResult.stderr);
   const submitDiscovery = JSON.parse(submitResult.stdout);
   assert.equal(submitDiscovery.project.capabilities.create, true);
-  assert.equal(submitDiscovery.project.capabilities.read, false);
-  assert.notEqual(submitDiscovery.actor.id, discovery.actor.id);
-  const deniedList = await execute(submitBootstrap + '\ndancingai feedback list', project.submit);
-  assert.equal(deniedList.code, 1);
-  assert.match(deniedList.stderr, /403/);
-  assert.equal(deniedList.stdout, submitResult.stdout);
+  assert.equal(submitDiscovery.project.capabilities.read, true);
+  assert.equal(submitDiscovery.actor.id, discovery.actor.id);
 
   for (const path of ['llms.txt', 'docs/guides/project-quickstart.md', 'docs/guides/source-maps.md']) {
     const response = await fetch(project.endpoint + path, {redirect: 'error'});

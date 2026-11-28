@@ -32,9 +32,9 @@ export async function withLocalFixture(candidate, run, {seedDefault = true} = {}
   const port = await getPort(), origin = 'http://127.0.0.1:' + port, baseURL = origin + '/';
   const defaultProjectId = 'release-fixture', defaultEndpoint = baseURL + 'projects/' + defaultProjectId + '/';
   const admin = {username: 'admin', password: 'fixture-' + randomUUID()};
-  const tokens = {submit: randomUUID(), manage: randomUUID()}, tokenKey = randomBytes(32).toString('hex');
+  const token = randomUUID(), tokenKey = randomBytes(32).toString('hex');
   const projects = {server: {id: 'release-fixture', name: 'Release journey fixture'}, projects: seedDefault ? [{
-    id: defaultProjectId, name: 'Release journey default', credentials: {submit: 'RELEASE_FIXTURE_SUBMIT', manage: 'RELEASE_FIXTURE_MANAGE'},
+    id: defaultProjectId, name: 'Release journey default', credentials: {manage: 'RELEASE_FIXTURE_MANAGE'},
   }] : []};
   const config = join(directory, 'wrangler.toml'), state = join(directory, 'state'), secrets = join(directory, 'fixture.env');
   let child, closed, log = '';
@@ -46,7 +46,7 @@ export async function withLocalFixture(candidate, run, {seedDefault = true} = {}
     await writeFile(secrets, [
       'DANCINGAI_ADMIN_PASSWORD=' + admin.password,
       'DANCINGAI_PROJECT_TOKEN_KEY=' + tokenKey,
-      'RELEASE_FIXTURE_SUBMIT=' + tokens.submit, 'RELEASE_FIXTURE_MANAGE=' + tokens.manage, '',
+      'RELEASE_FIXTURE_MANAGE=' + token, '',
     ].join('\n'), {mode: 0o600});
     execFileSync(process.execPath, [wrangler, 'd1', 'migrations', 'apply', 'FEEDBACK_DB',
       '--local', '--persist-to', state, '--config', config], {env: cleanEnv, timeout: 90000});
@@ -67,14 +67,13 @@ export async function withLocalFixture(candidate, run, {seedDefault = true} = {}
       } catch {}
       await delay(200);
     }
-    for (const secret of [admin.password, tokenKey, ...Object.values(tokens)]) log = log.replaceAll(secret, '<synthetic-secret>');
+    for (const secret of [admin.password, tokenKey, token]) log = log.replaceAll(secret, '<synthetic-secret>');
     assert.ok(ready, 'Temporary Worker failed to start: ' + (spawnError?.message ?? log));
     return await run(Object.freeze({origin, baseURL, defaultProjectId, defaultEndpoint, admin,
-      syntheticToken(projectId, role) {
+      syntheticToken(projectId) {
         assert.ok(seedDefault, 'The session fixture does not have a seeded project token');
         assert.equal(projectId, defaultProjectId);
-        assert.ok(Object.hasOwn(tokens, role), 'Use a submit or manage role');
-        return tokens[role];
+        return token;
       },
     }));
   } finally {

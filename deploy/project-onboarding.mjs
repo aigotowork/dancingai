@@ -34,7 +34,7 @@ export async function externalPage() {
 
 // Capture the closed overlay root so the check uses the same controls as a user.
 let registered;
-async function submitFromPage({browser, fixture, endpoint, submitToken, body, caFile}) {
+async function submitFromPage({browser, fixture, endpoint, projectToken, body, caFile}) {
   fixture.connect(endpoint);
   registered ??= selectors.register('deployment-overlay', () => ({
     query(root, selector) {return this.queryAll(root, selector)[0] ?? null;},
@@ -56,19 +56,30 @@ async function submitFromPage({browser, fixture, endpoint, submitToken, body, ca
     await page.waitForFunction(() => document.querySelector('script[data-endpoint]')?.dancingai?.open);
     await page.evaluate(() => document.querySelector('script[data-endpoint]').dancingai.open());
     const ui = selector => page.locator('deployment-overlay=' + selector);
-    await ui('button[aria-label="反馈连接"]').click();
-    assert.equal(await ui('#page-feedback-endpoint').inputValue(), endpoint);
-    await ui('#page-feedback-project-token').fill(submitToken);
-    await ui('#page-feedback-connect').click();
-    await ui('#page-feedback-connection button').filter({hasText: '断开连接'}).waitFor();
+    const address = ui('#page-feedback-endpoint');
+    const draft = ui('textarea.feedback-body');
+    const send = ui('button[aria-label="发送反馈"]');
+    await address.waitFor();
     await page.keyboard.press('Escape');
-    await ui('textarea.feedback-body').fill(body);
+    await draft.fill(body);
+    await send.click();
+    await address.waitFor();
+    assert.equal(await draft.inputValue(), body);
+    assert.equal(await ui('#page-feedback-endpoint').inputValue(), endpoint);
+    await ui('#page-feedback-project-token').fill(projectToken);
+    await Promise.all([page.waitForResponse(response => response.url() === endpoint + 'api/v1/feedback-service/discovery' && response.ok()),
+      ui('#page-feedback-connect').click()]);
+    if (await ui('#page-feedback-endpoint').isVisible()) await page.keyboard.press('Escape');
+    assert.equal(await draft.inputValue(), body);
     const submitUrl = endpoint + 'api/v1/feedback-service/submit';
     const [response] = await Promise.all([
       page.waitForResponse(response => response.url() === submitUrl && response.request().method() === 'POST'),
-      ui('button[aria-label="发送反馈"]').click(),
+      send.click(),
     ]);
     assert.equal(response.status(), 200);
+    await ui('button[aria-label="反馈记录"]').click();
+    await ui('[role=tab]').filter({hasText: '已发送'}).click();
+    await ui('[aria-label="已发送反馈列表"]').getByText(body, {exact: true}).waitFor();
     return response.request().postDataJSON().requestId;
   } finally {await page.close();}
 }
@@ -88,14 +99,14 @@ async function readInWorkbench(browser, endpoint, projectId, ownerCookie, feedba
   } finally {await page.close();}
 }
 
-export async function verifyProjectOnboarding({fixture, endpoint, projectId, serverId, submitToken, manageToken,
-  alternateEndpoint, alternateSubmitToken, ownerCookie, download, caFile}) {
+export async function verifyProjectOnboarding({fixture, endpoint, projectId, serverId, projectToken,
+  alternateEndpoint, alternateToken, ownerCookie, download, caFile}) {
   const cwd = await mkdtemp(join(tmpdir(), 'dancingai-deployment-consumer-'));
   let browser;
   try {
     browser = await chromium.launch({headless: true, executablePath: process.env.CHROME_EXECUTABLE ?? '/usr/bin/google-chrome', args: ['--no-sandbox']});
     const body = `External project feedback ${randomUUID()}`;
-    const requestId = await submitFromPage({browser, fixture, endpoint, submitToken, body, caFile});
+    const requestId = await submitFromPage({browser, fixture, endpoint, projectToken, body, caFile});
     const response = await download(endpoint + PROJECT_CLI_SUFFIX);
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('content-disposition'), `attachment; filename="${PROJECT_CLI_FILENAME}"`);
@@ -105,13 +116,11 @@ export async function verifyProjectOnboarding({fixture, endpoint, projectId, ser
     assert.ok(install, 'Public guide must contain a copyable installer');
     const bin = join(cwd, '.dancingai', 'bin');
     const config = join(cwd, 'dancingai.connection.json');
-    const submitConfig = join(cwd, 'submit.json');
     const foreignConfig = join(cwd, 'foreign.json');
     const bundle = join(bin, PROJECT_CLI_FILENAME);
     const connection = {endpoint, projectId, tokenEnv: 'DANCINGAI_TOKEN'};
-    await writeFile(config, JSON.stringify({...connection, expectedRole: 'manage'}));
-    await writeFile(submitConfig, JSON.stringify({...connection, expectedRole: 'submit'}));
-    await writeFile(foreignConfig, JSON.stringify({...connection, endpoint: alternateEndpoint, expectedRole: 'submit'}));
+    await writeFile(config, JSON.stringify(connection));
+    await writeFile(foreignConfig, JSON.stringify({...connection, endpoint: alternateEndpoint}));
     await writeFile(join(cwd, 'package.json'), '{"type":"commonjs"}');
     const env = {PATH: `${bin}:${process.env.PATH}`, DANCINGAI_CONNECTION_CONFIG: config,
       ...(caFile ? {NODE_EXTRA_CA_CERTS: caFile, CURL_CA_BUNDLE: caFile} : {})};
@@ -144,29 +153,26 @@ export async function verifyProjectOnboarding({fixture, endpoint, projectId, ser
     await assert.rejects(shell(install, {DANCINGAI_CLI_BIN: collision}), /Choose a different DANCINGAI_CLI_BIN/);
     assert.equal(await readFile(join(collision, 'dancingai'), 'utf8'), 'existing executable');
 
-    const tokens = [submitToken, manageToken, alternateSubmitToken];
+    const tokens = [projectToken, alternateToken];
     const invoke = (token, args) => run('dancingai', args, {cwd, env: {...env, DANCINGAI_TOKEN: token}, timeout: 30_000});
     async function command(token, ...args) {
       const {stdout, stderr} = await invoke(token, args);
       assert.ok(!tokens.some(value => (stdout + stderr).includes(value)), 'CLI output contained a credential');
       return JSON.parse(stdout);
     }
-    const discovery = await command(manageToken, 'discover');
+    const discovery = await command(projectToken, 'discover');
     assert.equal(discovery.server.id, serverId);
     assert.equal(discovery.project.id, projectId);
     assert.equal(discovery.project.capabilities.read, true);
-    const submit = ['--connection-config', submitConfig];
-    const submitDiscovery = await command(submitToken, ...submit, 'discover');
-    assert.equal(submitDiscovery.project.capabilities.read, false);
-    assert.equal(submitDiscovery.project.capabilities.create, true);
-    const lookup = await command(submitToken, ...submit, 'feedback', 'request', '--', requestId);
+    assert.equal(discovery.project.capabilities.create, true);
+    const lookup = await command(projectToken, 'feedback', 'request', requestId);
     assert.equal(lookup.state, 'found');
     assert.equal(lookup.result.state, 'returned');
     assert.equal(lookup.result.result.ok, true);
     assert.equal(lookup.result.result.value.state, 'complete');
     const feedbackId = lookup.result.result.value.steps.find(step => step.kind === 'annotation' && step.effect === 'saved')?.address;
     assert.ok(feedbackId);
-    const read = await command(manageToken, 'feedback', 'read', '--', feedbackId);
+    const read = await command(projectToken, 'feedback', 'read', '--', feedbackId);
     assert.equal(read.feedbackId, feedbackId);
     assert.equal(read.record.record.content, body);
 
@@ -179,18 +185,17 @@ export async function verifyProjectOnboarding({fixture, endpoint, projectId, ser
         return true;
       });
     }
-    await refused(submitToken, [...submit, 'feedback', 'read', '--', feedbackId], /403/);
     const cliBody = `Independent CLI feedback ${randomUUID()}`;
     const original = {requestId: randomUUID(), body: cliBody, contextRefs: []};
     await writeFile(join(cwd, `${original.requestId}.request.json`), JSON.stringify(original));
     const create = ['feedback', 'create', '--request-id', original.requestId, `--body=${cliBody}`];
-    await refused(alternateSubmitToken, ['--connection-config', foreignConfig, ...create], /project-identity-changed/);
-    await refused(alternateSubmitToken, [...submit, ...create], /401/);
-    const request = [...submit, 'feedback', 'request', '--', original.requestId];
-    assert.equal((await command(submitToken, ...request)).state, 'not-found');
-    const saved = await command(submitToken, ...submit, ...create);
+    await refused(alternateToken, ['--connection-config', foreignConfig, ...create], /project-identity-changed/);
+    await refused(alternateToken, [...create], /401/);
+    const request = ['feedback', 'request', '--', original.requestId];
+    assert.equal((await command(projectToken, ...request)).state, 'not-found');
+    const saved = await command(projectToken, ...create);
     assert.equal(saved.state, 'saved');
-    const recovered = await command(submitToken, ...request);
+    const recovered = await command(projectToken, ...request);
     assert.equal(recovered.state, 'found');
     assert.equal(recovered.result.state, 'saved');
     assert.equal(recovered.result.feedbackId, saved.feedbackId);

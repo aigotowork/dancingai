@@ -1,4 +1,4 @@
-/** @aiPurpose Recover explicitly issued submit credentials under a host-owned encryption key. */
+/** @aiPurpose Recover explicitly issued project tokens under a host-owned encryption key. */
 import {randomBytes, webcrypto} from 'node:crypto';
 
 export function projectTokenVault(key: string, endpoint: string) {
@@ -14,7 +14,7 @@ export function projectTokenVault(key: string, endpoint: string) {
     },
     async open(storageId: string, value: string) {
       const match = /^v1\.([a-f0-9]{24})\.([a-f0-9]{32,8300})$/.exec(value);
-      if (!match) throw new TypeError('Invalid submit token envelope');
+      if (!match) throw new TypeError('Invalid project token envelope');
       const clear = await webcrypto.subtle.decrypt(algorithm(storageId,Buffer.from(match[1]!,'hex')),await aesKey(),Buffer.from(match[2]!,'hex'));
       return Buffer.from(clear).toString('utf8');
     },

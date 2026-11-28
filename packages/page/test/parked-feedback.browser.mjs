@@ -24,7 +24,7 @@ test('Page parks a lost reply and reconciles it when the original project is sel
   const secret = ref => 'disposable-parked-confirmation-' + ref.toUpperCase();
   const ids = ['alpha','beta'];
   service = await createHostedApi({managed:{dataDirectory:root,resolveSecret:secret,configuration:{server:{id:'fixture',name:'Fixture'},
-    projects:ids.map(id=>({id,name:id,allowedOrigins:[pageOrigin],credentials:{submit:id.toUpperCase()+'_SUBMIT',manage:id.toUpperCase()+'_MANAGE'}}))}},
+    projects:ids.map(id=>({id,name:id,allowedOrigins:[pageOrigin],credentials:{manage:id.toUpperCase()+'_MANAGE'}}))}},
     ...(process.env.DANCINGAI_TEST_WORKBENCH ? {workbench:{directory:process.env.DANCINGAI_TEST_WORKBENCH}} : {}), logger(){}});
   const endpoint = id => service.endpoint + `projects/${id}/`;
   const clients = Object.fromEntries(await Promise.all(ids.map(async id => [id, await openFeedbackClient({endpoint:endpoint(id),headers:{authorization:'Bearer '+secret(id+'_manage')}})])));

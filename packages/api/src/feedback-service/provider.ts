@@ -63,7 +63,7 @@ export type FeedbackServiceHostBinding = HostBinding & {allowsOrigin(origin: str
   /** A listener-owning host may bind its actual address once, before opening admission. This never changes route paths. */
   bindEndpoint?(endpoint: string): void};
 export type FeedbackActor = {id: string; displayName?: string; spaceIds?: readonly string[]; capabilities?: {create: boolean; reply: boolean; setStatus: boolean; observeCurrent?: boolean};
-  projectRole?: 'submit' | 'manage';
+  projectRole?: 'manage';
   /** Explicit disclosure permission for each configured space's actual owner; ordinary space access never implies it. */
   observationGrants?: Readonly<Record<string, FeedbackObservationGrant>>};
 export {FeedbackAdmissionError} from './admission.js';
@@ -84,8 +84,6 @@ export function createFeedbackServiceProvider(options: FeedbackServiceProviderOp
     const publicRead = method !== 'discovery' && !!operation?.meta.httpGet && options.access?.mode === 'public';
     const actor = !stopped && await authenticate() || (publicRead ? {id: 'public'} : undefined);
     if (!actor) throw new FeedbackAdmissionError(401, 'unauthorized');
-    if (actor.projectRole === 'submit' && operation?.meta.projectAccess !== 'submit')
-      throw new FeedbackAdmissionError(403, 'operation-not-admitted');
     const spaces = publicRead ? options.spaces : options.spaces.filter(s => !actor.spaceIds || actor.spaceIds.includes(s.id));
     if (method === 'discovery') {
       const identity = {server: {...options.server}, actor: {id: actor.id, ...(actor.displayName ? {displayName: actor.displayName} : {})}, ...(options.access ? {access: {...options.access}} : {}),

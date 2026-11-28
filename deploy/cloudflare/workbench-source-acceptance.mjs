@@ -221,7 +221,7 @@ async function publicationPhase(phase, body, action) {
 }
 
 export async function verifyGeneratedWorkbenchSource({candidate, assets, generated, position, manager, submitter,
-  otherManager, endpoint, token, submitToken, otherEndpoint, otherManageToken, openDetail}) {
+  otherManager, endpoint, token, otherEndpoint, otherManageToken, openDetail}) {
   const {publication, scripts} = assets, {projectId, buildId, commit} = publication;
   const build = {projectId, buildId};
   const [{markerId, evidence}] = generated.comment.sourceCapture.positions;
@@ -256,7 +256,6 @@ export async function verifyGeneratedWorkbenchSource({candidate, assets, generat
       .reduce((a, b) => a.size <= b.size ? a : b).script;
     const probe = JSON.stringify({...publication, scripts: [smallest]});
     assert.ok(Buffer.byteLength(probe) < 16 * 1024, 'Publication admission probe must fit in one small request');
-    await publish('reject submit credential', endpoint, submitToken, probe, 401);
     await publish('reject other project credential', endpoint, otherManageToken, probe, 401);
     await publish('reject other project build identity', otherEndpoint, otherManageToken, probe, 403);
     const full = JSON.stringify(publication);

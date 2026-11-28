@@ -30,15 +30,13 @@ async function openProject(values: ConnectionValues, env: NodeJS.ProcessEnv, opt
   // Do not send the selected project's credential to an inherited shell address.
   const connectionEnv = configPath === undefined ? env : {...env, DANCINGAI_ENDPOINT: undefined, DANCINGAI_ORIGIN: undefined, DANCINGAI_PROJECT: undefined};
   const config = await connectionOptions({...values, 'connection-config': configPath, connection: 'remote'}, connectionEnv);
-  const {endpoint, origin, projectId, expectedRole} = config;
+  const {endpoint, origin, projectId} = config;
   if (endpoint !== undefined && typeof endpoint !== 'string' || origin !== undefined && typeof origin !== 'string' ||
       projectId !== undefined && typeof projectId !== 'string') throw new TypeError('Invalid project connection configuration');
   const selected = resolveServiceEndpoint({...(endpoint === undefined ? {} : {endpoint}), ...(origin === undefined ? {} : {origin})});
   const addressed = addressedProject(selected.url);
   if (projectId !== undefined && addressed !== undefined && projectId !== addressed)
     throw Object.assign(new Error('The selected URL does not match projectId. Copy the project URL and ID from Workbench.'), {code:'project-identity-changed'});
-  if (expectedRole !== undefined && expectedRole !== 'submit' && expectedRole !== 'manage')
-    throw new TypeError('expectedRole must be submit or manage');
   const {token: explicitToken, serverId, expectedActorId, ...transport} = options;
   const token = explicitToken ?? config.token;
   if (token !== undefined && typeof token !== 'string') throw new TypeError('Project token must be a string');
@@ -61,9 +59,8 @@ async function openProject(values: ConnectionValues, env: NodeJS.ProcessEnv, opt
   });
   const project = feedback.discovery.project;
   if (!project) throw new TypeError('The endpoint did not disclose a portable project');
-  const {read, create} = project.capabilities;
-  if (expectedRole === 'manage' && !read || expectedRole === 'submit' && (!create || read))
-    throw Object.assign(new Error('Discovery does not match expectedRole ' + expectedRole + '. Supply that project credential.'), {code:'project-role-mismatch'});
+  if (!project.capabilities.read || !project.capabilities.create)
+    throw Object.assign(new Error('Supply the project token with full project access.'), {code:'project-access-required',status:403});
   return {feedback, project, request};
 }
 
@@ -90,7 +87,7 @@ async function runProjectCli(argv: string[], signal: AbortSignal) {
         return [name, async (input: unknown, callOptions?: FeedbackCallOptions) => {
           const original = inputSchema!.parse(name === 'createFeedback' && input && typeof input === 'object' && !Object.hasOwn(input, 'contextRefs')
             ? {...input, contextRefs: []} : input);
-          if (name === 'discover') return discloseProject(discovery, project.id, project.capabilities.read);
+          if (name === 'discover') return discloseProject(discovery, project.id);
           const call = feedback[name as keyof FeedbackClient] as (input: unknown, options?: FeedbackCallOptions) => Promise<unknown>;
           return projectResult(await call(original, callOptions), project.id, discovery.server.id, true, method);
         }];

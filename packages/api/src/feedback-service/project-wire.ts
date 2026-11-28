@@ -90,7 +90,7 @@ export function projectResult(value: unknown, projectId: string, serverId: strin
   return scoped ? {...fields, serverId, spaceId: projectId} : fields;
 }
 
-export function discloseProject(discovery: FeedbackServiceDiscovery, projectId: string, read: boolean): ProjectDiscovery {
+export function discloseProject(discovery: FeedbackServiceDiscovery, projectId: string): ProjectDiscovery {
   const {spaces, inspection: current, ...fields} = discovery;
   const project = spaces.find(space => space.id === projectId);
   if (!project) throw new TypeError('Project is unavailable');
@@ -102,7 +102,7 @@ export function discloseProject(discovery: FeedbackServiceDiscovery, projectId: 
     if (feedbackExport) {const {spaceId: _, ...retained} = feedbackExport; access = {...local, feedbackExport: retained};}
     else access = local;
   }
-  return projectDiscoverySchema.parse({...fields, project: {...project, capabilities: {...project.capabilities, read}}, ...(access ? {inspection: access} : {})});
+  return projectDiscoverySchema.parse({...fields, project: {...project, capabilities: {...project.capabilities, read: true}}, ...(access ? {inspection: access} : {})});
 }
 
 /** Keep on-device controllers and the provider on their existing receipt and storage types. */

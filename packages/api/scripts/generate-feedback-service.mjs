@@ -55,7 +55,6 @@ function projectHttp(operation, method) {
     description: [operation.metadata.description, 'Ordinary JSON HTTP, not an oRPC envelope.', ...(operation.metadata.projectionNotes ?? []).map(note => note.message)].join('\n\n'),
     tags: [write ? 'Feedback writes' : 'Feedback reads'],
     'x-dancingai-effect': operation.metadata.effect, 'x-dancingai-permissions': operation.metadata.permissions,
-    'x-dancingai-project-access': operation.metadata.projectAccess,
     ...(write ? {'x-dancingai-request-identity': operation.metadata.requestIdentity} : {}),
     security: [{}, {feedbackBearer: []}], parameters,
     ...(!readGet ? {requestBody: {required: true, ...jsonBody(schemaReference(operation, 'Input'))}} : {}),

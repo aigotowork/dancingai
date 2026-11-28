@@ -2,14 +2,14 @@
 import {addressedProject, parseServiceEndpoint} from '@dancingai/api/service';
 import {bindModalSurface} from '@dancingai/ui/dom';
 import { mountIdeasWorkspace } from "../feedback-ui/ideas/index.js";
-import type { ContextCapture, ContextComposer, CompositionHistory } from "../feedback-ui/context-composer/index.js";
+import type { ContextCapture, ContextComposer, CompositionHistory, CompositionSubmitResult } from "../feedback-ui/context-composer/index.js";
 import { createContextPersistence, createPageIdeaPersistence } from "../context-workspace/persistence.js";
 import { createPageFeedbackSession } from "../feedback-session/adapter.js";
 import { createPageEditorPresentation } from "../feedback-session/presentation.js";
 import { createPageHtmlScope } from "../context-workspace/html/scope.js";
 import { mountWorkspaceHost } from "./host.js";
 import type { InspectionPageEnhancement, InspectionPageEnhancementHost, MountLocalInspectionPageOptions } from "./contracts.js";
-import type { LocalFeedbackServiceMount } from "../service-feedback/local/contracts.js";
+import { projectAccessMessages, type LocalFeedbackServiceMount } from "../service-feedback/local/contracts.js";
 
 export function createLocalPageWorkspace(document: Document, options: MountLocalInspectionPageOptions) {
   const events = new document.defaultView!.AbortController();
@@ -31,13 +31,16 @@ export function createLocalPageWorkspace(document: Document, options: MountLocal
   let disposed = false, serviceDisconnected = false, presentations = 0; let service: LocalFeedbackServiceMount | undefined;
   type EnhancementEntry = { value: InspectionPageEnhancement; leases: number; busy: boolean; activation?: AbortController; cleanup?: () => void };
   const enhancements = new Map<string, EnhancementEntry>();
-  let state = { managementUrl: undefined as string | undefined, borrowed: false, message: persistent ? "" : "此页面无法使用持久存储；当前内容仅在内存中，刷新前请复制或导出。", serviceAttention: "", connection:{status:'disconnected',endpoint:serviceOptions&&serviceOptions.endpoint||new URL('/dancingai/',document.URL).href,spaceId:'',spaces:[],busy:false,locked:false,message:''} as import('../service-feedback/local/contracts.js').FeedbackConnectionState, enhancements: [] as { id: string; label: string; busy: boolean; active: boolean }[] };
+  let state = { managementUrl: undefined as string | undefined, borrowed: false, message: persistent ? "" : "此页面无法使用持久存储；当前内容仅在内存中，刷新前请复制或导出。", serviceAttention: "", connectionRequest: 0, connection:{status:'disconnected',endpoint:serviceOptions&&serviceOptions.endpoint||new URL('/dancingai/',document.URL).href,spaceId:'',spaces:[],busy:false,locked:false,message:''} as import('../service-feedback/local/contracts.js').FeedbackConnectionState, enhancements: [] as { id: string; label: string; busy: boolean; active: boolean }[] };
   function update(patch: Partial<typeof state>) {
     if (disposed) return;
     state = { ...state, ...patch };
     for (const listener of listeners) listener();
   }
   const report = (message: string) => update({ message });
+  const accountFeedback = !!(options.service && options.service.accountSession);
+  const expectsProject = () => !!state.connection.endpoint && !!addressedProject(state.connection.endpoint);
+  const showConnection = () => update({connectionRequest: state.connectionRequest + 1});
   function disconnectService() { serviceDisconnected = true; service?.disconnect(); }
   const scope = createPageHtmlScope(document, () => {
     presentation.suspend();
@@ -81,6 +84,7 @@ export function createLocalPageWorkspace(document: Document, options: MountLocal
             },
           },
           async list(signal) {
+            if (state.connection.projectAccess) throw Error(projectAccessMessages[state.connection.projectAccess]);
             const source = service?.history();
             if (!source) throw Error('反馈服务未连接或尚未确定反馈空间，请连接后重新读取。本地草稿仍保留。');
             const listing = await source.list(signal);
@@ -93,18 +97,19 @@ export function createLocalPageWorkspace(document: Document, options: MountLocal
           },
         },
         label: "发送反馈",
-        available: () => service?.isConnected() ?? false,
-        ...(options.service && options.service.accountSession ? {
-          unavailableMessage() {
-            const connection = service?.configuration();
-            if (connection?.status === 'locating' || connection?.status === 'connecting')
-              return '尚未发送：正在检查反馈连接，草稿保留。';
-            if (connection?.status === 'unauthorized' || connection?.status === 'not-found')
-              return '尚未发送：当前账户无法提交到此项目。请检查登录状态，或在「反馈连接」中使用有权限的项目提交令牌。草稿保留。';
-            return '尚未发送：反馈服务未连接。请打开「反馈连接」检查，草稿保留。';
-          },
-          savedFeedbackUrl: result => service?.savedFeedbackUrl(result),
-        } : {}),
+        available: () => !!service?.isConnected() && !state.connection.projectAccess,
+        unavailableMessage() {
+          if (!accountFeedback && !expectsProject()) return;
+          const connection = state.connection;
+          if (connection.projectAccess) return `尚未发送：${projectAccessMessages[connection.projectAccess]} 原草稿保留。`;
+          if (connection.busy || connection.status === 'locating' || connection.status === 'connecting')
+            return '尚未发送：正在检查反馈连接，草稿保留。';
+          if (accountFeedback && (connection.status === 'unauthorized' || connection.status === 'not-found'))
+            return '尚未发送：当前账户无法提交到此项目。请检查登录状态或输入项目令牌。草稿保留。';
+          return '尚未发送：反馈服务未连接，请检查连接。草稿保留。';
+        },
+        onUnavailable() { if (accountFeedback || expectsProject()) showConnection(); },
+        ...(accountFeedback ? {savedFeedbackUrl: (result: Extract<CompositionSubmitResult, {state: 'saved'}>) => service?.savedFeedbackUrl(result)} : {}),
         subscribe(listener: () => void) { serviceChanges.add(listener); return () => { serviceChanges.delete(listener); }; },
         async park() {return await service?.park() ?? false;},
         readOriginal() { return service?.original(); },
@@ -261,7 +266,11 @@ export function createLocalPageWorkspace(document: Document, options: MountLocal
       await service.refresh(endpoint, token, remember);
       const result = service.state();
       if (result.state === 'unauthorized' && !token && addressedProject(endpoint)) return result;
-      if (result.state !== 'connected') throw Error(`反馈服务连接失败：${'message' in result ? result.message : '请检查地址、登录状态或页面跨域配置。'}`);
+      if (result.state !== 'connected') {
+        const issue = service.configuration().projectAccess;
+        throw Error(issue ? projectAccessMessages[issue] : result.state === 'not-found' ? '未找到反馈项目，请检查完整项目地址。' :
+          `反馈服务连接失败：${'message' in result ? result.message : '请检查地址、登录状态或页面跨域配置。'}`);
+      }
       return result;
     }
   return {

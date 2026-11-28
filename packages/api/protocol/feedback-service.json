@@ -59345,7 +59345,6 @@
         "x-dancingai-permissions": [
           "issue:write"
         ],
-        "x-dancingai-project-access": "manage",
         "x-dancingai-request-identity": "requestId",
         "security": [
           {},
@@ -59537,7 +59536,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "manage",
         "security": [
           {},
           {
@@ -59722,7 +59720,6 @@
         "x-dancingai-permissions": [
           "issue:write"
         ],
-        "x-dancingai-project-access": "submit",
         "x-dancingai-request-identity": "requestId",
         "security": [
           {},
@@ -59914,7 +59911,6 @@
         "x-dancingai-permissions": [
           "issue:write"
         ],
-        "x-dancingai-project-access": "manage",
         "x-dancingai-request-identity": "requestId",
         "security": [
           {},
@@ -60106,7 +60102,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "submit",
         "security": [
           {},
           {
@@ -60280,7 +60275,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "submit",
         "security": [
           {},
           {
@@ -60446,7 +60440,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "manage",
         "security": [
           {},
           {
@@ -60631,7 +60624,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "manage",
         "security": [
           {},
           {
@@ -60816,7 +60808,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "manage",
         "security": [
           {},
           {
@@ -61001,7 +60992,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "manage",
         "security": [
           {},
           {
@@ -61186,7 +61176,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "submit",
         "security": [
           {},
           {
@@ -61371,7 +61360,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "manage",
         "security": [
           {},
           {
@@ -61556,7 +61544,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "manage",
         "security": [
           {},
           {
@@ -61741,7 +61728,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "manage",
         "security": [
           {},
           {
@@ -61924,7 +61910,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "manage",
         "security": [
           {},
           {
@@ -62106,7 +62091,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "manage",
         "security": [
           {},
           {
@@ -62291,7 +62275,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "manage",
         "security": [
           {},
           {
@@ -62476,7 +62459,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "manage",
         "security": [
           {},
           {
@@ -62661,7 +62643,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "manage",
         "security": [
           {},
           {
@@ -62844,7 +62825,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "manage",
         "security": [
           {},
           {
@@ -63018,7 +62998,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "manage",
         "security": [
           {},
           {
@@ -63203,7 +63182,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "manage",
         "security": [
           {},
           {
@@ -63388,7 +63366,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "manage",
         "security": [
           {},
           {
@@ -63573,7 +63550,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "manage",
         "security": [
           {},
           {
@@ -63758,7 +63734,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "submit",
         "security": [
           {},
           {
@@ -63941,7 +63916,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "submit",
         "security": [
           {},
           {
@@ -64116,7 +64090,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "manage",
         "security": [
           {},
           {
@@ -64299,7 +64272,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "manage",
         "security": [
           {},
           {
@@ -64473,7 +64445,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "manage",
         "security": [
           {},
           {
@@ -64658,7 +64629,6 @@
         "x-dancingai-permissions": [
           "history:read"
         ],
-        "x-dancingai-project-access": "manage",
         "security": [
           {},
           {
@@ -64843,7 +64813,6 @@
         "x-dancingai-permissions": [
           "issue:write"
         ],
-        "x-dancingai-project-access": "manage",
         "x-dancingai-request-identity": "requestId",
         "security": [
           {},
@@ -65035,7 +65004,6 @@
         "x-dancingai-permissions": [
           "issue:write"
         ],
-        "x-dancingai-project-access": "manage",
         "x-dancingai-request-identity": "requestId",
         "security": [
           {},
@@ -65227,7 +65195,6 @@
         "x-dancingai-permissions": [
           "issue:write"
         ],
-        "x-dancingai-project-access": "manage",
         "x-dancingai-request-identity": "requestId",
         "security": [
           {},
@@ -65419,7 +65386,6 @@
         "x-dancingai-permissions": [
           "issue:write"
         ],
-        "x-dancingai-project-access": "submit",
         "x-dancingai-request-identity": "requestId",
         "security": [
           {},

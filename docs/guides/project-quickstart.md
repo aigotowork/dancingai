@@ -1,25 +1,22 @@
 # 项目快速入门
 
-在 Workbench 创建项目后，从「项目接入信息」分别复制并妥善保存 **submit** 和 **manage** 令牌。若项目设置提供「查看提交令牌」，项目所有者可再次查看已保存的 submit 令牌；manage 仍只在签发时显示。关闭后，打开项目的「设置 → 项目接入」，仍可复制完整项目地址和网页脚本、复制安装命令、查看 SDK / curl 示例或复制 Agent 指令。保留项目地址的挂载路径和末尾的 `/`；项目下的 `llms.txt` 可匿名读取。
+在 Workbench 创建项目后，从「项目接入信息」复制 **项目令牌**。网页、CLI、SDK 和源码发布使用同一枚令牌。项目设置提供「查看项目令牌」时，所有者可以再次查看。安装和检查入口不需要令牌；不要把令牌写进网页源码、公开配置、URL 或日志。
 
-- [网页反馈](#submit)：在页面的「反馈连接」输入 **submit**，用于发送反馈并核对自己的原请求。它不能列出已保存的反馈。
-- [CLI](#cli) / [Node SDK](#sdk) / [curl](#http)：CLI 用连接文件保存完整项目地址，并由宿主私下提供 `DANCINGAI_TOKEN`。读取和处理已保存的反馈使用 **manage**。
+- [网页反馈](#submit)：React 应用可用 [React / Vite 接入包](#react)，其他页面可加载[托管脚本](#script)。打开「反馈」后按提示连接项目。
+- [CLI](#cli) / [Node SDK](#sdk) / [curl](#http)：共用项目地址和令牌，令牌由宿主通过 `DANCINGAI_TOKEN` 私下提供。
 
-网页脚本和「交给 Agent」的默认指令都不包含令牌值。把令牌单独交给获得相应权限的人或进程；不要把它写入网页源码、公开配置、URL 或日志。
-
-在「设置 → 项目接入 → 交给 Agent」复制指令。默认的 **manage** 任务可以留空目标网页，首次运行会安装 `dancingai`、验证身份和读取权限，再列出反馈。接入网页时切换到 **submit**，填入实际部署的网页 URL。测试和生产分别使用各自的项目地址与令牌。
+在「设置 → 项目接入 → 交给 Agent」可以复制读取或网页接入任务。网页接入时填实际页面 URL；测试和生产使用各自的项目地址与令牌。项目下的 `llms.txt` 可匿名读取。
 
 <a id="connection"></a>
 <a id="cli"></a>
 ## CLI：安装并连接项目
 
-本指南的安装命令适用于 **Linux、Bash、curl 和 Node.js 24.21.0 至 24.x**。在任务目录保存 `dancingai.connection.json`，把地址和 ID 换成 Workbench 中的项目值。读反馈使用 `"manage"`，提交使用 `"submit"`，环境变量名按宿主约定填写。
+本指南的安装命令适用于 **Linux、Bash、curl 和 Node.js 24.21.0 至 24.x**。在任务目录保存 `dancingai.connection.json`，把地址和 ID 换成 Workbench 中的项目值。网页与 CLI 使用同一项目令牌，环境变量名按宿主约定填写。
 
 ```json
 {
   "endpoint": "https://feedback.example.com/team/projects/acme/",
   "projectId": "acme",
-  "expectedRole": "manage",
   "tokenEnv": "DANCINGAI_TOKEN"
 }
 ```
@@ -80,10 +77,9 @@ dancingai --help
 dancingai discover
 ```
 
-确认 discovery 的 `protocol` 为 `feedback-service/v5`，`endpoint` 和 `project.id` 与 Workbench 一致，并检查 `actor` 与 `project.capabilities`。目标不符时从 Workbench 重新获取项目地址和 ID；缺令牌或返回 401 时，检查宿主注入的角色、项目及轮换状态。
+确认 discovery 的 `protocol` 为 `feedback-service/v5`，`endpoint` 和 `project.id` 与 Workbench 一致，并检查 `actor` 与 `project.capabilities`。目标不符时从 Workbench 重新获取项目地址和 ID；缺令牌或返回 401 时，检查令牌的所属项目及轮换状态。
 
-- **manage**，`read` 为 true 时运行 `dancingai feedback list`。新项目可返回空列表。选定反馈后把其原始地址设为 `FEEDBACK_ID`，运行 `dancingai feedback read -- "$FEEDBACK_ID"`。报告处理结果还需要 [handling 权限](#manage)。
-- **submit**，`create` 为 true 且 `read` 为 false 时可提交并查自己的原请求，也可继续[网页接入](#submit)。
+`read` 和 `create` 应为 true。运行 `dancingai feedback list` 列出反馈；新项目可返回空列表。选定反馈后运行 `dancingai feedback read -- "$FEEDBACK_ID"`。提交报告前核对 [handling 权限](#manage)；网页发送及回执验收见[网页接入](#submit)。
 
 如果要临时切项目，可用 `dancingai --connection-config ./dancingai.connection.json discover` 显式选文件，`@FILE` 写法仍可用。选择了项目配置后，CLI 使用该配置的地址；继承的地址变量不会替换它。要改用 `--endpoint`，先取消 `DANCINGAI_CONNECTION_CONFIG`，且不要传入 `--connection-config`。相对路径按当前目录解析。
 
@@ -154,7 +150,7 @@ printf 'Authorization: Bearer %s\n' "$DANCINGAI_TOKEN" | \
 继续阅读 [curl 工作流](feedback-workflow.md)，其中包含身份头、会话及评论读取、下载材料、回复和审查。精确字段见 [HTTP 参考](../api/feedback.md)、[操作索引](../api/feedback-operations.md)及 [OpenAPI](../api/feedback.openapi.json)。
 
 <a id="submit"></a>
-## Submit：把反馈入口接到网页
+## 把反馈入口接到网页
 
 | 你的应用 | 应选入口 |
 | --- | --- |
@@ -234,9 +230,9 @@ objectSources({ reactComponents: true, htmlElements: true })
 ### 从入口检查走到端到端验收
 
 1. 在工作台「项目接入」填写实际部署的网页 URL，点击「检查接入」打开该页，等待本项目入口回报。也可在实际页面展开 Inspection 工具栏，打开「反馈 → 反馈连接」，核对完整项目地址，再点「检查接入」发起只读 discovery。无令牌时可以检查 API 是否可达；要求认证的项目返回 401，只证明请求已到达服务，不能证明身份或权限。
-2. 在网页的「反馈连接」输入 **submit** 令牌，点击「连接 / 重连」。看到「断开连接」表示**认证已连接**。普通连接在刷新后需要重新输入令牌。账户模式项目可勾选「在本标签页保持连接 30 分钟」：服务签发单独的短期 submit 凭据，原始令牌不写入存储。刷新后只为原项目和网页来源重连；断开、过期或轮换 submit 令牌后需重新授权。旧服务或清单模式请选择普通连接。
+2. 打开「反馈」后，未连接的托管项目会引导输入项目令牌。输入后点「连接 / 重连」。点击发送时如果连接或权限有问题，原草稿和附件仍留在编辑器。支持浏览器会话的服务会自动记住连接（新版 30 天）；浏览器保存的是可撤销的会话，原始项目令牌只用于建立连接。旧服务无法签发会话时，仍可连接，刷新后需要重新输入。
 3. 已获测试写入授权时，选取页面元素，发送一条带唯一标记的「接入验证」反馈，在「反馈记录」核对原请求回执。确认已保存才算**提交验证通过**；结果不明时先核对原请求，勿另发一条。
-4. 在本地 Agent／CLI 私有环境注入同项目的 **manage**，按[连接流程](#cli)运行 discovery，核对项目、身份及读权限，再列出 `open` 待办：
+4. 在本地 Agent／CLI 私有环境注入同一枚项目令牌，按[连接流程](#cli)运行 discovery，核对项目、身份及读权限，再列出 `open` 待办：
 
    ```bash
    dancingai --input '{"filter":{"status":"open","limit":100}}' feedback list
@@ -252,14 +248,14 @@ objectSources({ reactComponents: true, htmlElements: true })
 
 如果要求反馈带源码，先按[页面源码定位](#inspect-source)验收，再在回执对应的反馈里核对位置证据。仅在需要用生成坐标还原源码行列时，按[私有 Source Map](source-maps.md)操作。无论反馈服务运行在 Docker / Node 还是 Cloudflare Worker，外部应用都要在 CI 中用同一项目的 **manage** 凭据，私有发布与已部署 JS 同次构建的 Source Map。只有官方 Workbench 自身的映射由它的发布 CI 处理。
 
-这是浏览器 Page 入口，可用于本地检查、Notes 和普通项目反馈。Native Runtime 是独立能力：需要已开通 Native 的项目、已插桩的 Runtime，以及由可信宿主向服务获取的短期连接票据。普通 `submit` / `manage` 令牌不能用于 Native 连接。
+这是浏览器 Page 入口，可用于本地检查、Notes 和普通项目反馈。Native Runtime 是独立能力：需要已开通 Native 的项目、已插桩的 Runtime，以及由可信宿主向服务获取的短期连接票据。项目令牌不能用于 Native 连接。
 
 浏览器工作另见 [对象探索](global-inspection.md)和 [图片与 Notes](../../packages/page/docs/agents/capturing-images.md)。
 
 <a id="reconnect"></a>
 ## 丢失令牌或轮换后重连
 
-在项目设置中轮换所需角色。旧令牌立即失效，其他角色不受影响；项目地址和网页脚本无需修改。网页用户在「反馈连接」输入新 **submit** 并点击「连接 / 重连」。CLI、SDK 和 Agent 的使用方用同角色新令牌更新私有 `DANCINGAI_TOKEN`，重新运行 discovery 核对项目、身份和权限。
+在项目设置中轮换项目令牌。旧令牌和浏览器会话会立即失效；项目地址和反馈保留。在网页「反馈连接」输入新令牌，同时更新 CLI、SDK、Agent 和发布 CI 使用的凭据。项目令牌对应服务的 manage 凭据。
 
 遇到 401，检查项目地址和凭据是否匹配、是否已轮换；跨源连接失败时也检查实际 origin 和页面 CSP。重连后，用原请求 ID 查看未确认的提交，勿因断线或令牌失效而重复发送。
 
@@ -332,4 +328,4 @@ jq . "$RUN_DIR/lookup.json"
 
 若 `state: "found"`，检查 `result` 中记录的各步效果。`not-found`、`unknown` 或部分结果都不授权重发。交接时保留原评论身份、未改动的依据、原请求 JSON、回执及已确认/未知效果。
 
-如果还要从反馈定位到源码，参阅[源码位置与私有 Source Map](source-maps.md)：有原始位置时可直接显示；只有生成坐标时，用同项目的 manage 令牌发布同版 map。普通 React / HTML 页面即使没有坐标，也可以提交现场材料。
+如果还要从反馈定位到源码，参阅[源码位置与私有 Source Map](source-maps.md)：有原始位置时可直接显示；只有生成坐标时，用同一枚项目令牌发布同版 map。普通 React / HTML 页面即使没有坐标，也可以提交现场材料。

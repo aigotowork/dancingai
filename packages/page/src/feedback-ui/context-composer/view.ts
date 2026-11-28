@@ -95,8 +95,11 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
   async function primarySubmit() {
     if (!remotelyAvailable()) {
       if (submitState === 'pending' || submitState === 'partial' || submitState === 'unknown' || preparingSubmission || blocked || !ready) return;
-      if (options.submission?.unavailableMessage && submission) {
-        setSubmissionResult(options.submission.unavailableMessage());
+      const message = options.submission?.unavailableMessage?.();
+      if (message && submission) {
+        setSubmissionResult(message);
+        flush();
+        options.submission?.onUnavailable?.();
       } else if (options.onFinishLocal) await options.onFinishLocal();
       else if (await flushForSwitch()) close();
       return;
@@ -123,7 +126,7 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
     addCommentButton.disabled = !ready || blocked || loading || preparingSubmission || editingSuspended || pendingImages > 0 || !!controller || retentions.size > 0 || comments.length >= PROMPT_MAX_COMMENTS || submitState === 'pending' || submitState === 'partial' || submitState === 'unknown' || !promptHasComment(getContent());
     if (park) {park.hidden = submitState !== 'unknown' && submitState !== 'partial'; park.disabled = recovering || loading || preparingSubmission;}
     if (submission) {
-      submission.submit.textContent = remotelyAvailable() || options.submission?.unavailableMessage ? options.submission?.label ?? '提交反馈' : '保存到本地';
+      submission.submit.textContent = remotelyAvailable() || options.submission?.unavailableMessage?.() ? options.submission?.label ?? '提交反馈' : '保存到本地';
       submission.submit.title = submission.submit.textContent; submission.submit.setAttribute('aria-label', submission.submit.textContent);
       submission.submit.disabled = !ready || blocked || loading || preparingSubmission || editingSuspended || pendingImages > 0 || submitState === 'pending' || submitState === 'partial' || submitState === 'unknown' || (remotelyAvailable() && (unchangedSubmission() || consumed && !comments.length && !title?.trim() && !body.value.trim() && !items.length && !images.length && !resources.length));
       if (submission.recover) {submission.recover.hidden = submitState !== 'unknown' && submitState !== 'partial'; submission.recover.disabled = recovering;}
@@ -257,6 +260,7 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
       if (!result || (result.state === 'saved' ? !validSavedResult(result) : !['failed', 'partial', 'unknown'].includes(result.state) || typeof result.message !== 'string')) throw new Error('提交结果无效，请核对原提交记录。');
     } catch (error) {result = {state: 'unknown', message: error instanceof Error ? error.message : String(error)};}
     await applySubmissionResult(result);
+    if (current() && result.state === 'failed' && !remotelyAvailable()) options.submission.onUnavailable?.();
     lastSubmissionResult = cloneJson(result);
   }
   async function applySubmissionResult(result: CompositionSubmitResult, announce = true) {
@@ -578,10 +582,12 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
     const attempt=generation,content=structuredClone(getContent());
     status.textContent='正在准备复制内容与资源…';
     try {
-      const value=await prepareConversationCopy(content,{source:{url:document.location.href,title:document.title},formatText:options.formatText,publish:options.publishMaterials});
+      let omitted = 0;
+      const value=await prepareConversationCopy(content,{source:{url:document.location.href,title:document.title},formatText:options.formatText,publish:options.publishMaterials,onOmitted:count=>{omitted=count;}});
       if(!current()||attempt!==generation)return;
       try {if(options.copyText)await options.copyText(value);else await copyText(document,value,copy);}
       catch {text.value=value;setPreview(true);text.select();status.textContent='自动复制不可用，请复制已准备好的完整内容。';return;}
+      if (omitted) {status.textContent=`已复制文字，${omitted} 份附件未复制，仍保留在草稿中。`;return;}
       status.textContent='';
       copyNotice?.dispose();
       if(typeof copy.showPopover==='function'){copyNotice=createTransientNotice(copy);copyNotice.show('已复制，可粘贴给 Agent');}

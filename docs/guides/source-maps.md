@@ -2,7 +2,7 @@
 
 本指南处理已经捕获到的生成脚本坐标。如果你的目标是开发时点选组件或元素就能看到原始位置，先看[页面源码定位](project-quickstart.md#inspect-source)。
 
-Docker / Node 和 Cloudflare Worker 都支持私有 Source Map。网页用 **submit** 提交反馈，CI 用同一项目的 **manage** 发布构建。项目所有者可在项目设置中获取或签发凭据。
+Docker / Node 和 Cloudflare Worker 都支持私有 Source Map。网页提交与 CI 发布构建使用同一枚项目令牌。项目所有者可在项目设置中获取或签发凭据。
 
 | 页面能提供的证据 | 反馈能定位到哪里 |
 | --- | --- |
@@ -49,7 +49,7 @@ pnpm exec vite build --base="$ASSETS_BASE" && (
 )
 ```
 
-这个步骤从下载文件导入 Source Map 发布 SDK。使用 Node.js 24.21.0 至 24.x，将同一项目的 **manage** 令牌注入 CI 私有变量 `DANCINGAI_TOKEN`，在应用根目录执行以下代码。普通 Vite map 默认按 map 文件目录解析路径。如果使用 DancingAI Vite 插件生产构建，其 map 中的路径已经相对项目根目录，请先设置 `export DANCINGAI_SOURCE_PATHS=project-relative`。日常查看及提交反馈使用 [`dancingai` 命令](project-quickstart.md#cli)。
+这个步骤从下载文件导入 Source Map 发布 SDK。使用 Node.js 24.21.0 至 24.x，将同一项目的 项目令牌注入 CI 私有变量 `DANCINGAI_TOKEN`，在应用根目录执行以下代码。普通 Vite map 默认按 map 文件目录解析路径。如果使用 DancingAI Vite 插件生产构建，其 map 中的路径已经相对项目根目录，请先设置 `export DANCINGAI_SOURCE_PATHS=project-relative`。日常查看及提交反馈使用 [`dancingai` 命令](project-quickstart.md#cli)。
 
 ```bash
 node --input-type=module <<'JS'
@@ -70,9 +70,9 @@ JS
 
 ## 从反馈验证
 
-在工作台「源码版本」查到本次构建，再在实际部署页面用 submit 连接，选取一个已标记的元素提交测试反馈。用 manage 打开这条反馈，核对项目、版本、源码路径与行列。如果原始位置来自 map，其依据为 `source-map`。版本列表本身不能证明页面加载了该构建。
+在工作台「源码版本」查到本次构建，再在实际部署页面用项目令牌连接，选取一个已标记的元素提交测试反馈。打开这条反馈，核对项目、版本、源码路径与行列。如果原始位置来自 map，其依据为 `source-map`。版本列表本身不能证明页面加载了该构建。
 
-也可用已下载的 SDK 从 CI 或 Agent 验证。沿用同一份项目配置和 manage 令牌，设置 `FEEDBACK_ID` 为实际反馈地址，运行：
+也可用已下载的 SDK 从 CI 或 Agent 验证。沿用同一份项目配置和项目令牌，设置 `FEEDBACK_ID` 为实际反馈地址，运行：
 
 ```bash
 node --input-type=module <<'JS'

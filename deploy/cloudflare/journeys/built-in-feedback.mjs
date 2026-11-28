@@ -68,23 +68,21 @@ async function login(context, fixture) {
 }
 
 async function prepareProject(context, fixture, id) {
-  let endpoint, submit, manage;
+  let endpoint, token;
   if (id === fixture.defaultProjectId) {
     endpoint = fixture.defaultEndpoint;
-    [submit, manage] = await Promise.all(['submit', 'manage'].map(role => fixture.syntheticToken(id, role)));
+    token = fixture.syntheticToken(id);
   } else {
     endpoint = new URL('projects/' + id + '/', fixture.baseURL).href;
     const response = await context.request.post(new URL('account/projects', fixture.baseURL).href, {
       data: {id, name: 'Built-in Feedback ' + id}, headers: {origin: fixture.origin},
     });
     assert.equal(response.status(), 201, 'Create the isolated comparison project');
-    ({tokens: {submit, manage}} = await response.json());
+    ({token} = await response.json());
   }
-  const [sender, reader] = await Promise.all([submit, manage].map(token =>
-    openFeedbackClient({endpoint, headers: {authorization: 'Bearer ' + token}})));
-  assert.equal(sender.discovery.project.capabilities.read, false);
-  assert.equal(reader.discovery.project.capabilities.read, true);
-  return {id, endpoint, submit, sender, reader};
+  const client = await openFeedbackClient({endpoint, headers: {authorization: 'Bearer ' + token}});
+  assert.equal(client.discovery.project.capabilities.create && client.discovery.project.capabilities.read, true);
+  return {id, endpoint, token, sender: client, reader: client};
 }
 
 async function stagedEntry(candidate) {
@@ -126,11 +124,11 @@ async function revealFeedback(page) {
 
 async function connect(page, project, useDefault = false) {
   await revealFeedback(page);
-  await button(page, '反馈连接').click();
   const address = overlay(page, '#page-feedback-endpoint');
+  if (!await address.isVisible()) await button(page, '反馈连接').click();
   if (useDefault) await expect(address).toHaveValue(project.endpoint);
   else await address.fill(project.endpoint);
-  await overlay(page, '#page-feedback-project-token').fill(project.submit);
+  await overlay(page, '#page-feedback-project-token').fill(project.token);
   const [discovery] = await Promise.all([
     page.waitForResponse(res => res.url() === api(project.endpoint, 'discovery') && res.ok()),
     overlay(page, '#page-feedback-connect').click(),
@@ -140,8 +138,7 @@ async function connect(page, project, useDefault = false) {
   assert.equal(admitted.actor.id, project.sender.discovery.actor.id);
   const headers = await discovery.request().allHeaders();
   assert.ok(!headers.cookie && !!headers.authorization, 'Feedback discovery must use project authorization without the Workbench cookie');
-  await expect(overlay(page, '#page-feedback-connection button').filter({hasText: '断开连接'})).toBeVisible();
-  await page.keyboard.press('Escape');
+  if (await address.isVisible()) await page.keyboard.press('Escape');
 }
 
 async function selectHTML(page, target) {

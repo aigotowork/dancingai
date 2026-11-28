@@ -8,7 +8,7 @@ import {createInspectionServiceBinding, pathOf} from './binding/service.mjs';
 import {createServiceLayout, readWorkbenchAssets, insertWorkbenchBootstrap, openManagedProjects,
   projectEndpoint, projectMount, createServiceLocator, managedServiceDescriptor, managedWorkbenchBootstrap, SERVICE_LOCATOR_PATH, workbenchAssetPath} from '../service/build-source.js';
 import {feedbackProjectActor, managedProjectsSchema} from '../service/project-configuration.js';
-import {projectIdPattern, SUBMIT_SESSION_SUFFIX, REVOKE_SUBMIT_SESSION_SUFFIX} from '../service/projects.js';
+import {projectIdPattern, PROJECT_SESSION_SUFFIX, REVOKE_PROJECT_SESSION_SUFFIX} from '../service/projects.js';
 import {allowsProjectToolDownload, projectTool, projectToolHeaders, projectToolNotModified} from '../service/project-cli.js';
 import {sourcePublicationPath} from '../feedback-service/source-position.js';
 import {json} from './http.mjs';
@@ -18,7 +18,7 @@ import {openSqliteAccounts} from './account-sqlite.mjs';
 import {accountRequest, sendAccountResponse} from './account-http.mjs';
 
 const managedListenerLimits = Object.freeze({maxPendingRequests: 100, maxConnections: 100, requestTimeoutMs: 10_000});
-const feedbackRole = role => role === 'submit' || role === 'manage';
+const feedbackRole = role => role === 'manage';
 const nativeHttpRoutes = createInspectionPaths().httpRoutes;
 const singleAuthorization = request => request.headersDistinct.authorization?.length === 1;
 const notFound = (request, response) => refuse(request, response, 404, 'project-identity-changed');
@@ -91,7 +91,7 @@ export async function createManagedComposition(options, startup) {
     async function authenticate(id, request) {
       if (accounts) {
         const access = await accessFor(id, request);
-        if (access?.project.status === 'active' && !access.denied && feedbackRole(access.role)) return feedbackProjectActor(id, access.role);
+        if (access?.project.status === 'active' && !access.denied && feedbackRole(access.role)) return feedbackProjectActor(id);
       } else if (singleAuthorization(request)) {
         return registry.projects.get(id)?.feedbackActor(request.headers.authorization, request.headers.origin, publicOrigin);
       }
@@ -108,9 +108,8 @@ export async function createManagedComposition(options, startup) {
       const basePath = createServiceLayout(projectEndpoint(layout.endpoint, project.id)).basePath;
       const sourceBuilds = {projectId: project.id, directory: await ownDirectory(directory, 'source-builds'),
         async authorize(request) {
-          const role = accounts ? (await accessFor(project.id, request))?.role :
-            registry.projects.get(project.id)?.publicationRole(request.headers.authorization, publicOrigin);
-          return role === 'manage' || role === 'publish';
+          return accounts ? (await accessFor(project.id, request))?.role === 'manage' :
+            registry.projects.get(project.id)?.allowsPublication(request.headers.authorization, publicOrigin) === true;
         }};
       let transport, native, discloseInspection = false;
       try {
@@ -178,9 +177,9 @@ export async function createManagedComposition(options, startup) {
           return reply ? sendAccountResponse(request, response, reply) : false;
         }
         const selection = projectMount(layout.endpoint, path);
-        if (selection && [SUBMIT_SESSION_SUFFIX, REVOKE_SUBMIT_SESSION_SUFFIX].includes(selection.suffix)) {
+        if (selection && [PROJECT_SESSION_SUFFIX, REVOKE_PROJECT_SESSION_SUFFIX].includes(selection.suffix)) {
           request.resume();
-          return sendAccountResponse(request, response, await accounts?.service.submitSession(selection.id, metadata(request), selection.suffix === REVOKE_SUBMIT_SESSION_SUFFIX) ?? new Response(null, {status:404}));
+          return sendAccountResponse(request, response, await accounts?.service.projectSession(selection.id, metadata(request), selection.suffix === REVOKE_PROJECT_SESSION_SUFFIX) ?? new Response(null, {status:404}));
         }
         const tool = projectTool(selection?.suffix);
         if (tool) {

@@ -9,7 +9,7 @@ export async function readMaterial(space: FeedbackServiceSpaceConfiguration, ser
   const source = description.ok ? description.value.record.metadata.source as Record<string, unknown> | undefined : undefined;
   const purpose = source?.purpose;
   if (purpose !== 'attachment' && purpose !== 'context-image') return;
-  const owner = actor.projectRole === 'submit' || purpose === 'context-image' ? actor.id : source?.actorId;
+  const owner = purpose === 'context-image' ? actor.id : source?.actorId;
   if (typeof owner !== 'string' || !await resolveUploadedAttachment(space, serverId, owner, input.resourceId, purpose, authorize)) return;
   const result = await space.feedback.readResource(input.resourceId);
   await authorize();

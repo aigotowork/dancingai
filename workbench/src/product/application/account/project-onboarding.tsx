@@ -30,8 +30,8 @@ const curlExample = [
 ].join('\n');
 
 /** @aiPurpose Provide copyable project-specific recipes. @aiUsage Supply the current saved origin list; keep token issuance separate. */
-export function ProjectOnboarding({project, endpoint, active, allowedOrigins, allowOrigin, busy, initialRole}: {
-  project: {id: string; name: string}; endpoint: string; active: boolean; allowedOrigins: readonly string[]; allowOrigin(origin: string): Promise<void>; busy: boolean; initialRole?: 'submit' | 'manage';
+export function ProjectOnboarding({project, endpoint, active, allowedOrigins, allowOrigin, busy, initialTask}: {
+  project: {id: string; name: string}; endpoint: string; active: boolean; allowedOrigins: readonly string[]; allowOrigin(origin: string): Promise<void>; busy: boolean; initialTask?: 'integrate' | 'triage';
 }) {
   const [target, setTarget] = useState('');
   const action = useAccountAction();
@@ -63,18 +63,18 @@ export function ProjectOnboarding({project, endpoint, active, allowedOrigins, al
         <a className="hui-button" data-variant="quiet" href={guideUrl} target="_blank" rel="noreferrer">项目接入指南</a>
       </div>
       <details className="account-disclosure">
-        <summary>网页反馈接入 · submit</summary>
+        <summary>网页反馈接入</summary>
         <div className="account-dialog-section">
           <p>React 应用下载组件，在共享根布局挂载一次。解压后保留同一目录内的文件，按布局调整导入路径。<a href={guideUrl + '#react'} target="_blank" rel="noreferrer">查看 React 接入步骤</a></p>
           <div className="account-actions"><a className="hui-button" data-variant="secondary" href={endpoint + REACT_VITE_SUFFIX} download>下载 React / Vite 接入包</a></div>
           <CopyAccountValue label="React 组件" value={`import {DancingAI} from './dancingai/DancingAI.mjs';\nimport connection from '../dancingai.connection.json';\n\n<DancingAI endpoint={connection.endpoint} />`} rows={4}/>
           <p>其他框架、静态页面或不方便放入组件文件时，使用下方脚本；两种入口选一种。</p>
           <CopyAccountValue label="网页脚本" value={`<script src="${endpoint + PAGE_SCRIPT_SUFFIX}"\n        data-endpoint="${endpoint}"></script>`} rows={3}/>
-          <p>在目标网页打开「Inspection → 反馈 → 反馈连接」，输入 <code>submit</code> 令牌。跨源和 CSP 见<a href={guideUrl + '#submit'} target="_blank" rel="noreferrer">网页接入与验证</a>。</p>
+          <p>在目标网页打开「Inspection → 反馈 → 反馈连接」，输入项目令牌。跨源和 CSP 见<a href={guideUrl + '#submit'} target="_blank" rel="noreferrer">网页接入与验证</a>。</p>
           <p>想点选组件就看到源码文件和行号？Vite 项目可加 <code>objectSources</code>。<a href={guideUrl + '#inspect-source'} target="_blank" rel="noreferrer">查看配置和验收步骤</a></p>
         </div>
       </details>
-      <AgentHandoff project={project} endpoint={endpoint} page={page} pageHref={target.trim()} mayConnect={mayConnect} initialRole={initialRole}/>
+      <AgentHandoff project={project} endpoint={endpoint} page={page} pageHref={target.trim()} mayConnect={mayConnect} initialTask={initialTask}/>
       <details className="account-disclosure">
         <summary>安装 dancingai 命令</summary>
         <div className="account-dialog-section">

@@ -84,7 +84,7 @@ export function useProductAdmission(bootstrap: BootstrapState, defaultEndpoint?:
       // Managed discovery may advertise its public bearer interface while accepting the console cookie.
       if (!access || (access.mode !== mode && !(managedSession && access.mode === 'token'))) throw Error('访问方式与服务公布的方式不符，请选择服务要求的方式。');
       if (managedSession && (!discovery.project?.capabilities.read || discovery.server.id !== initial?.server.id)) throw Error('当前账户无法进入此项目。');
-      if (managedBase && (!discovery.project?.capabilities.read || discovery.server.id !== initial?.server.id)) throw Error('请选择此项目的管理令牌。');
+      if (managedBase && (!discovery.project?.capabilities.read || discovery.server.id !== initial?.server.id)) throw Error('请选择此项目的项目令牌。');
       if (!managedSession && !managedBase && initial && selected === initial.endpoint && (discovery.protocol !== initial.protocol || discovery.endpoint !== initial.endpoint || discovery.server.id !== initial.server.id || discovery.profile !== initial.profile || access.mode !== initial.access.mode)) throw Error('管理页入口与已认证的服务实例或配置不符，请刷新本页。');
       if (isCurrent()) {
         setEndpoint(selected);

@@ -5,7 +5,7 @@ import {createPortableFetchService, createServiceLayout, createServiceLocator, f
   feedbackProjectActor, insertWorkbenchBootstrap, jsonReply, managedProjectsSchema, openAccountService, openManagedProjects,
   portableCors, projectEndpoint, projectMount, SERVICE_PROTOCOL, type ManagedProjectAccess,
   managedServiceDescriptor, managedWorkbenchBootstrap, SERVICE_LOCATOR_PATH, workbenchAssetPath, WORKBENCH_UI_SUFFIX, PAGE_SCRIPT_SUFFIX,
-  SUBMIT_SESSION_SUFFIX, REVOKE_SUBMIT_SESSION_SUFFIX, allowsProjectToolDownload, projectTool, projectToolHeaders, projectToolNotModified,
+  PROJECT_SESSION_SUFFIX, REVOKE_PROJECT_SESSION_SUFFIX, allowsProjectToolDownload, projectTool, projectToolHeaders, projectToolNotModified,
   BROWSER_EXTENSION_FILENAME, BROWSER_EXTENSION_SUFFIX, createCloudflareSourceBuildRegistry, sourcePublicationPath, type CloudflareSourceBuildBucket, type ServiceDescriptor} from '@dancingai/api/service/fetch';
 
 import {createRequestIntents} from './request-intents';
@@ -37,7 +37,7 @@ function configuration(env: Env) {
   const resolveSecret = (ref: string) => Object.hasOwn(env, ref) ? env[ref as keyof Env] : undefined;
   return {layout, server, async access() {
     const accounts = await openAccountService({db: d1Accounts(env.FEEDBACK_DB), endpoint: layout.endpoint,
-      configuration: manifest, resolveSecret, adminPassword: env.DANCINGAI_ADMIN_PASSWORD, projectTokenKey: env.DANCINGAI_PROJECT_TOKEN_KEY, publication: false});
+      configuration: manifest, resolveSecret, adminPassword: env.DANCINGAI_ADMIN_PASSWORD, projectTokenKey: env.DANCINGAI_PROJECT_TOKEN_KEY});
     const legacy = accounts ? undefined : openManagedProjects(manifest, resolveSecret).projects;
     return {accounts, async isProjectActive(id: string) {
       return accounts ? accounts.isProjectActive(id) : legacy?.get(id)?.project.status === 'active';
@@ -46,8 +46,8 @@ function configuration(env: Env) {
         const selection = await accounts.project(id, request);
         if (!selection) return;
         const {project, role, denied, storageId} = selection;
-        return {project, storageId, denied, actor: !denied && project.status === 'active' && (role === 'manage' || role === 'submit')
-          ? feedbackProjectActor(id, role) : undefined};
+        return {project, storageId, denied, actor: !denied && project.status === 'active' && role === 'manage'
+          ? feedbackProjectActor(id) : undefined};
       }
       const access = legacy?.get(id);
       return access && {project: access.project, storageId: id, denied: false,
@@ -152,9 +152,9 @@ export default {
         headers.set('x-content-type-options', 'nosniff');
         return new Response(asset.body, {headers});
       }
-      if (mount && [SUBMIT_SESSION_SUFFIX, REVOKE_SUBMIT_SESSION_SUFFIX].includes(mount.suffix)) {
+      if (mount && [PROJECT_SESSION_SUFFIX, REVOKE_PROJECT_SESSION_SUFFIX].includes(mount.suffix)) {
         const {accounts} = await config.access();
-        return await accounts?.submitSession(mount.id, request, mount.suffix === REVOKE_SUBMIT_SESSION_SUFFIX) ?? new Response(null, {status:404});
+        return await accounts?.projectSession(mount.id, request, mount.suffix === REVOKE_PROJECT_SESSION_SUFFIX) ?? new Response(null, {status:404});
       }
       const tool = mount && projectTool(mount.suffix);
       if (mount && tool) {

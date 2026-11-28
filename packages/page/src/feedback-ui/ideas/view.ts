@@ -258,8 +258,10 @@ export function mountIdeasWorkspace(options: IdeasWorkspaceOptions): ContextComp
     const anchor=list.querySelector<HTMLButtonElement>(`[data-idea-id="${id}"] .ideas-row-copy`)??slots.history;
     if(anchor.disabled)return;anchor.disabled=true;anchor.setAttribute('aria-busy','true');
     try{
-      const value=await prepareConversationCopy(content,{source:idea.source??{url:document.location.href,title:document.title},formatText:(content,linked)=>format(content,idea,linked),publish:options.publishMaterials});
+      let omitted = 0;
+      const value=await prepareConversationCopy(content,{source:idea.source??{url:document.location.href,title:document.title},formatText:(content,linked)=>format(content,idea,linked),publish:options.publishMaterials,onOmitted:count=>{omitted=count;}});
       if(options.copyText)await options.copyText(value);else await copyText(document,value,anchor);
+      if(omitted) {report(`已复制文字，${omitted} 份附件未复制，仍保留在草稿中。`);return;}
       if(typeof anchor.showPopover==='function'){copyNotice?.dispose();copyNotice=createTransientNotice(anchor);copyNotice.show('已复制，可粘贴给 Agent');}
       else report('已复制，可粘贴给 Agent。');
     }catch(error){report(error instanceof Error?error.message:String(error));}

@@ -24,7 +24,7 @@ xvfb-run -a node deploy/cloudflare/journeys/run.mjs extension-external
 - **E2** fails on a different download, a missing native action, a second toolbar or
   lost draft, a failed connection or selection, or a saved record whose receipt,
   body or original HTML JSON attachment cannot be reopened. The page submits with
-  the submit role and shows the saved status; the manager opens the saved record
+  the project token and shows the saved status; the same token opens the saved record
   from Workbench. The separate two-origin reference journey uses that candidate ZIP,
   captures real DOM and screenshot originals, and checks selected bytes, draft
   recovery, no writes before submit and exactly one saved feedback.

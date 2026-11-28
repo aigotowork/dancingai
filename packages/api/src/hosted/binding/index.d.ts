@@ -11,7 +11,7 @@ import type {SourceBuildConfiguration} from '../../feedback-service/source-build
 export type ServiceGrant = {read: boolean; create: boolean; reply: boolean; setStatus: boolean; observeCurrent?: boolean;
   /** Must cover the actual owner's complete population and all observation evidence; omission refuses observation. */
   observation?: FeedbackObservationGrant};
-export type ServicePrincipal = {id: string; displayName?: string; projectRole?: 'submit' | 'manage'};
+export type ServicePrincipal = {id: string; displayName?: string; projectRole?: 'manage'};
 export type ServiceAccessAdapter = {
   mode: 'session' | 'token' | 'public' | 'native';
   authenticate(request: IncomingMessage): Promise<ServicePrincipal | undefined>;

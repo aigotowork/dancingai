@@ -68,7 +68,7 @@ export function ConnectionForm({connection:c}:{connection:Connection}) {
     <label className="form-field">访问方式<select value={c.mode} onChange={e=>c.selectMode(e.target.value as typeof c.mode)}>
       {Object.entries(accessLabels).map(([mode,label])=><option key={mode} value={mode}>{label}</option>)}
     </select></label></>}
-    {c.needsToken && <label className="form-field">{c.managedBase?'管理令牌':'访问凭据'}<input id={c.managedBase ? projectControls.manageToken : undefined} type="password" autoComplete="off" value={c.token} onChange={e=>{if(!c.managedBase)c.withdraw();c.setToken(e.target.value);}}/></label>}
+    {c.needsToken && <label className="form-field">{c.managedBase?'项目令牌':'访问凭据'}<input id={c.managedBase ? projectControls.manageToken : undefined} type="password" autoComplete="off" value={c.token} onChange={e=>{if(!c.managedBase)c.withdraw();c.setToken(e.target.value);}}/></label>}
     {c.error && <p role="alert">{c.error}</p>}
     <div className="workbench-settings-actions"><UI.Button id={c.managedBase ? projectControls.connect : undefined} type="submit" disabled={c.pending}>{c.pending?'正在连接…':c.admission?'重新连接':'连接'}</UI.Button>
       {c.admission && <UI.Button onClick={()=>c.withdraw()}>断开</UI.Button>}

@@ -128,15 +128,19 @@ export async function openFeedback(ui) {
   await ui('textarea.feedback-body').waitFor(wait);
 }
 
-export async function connectFeedback(page, ui, {endpoint, submit}) {
+export async function connectFeedback(page, ui, {endpoint, token}) {
   await openFeedback(ui);
-  await ui('button[aria-label="反馈连接"]').click(wait);
-  await expect(ui('#page-feedback-endpoint')).toHaveValue(endpoint, wait);
-  await ui('#page-feedback-project-token').waitFor(wait);
-  await ui('#page-feedback-project-token').fill(submit, wait);
-  await ui('#page-feedback-connect').click(wait);
-  await ui('#page-feedback-connection button').filter({hasText: '断开连接'}).waitFor(wait);
-  await page.keyboard.press('Escape');
+  const address = ui('#page-feedback-endpoint');
+  await address.or(ui('button[aria-label="反馈连接"]')).first().waitFor(wait);
+  if (!await address.isVisible()) await ui('button[aria-label="反馈连接"]').click(wait);
+  await expect(address).toHaveValue(endpoint, wait);
+  await ui('#page-feedback-project-token').fill(token, wait);
+  await Promise.all([
+    page.waitForResponse(res => res.url() === new URL('api/v1/feedback-service/discovery', endpoint).href && res.ok()),
+    ui('#page-feedback-connect').click(wait),
+  ]);
+  if (await address.isVisible()) await page.keyboard.press('Escape');
+
 }
 
 export async function submitSelected(page, ui, project, target, text) {
@@ -163,7 +167,7 @@ export async function submitSelected(page, ui, project, target, text) {
       expect(ui('[aria-label="提交结果"]')).toHaveText('已提交', wait),
     ]);
     assert.equal(response.status(), 200, 'Browser submission must succeed');
-    assert.equal((await response.request().allHeaders()).cookie, undefined, 'Browser must use the project submit credential');
+    assert.equal((await response.request().allHeaders()).cookie, undefined, 'Browser must use the project token');
     const {requestId, conversations} = response.request().postDataJSON();
     assert.ok(requestId);
     assert.equal(conversations.length, 1);

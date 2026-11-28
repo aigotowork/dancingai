@@ -52,14 +52,11 @@ async function createProject(page, baseURL, id, name) {
   await button(form, '创建项目').click();
   await expect(form).toHaveAccessibleName('项目接入信息');
   const endpoint = projectEndpoint(baseURL, id);
-  const tokens = {
-    submit: await exact(form, '提交 · submit').inputValue(),
-    manage: await exact(form, '管理 · manage').inputValue(),
-  };
-  assert.ok(tokens.submit && tokens.manage && tokens.submit !== tokens.manage, 'Project must issue distinct role credentials');
+  const token = await exact(form, '项目令牌').inputValue();
+  assert.ok(token, 'Project issues a single token');
   await closeDialog(page);
   await expect(row(page, name)).toContainText(id);
-  return {id, name, endpoint, ui: uiURL(endpoint), ...tokens};
+  return {id, name, endpoint, ui: uiURL(endpoint), token};
 }
 async function enterProject(page, project) {
   await link(row(page, project.name), '进入工作台').click();
@@ -286,9 +283,9 @@ export default async function run({t, check, fixture, candidate}) {
     await expect(target).toHaveValue('');
     await onboarding.getByText('交给 Agent', {exact: true}).click();
     const role = exact(onboarding, '选择任务');
-    await expect(role).toHaveValue('manage');
+    await expect(role).toHaveValue('triage');
     const manage = await copyField(owner, onboarding, 'Agent 指令');
-    await role.selectOption('submit');
+    await role.selectOption('integrate');
     await expect(exact(onboarding, 'Agent 指令')).toHaveCount(0);
     const webpage = 'https://App.Example.com:443/test?mode=feedback&side=right#item';
     await target.fill(webpage);
@@ -297,45 +294,34 @@ export default async function run({t, check, fixture, candidate}) {
     const install = await copyField(owner, onboarding, '安装命令');
     await expect(onboarding.getByRole('link', {name: '下载 CLI 文件'})).toHaveAttribute('href', primary.endpoint + 'tools/dancingai-v5.mjs');
     await verifyAgentHandoff({candidate, project: primary, alternate, inbox, install, manage, submit, webpage});
-    await onboarding.getByText('网页脚本 · submit', {exact: true}).click();
+    await onboarding.getByText('网页反馈接入', {exact: true}).click();
     const script = await copyField(owner, onboarding, '网页脚本');
     assert.ok(script.includes('src="' + primary.endpoint + 'dancingai.js"'));
     assert.ok(script.includes('data-endpoint="' + primary.endpoint + '"'));
-    assert.ok(![primary.submit, primary.manage].some(token => script.includes(token)), 'Onboarding script must not contain a token');
-    await button(settings, '查看提交令牌').click();
-    assert.ok(await copyField(owner, settings, '提交 · submit') === primary.submit, 'Revealed submit credential must be the original');
-    await button(settings, '隐藏提交令牌').click();
-    await expect(exact(settings, '提交 · submit')).toHaveCount(0);
-    async function verifyRole(role, token) {
-      const client = await asToken(primary.endpoint, token);
-      assert.equal(client.discovery.project.id, primary.id);
-      assert.equal(client.discovery.project.capabilities.read, role === 'manage');
-      assert.equal(client.discovery.project.capabilities.create, true);
-      if (role === 'manage') await readOriginal(client, primary, inbox);
-      else await assert.rejects(() => client.listFeedback({spaceId: primary.id}), {status: 403});
-    }
-    for (const [role, other, label] of [['manage', 'submit', '管理 · manage'], ['submit', 'manage', '提交 · submit']]) {
-      const old = primary[role];
-      await button(settings, '轮换 ' + label).click();
-      await expect(settings.getByText(/旧令牌立即失效/)).toBeVisible();
-      await button(settings, '确认轮换').click();
-      const rotated = await copyField(owner, settings, label);
-      assert.ok(rotated && rotated !== old, 'Rotation must issue a new credential for that role');
-      await expect(settings.getByText(/旧令牌已失效/)).toBeVisible();
-      await assert.rejects(() => asToken(primary.endpoint, old), {status: 401});
-      await verifyRole(role, rotated);
-      await verifyRole(other, primary[other]);
-      primary[role] = rotated;
-      await closeDialog(owner);
-      await button(row(owner, primary.name), primary.name + ' 设置').click();
-    }
+    assert.ok(!script.includes(primary.token), 'Onboarding script must not contain a token');
+    await button(settings, '查看项目令牌').click();
+    assert.ok(await copyField(owner, settings, '项目令牌') === primary.token, 'Revealed project token must match the original');
+    await button(settings, '隐藏项目令牌').click();
+    await expect(exact(settings, '项目令牌')).toHaveCount(0);
+    const previousToken = primary.token;
+    await button(settings, '轮换项目令牌').click();
+    await expect(settings.getByText(/旧令牌和浏览器连接立即失效/)).toBeVisible();
+    await button(settings, '确认轮换').click();
+    primary.token = await copyField(owner, settings, '项目令牌');
+    assert.ok(primary.token && primary.token !== previousToken);
+    await assert.rejects(() => asToken(primary.endpoint, previousToken), {status: 401});
+    const rotatedClient = await asToken(primary.endpoint, primary.token);
+    assert.equal(rotatedClient.discovery.project.capabilities.read && rotatedClient.discovery.project.capabilities.create, true);
+    await readOriginal(rotatedClient, primary, inbox);
+    await closeDialog(owner);
+    await button(row(owner, primary.name), primary.name + ' 设置').click();
     await button(settings, '停用项目').click();
     await button(settings, '确认停用项目').click();
     await expect(settings.getByText('已停用', {exact: true})).toBeVisible();
     const disabledDetail = watch(await ownerContext.newPage());
     try {assert.equal((await disabledDetail.goto(inbox.route)).status(), 404);}
     finally {await disabledDetail.close();}
-    for (const token of [primary.manage, primary.submit]) await assert.rejects(() => asToken(primary.endpoint, token), {status: 404});
+    await assert.rejects(() => asToken(primary.endpoint, primary.token), {status: 404});
     await button(settings, '恢复项目').click();
     await button(settings, '确认恢复项目').click();
     await expect(settings.getByText('启用', {exact: true})).toBeVisible();
@@ -345,7 +331,7 @@ export default async function run({t, check, fixture, candidate}) {
     await readOriginal(ownerClient, primary, inbox);
     assert.deepEqual(await ownerClient.lookupRequest({spaceId: primary.id, requestId: inbox.submitted.originalRequest.requestId}),
       {state: 'found', result: inbox.submitted});
-    say(t, 'A3', {projectId: primary.id, rotated: ['manage', 'submit'], stale: 401, disabled: 404, restoredFeedback: inbox.feedbackId});
+    say(t, 'A3', {projectId: primary.id, rotated: 'project', stale: 401, disabled: 404, restoredFeedback: inbox.feedbackId});
   });
 
   await check('W1', async () => {
@@ -516,7 +502,7 @@ export default async function run({t, check, fixture, candidate}) {
 
   await check('O1', async () => {
     await publishWorkbenchSource({endpoint: baseURL, projectId: primary.id, buildId: candidate.buildId,
-      commit: candidate.sha, output: candidate.privateWorkbenchDir, token: primary.manage});
+      commit: candidate.sha, output: candidate.privateWorkbenchDir, token: primary.token});
     await link(owner, '源码版本').click();
     const catalog = owner.getByRole('region', {name: 'Source Map 发布记录', exact: true});
     const filter = exact(catalog, 'Source Map 版本 ID');

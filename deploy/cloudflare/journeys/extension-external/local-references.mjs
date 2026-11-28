@@ -82,7 +82,7 @@ export async function verifyLocalReferences({t, fixture, site, directory, downlo
     sourceSite.serve('/after', '<!doctype html><title>跨站导航后</title>');
     const sourceURL = sourceSite.origin + '/references';
     assert.notEqual(sourceSite.origin, site.origin);
-    const reader = await openFeedbackClient({endpoint: project.endpoint, headers: {authorization: 'Bearer ' + project.manage}});
+    const reader = await openFeedbackClient({endpoint: project.endpoint, headers: {authorization: 'Bearer ' + project.token}});
     const existing = Buffer.from('existing draft original');
     const originals = [];
     await withNativeExtension(directory, downloadArtifact.unpacked, async ({context, activate}) => {

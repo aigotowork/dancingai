@@ -14,7 +14,7 @@ not_found_handling = "none"
 
 [vars]
 PUBLIC_ORIGIN = "http://127.0.0.1:8787"
-PROJECTS_CONFIG = '{"server":{"id":"dancingai-local","name":"DancingAI Feedback"},"projects":[{"id":"feedback","name":"Feedback","credentials":{"submit":"FEEDBACK_SUBMIT","manage":"FEEDBACK_MANAGE"}}]}'
+PROJECTS_CONFIG = '{"server":{"id":"dancingai-local","name":"DancingAI Feedback"},"projects":[{"id":"feedback","name":"Feedback","credentials":{"manage":"FEEDBACK_MANAGE"}}]}'
 
 [[d1_databases]]
 binding = "FEEDBACK_DB"

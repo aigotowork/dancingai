@@ -81,14 +81,12 @@ try {
   const {projectId, clientCredential} = await readJson('fixture-editor.json');
   const base = '/central/';
   const mounted = base + 'projects/' + projectId + '/';
-  const submitToken = randomBytes(32).toString('hex'), publishToken = randomBytes(32).toString('hex');
-  const fixtureSecrets = {SUBMIT_SECRET: submitToken, MANAGE_SECRET: token, PUBLISH_SECRET: publishToken,
-    OTHER_SUBMIT: randomBytes(32).toString('hex'), OTHER_MANAGE: randomBytes(32).toString('hex')};
+  const fixtureSecrets = {MANAGE_SECRET: token, OTHER_MANAGE: randomBytes(32).toString('hex')};
   await writeJson('project-secrets.json', fixtureSecrets);
   const managed = {publicOrigin: origin, basePath: base, server: {id: project, name: 'Docker verification'},
     projects: [{id: projectId, name: 'Docker verification', inspection: true,
-      credentials: {submit: 'SUBMIT_SECRET', manage: 'MANAGE_SECRET', publish: 'PUBLISH_SECRET'}, allowedOrigins: [origin]},
-    {id: 'other', name: 'Other isolated project', status: 'disabled', credentials: {submit: 'OTHER_SUBMIT', manage: 'OTHER_MANAGE'}}]};
+      credentials: {manage: 'MANAGE_SECRET'}, allowedOrigins: [origin]},
+    {id: 'other', name: 'Other isolated project', status: 'disabled', credentials: {manage: 'OTHER_MANAGE'}}]};
   await writeJson('managed.json', managed);
   admin('configure-projects', '/private/managed.json');
   const originalConfig = await readFile(join(privateDir, 'projects.json'));
@@ -156,8 +154,8 @@ try {
   const publication = {...sourceBuild, scripts: [script]};
   const publish = (credential, body = publication) => forward(mounted + 'api/v1/source-builds',
     {'content-type': 'application/json', authorization: 'Bearer ' + credential}, 'POST', JSON.stringify(body), false);
-  assert.equal((await publish(submitToken)).status, 401);
-  const published = await publish(publishToken);
+  assert.equal((await publish('invalid-project-token')).status, 401);
+  const published = await publish(token);
   assert.equal(published.status, 200);
   assert.equal((await published.json()).state, 'published');
   const catalogue = await client.readSourceBuilds({buildId: sourceBuild.buildId});
@@ -233,7 +231,7 @@ try {
   const planned = preflight();
   assert.equal(planned.mode, 'manifest');
   assert.equal(planned.readyToImport, true);
-  assert.ok(planned.projects.some(p => p.id === projectId && p.storageId === projectId && p.inspection && p.publish));
+  assert.ok(planned.projects.some(p => p.id === projectId && p.storageId === projectId && p.inspection));
   assert.ok(planned.projects.some(p => p.id === 'other' && p.status === 'disabled'));
   assert.ok(!Object.values(fixtureSecrets).some(secret => JSON.stringify(planned).includes(secret)));
   const account = (path, {cookie, body, method = body === undefined ? 'GET' : 'POST'} = {}) =>
@@ -251,9 +249,7 @@ try {
   await nativeTicket(clientCredential, 200);
   await nativeTicket(token, 401);
   await request(feedbackPath + 'discovery', {}, fixtureSecrets.OTHER_MANAGE, 401);
-  await request(feedbackPath + 'discovery', {}, submitToken);
-  await request(feedbackPath + 'discovery', {}, publishToken, 401);
-  assert.equal((await (await publish(publishToken)).json()).state, 'unchanged');
+  assert.equal((await (await publish(token)).json()).state, 'unchanged');
   stop();
 
   await mount(privateDir);
@@ -276,11 +272,13 @@ try {
   await request(feedbackPath + 'discovery', {}, token, 404);
   assert.equal((await account(path, {cookie, method: 'PATCH', body: {status: 'active'}})).status, 200);
   await nativeTicket(clientCredential, 200);
-  const rotated = await account(path + '/tokens/submit', {cookie, body: {}});
+  const rotated = await account(path + '/token', {cookie, body: {}});
   assert.equal(rotated.status, 200);
-  await request(feedbackPath + 'discovery', {}, submitToken, 401);
-  await request(feedbackPath + 'discovery', {}, (await rotated.json()).token);
-  await verifyRetained();
+  await request(feedbackPath + 'discovery', {}, token, 401);
+  const updatedToken = (await rotated.json()).token;
+  await request(feedbackPath + 'discovery', {}, updatedToken);
+  const originalReceipt = await request(feedbackPath + 'request', {requestId: input.requestId}, updatedToken);
+  assert.equal((await originalReceipt.json()).state, 'found');
   stop();
 
   // Rehearse rollback on another copy with the exact pre-import config and bytes.
@@ -298,7 +296,6 @@ try {
   start();
   assert.equal((await account('me')).status, 404);
   await nativeTicket(clientCredential, 200);
-  await request(feedbackPath + 'discovery', {}, submitToken);
   await verifyRetained();
   stop();
   console.log('PASS: Docker preflight, account import and restart without manifest credentials, Feedback/Context/Map and request readback, project and Native isolation, rotation, and pre-import rollback on a separate copy.');

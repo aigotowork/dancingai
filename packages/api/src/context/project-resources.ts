@@ -6,7 +6,7 @@ export type ProjectContextAccess = {projectId: string; subject: {id: string}; pe
 const unavailable = {ok: false as const, error: {code: 'not_found', message: 'Context unavailable'}};
 
 export function feedbackContextAccess(projectId: string, actor: FeedbackActor): ProjectContextAccess {
-  return {projectId, subject: {id: actor.id}, permissions: {read: actor.projectRole === 'submit' ? 'own' : 'project', import: actor.capabilities?.create !== false}};
+  return {projectId, subject: {id: actor.id}, permissions: {read: 'project', import: actor.capabilities?.create !== false}};
 }
 
 /** Scope manifests and their image records to the exact project and current subject. */
