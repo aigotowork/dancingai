@@ -1,3 +1,4 @@
+import {usePageIds} from '../automation.js';
 import {captureStudioHtmlScreenshot,captureStudioRuntimeScreenshot} from '../context-workspace/studio-capture.js';
 import {ObjectInspectionPanel,type ObjectPanelActions} from '../context-workspace/objects/panel.js';
 import {frameTargetStore,useFrameTarget} from '../frames/target.js';
@@ -449,6 +450,7 @@ export function Workspace({
       if (!abort.signal.aborted) setNotice(error instanceof Error ? error.message : "组件结构读取失败。");
     } finally { referencePending.current = false; }
   }
+  const ids = usePageIds();
   return (
     <TwoPanelLayout
       mode={mode}
@@ -484,10 +486,10 @@ export function Workspace({
               picking={picking}
               runtime={runtimeReady}
               feedbackOpen={feedbackOpen && !picking && (!lightweight || !lightDetails)}
-              htmlOpen={!lightweight && htmlOpen}
-              runtimeOpen={!lightweight && runtimeOpen}
+              htmlOpen={!lightweight && htmlOpen && activeInspection === "html"}
+              runtimeOpen={!lightweight && runtimeOpen && activeInspection === "runtime" && !runtimeCompact}
               runtimeStatus={runtimeStatus}
-              cssOpen={!lightweight && cssOpen}
+              cssOpen={!lightweight && cssOpen && activeInspection === "css"}
               feedbackDisabled={!!unknownRequest}
               onPick={() => {if(picking){suspend();return;}changeMode('standard');const mode=scope?.isCurrent()?'runtime':'html';openInspection(mode);options.document.defaultView!.requestAnimationFrame(()=>{beforePick(mode);(mode==='runtime'?runtimePicker:htmlPicker).current?.startPick();});}}
               onTextPick={() => setTextPicking(value=>!value)}
@@ -509,7 +511,7 @@ export function Workspace({
           <>
             {saved && <Disclosure summary="原站点草稿"><Textarea readOnly aria-label="原站点草稿" value={saved.annotation} />{saved.uncertain && <p>原提交结果待核对；草稿未迁移。</p>}</Disclosure>}
             {notice && <span role="status">{notice}</span>}
-            {unknownRequest && <Button onClick={() => void feedbackSession.outcome(unknownRequest).then(report)}>核对原添加结果</Button>}
+            {unknownRequest && <Button {...ids('feedback-verify-original')} onClick={() => void feedbackSession.outcome(unknownRequest).then(report)}>核对原添加结果</Button>}
           </>
         ) :
         undefined
@@ -529,7 +531,7 @@ export function Workspace({
           {feedbackMounted && <FeedbackPanel presentation="standard" options={options} controller={hostController} adapter={hostAdapter} fileFeedback={fileFeedback} composer={composer} open={feedbackOpen} saved={saved} quickActions={quickActions}
             {...(local ? {editor: local.editorBinding, connection: local.connection} : {})}
             toolbarAccessory={markerAvailable && <>
-              <StudioTool label="定位本页反馈" title={markerNotice || '定位本页待处理反馈'} variant="quiet" aria-pressed={showPageFeedback} onClick={togglePageFeedback}><MapPin aria-hidden="true"/></StudioTool>
+              <StudioTool {...ids('feedback-page-markers')} label="定位本页反馈" title={markerNotice || '定位本页待处理反馈'} variant="quiet" aria-pressed={showPageFeedback} onClick={togglePageFeedback}><MapPin aria-hidden="true"/></StudioTool>
               <span className="reference-announcement" role="status">{markerNotice}</span>
             </>}
             onFeedbackSpace={setRuntimeFeedbackSpace} onMounted={feedbackSession.mount.attach} onBrowse={browseFeedback} onClose={closeFeedback} />}
@@ -581,7 +583,7 @@ export function Workspace({
                 add={(scene, id) => addCanvasFeedback(feedbackSession, scene, id)}
                 addImage={image => addImageResource(feedbackSession, image)}
                 onBeforePick={() => {cancelInlinePick(); cancelCssPick(); htmlPicker.current?.cancelPick(); runtimePicker.current?.cancelPick();}}
-                {...(originalAvailable ? {renderOriginal: (active: boolean) => localReact ? localReact.render({active,open:runtimeOpen,compact:runtimeCompact}) : runtimeReady ? renderRuntimePanel?.({picker:runtimePicker,open:runtimeOpen,compact:runtimeCompact,active,onBeforePick:()=>beforePick('runtime'),actions:{...inspectionActions,onStudioActions:bindRuntimeStudio},onComponentStructure:id=>{void referenceStructure(id);}}) : <section className="dv-section" aria-label="React / Runtime 连接"><p role="status">React / Runtime · {runtimeStatus}</p><p>{connection.message}</p><Button disabled={reconnecting || connection.connection === 'connecting' || connection.binding === 'checking'} onClick={() => void reconnectRuntime()}>重新连接 React / Runtime</Button></section>} : {})}/>
+                {...(originalAvailable ? {renderOriginal: (active: boolean) => localReact ? localReact.render({active,open:runtimeOpen,compact:runtimeCompact}) : runtimeReady ? renderRuntimePanel?.({picker:runtimePicker,open:runtimeOpen,compact:runtimeCompact,active,onBeforePick:()=>beforePick('runtime'),actions:{...inspectionActions,onStudioActions:bindRuntimeStudio},onComponentStructure:id=>{void referenceStructure(id);}}) : <section {...ids('runtime-connection')} className="dv-section" aria-label="React / Runtime 连接"><p role="status">React / Runtime · {runtimeStatus}</p><p>{connection.message}</p><Button {...ids('runtime-reconnect')} disabled={reconnecting || connection.connection === 'connecting' || connection.binding === 'checking'} onClick={() => void reconnectRuntime()}>重新连接 React / Runtime</Button></section>} : {})}/>
             </ToolPanel>
           )}
         </>
@@ -589,7 +591,7 @@ export function Workspace({
       objects={<ToolPanel surface="objects" name="对象与数据" document={options.document} subject={options.role === 'subject'} open={objectsOpen} onActivate={() => activate('objects')} onClose={closeStudio}><ObjectInspectionPanel onStudioActions={bindObjectStudio} document={options.document} active={objectsOpen && activeInspection === 'objects'} onAddResource={inspectionActions.onAddResource!}/></ToolPanel>}
       css={
         <ToolPanel surface="css" document={options.document} subject={options.role === "subject"} name="CSS" open={cssOpen} compact={cssCompact || !!cssPicking} onCompactChange={setCssCompact} picking={!!cssPicking} onActivate={() => activate("css")} onClose={closeStudio}>
-          {cssPicking && <div className="dv-inspection-toolbar"><IconButton label="取消 CSS 选择" aria-keyshortcuts="Escape" onClick={cancelCssPick}><X size={16} /></IconButton><span role="status">选择 {cssPicking === "html" ? "HTML 元素" : "Runtime 组件"}</span></div>}
+          {cssPicking && <div className="dv-inspection-toolbar"><IconButton {...ids('css-cancel-pick')} label="取消 CSS 选择" aria-keyshortcuts="Escape" onClick={cancelCssPick}><X size={16} /></IconButton><span role="status">选择 {cssPicking === "html" ? "HTML 元素" : "Runtime 组件"}</span></div>}
           <CssPanel document={options.document} provider={htmlProvider} open={cssOpen && activeInspection === "css"} compact={cssCompact || !!cssPicking} target={cssTarget} activation={cssActivation} {...(cssSubject&&cssTarget?.isCurrent()&&(cssSubject.kind==='html'||scope?.isCurrent())?{captureImage:(role:import('@dancingai/inspection-contracts/context').ContextVisualRole,signal:AbortSignal)=>cssSubject.kind==='html'?captureStudioHtmlScreenshot(htmlProvider,options.document,cssSubject.id,role,signal):captureStudioRuntimeScreenshot(scope!,options.document,{type:'component',componentId:cssSubject.id},role,signal)}:{})} onAddResource={inspectionActions.onAddResource} pickHtml={() => pickCss("html")} {...(scope?.isCurrent() ? { pickRuntime: () => pickCss("runtime") } : {})} />
         </ToolPanel>
       }

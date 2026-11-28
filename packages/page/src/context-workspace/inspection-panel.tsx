@@ -1,3 +1,4 @@
+import {usePageIds} from '../automation.js';
 import {StudioTool as IconButton} from './studio-controls.js';
 import {ToolPanelTools} from '../v2/layouts/studio-layout.js';
 import type { PageDesignContextOptions } from "../design-context/contracts.js";
@@ -200,16 +201,17 @@ export function InspectionPanel({
     } catch (reason) { if (epoch === presentationEpoch.current && scope.isCurrent()) setNotice(reason instanceof Error ? reason.message : "当前页面无法定位该组件。"); }
   }
   async function locate(id: string) { if (!open || !active || picking || !scope?.isCurrent()) return; restoredSelection.current = null; await highlight(id, true); }
+  const ids = usePageIds();
   return <>
     <ToolPanelTools active={active}>
-      <IconButton ref={selectionButton} label={picking ? '取消组件选择' : '选择 Runtime 组件'} aria-pressed={picking} aria-keyshortcuts="Alt+Shift+C" disabled={!picking && !snapshot.canStartInspect && !snapshot.canRetryInspect} onClick={() => picking ? cancelPick() : void startPick()}><MousePointer2 size={14}/></IconButton>
+      <IconButton {...ids('runtime-pick')} ref={selectionButton} label={picking ? '取消组件选择' : '选择 Runtime 组件'} aria-pressed={picking} aria-keyshortcuts="Alt+Shift+C" disabled={!picking && !snapshot.canStartInspect && !snapshot.canRetryInspect} onClick={() => picking ? cancelPick() : void startPick()}><MousePointer2 size={14}/></IconButton>
       <InventoryModeControl value={inventoryMode} available={observationAvailable} active={open && active} disabled={picking || !scope?.isCurrent()} onChange={mode=>setInventoryChoice({scopeKey:scope?.key??null,mode})}/>
     </ToolPanelTools>
-    {picking && <div className="dv-inspection-picking" role="status">移动高亮 · 点击确认 · Esc 取消</div>}
+    {picking && <div {...ids('runtime-picking')} className="dv-inspection-picking" role="status">移动高亮 · 点击确认 · Esc 取消</div>}
     {(error || snapshot.task === 'command-error' && snapshot.retryMode === 'inspect' && snapshot.message) && <p className="dv-studio-error" role="alert">{error || snapshot.message}</p>}
     {notice && <p className="dv-studio-error" role="status">{notice}</p>}
     {provider && scope && inventoryMode==='observation' && <RuntimeObservationPanel scope={scope} document={document} open={open && active && !picking && !compact} selectedId={selectedId} onSelect={id=>{void selectComponent(id).catch(reason=>setError(String(reason)));}} onLocate={id=>{void locate(id);}}/>}
-    {provider && scope && <div className="dv-studio-content-mount hui-tool-mount" hidden={picking || compact || inventoryMode==='observation'}><InspectionStudioPanel document={document} provider={provider} nodeId={selectedId} active={open && active && !picking && !compact && inventoryMode==='fresh'}
+    {provider && scope && <div {...ids('runtime-content')} className="dv-studio-content-mount hui-tool-mount" hidden={picking || compact || inventoryMode==='observation'}><InspectionStudioPanel document={document} provider={provider} nodeId={selectedId} active={open && active && !picking && !compact && inventoryMode==='fresh'}
       onSelect={selectComponent}
       onHover={id => {if(selectionRead.current)return;if(id ?? selectedId) void highlight((id ?? selectedId)!);else releasePresentation();}}
       readSnapshot={(id,signal) => captureRuntimeContext(scope,document,id,signal)}
@@ -225,8 +227,9 @@ export function InspectionPanel({
 
 /** Temporal position evidence keeps its original collector and labels; it is never presented as current geometry. */
 function RuntimeObservationPanel({scope,document,open,selectedId,onSelect,onLocate}:{scope:PageV2Scope;document:Document;open:boolean;selectedId:string|undefined;onSelect(id:string):void;onLocate(id:string):void}) {
+ const ids = usePageIds();
  const container=useRef<HTMLDivElement>(null),compactContainer=useRef<HTMLDivElement>(null);
  const layout=useComponentLayout(scope,document,!open,{onSelect,onLocate},container,{inventoryMode:'observation',selectedId,compactContainer,compact:false});
  useEffect(()=>{if(open&&layout.available)layout.open();else layout.stop();},[open,scope,layout.available]);
- return <section className="dv-studio-panel hui-tool-column" aria-label="位置诊断工作区"><div ref={compactContainer} hidden/><div ref={container} className="dv-inspection-tree" aria-label="组件结构树"/>{layout.observation&&<div className="dv-studio-reader hui-tool-reader"><InventoryObservationDetails observation={layout.observation}/></div>}{!layout.available&&<p role="status">本轮位置观察不可用；可明确选择当前位置。</p>}</section>;
+ return <section {...ids('runtime-position-observation')} className="dv-studio-panel hui-tool-column" aria-label="位置诊断工作区"><div ref={compactContainer} hidden/><div {...ids('runtime-position-tree')} ref={container} className="dv-inspection-tree" aria-label="组件结构树"/>{layout.observation&&<div className="dv-studio-reader hui-tool-reader"><InventoryObservationDetails observation={layout.observation}/></div>}{!layout.available&&<p role="status">本轮位置观察不可用；可明确选择当前位置。</p>}</section>;
 }

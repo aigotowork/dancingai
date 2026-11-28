@@ -1,3 +1,4 @@
+import {usePageIds} from '../../automation.js';
 import {StudioTool as IconButton} from '../studio-controls.js';
 import {ToolPanelTools} from '../../v2/layouts/studio-layout.js';
 import {isFrameHtml} from '../../frames/html-provider.js';
@@ -193,11 +194,12 @@ export function HtmlInspectionPanel({
     },
     [],
   );
+  const ids = usePageIds();
   return <>
-    <ToolPanelTools><IconButton ref={selectButton} label={picking ? '取消 HTML 选择' : '选择 HTML 元素'} aria-pressed={picking} aria-keyshortcuts={picking ? 'Escape' : 'Alt+Shift+C'} disabled={!provider.isCurrent()} onClick={() => picking ? finishPick() : startPick()}><MousePointer2 size={14}/></IconButton></ToolPanelTools>
+    <ToolPanelTools><IconButton {...ids('html-pick')} ref={selectButton} label={picking ? '取消 HTML 选择' : '选择 HTML 元素'} aria-pressed={picking} aria-keyshortcuts={picking ? 'Escape' : 'Alt+Shift+C'} disabled={!provider.isCurrent()} onClick={() => picking ? finishPick() : startPick()}><MousePointer2 size={14}/></IconButton></ToolPanelTools>
     {picking && <div className="dv-inspection-picking" role="status">移动高亮 · 点击确认 · Esc 取消</div>}
     {error && <p className="dv-studio-error" role="alert">{error}</p>}
-    <div className="dv-studio-content-mount hui-tool-mount" hidden={picking || compact}><InspectionStudioPanel document={document} provider={provider} nodeId={selectedId} active={open && active && !picking && !compact} onSelect={id => {setSelectedId(id);setError('');}}
+    <div {...ids('html-content')} className="dv-studio-content-mount hui-tool-mount" hidden={picking || compact}><InspectionStudioPanel document={document} provider={provider} nodeId={selectedId} active={open && active && !picking && !compact} onSelect={id => {setSelectedId(id);setError('');}}
       onHover={id => {if(isFrameHtml(provider)){provider.highlight(id ?? selectedId);return;}highlight.current?.show((id ?? selectedId) ? provider.resolveElement((id ?? selectedId)!) : undefined);}}
       readSnapshot={async (id,signal) => {signal.throwIfAborted();if(isFrameHtml(provider))return provider.readContext(id);const element=provider.resolveElement(id);if(!element)throw Error('所选元素已不可用。');return readFeedbackElementContext(element,{document,isPagePermitted:provider.isCurrent,isToolUiTarget:isHtmlTool});}}
       captureImage={(id,role,signal) => captureStudioHtmlScreenshot(provider,document,id,role,signal)}

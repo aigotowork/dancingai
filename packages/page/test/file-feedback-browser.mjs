@@ -78,7 +78,7 @@ return {element,ready,open(){mount?.open()},dispose(){live=false;for(const liste
   await v('.dv-shell').waitFor();
   if (experienceScenario) {
     assert.equal(await v('textarea[aria-label="反馈正文"]').isVisible(), false, 'fresh mount keeps page as stage');
-    assert.equal(await page.locator('[data-dancingai-page-tools]').evaluate(node=>node.shadowRoot), null, 'actual closed shadow');
+    assert.equal(await page.locator('[data-dancingai-page-tools]').evaluate(node=>node.shadowRoot?.mode), 'open', 'isolated shadow exposed to automation');
     await page.addStyleTag({content:'button{color:rgb(255,0,255)!important;font-size:37px!important} textarea{display:none!important}'});
     await page.evaluate(()=>{document.body.tabIndex=-1;document.body.focus();globalThis.businessKeys=[];document.addEventListener('keydown',event=>{if(!event.defaultPrevented)globalThis.businessKeys.push(event.key);});});
     await page.keyboard.press('s'); await page.keyboard.press('f');

@@ -22,13 +22,15 @@ export interface DialogProps {
   mode?: 'modal' | 'inline';
   showClose?: boolean;
   'data-ui-block'?: string;
+  id?: string;
+  'data-dancingai-id'?: string;
 }
 
 /** Native modal top layer, inert background and keyboard containment, including closed ShadowRoot.
  * Escape/close button request a controlled close. No outside-click dismissal or request retry.
  * Keep this component mounted to preserve drafts; an unmounted draft remains the caller's responsibility.
  */
-export function Dialog({ open, onOpenChange, title, description, children, footer, closeLabel = '关闭', portalTarget, returnFocus, className, mode = 'modal', showClose = true, floating = false, 'data-ui-block': uiBlock }: DialogProps) {
+export function Dialog({ open, onOpenChange, title, description, children, footer, closeLabel = '关闭', portalTarget, returnFocus, className, mode = 'modal', showClose = true, floating = false, 'data-ui-block': uiBlock, id, 'data-dancingai-id': semanticId }: DialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLElement>(null), corner = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
@@ -58,16 +60,16 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
     };
   }, [open, portalTarget, returnFocus, mode]);
 
-  const content = <dialog ref={dialog} data-ui-block={uiBlock} data-mode={mode} data-floating={floating} role={mode === 'inline' ? 'region' : undefined} className={classes('hui-dialog', className)} aria-labelledby={titleId}
+  const content = <dialog id={id} data-dancingai-id={semanticId} ref={dialog} data-ui-block={uiBlock} data-mode={mode} data-floating={floating} role={mode === 'inline' ? 'region' : undefined} className={classes('hui-dialog', className)} aria-labelledby={titleId}
     aria-describedby={description !== undefined ? descriptionId : undefined}
     onCancel={event => { event.preventDefault(); event.stopPropagation(); onOpenChange(false); }}>
     <header ref={heading} className="hui-dialog-header"><div><h2 id={titleId}>{title}</h2>
       {description !== undefined && <p id={descriptionId}>{description}</p>}</div>
-      {showClose && <Button variant="quiet" onClick={() => onOpenChange(false)}>{closeLabel}</Button>}
+      {showClose && <Button id={id && `${id}-close`} data-dancingai-id={semanticId && `${semanticId}-close`} variant="quiet" onClick={() => onOpenChange(false)}>{closeLabel}</Button>}
     </header>
     <div className="hui-dialog-body">{children}</div>
     {footer !== undefined && <footer className="hui-dialog-footer">{footer}</footer>}
-    {floating && mode !== 'inline' && <button ref={corner} type="button" className="hui-panel-resize" aria-label="调整面板大小"/>}
+    {floating && mode !== 'inline' && <button id={id && `${id}-resize`} data-dancingai-id={semanticId && `${semanticId}-resize`} ref={corner} type="button" className="hui-panel-resize" aria-label="调整面板大小"/>}
   </dialog>;
   return portalTarget ? createPortal(content, portalTarget) : content;
 }

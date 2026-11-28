@@ -1,3 +1,4 @@
+import {usePageIds} from '../automation.js';
 import { ConnectedFeedbackComposer, createServiceDrafts } from "../service-feedback/composer.js";
 /** Feedback-only host adaptation: one composer, attachment ownership and original save recovery. */
 import { useCallback, useRef, useState, useSyncExternalStore, type MutableRefObject, type ReactNode } from "react";
@@ -54,6 +55,7 @@ function InspectionFeedbackPanel({
     fileFeedback?.getSnapshot ?? emptySnapshot,
   );
   const snapshot = useSyncExternalStore(adapter.subscribe, adapter.getSnapshot);
+  const ids = usePageIds();
   const [footer] = useState(() => options.document.createElement('div'));
   const [recordsOpen, setRecordsOpen] = useState(false);
   const [history, setHistory] = useState(false);
@@ -121,7 +123,7 @@ function InspectionFeedbackPanel({
       {fileFeedback && (
         <Disclosure variant="plain" className="dv-feedback-more" summary="保存位置与历史">
           <FileDirectory options={fileFeedback.options} />
-          <Button variant="quiet" onClick={() => setHistory((value) => !value)}>
+          <Button {...ids('feedback-file-history-toggle')} variant="quiet" onClick={() => setHistory((value) => !value)}>
             查看目录反馈
           </Button>
           {history && <FileFeedbackHistory options={fileFeedback.options} />}
@@ -168,8 +170,8 @@ function InspectionFeedbackPanel({
       )}
       </>, footer)}
       {options.editorPresentation && (images.length > 0 || fileFeedback || saved || snapshot.annotation || ["outcome-unknown", "unbound-unknown"].includes(snapshot.task)) && <>
-        <IconButton label="反馈记录与恢复" variant="quiet" onClick={() => setRecordsOpen(true)}><Clock3 size={14}/></IconButton>
-        {recordsOpen && <Dialog floating open title="反馈记录与恢复" closeLabel="关闭反馈记录" onOpenChange={setRecordsOpen}><div ref={node => {if (node && footer.parentNode !== node) node.append(footer);}}/></Dialog>}
+        <IconButton {...ids('feedback-records-open')} label="反馈记录与恢复" variant="quiet" onClick={() => setRecordsOpen(true)}><Clock3 size={14}/></IconButton>
+        {recordsOpen && <Dialog {...ids('feedback-records-dialog')} floating open title="反馈记录与恢复" closeLabel="关闭反馈记录" onOpenChange={setRecordsOpen}><div ref={node => {if (node && footer.parentNode !== node) node.append(footer);}}/></Dialog>}
       </>}
     </>
   );

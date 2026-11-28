@@ -1,3 +1,4 @@
+import {identify, selectorKey, usePageIds} from '../../automation.js';
 import {useToolPanelSubject} from '../../v2/layouts/studio-layout.js';
 import type {PromptResourceInput} from '../../feedback-ui/context-composer/contracts.js';
 import {cssObservationResource} from './resource.js';
@@ -32,6 +33,7 @@ export interface CssPanelProps {
 }
 export function CssPanel({document, provider, open, compact = false, target, activation = 0, pickHtml, pickRuntime, onAddResource,captureImage}: CssPanelProps) {
   const reportSubject=useToolPanelSubject();useEffect(()=>{if(open)reportSubject?.(target?.label??document.title);},[open,target?.label,document,reportSubject]);
+  const ids = usePageIds();
   const container = useRef<HTMLDivElement>(null), workspace = useRef<BrowserCssWorkspace | undefined>(undefined);
   const pickers = useRef({pickHtml, pickRuntime}); pickers.current = {pickHtml, pickRuntime};
   const addResource = useRef(onAddResource); addResource.current = onAddResource;
@@ -41,7 +43,7 @@ export function CssPanel({document, provider, open, compact = false, target, act
   useEffect(() => {
     if (!open || !container.current) return;
     const options = {document, isPagePermitted: provider.isCurrent, isToolUiTarget: isHtmlTool};
-    const block = createBrowserCssWorkspace({container: container.current, isCurrent: provider.isCurrent,
+    const block = createBrowserCssWorkspace({identify: (element, name, ...keys) => identify(element, ids(keys.length ? `css-${name}-${selectorKey(JSON.stringify(keys))}` : `css-${name}`)),container: container.current, isCurrent: provider.isCurrent,
       ...(pickHtml ? {pickHtml: () => pickers.current.pickHtml?.()} : {}),
       ...(pickRuntime ? {pickRuntime: () => pickers.current.pickRuntime?.()} : {}),
       ...(onAddResource ? {addContext: async (observation: import('@dancingai/inspection/overlay').CssWorkspaceObservation) => {if (!provider.isCurrent()) return false; return addResource.current?.(cssObservationResource(document, observation)) ?? false;}} : {}),
@@ -52,12 +54,12 @@ export function CssPanel({document, provider, open, compact = false, target, act
     workspace.current = block;
     const hide = () => block.dispose(); document.defaultView!.addEventListener('pagehide', hide, {once: true});
     return () => {document.defaultView!.removeEventListener('pagehide', hide); block.dispose(); if (workspace.current === block) workspace.current = undefined;};
-  }, [document, provider, open, !!onAddResource,!!captureImage]);
+  }, [document, provider, open, ids, !!onAddResource,!!captureImage]);
   useEffect(() => {workspace.current?.setPickers({...(pickHtml ? {pickHtml} : {}), ...(pickRuntime ? {pickRuntime} : {})});}, [open, pickHtml, pickRuntime]);
   useEffect(() => {
     workspace.current?.setTarget(target, {activate: activation !== activated.current});
     activated.current = activation;
   }, [target, open, activation, !!onAddResource]);
   useEffect(() => {workspace.current?.setCompact(compact);}, [compact, open, !!onAddResource]);
-  return <><div className="dv-studio-subject subject-heading" data-ui-block="selected-subject"><Layers/><strong title={target?.label??document.title}>{target?.label??document.title}</strong></div><div ref={container} className="dv-css-workspace"/>{captureImage&&onAddResource&&<StudioImageDialog document={document} open={imageOpen} onOpenChange={setImageOpen} subjectKey={target?.key??provider.scopeId} capture={(role,signal)=>capture.current!(role,signal)} add={onAddResource}/>}</>;
+  return <><div {...ids('css-subject')} className="dv-studio-subject subject-heading" data-ui-block="selected-subject"><Layers/><strong title={target?.label??document.title}>{target?.label??document.title}</strong></div><div {...ids('css-content')} ref={container} className="dv-css-workspace"/>{captureImage&&onAddResource&&<StudioImageDialog document={document} open={imageOpen} onOpenChange={setImageOpen} subjectKey={target?.key??provider.scopeId} capture={(role,signal)=>capture.current!(role,signal)} add={onAddResource}/>}</>;
 }

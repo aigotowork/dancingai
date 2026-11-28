@@ -50,15 +50,19 @@ export function createBadge(document: Document, options: {text: string; tone?: T
 let nextTabId = 0;
 
 /** Native manual-activation tabs sharing the React Tabs visual contract; panels remain mounted. */
-export function createTabs(document: Document, options: {label: string; value: string; items: readonly {value: string; label: string; content: Node; disabled?: boolean}[]; onValueChange?: (value: string) => void}): {element: HTMLDivElement; list: HTMLDivElement; setValue(value: string): void} {
+export function createTabs(document: Document, options: {label: string; value: string; items: readonly {value: string; label: string; content: Node; disabled?: boolean}[]; onValueChange?: (value: string) => void; identify?: (element: Element, part: 'tab' | 'panel', value: string) => void}): {element: HTMLDivElement; list: HTMLDivElement; setValue(value: string): void} {
   const element = document.createElement('div'); element.className = 'hui-tabs';
   const list = document.createElement('div'); list.className = 'hui-tabs-list'; list.setAttribute('role', 'tablist'); list.setAttribute('aria-label', options.label);
   const prefix = `hui-tabs-${++nextTabId}`;
   if (!options.items.length || new Set(options.items.map(item => item.value)).size !== options.items.length) throw Error('Tabs require unique items.');
   const entries = options.items.map((item, index) => {
     const trigger = document.createElement('button'); trigger.type = 'button'; trigger.className = 'hui-tabs-trigger'; trigger.textContent = item.label; trigger.disabled = item.disabled ?? false;
-    trigger.id = `${prefix}-tab-${index}`; trigger.setAttribute('role', 'tab'); trigger.setAttribute('aria-controls', `${prefix}-panel-${index}`);
-    const panel = document.createElement('div'); panel.className = 'hui-tabs-content'; panel.id = `${prefix}-panel-${index}`; panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-labelledby', trigger.id); panel.tabIndex = 0; panel.append(item.content);
+    trigger.id = `${prefix}-tab-${index}`; trigger.setAttribute('role', 'tab');
+    const panel = document.createElement('div'); panel.className = 'hui-tabs-content'; panel.id = `${prefix}-panel-${index}`; panel.setAttribute('role', 'tabpanel'); panel.tabIndex = 0; panel.append(item.content);
+    options.identify?.(trigger, 'tab', item.value);
+    options.identify?.(panel, 'panel', item.value);
+    trigger.setAttribute('aria-controls', panel.id);
+    panel.setAttribute('aria-labelledby', trigger.id);
     trigger.onclick = () => {setValue(item.value); options.onValueChange?.(item.value);};
     list.append(trigger); return {item, trigger, panel};
   });

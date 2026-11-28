@@ -1,3 +1,4 @@
+import {usePageIds} from '../../automation.js';
 /** @aiPurpose Let the user explicitly choose temporal inventory without changing current-object authority. */
 import {useEffect, useId, useRef, useState} from 'react';
 import {StudioTool} from '../studio-controls.js';
@@ -14,23 +15,24 @@ export function InventoryModeControl({value, available, disabled = false, active
   active?: boolean;
   onChange(mode: RuntimeInventoryMode): void;
 }) {
+  const ids = usePageIds();
   const description = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const observing = value === 'observation';
   const message = observing
     ? available ? '候选位置；当前归属未知，定位请重新读取。' : '本轮位置观察不可用；可明确选择当前位置。'
     : '';
-  return <div className="dv-inventory-mode">
+  return <div {...ids('runtime-diagnostics')} className="dv-inventory-mode">
     <style>{modeStyles}</style>
-    <StudioTool ref={trigger} className="dv-inventory-mode-trigger" disabled={disabled}
+    <StudioTool {...ids('runtime-diagnostics-open')} ref={trigger} className="dv-inventory-mode-trigger" disabled={disabled}
       label="高级诊断" aria-pressed={observing} data-observing={observing}>
       <SlidersHorizontal aria-hidden="true" />
     </StudioTool>
-    <Popover active={active&&!disabled} triggerRef={trigger} label="Runtime 高级诊断" placement="bottom-end" className="dv-inventory-mode-popup">
+    <Popover {...ids('runtime-diagnostics-popover')} active={active&&!disabled} triggerRef={trigger} label="Runtime 高级诊断" placement="bottom-end" className="dv-inventory-mode-popup">
       <strong>高级诊断</strong>
       <label className="dv-inventory-mode-field">
       <span>组件位置读取</span>
-      <select className="hui-input dv-inventory-mode-select" aria-label="组件位置模式"
+      <select {...ids('runtime-diagnostics-inventory-mode')} className="hui-input dv-inventory-mode-select" aria-label="组件位置模式"
         aria-describedby={message ? description : undefined} value={value} disabled={disabled}
         onChange={event => {
           const next = event.currentTarget.value;

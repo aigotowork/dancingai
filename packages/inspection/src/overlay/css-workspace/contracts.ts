@@ -45,6 +45,8 @@ export interface CssWorkspaceTarget {
 }
 export interface BrowserCssWorkspaceOptions {
   readonly container: HTMLElement;
+  /** Let the embedding surface assign stable, instance-scoped DOM IDs. */
+  identify?(element: Element, name: string, ...keys: string[]): void;
   isCurrent(): boolean;
   readPage(): CssWorkspaceObservation | Promise<CssWorkspaceObservation>;
   /** Optional original documentElement lease; page preview never targets a guessed element. */

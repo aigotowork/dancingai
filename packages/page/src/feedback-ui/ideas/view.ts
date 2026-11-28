@@ -1,3 +1,4 @@
+import {identify, nestedPageIds} from '../../automation.js';
 import {createTransientNotice,createCompactId} from '@dancingai/ui/dom';
 import {prepareConversationCopy} from '../context-composer/handoff.js';
 import {downloadRecoveryFile} from '../recovery-download.js';
@@ -42,14 +43,15 @@ export function mountIdeasWorkspace(options: IdeasWorkspaceOptions): ContextComp
   const sentContents = new Map<string, PromptContent>();
   let batchOriginal: CompositionOriginal | undefined, recoveringBatch = false, editorOwnsSubmission = false;
   let batchDrafts: {id: string; content: PromptContent}[] | undefined;
+  const ids = nestedPageIds(options.container);
   const slots = createIdeaBlocks(document, {
     view: () => {void showList();}, sent: () => {void showList('sent');}, write: () => showMode(false), fresh: () => {void newIdea();}, close,
     resources: () => {showMode(false); composerElement('[aria-label="添加对话材料"]')?.click();}, settings: () => {showMode(false); composerElement('[aria-label="编辑标题与标签"]')?.click();},
     filter: () => renderList(), reload: () => {void reload();}, submit: () => {void submitIdeas([...selectedIdeas]);}, recover: () => {void recoverBatch();},
-  });
+  }, ids);
   const parkBatch = options.submission?.park ? createButton(document, {label: '转入待核对', variant: 'quiet', onClick: () => void parkBatchOriginal()}) : undefined;
-  if (parkBatch) {parkBatch.hidden = true; parkBatch.dataset.control = 'feedback-park-batch'; slots.batchFeedback.append(parkBatch);}
-  const layout = createIdeasLayout(options, slots.slots);
+  if (parkBatch) {identify(parkBatch, ids("feedback-drafts-park-request"));parkBatch.hidden = true; parkBatch.dataset.control = 'feedback-park-batch'; slots.batchFeedback.append(parkBatch);}
+  const layout = createIdeasLayout(options, slots.slots, ids);
   const list = slots.slots.list, editor = slots.slots.editor, status = slots.slots.status;
   const current = () => !disposed && document.defaultView?.document === document;
   const host = () => hostname(document.location?.href);
@@ -81,7 +83,7 @@ export function mountIdeasWorkspace(options: IdeasWorkspaceOptions): ContextComp
     slots.submit.disabled = !initialized || switching || blocked || batchBlocked() || !selectedIdeas.size || options.submission?.available?.() === false || options.canSwitch?.() === false;
     for (const checkbox of list.querySelectorAll<HTMLInputElement>('.ideas-row-select')) checkbox.disabled = switching || blocked || batchBlocked();
     if (slots.submission.recover) {slots.submission.recover.hidden = !batchBlocked() || !options.submission?.recover; slots.submission.recover.disabled = recoveringBatch || switching;}
-    if (parkBatch) {parkBatch.hidden = !batchBlocked() || editorOwnsSubmission; parkBatch.disabled = recoveringBatch || switching;}
+    if (parkBatch) {identify(parkBatch, ids("feedback-drafts-park-request"));parkBatch.hidden = !batchBlocked() || editorOwnsSubmission; parkBatch.disabled = recoveringBatch || switching;}
     composer?.setEditingSuspended?.(switching || batchBlocked() && !editorOwnsSubmission);
   }
   controls();
@@ -136,7 +138,7 @@ export function mountIdeasWorkspace(options: IdeasWorkspaceOptions): ContextComp
     slots.site.setAttribute('aria-pressed', String(!all)); slots.all.setAttribute('aria-pressed', String(all));
     slots.summary.dataset.active = String(all || !!slots.tags.value);
     slots.summary.setAttribute('aria-label', `查看范围与标签筛选，${all ? '全部草稿' : '本站'}${slots.tags.value ? '，标签 '+slots.tags.value : ''}`);
-    renderIdeaRows(document, list, filteredIdeas(visible, {host: host(), all, search: slots.search.value, tag: slots.tags.value}), all, {open: id => {void open(id);}, copy: id => {void copyIdea(id);}, ...(options.submission?.submitMany ? {selection: {ids: selectedIdeas, disabled: switching || blocked || batchBlocked(), select(id: string, selected: boolean) {if (selected) selectedIdeas.add(id); else selectedIdeas.delete(id); controls();}}} : {})});
+    renderIdeaRows(document, list, filteredIdeas(visible, {host: host(), all, search: slots.search.value, tag: slots.tags.value}), all, {open: id => {void open(id);}, copy: id => {void copyIdea(id);}, ...(options.submission?.submitMany ? {selection: {ids: selectedIdeas, disabled: switching || blocked || batchBlocked(), select(id: string, selected: boolean) {if (selected) selectedIdeas.add(id); else selectedIdeas.delete(id); controls();}}} : {})}, ids);
     controls();
   }
   function composerElement(selector: string) {const host = editor.querySelector<HTMLElement>('[data-harness-page-context]'); return (host?.shadowRoot ?? host)?.querySelector<HTMLButtonElement>(selector);}
@@ -152,7 +154,7 @@ export function mountIdeasWorkspace(options: IdeasWorkspaceOptions): ContextComp
     slots.view.tabIndex = recordView === 'drafts' ? 0 : -1; slots.sent.tabIndex = recordView === 'sent' ? 0 : -1;
     slots.drafts.hidden = recordView !== 'drafts'; slots.sentPane.hidden = recordView !== 'sent';
     if (!show || recordView !== 'sent') {sentReader?.dispose(); sentReader = undefined;}
-    else sentReader ??= mountSentFeedback(slots.sentPane, options.submission?.history);
+    else sentReader ??= mountSentFeedback(slots.sentPane, options.submission?.history, ids);
     slots.filter.open = false;
     if (!show && !blocked) status.textContent = '';
     if (show) {renderList(); list.scrollTop = scrollTop;}

@@ -1,3 +1,4 @@
+import {PageIds, identify, identifyAll, pageIds} from '../../automation.js';
 /** @aiPurpose Compose inspectable editor, material and action components over the original Notes controller. */
 import {useRef, useState, type ReactNode} from 'react';
 import {createPortal, flushSync} from 'react-dom';
@@ -88,7 +89,7 @@ interface ComposerElements {
   settings: HTMLElement; settingsTrigger: HTMLButtonElement; settingsClose: HTMLButtonElement; addTrigger: HTMLButtonElement; comments: HTMLDivElement; commentCount: HTMLSpanElement; addComment: HTMLButtonElement;
 }
 type Bind = <K extends keyof ComposerElements>(key: K) => (node: ComposerElements[K] | null) => void;
-type BlockProps = {bind: Bind; actions: ComposerActions; noun: '反馈' | '想法'};
+type BlockProps = {ids: ReturnType<typeof pageIds>; bind: Bind; actions: ComposerActions; noun: '反馈' | '想法'};
 
 function ComposerTitle({bind, noun}: Pick<BlockProps, 'bind' | 'noun'>) {
   let titleButton: HTMLButtonElement, titleInput: HTMLInputElement;
@@ -109,14 +110,14 @@ function ComposerEditor({titleSlot, settingsSlot, ...props}: BlockProps & {title
     <Textarea ref={props.bind('body')} className="feedback-body" aria-label={`${props.noun}正文`} placeholder="描述你希望调整的地方…"/>
   </>;
 }
-function ComposerMaterialActions({bind, actions, noun}: BlockProps) {
+function ComposerMaterialActions({ids, bind, actions, noun}: BlockProps) {
   return <div className="resource-toolbar" role="toolbar" aria-label={noun === '想法' ? '想法材料与记录操作' : '反馈资源与草稿操作'}>
-    <div className="composer-add-menu"><IconButton ref={bind('addTrigger')} label="添加对话材料" variant="quiet"><Plus size={16}/></IconButton>
+    <div className="composer-add-menu"><IconButton ref={bind('addTrigger')} label="添加对话材料" aria-haspopup="menu" aria-controls={ids("feedback-add-material-menu").id} variant="quiet"><Plus size={16}/></IconButton>
       <div ref={bind('quickActions')} className="composer-add-options" role="menu" aria-label="添加资源" popover="auto">
         <Button ref={bind('componentScreenshot')} variant="quiet" aria-label="添加当前组件截图" hidden onClick={actions.componentScreenshot}><Camera size={16}/>当前组件截图</Button>
         <Button ref={bind('componentStructure')} variant="quiet" aria-label="添加组件结构" hidden onClick={actions.componentStructure}><Boxes size={16}/>当前结构</Button>
         <Button ref={bind('pageScreenshot')} variant="quiet" aria-label="添加页面截图" hidden onClick={actions.pageScreenshot}><Camera size={16}/>页面截图</Button>
-        <Button aria-label="添加文件" variant="quiet" onClick={event => event.currentTarget.parentElement!.querySelector('input')!.click()}><Paperclip size={16}/>附件</Button>
+        <Button {...ids("feedback-add-file")} aria-label="添加文件" variant="quiet" onClick={event => event.currentTarget.parentElement!.querySelector('input')!.click()}><Paperclip size={16}/>附件</Button>
         <input ref={bind('fileInput')} type="file" aria-label="选择资源文件" multiple hidden/>
         <Button ref={bind('localReference')} aria-label="从本机参考添加" data-dai-reference-action="import" variant="quiet" hidden={!actions.localReference} onClick={event => actions.localReference?.(event.nativeEvent, event.currentTarget)}><Image size={16}/>从本机参考添加</Button>
         <Button ref={bind('pageStructure')} variant="quiet" aria-label="添加页面结构" hidden onClick={actions.pageStructure}><ListTree size={16}/>页面结构</Button>
@@ -125,7 +126,7 @@ function ComposerMaterialActions({bind, actions, noun}: BlockProps) {
         <Button ref={bind('pick')} aria-label="选择页面位置" variant="quiet" hidden={!!actions.browse || !actions.capture} onClick={actions.capture}><MousePointer2 size={16}/>选择页面位置</Button>
       </div>
     </div>
-    <IconButton ref={bind('settingsTrigger')} label="编辑标题与标签" className="composer-settings-trigger" aria-controls="composer-settings" aria-expanded="false" variant="quiet"><SlidersHorizontal size={14}/></IconButton>
+    <IconButton ref={bind('settingsTrigger')} label="编辑标题与标签" className="composer-settings-trigger" aria-controls={ids("feedback-settings", "composer-settings").id} aria-expanded="false" variant="quiet"><SlidersHorizontal size={14}/></IconButton>
   </div>;
 }
 function ComposerMaterials(props: BlockProps) {
@@ -139,10 +140,10 @@ function ComposerActions({bind, actions, copySlot, settingsSlot}: BlockProps & {
     <Button ref={bind('finish')} className="composer-send" variant="primary" aria-label="保存到本地" title="保存到本地" hidden onClick={actions.finish}>保存到本地</Button>
   </>;
 }
-function ComposerSettings({bind, actions, noun, utilitySlot}: BlockProps & {utilitySlot:HTMLElement}) {
+function ComposerSettings({ids, bind, actions, noun, utilitySlot}: BlockProps & {utilitySlot:HTMLElement}) {
   return <><header><strong>反馈设置与提交记录</strong><IconButton ref={bind('settingsClose')} label="关闭反馈设置" variant="quiet"><X size={14}/></IconButton></header>
     {createPortal(<div className="composer-utility-actions" role="group" aria-label={noun === '想法' ? '记录操作' : '草稿操作'}>
-      <IconButton ref={bind('preview')} label="预览复制内容" aria-expanded="false" aria-controls="composer-preview" variant="quiet" onClick={actions.preview}><Eye size={14}/></IconButton>
+      <IconButton ref={bind('preview')} label="预览复制内容" aria-expanded="false" aria-controls={ids("feedback-preview", "composer-preview").id} variant="quiet" onClick={actions.preview}><Eye size={14}/></IconButton>
       <IconButton ref={bind('download')} label="下载上下文 JSON" title="导出反馈与材料" variant="quiet" onClick={actions.download}><Download size={14}/></IconButton>
       <IconButton ref={bind('clear')} label="清空当前草稿" title="清空正文、标题、评论和材料" variant="quiet" onClick={actions.clear}><Trash2 size={14}/></IconButton>
       <IconButton ref={bind('fresh')} label={noun === '想法' ? '新建想法' : '新建草稿'} variant="quiet" onClick={actions.fresh}><FilePlus size={14}/></IconButton>
@@ -152,19 +153,36 @@ function ComposerSettings({bind, actions, noun, utilitySlot}: BlockProps & {util
 function ComposerStatus({bind, actions, noun}: BlockProps) {
   return <><p ref={bind('status')} className="composer-status" role="status"/><Button ref={bind('reload')} variant="quiet" hidden onClick={actions.restore}>{noun === '想法' ? '加载最新想法' : '加载最新草稿'}</Button><div ref={bind('resultRegion')} className="composer-result"/></>;
 }
-function ComposerPreview({bind, actions}: Pick<BlockProps, 'bind' | 'actions'>) {
-  return <section ref={bind('details')} className="composer-preview" role="region" aria-label="完整复制内容" id="composer-preview" hidden><header><strong>完整复制内容</strong><IconButton label="关闭复制预览" variant="quiet" onClick={actions.closePreview}><X size={16}/></IconButton></header><Textarea ref={bind('text')} aria-label="可复制的页面上下文" readOnly/></section>;
+function ComposerPreview({ids, bind, actions}: Pick<BlockProps, 'ids' | 'bind' | 'actions'>) {
+  return <section ref={bind('details')} className="composer-preview" role="region" aria-label="完整复制内容" hidden><header><strong>完整复制内容</strong><IconButton {...ids("feedback-preview-close")} label="关闭复制预览" variant="quiet" onClick={actions.closePreview}><X size={16}/></IconButton></header><Textarea ref={bind('text')} aria-label="可复制的页面上下文" readOnly/></section>;
 }
 
 /** @aiPurpose Adapt JSX presentation to the original synchronous DOM owner. @aiUsage Portals keep events attached when inline/borrowed layouts relocate slots; dispose with that owner. */
-export function createComposerBlocks(document: Document, actions: ComposerActions, noun: '反馈' | '想法' = '反馈') {
+export function createComposerBlocks(document: Document, actions: ComposerActions, noun: '反馈' | '想法' = '反馈', ids = pageIds()) {
   const ports = {} as ComposerElements;
-  const bind: Bind = key => node => {if (node) ports[key] = node;};
+  const names = {
+    body: 'body', titleButton: 'title-edit', titleInput: 'title', metadata: 'metadata',
+    references: 'references', resourceReferences: 'resources', localReference: 'add-local-reference',
+    browse: 'add-object', quickActions: 'add-material-menu', fileInput: 'file-input',
+    referenceCount: 'reference-count', referenceAnnouncement: 'reference-status',
+    text: 'preview-text', details: 'preview', status: 'status', saveState: 'draft-status', reload: 'draft-reload',
+    clear: 'draft-clear', fresh: 'draft-new', pick: 'add-page-location', copy: 'copy',
+    cancel: 'cancel', finish: 'save-local', preview: 'preview-open', download: 'download', resultRegion: 'result',
+    componentScreenshot: 'add-component-screenshot', pageStructure: 'add-page-structure',
+    componentStructure: 'add-component-structure', pageScreenshot: 'add-page-screenshot', consoleErrors: 'add-console-errors',
+    settings: 'settings', settingsTrigger: 'settings-open', settingsClose: 'settings-close',
+    addTrigger: 'add-material', comments: 'comments', commentCount: 'comment-count', addComment: 'comment-add',
+  } satisfies Record<keyof ComposerElements, string>;
+  const bind: Bind = key => node => {
+    if (!node) return;
+    ports[key] = node;
+    identify(node, ids(`feedback-${names[key]}`, key === 'details' ? 'composer-preview' : undefined));
+  };
   const header = document.createElement('header'), editor = document.createElement('div'), references = document.createElement('div');
   const attachments = document.createElement('div'), actionRow = document.createElement('div'), status = document.createElement('div'), preview = document.createElement('div');
   const utilitySlot=document.createElement('div');utilitySlot.className='composer-utility-slot';
   const titleSlot = document.createElement('div'), copySlot = document.createElement('div'), settings = document.createElement('section'), attachmentsShelf = document.createElement('div');
-  settings.className = 'composer-settings'; settings.id = 'composer-settings'; settings.setAttribute('role', 'region'); settings.setAttribute('aria-label', '反馈设置与提交记录'); settings.hidden = true;
+  settings.className = 'composer-settings'; identify(settings, ids('feedback-settings', 'composer-settings')); settings.setAttribute('role', 'region'); settings.setAttribute('aria-label', '反馈设置与提交记录'); settings.hidden = true;
   attachmentsShelf.className = 'composer-attachments';
   titleSlot.className = 'composer-title-slot'; copySlot.className = 'composer-copy-action';
   settings.append(titleSlot);
@@ -172,9 +190,9 @@ export function createComposerBlocks(document: Document, actions: ComposerAction
   // Keep the owning root in the document as well as its portal targets, so
   // document-scoped inspection can discover this React tree.
   const root = createRoot(header);
-  const props = {bind, actions, noun};
+  const props = {ids, bind, actions, noun};
   flushSync(() => root.render(<>
-    <h2><MessageSquare size={14}/>反馈</h2><IconButton label="关闭" variant="quiet" onClick={actions.close}><X size={16}/></IconButton>
+    <h2><MessageSquare size={14}/>反馈</h2><IconButton {...ids("feedback-composer-close")} label="关闭" variant="quiet" onClick={actions.close}><X size={16}/></IconButton>
     {createPortal(<ComposerEditor {...props} titleSlot={titleSlot} settingsSlot={settings}/>, editor)}
     {createPortal(<ComposerMaterials {...props}/>, references)}
     {createPortal(<ComposerMaterialActions {...props}/>, attachmentsShelf)}
@@ -207,7 +225,7 @@ export function createComposerBlocks(document: Document, actions: ComposerAction
     },
   };
 }
-export function createSubmissionBlock(document: Document, label: string, onSubmit: () => void, onRecover?: () => void, history?: CompositionHistory, showHistory = false) {
+export function createSubmissionBlock(document: Document, label: string, onSubmit: () => void, onRecover?: () => void, history?: CompositionHistory, showHistory = false, ids = pageIds(), area?: string) {
   const submit = createButton(document, {label, variant: 'primary', disabled: true, onClick: onSubmit});
   submit.classList.add('composer-send'); submit.title = label; submit.setAttribute('aria-label', label);
   const result = document.createElement('p'); result.setAttribute('role', 'status'); result.setAttribute('aria-label', '提交结果');
@@ -219,8 +237,9 @@ export function createSubmissionBlock(document: Document, label: string, onSubmi
   };
   const root = showHistory ? createRoot(receipt) : undefined;
   receipt.hidden = !showHistory;
-  if (root) flushSync(() => root.render(<SubmissionHistory document={document} source={source}/>));
+  if (root) flushSync(() => root.render(<PageIds.Provider value={ids}><SubmissionHistory document={document} source={source}/></PageIds.Provider>));
   const recover = onRecover ? createButton(document, {label: '核对提交', onClick: onRecover}) : undefined;
+  if (area) identifyAll(ids, {[`${area}-submit`]: submit, [`${area}-submit-result`]: result, [`${area}-submit-history`]: receipt, [`${area}-submit-recover`]: recover});
   if (recover) recover.hidden = true;
   return {submit, result, recover, receipt, dispose() {queueMicrotask(() => root?.unmount());}, render(value: CompositionSubmitResult, content?: PromptContent) {
     if (value.state !== 'saved' || !content || history) return;

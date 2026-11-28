@@ -1,3 +1,4 @@
+import {usePageIds} from '../automation.js';
 import {useEffect, useState, type ReactNode} from 'react';
 import {isGetComponentStateResult, type ComponentDetailResult, type GetComponentStateResult} from '@dancingai/inspection-contracts/protocol';
 import type {PageV2Scope} from '../v2/contracts.js';
@@ -72,15 +73,16 @@ function useRuntimeValues(scope: PageV2Scope, componentId: string, active: boole
 }
 
 export function RuntimeValues({scope, componentId, active, revision}: {scope: PageV2Scope; componentId: string; active: boolean; revision: number}) {
+  const ids = usePageIds();
   const {props, hooks} = useRuntimeValues(scope, componentId, active, revision);
   const hookResult = hooks.data, propResult = props.data;
-  return <div className="dv-live-values">
-    <section aria-label="Props" aria-busy={props.pending}>
+  return <div {...ids("runtime-values")} className="dv-live-values">
+    <section {...ids("runtime-props")} aria-label="Props" aria-busy={props.pending}>
       <h3>Props {propResult && <ObservationStamp at={propResult.capturedAt} label="快照"/>}</h3>
       <ReadingNotice reading={props}/>
       {propResult?.props.status === 'found' ? <><RuntimeValueTree value={propResult.props.value} label="Props 键值" hideInstrumentation/><RawValue label="原始 Props" value={propResult.props.value}/></> : propResult && <p className="dv-muted">Props 不可用：{propResult.props.reason}</p>}
     </section>
-    <section aria-label="Hook 状态" aria-busy={scope.capabilities.includes('hook-state') && hooks.pending}>
+    <section {...ids("runtime-hooks")} aria-label="Hook 状态" aria-busy={scope.capabilities.includes('hook-state') && hooks.pending}>
       <h3>Hook 状态 {hookResult?.status === 'found' && <ObservationStamp at={hookResult.snapshot.capturedAt} label={hookResult.cacheStatus === 'hit' ? '缓存快照' : '快照'}/>}</h3>
       {scope.capabilities.includes('hook-state') ? <><ReadingNotice reading={hooks}/>{hookResult && <HookValues result={hookResult}/>}</> : <p className="dv-muted">当前 Runtime 不支持 Hook 状态读取。</p>}
     </section>

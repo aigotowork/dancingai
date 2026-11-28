@@ -1,3 +1,4 @@
+import {usePageIds, selectorKey} from '../automation.js';
 import {useEffect, useLayoutEffect, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {MessageSquare} from 'lucide-react';
@@ -28,6 +29,7 @@ export function matchFeedbackElements(document: Document, ids: ReadonlySet<strin
 export function PageFeedbackMarkers({document, client, spaceId, managementUrl, onNotice, contained = false}: {
   document: Document; client: FeedbackClient; spaceId: string; managementUrl?: string | undefined; onNotice?(notice: string): void; contained?: boolean;
 }) {
+  const ids = usePageIds();
   const window = document.defaultView!;
   const [result, setResult] = useState<PageResult>();
   const [notice, setNotice] = useState('');
@@ -124,7 +126,7 @@ export function PageFeedbackMarkers({document, client, spaceId, managementUrl, o
     <style>{markerStyles}</style>
     {result?.pageUrl === pageUrl(document) && markers.map(marker => {
       const count = marker.items.length;
-      return <button key={marker.id} type="button" className="dv-page-feedback-dot"
+      return <button key={marker.id} {...ids(`feedback-marker-${selectorKey(marker.id)}`)} type="button" className="dv-page-feedback-dot"
         style={{left: marker.x, top: marker.y}} aria-label={`本页反馈：${marker.id}，${count} 条待处理`}
         title={`${count} 条待处理反馈`} onClick={event => {
           const url = pageUrl(document);
@@ -136,8 +138,8 @@ export function PageFeedbackMarkers({document, client, spaceId, managementUrl, o
   return <>
     {/* Escape the embedded host's layout containment. Keep page markers below the floating Studio controls. */}
     {contained ? createPortal(<Surface variant="studio" density="compact" className="dv-page-feedback-viewport"
-      data-dancingai-overlay-root="page-feedback" style={{zIndex: INSPECTION_LAYERS.structure}}>{dots}</Surface>, document.body)
-      : <div data-dancingai-overlay-root="page-feedback">{dots}</div>}
+      {...ids("feedback-markers")} data-dancingai-overlay-root="page-feedback" style={{zIndex: INSPECTION_LAYERS.structure}}>{dots}</Surface>, document.body)
+      : <div {...ids("feedback-markers")} data-dancingai-overlay-root="page-feedback">{dots}</div>}
     {selected && open && <PageFeedbackDetail key={selected.id} domId={selected.id} pageUrl={open.pageUrl} items={selected.items}
       client={client} spaceId={spaceId} managementUrl={managementUrl} opener={open.opener} onClose={() => setOpen(undefined)}/>}
   </>;

@@ -1,3 +1,4 @@
+import {identifyPageHost, PageIds, pageIds} from '../automation.js';
 /** @aiPurpose Own scoped v2 rendering and subscriptions for the ordinary tool or explicit inspectable subject. */
 import { createRoot } from "react-dom/client";
 import { createRef } from 'react';
@@ -33,12 +34,14 @@ if (hot)
 export function createPageV2Root(host: HTMLElement, controller: PageInspectionController, bridge: PageInspectionHostBridge, transport: PageInspectionTransport, options: PageV2RootOptions) {
   const document = options.document, subject = options.role === "subject", saved = subject ? null : readDraft(document);
   if (saved) controller.restoreDraft(saved);
-  const adapter = createPageControlSnapshotAdapter(controller), session = createPageSession(bridge, transport); const surface = createPresentationRoot(host, options.dom, subject ? "open" : "closed"), style = document.createElement("style"), container = document.createElement("div");
+  const adapter = createPageControlSnapshotAdapter(controller), session = createPageSession(bridge, transport); const surface = createPresentationRoot(host, options.dom), style = document.createElement("style"), container = document.createElement("div");
   if (subject) { host.setAttribute("data-inspection-page-subject", ""); host.style.cssText = "display:block;position:relative;isolation:isolate;contain:layout paint;container-type:size;overflow:auto;max-width:100%;height:100%;min-height:480px"; } else {
     host.setAttribute("data-dancingai-page-tools", "v2");
     host.setAttribute("data-dai-react-page-control-host", "");
     host.style.cssText = `all:initial;position:fixed;inset:0;z-index:${INSPECTION_LAYERS.tools};pointer-events:none`;
   }
+  identifyPageHost(host, subject ? "inspection-subject" : "page-tools");
+  const ids = pageIds(host.getAttribute("data-dai-dom-surface") ?? undefined);
   container.setAttribute("data-dai-surface", "page-control");
   style.textContent = surface.css(styleText(subject));
   liveStyles.set(style, {subject, css: surface.css});
@@ -49,7 +52,7 @@ export function createPageV2Root(host: HTMLElement, controller: PageInspectionCo
   const htmlScope = createPageHtmlScope(document, provider => {if (!disposed) render(provider);}, subject ? host : undefined);
   const render = (htmlProvider = htmlScope.current()): void =>
     root.render(
-      <Surface density="compact" variant="studio">
+      <PageIds.Provider value={ids}><Surface density="compact" variant="studio">
         <Workspace
           renderRuntimePanel={(props) => (
             <InspectionPanel
@@ -80,7 +83,7 @@ export function createPageV2Root(host: HTMLElement, controller: PageInspectionCo
           revealRequest={revealRequest}
           saved={saved}
         />
-      </Surface>,
+      </Surface></PageIds.Provider>,
     );
   const reveal = () => { if (!disposed) { revealRequest++; render(); } };
   host.addEventListener("dancingai:reveal", reveal);

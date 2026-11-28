@@ -1,3 +1,4 @@
+import {identify, identifyAll, nestedPageIds} from '../../automation.js';
 import {createButton, createTransientNotice} from '@dancingai/ui/dom';
 import {prepareConversationCopy} from './handoff.js';
 import {browserActionDocument} from '../browser-document.js';
@@ -17,7 +18,7 @@ import {pickLocalReferences, supportsLocalReferences} from '../../local-referenc
 import {ConversationDraft} from './conversation-draft.js';
 /** Owns local editing only. Hosts retain persistence, navigation and capture authority. */
 export function mountContextComposer(options: ContextComposerOptions): ContextComposer {
-  const {document} = options;
+  const {document} = options, ids = nestedPageIds(options.container);
   let settleReady: (ready: boolean) => void;
   const initialReady = new Promise<boolean>(resolve => {settleReady = resolve;});
   const previousFocus = document.activeElement;
@@ -38,18 +39,20 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
     consoleErrors: () => {if (currentQuickActions?.consoleErrors) void acquire(currentQuickActions.consoleErrors, false, true);},
     ...(options.onBrowse ? {browse: () => void browse()} : {}),
     restore: () => {if (options.onReloadDraft) void options.onReloadDraft(); else void restore();}, fresh: () => {if (options.onNewDraft) void options.onNewDraft(); else void newDraft();}, download: downloadBundle,
-  }, options.noun);
+  }, options.noun, ids);
   if (options.metadata) slots.metadata.append(options.metadata);
   slots.header.hidden = !!options.container;
   fresh.hidden = options.newDraftControl === 'host';
-  const submission = options.submission ? createSubmissionBlock(document, options.submission.label ?? '提交反馈', () => void primarySubmit(), options.submission.recover ? () => void recoverSubmission() : undefined, options.submission.history, options.historyControl !== 'host') : undefined;
+  const submission = options.submission ? createSubmissionBlock(document, options.submission.label ?? '提交反馈', () => void primarySubmit(), options.submission.recover ? () => void recoverSubmission() : undefined, options.submission.history, options.historyControl !== 'host', ids, "feedback") : undefined;
   const park = options.submission?.park ? createButton(document, {label: '转入待核对', variant: 'quiet', onClick: () => void parkSubmission()}) : undefined;
+  identifyAll(ids, {"feedback-park-request": park});
   if (park) {park.hidden = true; park.dataset.control = 'feedback-park-request'; resultRegion.append(park);}
   if (submission) {submission.submit.dataset.variant = 'primary';delete finish.dataset.variant;}
   if (options.footer) slots.attachments.append(options.footer);
   if (submission) {slots.actions.insertBefore(submission.receipt, slots.actions.querySelector('.composer-send-shortcut')); slots.actions.append(submission.submit); resultRegion.append(submission.result); if (submission.recover) resultRegion.append(submission.recover);}
   const savedLink = options.submission?.savedFeedbackUrl ? document.createElement('a') : undefined;
   if (savedLink) {
+    identify(savedLink, ids("feedback-open-saved"));
     savedLink.hidden = true;
     savedLink.className = 'composer-saved-link';
     savedLink.textContent = '打开已保存反馈';
@@ -62,7 +65,7 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
   let successTimer: ReturnType<typeof setTimeout> | undefined;
   let submittedContent: PromptContent | undefined;
   let submitState: 'idle' | 'pending' | CompositionSubmitResult['state'] = 'idle';
-  const {host, panel, releaseStyles, setPresentation: presentLayout, dismissSupporting} = createComposerLayout(document, options.container, slots, options.floatingPanel, options.palette);
+  const {host, panel, releaseStyles, setPresentation: presentLayout, dismissSupporting} = createComposerLayout(document, options.container, slots, options.floatingPanel, options.palette, ids);
   mountActions();
   function setPresentation(value: 'standard' | 'inline') {
     presentLayout(value); finish.hidden = !!submission; cancel.hidden = value !== 'inline'; finish.textContent = '保存到本地';
@@ -124,7 +127,8 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
     fresh.disabled = !ready || blocked || loading || preparingSubmission || editingSuspended || pending > 0 || pendingImages > 0 || submitState === 'pending' || submitState === 'partial' || submitState === 'unknown';
     clear.disabled = !ready || blocked || loading || preparingSubmission || editingSuspended || submitState === 'pending' || submitState === 'partial' || submitState === 'unknown' || (!title && !body.value && !items.length && !images.length && !resources.length && !comments.length && !pendingImages && !controller);
     addCommentButton.disabled = !ready || blocked || loading || preparingSubmission || editingSuspended || pendingImages > 0 || !!controller || retentions.size > 0 || comments.length >= PROMPT_MAX_COMMENTS || submitState === 'pending' || submitState === 'partial' || submitState === 'unknown' || !promptHasComment(getContent());
-    if (park) {park.hidden = submitState !== 'unknown' && submitState !== 'partial'; park.disabled = recovering || loading || preparingSubmission;}
+    identifyAll(ids, {"feedback-park-request": park});
+  if (park) {park.hidden = submitState !== 'unknown' && submitState !== 'partial'; park.disabled = recovering || loading || preparingSubmission;}
     if (submission) {
       submission.submit.textContent = remotelyAvailable() || options.submission?.unavailableMessage?.() ? options.submission?.label ?? '提交反馈' : '保存到本地';
       submission.submit.title = submission.submit.textContent; submission.submit.setAttribute('aria-label', submission.submit.textContent);

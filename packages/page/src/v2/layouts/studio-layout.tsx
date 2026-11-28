@@ -1,3 +1,4 @@
+import {usePageIds} from '../../automation.js';
 import {StudioTool as IconButton} from '../../context-workspace/studio-controls.js';
 /** One bounded floating workspace; native panels and feedback retain their owners. */
 import {Button,ToolPanelLayout} from '@dancingai/ui';
@@ -12,6 +13,8 @@ export type ToolSurface = 'feedback' | 'html' | 'runtime' | 'css' | 'objects';
 const PanelHeading = createContext<((heading: HTMLElement | null) => void) | undefined>(undefined);
 export const useToolPanelHeading = () => useContext(PanelHeading);
 const ActiveSurface = createContext<ToolSurface>('html');
+const VisibleRegions = createContext({inspect: true, compose: true});
+export const useVisibleToolRegions = () => useContext(VisibleRegions);
 const HeadingTools = createContext<HTMLElement|null|undefined>(undefined);
 const StudioFocus = createContext({focus:'both' as 'both'|'inspect'|'compose',toggle:(_surface:ToolSurface)=>{},setSubject:(_label:string)=>{}});
 const PanelSubject = createContext<((label:string)=>void)|undefined>(undefined);
@@ -23,6 +26,7 @@ export function ToolPanelTools({children,active=true}:{children:ReactNode;active
 export function TwoPanelLayout({rootRef, subject, launcher, status, feedback, inspection, css, objects, overlays, foreground='feedback', picking=false, mode='standard', lightExpanded=true, lightDetails=false, onKeyDown, inspectionOpen=true, feedbackOpen=true,inspectionSurface}: {
  rootRef?:Ref<HTMLDivElement>; subject:boolean; launcher:ReactNode; status?:ReactNode; feedback:ReactNode; inspection:ReactNode; css?:ReactNode; objects?:ReactNode; overlays?:ReactNode; foreground?:ToolSurface; picking?:boolean; mode?:'standard'|'lightweight'; lightExpanded?:boolean; lightDetails?:boolean; onKeyDown?:KeyboardEventHandler<HTMLDivElement>; inspectionOpen?:boolean; feedbackOpen?:boolean;inspectionSurface?:ToolSurface;
 }) {
+ const ids = usePageIds();
  const toolbar=useRef<HTMLElement>(null);
  const [toolbarGrip,setToolbarGrip]=useState<HTMLButtonElement|null>(null);
  const shell=useRef<HTMLDivElement>(null), corner=useRef<HTMLButtonElement>(null), last=useRef<ToolSurface>('html');
@@ -46,15 +50,15 @@ export function TwoPanelLayout({rootRef, subject, launcher, status, feedback, in
   view.addEventListener('pointermove',move);view.addEventListener('pointerup',end);view.addEventListener('pointercancel',end);view.addEventListener('blur',cancel);
  }
  function keyResize(event:KeyboardEvent<HTMLButtonElement>) {if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;event.preventDefault();setSplit(value=>Math.max(35,Math.min(maximumSplit,value+(event.key==='ArrowUp'?-3:3))));}
- return <StudioFocus.Provider value={{focus,setSubject:setFocusedSubject,toggle:surface=>setFocus(value=>value==='both'?(surface==='feedback'?'compose':'inspect'):'both')}}><ActiveSurface.Provider value={inspectionSurface??(foreground==='feedback'?last.current:foreground)}><div ref={rootRef} className={`dv-tools${subject?' dv-tools-subject':''}`} data-hui-tooltip-container="" data-mode={mode} data-light-expanded={lightExpanded} data-light-details={lightDetails} data-picking={picking} data-foreground={foreground} onKeyDown={onKeyDown}>
-  <nav ref={toolbar} className="dv-tool-launcher hui-toolbar" aria-label="页面工具">{!subject&&<IconButton ref={setToolbarGrip} className="dv-launcher-drag" label="移动工具栏"><GripVertical/></IconButton>}{launcher}</nav>
-  {status&&!picking&&<div className="dv-tool-status" role="status">{status}</div>}
-  <div ref={shell} className="dv-tool-panels" hidden={picking||(!inspectionOpen&&!feedbackOpen)} data-inspect={inspectVisible} data-compose={composeVisible} style={{'--hui-studio-split':visibleSplit/100} as CSSProperties}>
-   <div className="dv-studio-focus-return" hidden={focus==='both'}><Button variant="quiet" onClick={()=>setFocus('both')}><ArrowLeft/>返回</Button><span>{focusedSubject}</span></div>
-   <div className="dv-studio-inspect" hidden={!inspectVisible}>{inspection}{css}{objects}</div>
-   {inspectVisible&&composeVisible&&<button className="dv-studio-split" role="separator" aria-label="调整检查与反馈分区" aria-orientation="horizontal" aria-valuemin={35} aria-valuemax={Math.round(maximumSplit)} aria-valuenow={Math.round(visibleSplit)} onPointerDown={event=>resize(event)} onKeyDown={event=>keyResize(event)}/>}
-   <div className="dv-studio-compose" hidden={!composeVisible}>{feedback}</div>
-   {!subject&&<button ref={corner} type="button" className="hui-panel-resize" aria-label="调整工作区大小"/>}
+ return <StudioFocus.Provider value={{focus,setSubject:setFocusedSubject,toggle:surface=>setFocus(value=>value==='both'?(surface==='feedback'?'compose':'inspect'):'both')}}><ActiveSurface.Provider value={inspectionSurface??(foreground==='feedback'?last.current:foreground)}><div {...ids('workspace')} ref={rootRef} className={`dv-tools${subject?' dv-tools-subject':''}`} data-hui-tooltip-container="" data-mode={mode} data-light-expanded={lightExpanded} data-light-details={lightDetails} data-picking={picking} data-foreground={foreground} onKeyDown={onKeyDown}>
+  <nav {...ids('toolbar')} ref={toolbar} className="dv-tool-launcher hui-toolbar" aria-label="页面工具"><VisibleRegions.Provider value={{inspect: inspectVisible, compose: composeVisible}}>{!subject&&<IconButton {...ids('toolbar-drag')} ref={setToolbarGrip} className="dv-launcher-drag" label="移动工具栏"><GripVertical/></IconButton>}{launcher}</VisibleRegions.Provider></nav>
+  {status&&!picking&&<div {...ids('workspace-status')} className="dv-tool-status" role="status">{status}</div>}
+  <div {...ids('panels')} ref={shell} className="dv-tool-panels" hidden={picking||(!inspectionOpen&&!feedbackOpen)} data-inspect={inspectVisible} data-compose={composeVisible} style={{'--hui-studio-split':visibleSplit/100} as CSSProperties}>
+   <div {...ids('panel-focus-bar')} className="dv-studio-focus-return" hidden={focus==='both'}><Button {...ids('panel-focus-return')} variant="quiet" onClick={()=>setFocus('both')}><ArrowLeft/>返回</Button><span>{focusedSubject}</span></div>
+   <div {...ids('inspection-region')} className="dv-studio-inspect" hidden={!inspectVisible}>{inspection}{css}{objects}</div>
+   {inspectVisible&&composeVisible&&<button {...ids('panel-split-resize')} aria-controls={ids("inspection-region").id} className="dv-studio-split" role="separator" aria-label="调整检查与反馈分区" aria-orientation="horizontal" aria-valuemin={35} aria-valuemax={Math.round(maximumSplit)} aria-valuenow={Math.round(visibleSplit)} onPointerDown={event=>resize(event)} onKeyDown={event=>keyResize(event)}/>}
+   <div {...ids('feedback-region')} className="dv-studio-compose" hidden={!composeVisible}>{feedback}</div>
+   {!subject&&<button {...ids('panel-resize')} ref={corner} type="button" className="hui-panel-resize" aria-label="调整工作区大小"/>}
   </div>
   {overlays}
  </div></ActiveSurface.Provider></StudioFocus.Provider>;
@@ -64,6 +68,7 @@ export function TwoPanelLayout({rootRef, subject, launcher, status, feedback, in
 export function ToolPanel({surface,name,open,onClose,onActivate,children,picking=false,contentHeading=surface==='feedback',compact=false}: {
  surface:ToolSurface; name:string;open:boolean;onClose():void;onActivate?():void;children:ReactNode;document:Document;subject:boolean;compact?:boolean;onCompactChange?(compact:boolean):void;contentHeading?:boolean;picking?:boolean;commentPlacement?:CommentPlacementOptions;
 }) {
+ const ids = usePageIds();
  const active=useContext(ActiveSurface),{focus,toggle,setSubject}=useContext(StudioFocus);
  const reportSubject=useCallback((label:string)=>{if(active===surface)setSubject(label);},[active,surface,setSubject]);
  const [headingTools,setHeadingTools]=useState<HTMLDivElement|null>(null);
@@ -78,7 +83,7 @@ export function ToolPanel({surface,name,open,onClose,onActivate,children,picking
  },[]);
  const attachTools=useCallback((node:HTMLDivElement|null)=>{headingHost.current=node;setHeadingTools(node);if(lastHeading.current)attachHeading(lastHeading.current);},[attachHeading]);
  const Icon=surface==='feedback'?MessageSquare:surface==='runtime'?Layers:surface==='html'?Code2:surface==='css'?Braces:Boxes;
- return <ToolPanelLayout contentClassName="dv-tool-content" scroll={surface==='feedback'?'body':'nested'} className={`dv-tool-panel ${surface==='feedback'?'dv-tool-feedback':'dv-tool-inspection'}`} role="region" aria-label={name} data-surface={surface} data-compact={compact} data-active={surface==='feedback'||active===surface} data-picking={picking} hidden={!open} onPointerDownCapture={onActivate} onFocusCapture={onActivate} heading={<header className="dv-tool-heading panel-heading" data-harness-panel-drag-handle="" data-ui-block={surface==='feedback'?'feedback-heading':'inspector-heading'}><div className="panel-name"><Icon className="inspector-mark"/><h2>{surface==='feedback'?'反馈':'Inspector'}</h2>{surface!=='feedback'&&<span className="dv-studio-mode mode-badge">{surface==='runtime'?'Runtime':surface==='objects'?'对象':surface==='html'?'HTML':'CSS'}</span>}</div><div className="panel-tools"><div ref={attachTools} className="dv-heading-tools"/><IconButton label={focus==='both'?(surface==='feedback'?'专注写反馈':'专注检查'):'恢复检查与反馈分区'} onClick={()=>toggle(surface)}>{focus==='both'?<Maximize2/>:<Minimize2/>}</IconButton><IconButton label={`关闭${name}`} variant="quiet" onClick={onClose}><X/></IconButton></div></header>}>
+ return <ToolPanelLayout {...ids(`panel-${surface}`)} contentClassName="dv-tool-content" scroll={surface==='feedback'?'body':'nested'} className={`dv-tool-panel ${surface==='feedback'?'dv-tool-feedback':'dv-tool-inspection'}`} role="region" aria-label={name} data-surface={surface} data-compact={compact} data-active={surface==='feedback'||active===surface} data-picking={picking} hidden={!open} onPointerDownCapture={onActivate} onFocusCapture={onActivate} heading={<header {...ids(`panel-${surface}-heading`)} className="dv-tool-heading panel-heading" data-harness-panel-drag-handle="" data-ui-block={surface==='feedback'?'feedback-heading':'inspector-heading'}><div className="panel-name"><Icon className="inspector-mark"/><h2>{surface==='feedback'?'反馈':'Inspector'}</h2>{surface!=='feedback'&&<span className="dv-studio-mode mode-badge">{surface==='runtime'?'Runtime':surface==='objects'?'对象':surface==='html'?'HTML':'CSS'}</span>}</div><div className="panel-tools"><div {...ids(`panel-${surface}-heading-tools`)} ref={attachTools} className="dv-heading-tools"/><IconButton {...ids(`panel-${surface}-focus`)} label={focus==='both'?(surface==='feedback'?'专注写反馈':'专注检查'):'恢复检查与反馈分区'} onClick={()=>toggle(surface)}>{focus==='both'?<Maximize2/>:<Minimize2/>}</IconButton><IconButton {...ids(`panel-${surface}-close`)} label={`关闭${name}`} variant="quiet" onClick={onClose}><X/></IconButton></div></header>}>
   <PanelSubject.Provider value={reportSubject}><HeadingTools.Provider value={headingTools}><PanelHeading.Provider value={contentHeading?attachHeading:undefined}>{children}</PanelHeading.Provider></HeadingTools.Provider></PanelSubject.Provider>
  </ToolPanelLayout>;
 }

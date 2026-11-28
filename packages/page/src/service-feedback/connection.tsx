@@ -1,3 +1,4 @@
+import {usePageIds} from '../automation.js';
 /** The canonical feedback heading owns optional host connection controls. */
 import {useLayoutEffect, useRef, useState, useSyncExternalStore} from 'react';
 import {Button, Dialog, Input, Select} from '@dancingai/ui';
@@ -24,9 +25,8 @@ export interface FeedbackConnectionControls {
   enhance(id: string): void;
 }
 
-const connectionControls = {form:'page-feedback-connection', endpoint:'page-feedback-endpoint', token:'page-feedback-project-token', connect:'page-feedback-connect'} as const;
-
 export function FeedbackConnection({controls, active}: {controls: FeedbackConnectionControls; active: boolean}) {
+  const ids = usePageIds();
   const state = useSyncExternalStore(controls.subscribe, controls.getSnapshot), connection = state.connection;
   const message = state.serviceAttention || state.message || connection.message;
   const [open, setOpen] = useState(false), [endpoint, setEndpoint] = useState(connection.endpoint), [error, setError] = useState('');
@@ -61,22 +61,22 @@ export function FeedbackConnection({controls, active}: {controls: FeedbackConnec
   async function run(action: () => Promise<void>) {try {setError(''); await action();} catch (error) {setError(error instanceof Error ? error.message : String(error));}}
   return <>
     <style>{connectionStyles}</style>
-    <ToolPanelTools><StudioTool ref={trigger} label="反馈连接" title={message || (connection.status === 'connected' ? '反馈服务已连接' : '连接反馈服务')}
-      aria-haspopup="dialog" aria-expanded={open} data-attention={!!(message || connection.projectAccess)} onClick={() => {offered.current.add(connection.endpoint);setGuided(false);setOpen(true);}}><Link2/></StudioTool></ToolPanelTools>
-    {open && <span onKeyDown={event => {if (event.key === 'Escape') event.stopPropagation();}}><Dialog open title="反馈连接" returnFocus={trigger.current} onOpenChange={setOpen}>
-      <div id={connectionControls.form} className="dv-feedback-connection">
-        <label>服务地址<Input id={connectionControls.endpoint} aria-label="反馈服务地址" value={endpoint} onChange={event => {resetCheck(); setToken(''); setEndpoint(event.target.value);}} disabled={connection.busy || connection.locked}/></label>
-        {project && <label>项目令牌<Input id={connectionControls.token} type="password" autoComplete="off" value={token} onChange={event => {resetCheck();setToken(event.target.value);}} disabled={connection.busy}/></label>}
+    <ToolPanelTools><StudioTool {...ids('feedback-connection-open')} ref={trigger} label="反馈连接" title={message || (connection.status === 'connected' ? '反馈服务已连接' : '连接反馈服务')}
+      aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? ids("feedback-connection-dialog").id : undefined} data-attention={!!(message || connection.projectAccess)} onClick={() => {offered.current.add(connection.endpoint);setGuided(false);setOpen(true);}}><Link2/></StudioTool></ToolPanelTools>
+    {open && <span onKeyDown={event => {if (event.key === 'Escape') event.stopPropagation();}}><Dialog {...ids('feedback-connection-dialog')} open title="反馈连接" returnFocus={trigger.current} onOpenChange={setOpen}>
+      <div {...ids("feedback-connection-form", "page-feedback-connection")} className="dv-feedback-connection">
+        <label>服务地址<Input {...ids("feedback-connection-endpoint", "page-feedback-endpoint")} aria-label="反馈服务地址" value={endpoint} onChange={event => {resetCheck(); setToken(''); setEndpoint(event.target.value);}} disabled={connection.busy || connection.locked}/></label>
+        {project && <label>项目令牌<Input {...ids("feedback-connection-project-token", "page-feedback-project-token")} type="password" autoComplete="off" value={token} onChange={event => {resetCheck();setToken(event.target.value);}} disabled={connection.busy}/></label>}
         {connection.sessionExpires && <p>连接有效期至 {new Date(connection.sessionExpires).toLocaleString()}</p>}
-        <div>{project && <Button variant="quiet" disabled={checking || connection.busy} onClick={()=>void check()}>{checking ? '检查中…' : '检查接入'}</Button>}<Button id={connectionControls.connect} disabled={connection.busy} onClick={() => {resetCheck(); void run(async () => {
+        <div>{project && <Button {...ids('feedback-connection-check')} variant="quiet" disabled={checking || connection.busy} onClick={()=>void check()}>{checking ? '检查中…' : '检查接入'}</Button>}<Button {...ids("feedback-connection-connect", "page-feedback-connect")} disabled={connection.busy} onClick={() => {resetCheck(); void run(async () => {
           const credential = token.trim() || undefined;
           await controls.connect(endpoint, credential, !!credential && endpoint.trim() === connection.rememberEndpoint);
           const admitted = controls.getSnapshot().connection;
           if (admitted.status !== 'connected' || admitted.projectAccess) return;
           setToken('');
           if (guided) setOpen(false);
-        });}}>{connection.busy ? '连接中…' : '连接 / 重连'}</Button>{(connection.status === 'connected' || connection.sessionExpires) && <Button variant="quiet" onClick={()=>{resetCheck(); setToken(''); void run(()=>controls.disconnect());}}>断开连接</Button>}</div>
-        {!connection.project && connection.spaces.length > 0 && <label>反馈空间<Select aria-label="反馈空间" value={connection.spaceId} disabled={connection.status !== 'connected' || connection.busy || (connection.locked && !!connection.spaceId)} onChange={event => void run(() => controls.selectSpace(event.target.value))}>
+        });}}>{connection.busy ? '连接中…' : '连接 / 重连'}</Button>{(connection.status === 'connected' || connection.sessionExpires) && <Button {...ids('feedback-connection-disconnect')} variant="quiet" onClick={()=>{resetCheck(); setToken(''); void run(()=>controls.disconnect());}}>断开连接</Button>}</div>
+        {!connection.project && connection.spaces.length > 0 && <label>反馈空间<Select {...ids('feedback-connection-space')} aria-label="反馈空间" value={connection.spaceId} disabled={connection.status !== 'connected' || connection.busy || (connection.locked && !!connection.spaceId)} onChange={event => void run(() => controls.selectSpace(event.target.value))}>
           <option value="" disabled>选择空间</option>{connection.spaces.map(space => <option key={space.id} value={space.id}>{space.name}</option>)}</Select></label>}
         {report && <p role="status">{report}</p>}
         {(error || !report && (connection.projectAccess || message)) && <p role="status">{error || (connection.projectAccess ? projectAccessMessages[connection.projectAccess] : message)}</p>}

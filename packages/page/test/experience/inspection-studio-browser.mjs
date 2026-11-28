@@ -35,7 +35,7 @@ page.on('request', request => {if (request.method() === 'POST' && /\/feedback-se
 page.setDefaultTimeout(20000);
 const ui = selector => page.locator('studio=' + selector).filter({visible: true}).first();
 const action = label => ui(`[aria-label="${label}"]`);
-const tab = view => ui(`#studio-runtime-${view}`);
+const tab = view => ui(`#dancingai-runtime-tab-${view}`);
 const editor = () => action('反馈正文');
 async function materialCount() {return page.locator('studio=.reference-row').filter({visible: true}).count();}
 async function screenshot(name) {await page.screenshot({path: resolve(evidence, name + '.png')});}
@@ -58,7 +58,7 @@ try {
   await page.locator('studio=[data-surface="runtime"] .dv-studio-navigation .dv-studio-tree button').filter({hasText: /^ComponentSample$/}).first().click();
   await expect(ui('[data-surface="runtime"] .dv-studio-subject strong')).toHaveText('ComponentSample');
   await expect(tab('state')).toHaveAttribute('aria-selected', 'true');
-  const count = page.locator('studio=#studio-runtime-reader [aria-label="Hook 值"] .dv-runtime-value-row').filter({hasText: /^count\s*\d+$/}).locator('dd');
+  const count = page.locator('studio=#dancingai-runtime-reader [aria-label="Hook 值"] .dv-runtime-value-row').filter({hasText: /^count\s*\d+$/}).locator('dd');
   await expect(count).toHaveText('0');
   await page.locator('#playground-counter').click();
   await expect(count).toHaveText('1');
@@ -137,17 +137,17 @@ try {
   });
   await ui('nav [aria-label="对象与数据"]').click(); await action('对象来源').selectOption('studio-test');
   await ui('[data-ui-block="object-data-workspace"] .dv-studio-tree button').filter({hasText: 'Order #42'}).click();
-  await action('对象与数据详情').locator('#object-tab-data').click();
-  await expect(ui('#object-reader')).toContainText('10');
+  await action('对象与数据详情').locator('#dancingai-objects-tab-data').click();
+  await expect(ui('#dancingai-objects-reader')).toContainText('10');
   await page.evaluate(() => {window.__studioBusinessData.amount = 12;});
   await action('加入当前对象面板上下文').click();
-  await action('刷新对象数据').click(); await expect(ui('#object-reader')).toContainText('12');
+  await action('刷新对象数据').click(); await expect(ui('#dancingai-objects-reader')).toContainText('12');
   await action('对象图像').click(); await expect(ui('.dv-studio-capture img')).toHaveAttribute('alt', '整个场景图像');
   await expect(ui('.dv-studio-capture footer')).toContainText('实际范围：整个场景');
   await page.keyboard.press('Escape');
-  await ui('#object-tab-relations').click(); await expect(ui('#object-reader')).toContainText('purchased-by');
+  await ui('#dancingai-objects-tab-relations').click(); await expect(ui('#dancingai-objects-reader')).toContainText('purchased-by');
   await ui('.dv-object-relations button').click(); await expect(ui('.dv-object-path strong')).toContainText('Customer');
-  await ui('#object-tab-data').click(); await expect(ui('#object-reader')).toContainText('Lin');
+  await ui('#dancingai-objects-tab-data').click(); await expect(ui('#dancingai-objects-reader')).toContainText('Lin');
   assert.equal(await page.locator('studio=[aria-label="对象图像"]').filter({visible: true}).count(), 0);
   checks.push('published object provider, frozen viewed data, explicit refresh, general relation and nonvisual object; actual image scope preserved');
   await screenshot('studio-objects');

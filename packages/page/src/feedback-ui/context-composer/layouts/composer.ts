@@ -1,3 +1,4 @@
+import {identify, identifyAll, pageIds} from '../../../automation.js';
 import {studioTokens} from '@dancingai/ui/styles';
 import {bindSurfaceTheme, createSurface, bindFloatingPanelResize, bindFloatingPanelDrag, type FloatingPanelDragOptions} from '@dancingai/ui/dom';
 import {createPresentationRoot} from '../../../inspection-ui/presentation/foundation/dom-surface.js';
@@ -8,8 +9,8 @@ interface ComposerSlots {
   settingsTrigger: HTMLButtonElement; settingsClose: HTMLButtonElement; settings: HTMLElement;
 }
 /** Prototype composition; the original uncontrolled editor and effect ports keep their identities. */
-export function createComposerLayout(document: Document, container: HTMLElement | undefined, slots: ComposerSlots, floatingPanel?: FloatingPanelDragOptions, palette: 'default' | 'sage' = 'default') {
-  const host = document.createElement('div'); host.dataset.harnessPageContext = ''; if (container) host.dataset.embedded = '';
+export function createComposerLayout(document: Document, container: HTMLElement | undefined, slots: ComposerSlots, floatingPanel?: FloatingPanelDragOptions, palette: 'default' | 'sage' = 'default', ids = pageIds()) {
+  const host = document.createElement('div'); identify(host, ids("feedback-composer-host")); host.dataset.harnessPageContext = ''; if (container) host.dataset.embedded = '';
   (container ?? document.documentElement).append(host);
   const presentation = createPresentationRoot(host), {root, hostSelector} = presentation;
   const surface = createSurface(document, {density: 'compact', palette, variant: 'studio'});
@@ -41,6 +42,7 @@ ${hostSelector(':not([data-embedded])')} .composer-actions{padding-right:calc(va
   surface.append(panel); root.append(style, surface);
   const drag = container ? undefined : bindFloatingPanelDrag(host, slots.header, floatingPanel);
   const corner=document.createElement('button');corner.type='button';corner.className='hui-panel-resize';corner.setAttribute('aria-label','调整面板大小');
+  identifyAll(ids, {"feedback-composer": panel, "feedback-composer-heading": slots.header, "feedback-composer-editor": content, "feedback-composer-actions": slots.actions, "feedback-composer-attachments": slots.attachments, "feedback-composer-resize": corner});
   if(!container)surface.append(corner);
   const resize=container?undefined:bindFloatingPanelResize(host,corner);
   if (drag) slots.header.dataset.harnessPanelDragHandle = '';

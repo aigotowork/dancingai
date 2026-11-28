@@ -1,3 +1,4 @@
+import {usePageIds, selectorKey} from '../automation.js';
 import {useEffect, useRef, useState} from 'react';
 import {Badge, Button, Dialog, Empty, IconButton, Notice} from '@dancingai/ui';
 import {ArrowLeft, ChevronRight, ExternalLink, MessageSquare, Paperclip} from 'lucide-react';
@@ -32,14 +33,15 @@ export function PageFeedbackDetail({domId, pageUrl, items, client, spaceId, mana
     return () => abort.abort();
   }, [id, client, spaceId, managementUrl, opener, pageUrl, revision]);
   useEffect(() => {if (id && focusedRow.current) back.current?.focus(); else if (!id) row.current?.focus();}, [id]);
+  const ids = usePageIds();
   const canGoBack = items.length > 1;
   const heading = message?.title || item?.title || '本页反馈';
   return <div onKeyDown={event => {if (event.key === 'Escape') event.stopPropagation();}}>
     <style>{detailStyles}</style>
-    <Dialog className="dv-page-feedback-dialog" open closeLabel="关闭详情" returnFocus={opener}
+    <Dialog {...ids("feedback-marker-dialog")} className="dv-page-feedback-dialog" open closeLabel="关闭详情" returnFocus={opener}
       onOpenChange={next => {if (!next) onClose();}}
       title={<span className="dv-page-feedback-heading">{item && canGoBack
-        ? <IconButton ref={back} label="返回本元素的反馈" variant="quiet" onClick={() => {select(undefined); setState(undefined);}}><ArrowLeft/></IconButton>
+        ? <IconButton {...ids("feedback-marker-back")} ref={back} label="返回本元素的反馈" variant="quiet" onClick={() => {select(undefined); setState(undefined);}}><ArrowLeft/></IconButton>
         : <MessageSquare aria-hidden="true"/>}{heading}</span>}
       footer={message?.href && <a className="hui-button" data-variant="primary" href={message.href} target="_blank" rel="noopener noreferrer"><ExternalLink aria-hidden="true"/>打开反馈管理页</a>}>
       <div className="dv-page-feedback-meta">
@@ -48,13 +50,13 @@ export function PageFeedbackDetail({domId, pageUrl, items, client, spaceId, mana
         {message?.createdAt && <time dateTime={message.createdAt}>{new Date(message.createdAt).toLocaleDateString('zh-CN')}</time>}
       </div>
       {!item ? <ul className="dv-page-feedback-items" aria-label="此元素的待处理反馈">{items.map(candidate =>
-        <li key={candidate.feedbackId}><button ref={candidate.feedbackId === focusedRow.current ? row : undefined} className="composer-history-row" type="button"
+        <li key={candidate.feedbackId}><button {...ids(`feedback-marker-open-${selectorKey(candidate.feedbackId)}`)} ref={candidate.feedbackId === focusedRow.current ? row : undefined} className="composer-history-row" type="button"
           onClick={() => {focusedRow.current = candidate.feedbackId; setState(undefined); select(candidate.feedbackId);}}>
           <strong>{candidate.title || '未命名反馈'}</strong><ChevronRight aria-hidden="true"/>
         </button></li>)}</ul>
       : message ? <FeedbackContent message={message}/>
       : value?.kind === 'error' ? <Notice tone="warning" title="无法读取这条反馈" role="alert"
-        actions={<Button variant="quiet" onClick={() => {setState(undefined); retry(count => count + 1);}}>重试</Button>}/>
+        actions={<Button {...ids("feedback-marker-retry")} variant="quiet" onClick={() => {setState(undefined); retry(count => count + 1);}}>重试</Button>}/>
       : <p className="composer-history-state" role="status">正在读取反馈…</p>}
     </Dialog>
   </div>;

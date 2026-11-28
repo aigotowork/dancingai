@@ -681,8 +681,8 @@ it('selects straight into inline Props while the Hook read is pending or fails',
     ? new Promise((_resolve, reject) => {rejectHooks = reject;})
     : Promise.resolve({...detail(params.componentId), props: {status:'found', value:{article:{paragraphs:['read it here']}, missing:{$type:'undefined'}}}}));
   await fixture.select('a');
-  expect(fixture.host.querySelector('#studio-runtime-state')?.getAttribute('aria-selected')).toBe('true');
-  const reader = fixture.host.querySelector('#studio-runtime-reader')!;
+  expect(fixture.host.querySelector('#dancingai-runtime-tab-state')?.getAttribute('aria-selected')).toBe('true');
+  const reader = fixture.host.querySelector('#dancingai-runtime-reader')!;
   expect(reader.textContent).toContain('undefined');
   expect(reader.textContent).not.toContain('$type');
   expect(reader.querySelector('[aria-label="Hook 状态"]')?.getAttribute('aria-busy')).toBe('true');
@@ -712,7 +712,7 @@ it('coalesces producer changes and ignores prior-component values and closed-pan
   await fixture.select('a');
   await fixture.select('b');
   await act(async () => resolveOld(detail('a')));
-  const reader = fixture.host.querySelector('#studio-runtime-reader')!;
+  const reader = fixture.host.querySelector('#dancingai-runtime-reader')!;
   expect(reader.textContent).toContain('version-0');
   expect(reader.textContent).not.toContain('Props a');
   fixture.request.mockClear();

@@ -1,4 +1,4 @@
-/** @aiPurpose Use shared semantic tokens inside the closed page surface; local rules own only page tool layout. */
+/** @aiPurpose Use shared semantic tokens inside the shadow-scoped page surface; local rules own only page tool layout. */
 import {pageLayoutMetrics} from "./layouts/metrics.js";
 import { panelLayoutStyles } from "./layouts/styles.js";
 export const styles = `

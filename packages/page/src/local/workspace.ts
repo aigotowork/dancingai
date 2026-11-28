@@ -1,3 +1,4 @@
+import {identifyPageHost} from '../automation.js';
 /** Headless SDK resources for the canonical Runtime Workspace. */
 import {addressedProject, parseServiceEndpoint} from '@dancingai/api/service';
 import {bindModalSurface} from '@dancingai/ui/dom';
@@ -15,7 +16,7 @@ export function createLocalPageWorkspace(document: Document, options: MountLocal
   const events = new document.defaultView!.AbortController();
   const element = document.createElement("div");
   element.setAttribute("data-dancingai-page-tools", "local");
-  const shadow = element.attachShadow({ mode: "closed" }); const editorContainer = document.createElement("div"), extra = document.createElement("div");
+  const shadow = element.attachShadow({ mode: "open" }); const editorContainer = document.createElement("div"), extra = document.createElement("div");
   editorContainer.className = "inspection-local-editor";
   extra.className = "inspection-local-extra";
   let persistent = true;
@@ -164,6 +165,7 @@ export function createLocalPageWorkspace(document: Document, options: MountLocal
   });
   shadow.append(extra);
   (options.parent ?? document.body).append(element);
+  identifyPageHost(element, "page-tools");
   const releaseModalSurface = bindModalSurface(element);
   async function editor() { await presentation.ready; if (disposed) return null; await presentation.open(); const value = ensureEditor(); await value.ready; return disposed ? null : value; }
   function open(library = false) {

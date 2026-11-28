@@ -11,7 +11,7 @@ import {createCssWorkspaceLayout, cssWorkspaceStyles} from './layouts/workspace.
 
 /** @aiPurpose Render supplied CSS only. @aiUsage Host owns collection, admission and clipboard; dispose on close or Document withdrawal. */
 export function createBrowserCssWorkspace(options: BrowserCssWorkspaceOptions): BrowserCssWorkspace {
-  const {container} = options, document = container.ownerDocument, view = document.defaultView;
+  const {container, identify} = options, document = container.ownerDocument, view = document.defaultView;
   if (!view) throw new Error('CSS workspace requires a browser Document.');
   const root = createSurface(document, {density: 'compact', variant: 'studio', className: 'css-workspace'}); root.dataset.cssWorkspace = ''; root.classList.add('css-token-workspace'); root.dataset.uiBlock = 'css-token-workspace';
   root.dataset.cssReadCount = '0';
@@ -64,9 +64,14 @@ export function createBrowserCssWorkspace(options: BrowserCssWorkspaceOptions): 
   const selectionButtons: Array<{button: HTMLButtonElement; kind: 'pickHtml' | 'pickRuntime'}> = [];
   for (const [label, glyph, kind] of [['选择 HTML 元素', Crosshair, 'pickHtml'], ['选择 Runtime 组件', Boxes, 'pickRuntime']] as const) {
     const button = createIconButton(document, {label, variant: 'quiet', icon: icon(glyph), onClick: () => {const pick = pickers[kind]; if (pick) void select(pick);}});
+    identify?.(button, kind === 'pickHtml' ? 'pick-html' : 'pick-runtime');
     selectionButtons.push({button, kind});
   }
-  const viewButtons = ['tokens', 'classes'].map(mode => createButton(document, {label: mode === 'tokens' ? 'Tokens' : '样式类', variant: 'quiet', onClick: () => {pageView = mode; render(); controls();}}));
+  const viewButtons = ['tokens', 'classes'].map(mode => {
+    const button = createButton(document, {label: mode === 'tokens' ? 'Tokens' : '样式类', variant: 'quiet', onClick: () => {pageView = mode; render(); controls();}});
+    identify?.(button, `view-${mode}`);
+    return button;
+  });
   viewButtons.forEach((button,index)=>button.setAttribute('aria-label',index?'样式类':'Tokens'));
   const compactTarget = document.createElement('span'); compactTarget.className = 'css-compact-target';
   const compactReset = createIconButton(document, {label: '还原 CSS 预览', variant: 'quiet', icon: icon(RotateCcw), onClick: async () => {
@@ -84,7 +89,7 @@ export function createBrowserCssWorkspace(options: BrowserCssWorkspaceOptions): 
   const scopeCount = document.createElement('small');scopeCount.className='css-scope-count'; persistent.append(copy,capture,previewToggle,...selectionButtons.map(item => item.button),defaults,scopeCount,add);
   const toolbar = document.createDocumentFragment(); toolbar.append(actionBar, filters);
   const pageSlot = document.createElement('div'), selectedSlot = document.createElement('div');
-  const tabs = createTabs(document, {label: 'CSS 范围', value: 'page', items: [{value: 'page', label: '页面变量', content: pageSlot}, {value: 'selected', label: '选中样式', content: selectedSlot}], onValueChange(nextTab) {
+  const tabs = createTabs(document, {label: 'CSS 范围', value: 'page', identify: (element, part, name) => identify?.(element, `scope-${part}-${name}`), items: [{value: 'page', label: '页面变量', content: pageSlot}, {value: 'selected', label: '选中样式', content: selectedSlot}], onValueChange(nextTab) {
     void releasePreview().catch(()=>{}); tab = nextTab; baselines.clear(); clearPin(); epoch++; displayed = undefined; busy = false; notice.clear(); render(); message(''); controls();
     property.value = value.value = ''; important.checked = false;
     if (tab === 'page' || targetCurrent()) void read();
@@ -117,6 +122,17 @@ export function createBrowserCssWorkspace(options: BrowserCssWorkspaceOptions): 
   const previewPanel = document.createElement('section'); previewPanel.className = 'css-row-popover'; previewPanel.setAttribute('aria-label','自定义 CSS 预览'); previewBlock.element.open = true; previewPanel.append(previewBlock.element);
   const footerContent = document.createElement('div'); footerContent.append(persistent, status);
   root.append(createCssWorkspaceLayout(document, {toolbar, observations: content, preview: document.createDocumentFragment(), status: footerContent}),previewPanel); container.append(root);
+  if (identify) {
+    const controls = {
+      workspace: root, search, refresh, copy, 'add-to-feedback': add, 'modified-only': modified,
+      'include-defaults': defaults, 'reset-preview': compactReset, 'preview-open': previewToggle,
+      'view-controls': filters, actions: persistent, 'screenshot-open': capture, 'scope-select': scope,
+      'scope-tabs': tabs.list, 'preview-property': property, 'preview-value': value,
+      'preview-important': important, 'preview-apply': apply, 'preview-reset': reset,
+      'preview-popover': previewPanel, status,
+    };
+    for (const [name, element] of Object.entries(controls)) identify(element, name);
+  }
   const previewBinding = bindAnchoredPopover(previewToggle,previewPanel,{placement:'top-end'});
   const notice = createTransientNotice(copy);
   const previewFactory = () => tab === 'page' ? options.createPagePreview : target?.createPreview;
@@ -165,12 +181,14 @@ export function createBrowserCssWorkspace(options: BrowserCssWorkspaceOptions): 
         try {const revision = epoch, result = await themePreview?.reset(); if (!current() || revision !== epoch) return; const ticket = epoch + 1; void read().then(() => {if (current() && ticket === epoch && result?.preserved.length) message(`保留页面修改：${result.preserved.join(', ')}`);});}
         catch (error) {message(errorText(error), true);}
       }});
+      identify?.(themes, "themes"); identify?.(restore, "theme-reset");
       header.append(title, restore); themes.append(header);
       for (const theme of displayed.themes) {
         const label = document.createElement('label'); label.className = 'css-theme-row';
         const name = document.createElement('code'); name.textContent = theme.label;
         const select = document.createElement('select'); select.className = 'hui-input hui-select'; select.setAttribute('aria-label', `主题 ${theme.label}`);
         for (const value of theme.values) {const option = document.createElement('option'); option.value = value; option.textContent = value || '默认'; select.append(option);}
+        identify?.(select, "theme-select", theme.id);
         select.value = theme.value;
         select.addEventListener('change', async () => {
           if (!current() || tab !== 'page') return;
@@ -188,9 +206,12 @@ export function createBrowserCssWorkspace(options: BrowserCssWorkspaceOptions): 
       const rows = group.rows.filter(row => (includeDefaults || !row.summaryHidden) && (!modifiedOnly || tab !== 'page' || pageView !== 'tokens' || baselines.has(row.name) && baselines.get(row.name)!.value !== row.value) && [row.name, row.label ?? '', row.value, ...(row.details ?? [])].join('\n').toLocaleLowerCase().includes(query));
       if (!rows.length) continue; count += rows.length; visibleGroups.push({...group, rows});
       const section = document.createElement('section'); section.className = 'css-group'; section.dataset.cssGroup = group.id;
+      identify?.(section, "group", tab, group.id);
       const title = document.createElement('h4'); title.textContent = group.label; if(tab === 'selected' && group.id !== 'custom-properties')section.append(title);
       for (const row of rows) {
         const line = document.createElement('div'); line.className = row.name.startsWith('--') ? 'css-row css-token-row' : 'css-row';
+        const identifyRow = (element: Element, action: string) => identify?.(element, `row-${action}`, tab, group.id, row.name);
+        identifyRow(line, 'item');
         const label = row.label ?? row.name.replace(/^--/,'').replace(/[-_]+/g,' ');
         if (row.impact) {
           line.addEventListener('pointerenter', () => showImpact(row)); line.addEventListener('pointerleave', () => showImpact());
@@ -201,14 +222,15 @@ export function createBrowserCssWorkspace(options: BrowserCssWorkspaceOptions): 
         if(row.name.startsWith('--'))presentation.value.textContent=row.value;
         rowPresentations.push(presentation); const shownValue=presentation.value;
         const button = createIconButton(document, {label: `复制 ${row.name}`, variant: 'quiet', icon: icon(Copy), onClick: () => {void copyText(`${row.name}: ${row.value};`, button);}});
+        identifyRow(button, "copy");
         const actions = document.createElement('div'); actions.className = 'css-row-actions';
         if (previewFactory() && row.editable !== false) {
           const edit = createIconButton(document, {label: `编辑 ${row.name}`, variant: 'quiet', icon: icon(Pencil), onClick: () => {
             if (!current() || (tab === 'selected' && !targetCurrent())) return;
             editors.open(edit, row, displayed!);
-          }}); actions.append(edit);
+          }}); identifyRow(edit, "edit"); actions.append(edit);
         }
-        if(presentation.source)actions.append(presentation.source);
+        if(presentation.source){identifyRow(presentation.source, "source"); actions.append(presentation.source);}
         actions.append(button);
         if (row.name.startsWith('--')) {
           line.dataset.cssToken = row.name; line.dataset.modified = String(baselines.has(row.name) && baselines.get(row.name)!.value !== row.value);
@@ -216,11 +238,11 @@ export function createBrowserCssWorkspace(options: BrowserCssWorkspaceOptions): 
           const identity = document.createElement('span'), title = document.createElement('strong'); title.textContent = label; identity.append(title,name);
           const kind = rowTool(row).kind, glyph = kind === 'color' ? Palette : row.usedBy?.some(name => /font/.test(name)) ? Type : kind === 'enum' ? Columns2 : SlidersHorizontal;
           heading.append(icon(glyph),identity);
-          if (row.impact) {const pin = createIconButton(document,{label:`高亮 ${label} 的影响范围`,variant:'quiet',icon:icon(Crosshair),onClick:()=>{pinned = pinned?.name === row.name ? undefined : row; showImpact(); render(); controls();}}); pin.setAttribute('aria-pressed',String(pinned?.name===row.name));heading.append(pin);}
-          if (line.dataset.modified === 'true') {const restore = createIconButton(document,{label:`还原 ${label}`,variant:'quiet',icon:icon(RotateCcw),onClick:()=>{const baseline=baselines.get(row.name);if(baseline)void applyRow(row,baseline.value,baseline.priority);}});heading.append(restore);}
+          if (row.impact) {const pin = createIconButton(document,{label:`高亮 ${label} 的影响范围`,variant:'quiet',icon:icon(Crosshair),onClick:()=>{pinned = pinned?.name === row.name ? undefined : row; showImpact(); render(); controls();}}); pin.setAttribute('aria-pressed',String(pinned?.name===row.name));identifyRow(pin, "highlight"); heading.append(pin);}
+          if (line.dataset.modified === 'true') {const restore = createIconButton(document,{label:`还原 ${label}`,variant:'quiet',icon:icon(RotateCcw),onClick:()=>{const baseline=baselines.get(row.name);if(baseline)void applyRow(row,baseline.value,baseline.priority);}});identifyRow(restore, "reset"); heading.append(restore);}
           // The same lossless editor, provenance and exact-copy ports remain available locally.
           const advanced = createIconButton(document,{label:`编辑 ${row.name}`,variant:'quiet',icon:icon(Pencil),onClick:()=>editors.open(advanced,row,displayed!)});
-          if(previewFactory() && row.editable!==false)heading.append(advanced);
+          if(previewFactory() && row.editable!==false){identifyRow(advanced, "edit"); heading.append(advanced);}
           line.append(heading);
           if(!previewFactory() || row.editable===false)line.append(shownValue);
         } else if (group.id === 'classes') {
@@ -230,7 +252,7 @@ export function createBrowserCssWorkspace(options: BrowserCssWorkspaceOptions): 
         } else line.append(name,shownValue,actions);
         if (row.name.startsWith('--') && previewFactory() && row.editable !== false) {
           const selector = createTokenSelector(document, row, value => applyRow(row,value), displayed.groups.flatMap(group => group.rows));
-          if (selector) line.append(selector);
+          if (selector) {identifyRow(selector, "value"); line.append(selector);}
         }
         section.append(line);
       }

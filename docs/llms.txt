@@ -8,6 +8,7 @@ In-page exploration uses `window.dancingai.inspection`; native objects stay in t
 
 - [Onboard an Agent to a project](guides/agent-onboarding.md): Start here with the exact project URL and select the guide for the requested task.
 
+- [Automate the in-page DancingAI tools](guides/browser-automation.md): Use stable semantic selectors for the injected toolbar, inspection and feedback.
 - [Add feedback to a webpage](guides/project-quickstart.md): Add the project script, admit the page origin if needed, and connect with the project token.
 - [Use the project CLI, SDK, or HTTP](guides/project-cli.md): Install the CLI on Linux, verify project and access, and read feedback or submit once and look up the original receipt.
 - [Integrate React / Vite and source locations](guides/react-vite.md): Only needed for component integration or source locations at selection time.

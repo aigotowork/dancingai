@@ -1,11 +1,12 @@
+import {identify, identifyAll, pageIds} from '../../../automation.js';
 import {sentFeedbackStyles} from '../../context-composer/layouts/history-styles.js';
 import {studioTokens} from '@dancingai/ui/styles';
 import {bindSurfaceTheme, createSurface, bindFloatingPanelResize, bindFloatingPanelDrag} from '@dancingai/ui/dom';
 import {createPresentationRoot} from '../../../inspection-ui/presentation/foundation/dom-surface.js';
 import type {IdeasWorkspaceOptions} from '../contracts.js';
 /** The original Ideas collection is a history overlay around the prototype's writing surface. */
-export function createIdeasLayout(options: IdeasWorkspaceOptions, slots: {heading: HTMLElement; library: HTMLElement; navigation: HTMLElement; list: HTMLElement; editor: HTMLElement; footer: HTMLElement; status: HTMLElement}) {
-  const {document}=options, host=document.createElement('div');host.dataset.harnessIdeas='';host.dataset.harnessPageContext='';
+export function createIdeasLayout(options: IdeasWorkspaceOptions, slots: {heading: HTMLElement; library: HTMLElement; navigation: HTMLElement; list: HTMLElement; editor: HTMLElement; footer: HTMLElement; status: HTMLElement}, ids = pageIds()) {
+  const {document}=options, host=document.createElement('div');identify(host, ids('feedback-editor-host'));host.dataset.harnessIdeas='';host.dataset.harnessPageContext='';
   if(options.container)host.dataset.embedded='';
   (options.container??document.documentElement).append(host);
   const presentation=createPresentationRoot(host),{root,hostSelector}=presentation,surface=createSurface(document,{density:'compact',palette:'default',variant:'studio'});
@@ -45,6 +46,7 @@ ${sentFeedbackStyles}
   slots.library.addEventListener('keydown',event=>{if(event.key==='Escape'&&!event.isComposing&&!event.defaultPrevented){event.preventDefault();event.stopPropagation();slots.library.querySelector<HTMLButtonElement>('[aria-label="关闭反馈记录"]')?.click();}});
   const drag=options.container?undefined:bindFloatingPanelDrag(host,slots.heading,options.floatingPanel);
   const corner=document.createElement('button');corner.type='button';corner.className='hui-panel-resize';corner.setAttribute('aria-label','调整面板大小');
+  identifyAll(ids, {"feedback-editor": panel, "feedback-editor-heading": slots.heading, "feedback-editor-resize": corner});
   if(!options.container)surface.append(corner);
   const resize=options.container?undefined:bindFloatingPanelResize(host,corner);
   return {host,release(){theme.dispose();options.onHeading?.(null);if(options.footer&&slots.footer.contains(options.footer)){if(footerParent)footerParent.insertBefore(options.footer,footerNext?.parentNode===footerParent?footerNext:null);else options.footer.remove();}resize?.dispose();drag?.dispose();presentation.release();host.remove();}};
