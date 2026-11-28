@@ -202,6 +202,11 @@ and decides whether to commit the returned snapshot.
 mutation evidence, and definition replacement never write Core or start an implicit
 Client transaction themselves.
 
+An ordinary commit refresh can reuse verified roots after the same scope has had a successful
+discovery. Commit signals enroll new roots and each refresh rechecks scope and root layout.
+DOM changes, renderer evidence, initial or explicit refreshes, and mixed renderer registries
+keep the discovery fallback. A root learned by scanning does not become renderer-attributed.
+
 ## Component Selection and Association
 
 Component records are selected from verified composite Fibers carrying a valid
@@ -230,6 +235,9 @@ clue for reading original comments, not evidence that an old runtime instance su
 Capture carries the nearest selected ancestor down the committed `root.current` child/sibling
 traversal. React may reuse a bailed-out subtree whose `return` still points to the parent's
 other alternate; following that pointer loses current DOM ownership and logical parentage.
+Read-only Props can reuse weak membership evidence from that traversal when the capture
+revision, `root.current` and alternate pair still match. Serialization rechecks the freshness
+fence. DOM traversal, operations and explicit Fiber queries retain independent validation.
 Only visited current-tree nodes establish association. No detached return chain or alternate
 lookup supplies a missing parent. The existing staged Fiber-pair IDs and root/epoch commit
 checks remain separate from this traversal ancestry.

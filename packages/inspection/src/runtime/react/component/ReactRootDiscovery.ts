@@ -21,9 +21,15 @@ export interface ReactRootCandidate {
   readonly container: unknown;
 }
 
+interface ScannedRootCoverage {
+  readonly scope: ParentNode;
+  readonly revision: number;
+}
+
 export interface ReactRootDiscoveryResult {
   readonly roots: readonly ReactRootCandidate[];
   readonly sawMarker: boolean;
+  readonly scannedCoverage?: ScannedRootCoverage;
   readonly failure?: "unsupported-fiber-layout" | "unsupported-react-version";
   readonly detail?: string;
 }
@@ -33,6 +39,9 @@ export class ReactRootDiscovery {
   readonly #bridge: Pick<ReactCommitBridge, "evidence" | "hasSupportedRenderer">;
   #knownRoot = false;
   #rootRefs: WeakRef<object>[] = [];
+  readonly #observedRenderers = new WeakMap<object, string>();
+  #scannedScope: WeakRef<ParentNode> | undefined;
+  #coverageRevision = 0;
 
   constructor(bridge: Pick<ReactCommitBridge, "evidence" | "hasSupportedRenderer">) {
     this.#bridge = bridge;
@@ -48,21 +57,38 @@ export class ReactRootDiscovery {
       (entry) => String(entry.rendererId) === String(signal.rendererId),
     );
     if (!renderer?.supported) return false;
+    this.#observedRenderers.set(signal.root, String(renderer.rendererId));
+    if (this.#rootRefs.some((entry) => entry.deref() === signal.root)) return true;
     this.#rootRefs.push(new WeakRef(signal.root));
     if (this.#rootRefs.length > 256) {
       this.#rootRefs.splice(0, this.#rootRefs.length - 256);
+      this.invalidateCoverage();
     }
     return true;
   }
 
-  discover(scope: ParentNode): ReactRootDiscoveryResult {
+  invalidateCoverage(): void {
+    this.#scannedScope = undefined;
+    this.#coverageRevision += 1;
+  }
+
+  discover(scope: ParentNode, allowCached = false): ReactRootDiscoveryResult {
     const roots = new Map<object, ReactRootCandidate>();
-    const hasUnverifiedRenderer = this.#bridge.evidence.some((entry) => !entry.supported);
+    const evidence = this.#bridge.evidence;
+    const hasUnverifiedRenderer = evidence.some((entry) => !entry.supported);
+    const supportedRendererIds = hasUnverifiedRenderer
+      ? new Set(evidence.filter((entry) => entry.supported).map((entry) => String(entry.rendererId)))
+      : undefined;
+    const coverageRevision = this.#coverageRevision;
     let sawMarker = false;
     let failureDetail: string | undefined;
     for (const rootRef of this.#rootRefs) {
       const root = rootRef.deref();
       if (root === undefined) continue;
+      if (supportedRendererIds !== undefined) {
+        const rendererId = this.#observedRenderers.get(root);
+        if (rendererId === undefined || !supportedRendererIds.has(rendererId)) continue;
+      }
       const probe = probeFiberRoot(root);
       if ("detail" in probe) {
         failureDetail ??= probe.detail;
@@ -71,7 +97,9 @@ export class ReactRootDiscovery {
       if (withinScope(scope, probe.container)) roots.set(root, probe);
     }
 
-    for (const node of discoverNodes(scope)) {
+    const scan = !allowCached || hasUnverifiedRenderer || this.#scannedScope?.deref() !== scope;
+    if (scan) this.#scannedScope = undefined;
+    for (const node of scan ? discoverNodes(scope) : []) {
       for (const key of Object.getOwnPropertyNames(node)) {
         const isContainer = key.startsWith(REACT_CONTAINER_MARKER_PREFIX);
         const isFiber = key.startsWith(REACT_FIBER_MARKER_PREFIX);
@@ -126,16 +154,22 @@ export class ReactRootDiscovery {
         detail: failureDetail,
       };
     }
-    return { roots: [...roots.values()], sawMarker };
+    const scannedCoverage = scan && roots.size > 0 && !hasUnverifiedRenderer && this.#bridge.hasSupportedRenderer
+      ? { scope, revision: coverageRevision }
+      : undefined;
+    return { roots: [...roots.values()], sawMarker, ...(scannedCoverage ? { scannedCoverage } : {}) };
   }
 
-  replaceCommittedRoots(roots: readonly ReactRootCandidate[]): void {
+  replaceCommittedRoots(roots: readonly ReactRootCandidate[], coverage?: ScannedRootCoverage): void {
     this.#knownRoot = true;
     this.#rootRefs = roots.map((entry) => new WeakRef(entry.root as object));
+    // Only a published capture can vouch for all roots from a completed scan.
+    if (coverage?.revision === this.#coverageRevision) this.#scannedScope = new WeakRef(coverage.scope);
   }
 
   clear(): void {
     this.#rootRefs = [];
+    this.invalidateCoverage();
   }
 }
 

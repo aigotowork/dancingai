@@ -36,7 +36,12 @@ export function mountDancingAI(options: {endpoint?: string; document?: Document;
     const retainContext = createContextRetention(createMaterialUploader(document, () => current() ? client : undefined, () => destination));
     if (discovery.inspection?.mode !== 'local') throw Error('当前 DancingAI 简单接入需要服务提供 local Runtime；认证宿主请使用独立的可信接入。');
     host = borrowed.runtime.openReviewPageHost({search: '?dancingai=true', mount(bridge) {
-      page = mountInspectionPage(bridge, {document, parent, inspectionClientUrl: source.inspectionClientUrl,
+      const pageBridge = {...bridge, subscribeComponentChanges(listener: () => void) {
+        const lease = borrowed.runtime.acquireLocalComponents(document);
+        const unsubscribe = lease?.subscribe(listener);
+        return () => {unsubscribe?.(); lease?.dispose();};
+      }};
+      page = mountInspectionPage(pageBridge, {document, parent, inspectionClientUrl: source.inspectionClientUrl,
         serverUrl: source.serverUrl, frames: options.frames === false ? false : {...options.frames, serviceEndpoint: source.endpoint}, reconnectOnDisconnect: true,
         closeHost() {host?.close();},
         feedbackService: {client, managementUrl: new URL('ui/', source.endpoint).href, isCurrent: current,
@@ -55,7 +60,7 @@ export function mountDancingAI(options: {endpoint?: string; document?: Document;
       });
       if (options.development) {
         const development = options.development;
-        const mountSubject = (initialTask: typeof development.initialTask) => mountInspectionPage(bridge, {
+        const mountSubject = (initialTask: typeof development.initialTask) => mountInspectionPage(pageBridge, {
           document, parent: development.parent, role: 'subject', dom: 'document',
           initialTask, frames: false, inspectionClientUrl: source.inspectionClientUrl,
           serverUrl: source.serverUrl, reconnectOnDisconnect: true, closeHost() {},

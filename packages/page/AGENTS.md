@@ -7,3 +7,5 @@ Read [root instructions](../../AGENTS.md), [usage](../../README.md) and [migrati
 Original owner documentation under docs is historical context; obsolete source paths and historical Task links do not establish a second maintenance location. Current implementation acceptance and limits are in the [migration task](../../.controller/tasks/inspection-feedback-migration.md).
 
 The public Page mount and React/browser entries share the Inspection Studio workspace and feedback panel. Hosts supply data and capabilities. Do not add UI-version selectors, alternate panel composition, or imports from `.archived/`. Verify this boundary with `node --test packages/page/test/panel-distribution.test.mjs`.
+
+For the verified React inspection interaction bottlenecks and proposed acceptance scenarios, see the [selection-to-values task](../../.controller/tasks/react-inspection-selection-to-values.md).

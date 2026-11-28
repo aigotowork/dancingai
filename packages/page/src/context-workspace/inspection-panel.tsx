@@ -2,6 +2,7 @@ import {StudioTool as IconButton} from './studio-controls.js';
 import {ToolPanelTools} from '../v2/layouts/studio-layout.js';
 import type { PageDesignContextOptions } from "../design-context/contracts.js";
 import {InspectionStudioPanel} from './studio-panel.js';
+import {RuntimeValues} from './runtime-values.js';
 import {createRuntimeInspectionProvider} from './provider.js';
 import {captureRuntimeContext} from './capture.js';
 import {captureStudioRuntimeScreenshot} from './studio-capture.js';
@@ -170,17 +171,19 @@ export function InspectionPanel({
     }
   }
   async function selectComponent(id: string) {
-    if (!scope?.isCurrent()) return;
+    if (!scope?.isCurrent()) return false;
     const intent = { scope, id, cancelled: false };
     selectionRead.current = intent;
     dismissPresentation();
     try {
       await controller.selectComponent(id, "inspect");
-      if (selectionRead.current !== intent || !scope.isCurrent()) return;
-      if (intent.cancelled) { restoredSelection.current = { scope, id }; return; }
+      if (selectionRead.current !== intent || !scope.isCurrent()) return false;
+      if (intent.cancelled) { restoredSelection.current = { scope, id }; return false; }
       const result = controller.getSnapshot();
-      if (result.task === "inspect-result" && result.componentId === id) { restoredSelection.current = null; setSelectionIntent((value) => value + 1); }
-    } catch (reason) { if (selectionRead.current === intent && !intent.cancelled && scope.isCurrent()) throw reason; } finally { if (selectionRead.current === intent) selectionRead.current = null; }
+      if (result.task === "inspect-result" && result.componentId === id) { restoredSelection.current = null; setSelectionIntent((value) => value + 1); return true; }
+      if (result.task === "command-error") throw Error(result.message ?? '无法读取所选组件。');
+      return false;
+    } catch (reason) { if (selectionRead.current === intent && !intent.cancelled && scope.isCurrent()) throw reason; return false; } finally { if (selectionRead.current === intent) selectionRead.current = null; }
   }
   async function highlight(id: string, announce = false) {
     if (!scope?.isCurrent()) return;
@@ -203,16 +206,18 @@ export function InspectionPanel({
       <InventoryModeControl value={inventoryMode} available={observationAvailable} active={open && active} disabled={picking || !scope?.isCurrent()} onChange={mode=>setInventoryChoice({scopeKey:scope?.key??null,mode})}/>
     </ToolPanelTools>
     {picking && <div className="dv-inspection-picking" role="status">移动高亮 · 点击确认 · Esc 取消</div>}
-    {error && <p className="dv-studio-error" role="alert">{error}</p>}
+    {(error || snapshot.task === 'command-error' && snapshot.retryMode === 'inspect' && snapshot.message) && <p className="dv-studio-error" role="alert">{error || snapshot.message}</p>}
     {notice && <p className="dv-studio-error" role="status">{notice}</p>}
     {provider && scope && inventoryMode==='observation' && <RuntimeObservationPanel scope={scope} document={document} open={open && active && !picking && !compact} selectedId={selectedId} onSelect={id=>{void selectComponent(id).catch(reason=>setError(String(reason)));}} onLocate={id=>{void locate(id);}}/>}
     {provider && scope && <div className="dv-studio-content-mount hui-tool-mount" hidden={picking || compact || inventoryMode==='observation'}><InspectionStudioPanel document={document} provider={provider} nodeId={selectedId} active={open && active && !picking && !compact && inventoryMode==='fresh'}
-      onSelect={id => {void selectComponent(id).catch(reason => setError(String(reason)));}}
+      onSelect={selectComponent}
       onHover={id => {if(selectionRead.current)return;if(id ?? selectedId) void highlight((id ?? selectedId)!);else releasePresentation();}}
       readSnapshot={(id,signal) => captureRuntimeContext(scope,document,id,signal)}
+      {...(selected?.source ? {selectedSource:selected.source} : {})}
+      runtimeValues={(id,visible,revision) => <RuntimeValues key={JSON.stringify([scope.key,id])} scope={scope} componentId={id} active={visible} revision={revision}/>}
       captureImage={(id,role,signal) => captureStudioRuntimeScreenshot(scope,document,{type:'component',componentId:id},role,signal)}
       onAddLocal={onAddLocal} onAddRetained={onAddRetained} {...(onAddResource ? {onAddResource} : {})} {...(onStudioActions ? {onStudioActions} : {})} {...(retain ? {retain} : {})}
-      {...(selected && taskProps ? {advanced:<RuntimeWorkspace key={`details:${scope.key}:${selected.id}`} {...taskProps} {...(designContext ? {designContext} : {})}/>} : {})}/></div>}
+      {...(selected && taskProps ? {advanced:<RuntimeWorkspace key={`details:${scope.key}:${selected.id}`} {...taskProps} includeValues={false} {...(designContext ? {designContext} : {})}/>} : {})}/></div>}
     {!scope && <div className="dv-studio-empty">等待当前页面关联…</div>}
   </>;
 }

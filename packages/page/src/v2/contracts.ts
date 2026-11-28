@@ -21,6 +21,7 @@ export interface PageComponentPresentation {
 /** Structural projection of Client's optional native host port; never a remote clear RPC. */
 export interface PageComponentPresentationHost {
   acquireComponentPresentation?(): PageComponentPresentation | undefined;
+  subscribeComponentChanges?(listener: () => void): () => void;
 }
 
 /** @aiPurpose Supply current read/effect authority to mounted tasks. @aiUsage Check isCurrent before sending and after awaiting; the host disposes transport. */

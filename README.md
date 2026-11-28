@@ -41,6 +41,8 @@ plugins: [dancingAI({service: true, includeInBuild: true}), react()]
 
 **React 项目未配置我们的 Vite 插件**：直接渲染 `<DancingAI />` 也能进入本地检查，无需服务端。组件树、props、状态槽位可读时直接展示；无法确认的源码和 Hook 名称保持缺失。[React 无插件示例](examples/react-browser/README.md)
 
+在 **React / Runtime Inspection** 里，从组件树或页面上选中组件就会直接显示 Props 和可用状态。对象和数组可以在原处展开；原始 JSON 仍可单独查看。内嵌 Vite Runtime 在检查器打开时会随组件数据更新快照；没有更新通知的宿主可以点刷新重新取样。
+
 ## 运行本仓库
 
 需要 Node **24.21+（小于 25）**、pnpm **10.33.0**。在根目录执行：

@@ -3,6 +3,7 @@ import {
   installReactCommitBridge,
   type ReactCommitRootSignal,
 } from "../compatibility/react-19-1-1/bridge.js";
+import type { FiberLike } from "../compatibility/react-19-1-1/FiberLayout.js";
 import { type ReactInspectionResult, unsupportedReactCapability } from "../contracts.js";
 import {
   ComponentDefinitionIndex,
@@ -21,6 +22,7 @@ import type { ReactAssociationResult, ReactDomRootVisitSummary } from "./ReactAs
 import { ReactAssociationState } from "./ReactAssociationState.js";
 import { componentIndexCapability } from "./ReactComponentCapability.js";
 import {
+  type CapturedPropsMembership,
   captureReactComponentView,
   cloneComponentRecord as cloneRecord,
   ReactComponentCaptureFailure,
@@ -102,6 +104,7 @@ export class React19ComponentIndexDriver
       (signal) => this.#handleCommit(signal),
       () => this.#handleEvidence(),
       this.#scope,
+      () => this.#handleEvidence(),
     );
     this.#rootDiscovery = new ReactRootDiscovery(this.#bridge);
     this.hookDriver = new React19HookRuntimeDriver({
@@ -208,7 +211,7 @@ export class React19ComponentIndexDriver
 
     const startDirty = this.#dirtyVersion;
     const capturedAt = boundedNow(this.#now);
-    const discovery = this.#rootDiscovery.discover(input.root ?? this.#scope);
+    const discovery = this.#rootDiscovery.discover(input.root ?? this.#scope, input.reason === "commit");
     if (discovery.failure !== undefined) {
       return this.#unsupportedRefresh(discovery.failure, discovery.detail);
     }
@@ -268,13 +271,13 @@ export class React19ComponentIndexDriver
       const hostIds = new WeakMap<Element, ComponentInstanceId>();
       for (const [element, id] of result.hostIds) hostIds.set(element, id);
       this.#hostIds = hostIds;
-      this.#records = new Map(result.records.map((record) => [record.id, cloneRecord(record)]));
+      this.#records = new Map(result.records.map((record) => [record.id, record]));
       this.#fiberRefs.clear();
       for (const [fiber, id] of result.fiberIds) {
         if (!this.#fiberRefs.has(id)) this.#fiberRefs.set(id, new WeakRef(fiber));
       }
-      this.#rootDiscovery.replaceCommittedRoots(result.roots);
-      this.#markAssociationCaptured();
+      this.#rootDiscovery.replaceCommittedRoots(result.roots, discovery.scannedCoverage);
+      this.#markAssociationCaptured(result.propsMembership);
       const snapshot: React19ComponentIndexSnapshot = {
         generation: input.generation,
         definitionGeneration: input.definitionGeneration,
@@ -376,7 +379,9 @@ export class React19ComponentIndexDriver
   }
 
   #handleEvidence(): void {
-    if (!this.#disposed) this.#handleInvalidation("dom");
+    if (this.#disposed) return;
+    this.#rootDiscovery?.invalidateCoverage();
+    this.#handleInvalidation("dom");
   }
 
   #handleInvalidation(reason: ReactInvalidationReason): void {
@@ -399,12 +404,13 @@ export class React19ComponentIndexDriver
     this.#rootDiscovery.clear();
   }
 
-  #markAssociationCaptured(): void {
+  #markAssociationCaptured(propsMembership = new WeakMap<FiberLike, CapturedPropsMembership>()): void {
     this.#association.markCaptured(this.#dirtyVersion, {
       records: this.#records,
       fiberIds: this.#fiberIds,
       fiberRefs: this.#fiberRefs,
       hostIds: this.#hostIds,
+      propsMembership,
     });
     this.#mountedRevision =
       this.#mountedRevision >= Number.MAX_SAFE_INTEGER

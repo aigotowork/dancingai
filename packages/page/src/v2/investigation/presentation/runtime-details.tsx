@@ -28,7 +28,7 @@ export function RuntimeDetails({scope, componentId}: {scope: PageV2Scope; compon
     </>}
   </section>;
 }
-function RenderedContent({dom}: {dom: ComponentDetailResult['dom']}) {
+export function RenderedContent({dom}: {dom: ComponentDetailResult['dom']}) {
   return <section className="dv-runtime-content" aria-label="Runtime DOM 语义">
     <div className="dv-runtime-section-heading"><h3>渲染内容</h3>{dom.status === 'found' && <small className="dv-muted">{dom.value.roots.length} 个根节点</small>}</div>
     {dom.status === 'unavailable' ? <p className="dv-muted">DOM 不可用：{dom.reason}</p> : <>

@@ -4,7 +4,7 @@ import {StudioTool as IconButton} from '../context-workspace/studio-controls.js'
 import {ToolPanelTools,useToolPanelSubject} from '../v2/layouts/studio-layout.js';
 /** Compact Studio presentation over one native observer, including the cooperating iframe owner. */
 import {useEffect, useMemo, useRef, useState, type CSSProperties} from 'react';
-import {Button, Dialog} from '@dancingai/ui';
+import {Button, Dialog, Popover} from '@dancingai/ui';
 import {Camera, Check, Copy, Crosshair, Download, Eye, EyeOff, Layers, ListTree, Minus, Monitor, Plus, RefreshCw, Square, Tags, X} from 'lucide-react';
 import {createBrowserReactObserver, type BrowserReactDetail} from '@dancingai/inspection/react';
 import {createStructurePreview} from '@dancingai/inspection/overlay';
@@ -14,7 +14,8 @@ import {readFrameContext} from '../frames/context.js';
 import type {ObjectSource} from '../client/objects/contract.js';
 import {createHtmlHighlight, pickHtmlElement} from '../context-workspace/html/picker.js';
 import {captureHtmlVisuals} from '../context-workspace/html/provider.js';
-import {projectStudioStructure, studioResource, StudioValues, StudioDepthControl, type StudioRange} from '../context-workspace/studio-panel.js';
+import {projectStudioStructure, studioResource, StudioValues, StudioDepthControl, useWideStudio, type StudioRange} from '../context-workspace/studio-panel.js';
+import {RuntimeValueTree} from '../context-workspace/runtime-values.js';
 import {contextImagePng} from '../context-workspace/copy-actions.js';
 import {useCopyNotice} from '../context-workspace/interaction.js';
 import {captureLocalReactImage} from './react-image.js';
@@ -28,12 +29,14 @@ export function LocalReactPanel({document, active, open, compact, add, addImage,
   add(detail: BrowserReactDetail): Promise<void>; addImage(image: PromptResourceInput): Promise<void>;
 }) {
   const [detail, setDetail] = useState<BrowserReactDetail>(), [inventory, setInventory] = useState<InspectionStructure>();
-  const [selected, setSelected] = useState<string>(), [view, setView] = useState<LocalReactView>('overview');
+  const [selected, setSelected] = useState<string>(), [view, setView] = useState<LocalReactView>('state');
+  const [reading, setReading] = useState(false);
   const [range, setRange] = useState<StudioRange>({depth: 2}), [finiteDepth, setFiniteDepth] = useState(2);
   const [paint, setPaint] = useState(false), [labels, setLabels] = useState(false), [navigation, setNavigation] = useState(false), [search, setSearch] = useState('');
   const [message, setMessage] = useState(''), [picking, setPicking] = useState(false), [manual, setManual] = useState<string>();
   const [image, setImage] = useState<PromptResourceInput>(), [imageOpen, setImageOpen] = useState(false), [imageBusy, setImageBusy] = useState(false), [imageRole, setImageRole] = useState<ContextVisualRole>('selected');
-  const root = useRef<HTMLDivElement>(null), camera = useRef<HTMLButtonElement>(null);
+  const root = useRef<HTMLDivElement>(null), camera = useRef<HTMLButtonElement>(null), navigator = useRef<HTMLButtonElement>(null);
+  const wide = useWideStudio(root, active && open && !compact && !picking);
   const observer = useRef<ReturnType<typeof createBrowserReactObserver> | undefined>(undefined), picker = useRef<{dispose(): void} | undefined>(undefined);
   const epoch = useRef(0), selectionRevision = useRef(0), selectedRef = useRef<string | undefined>(undefined), remoteScope = useRef('');
   const reportSubject=useToolPanelSubject();useEffect(()=>{if(active&&detail)reportSubject?.(detail.component.displayName);},[active,detail?.component.displayName,reportSubject]);
@@ -68,9 +71,10 @@ export function LocalReactPanel({document, active, open, compact, add, addImage,
   function stopPick() {picker.current?.dispose(); picker.current = undefined; setPicking(false);}
   function resetImage() {imagePending.current?.abort(); imagePending.current = undefined; setImage(undefined); setImageOpen(false); setImageBusy(false);}
   async function select(id: string) {
-    const ticket = epoch.current, revision = ++selectionRevision.current; selectedRef.current = id; setSelected(id); setDetail(undefined); resetImage(); setMessage('');
-    try {const value = await read(id); if (ticket === epoch.current && revision === selectionRevision.current) {setDetail(value); if (!value) setMessage('原组件已卸载，请重新选择。');}}
+    const ticket = epoch.current, revision = ++selectionRevision.current; selectedRef.current = id; setSelected(id); setDetail(undefined); setView('state'); setReading(true); resetImage(); setMessage('');
+    try {const value = await read(id); if (ticket === epoch.current && revision === selectionRevision.current) {setDetail(value); if (!value) setMessage('原组件已卸载，请重新选择。'); return !!value;}}
     catch (error) {if (ticket === epoch.current && revision === selectionRevision.current) setMessage(String(error));}
+    finally {if (ticket === epoch.current && revision === selectionRevision.current) setReading(false);}
   }
   async function refresh() {
     const ticket = epoch.current, id = selectedRef.current, revision = selectionRevision.current;
@@ -84,7 +88,7 @@ export function LocalReactPanel({document, active, open, compact, add, addImage,
   }
   useEffect(() => {
     epoch.current++; scopeUrl.current = document.location.href; observer.current = remote ? undefined : createBrowserReactObserver(document); remoteScope.current = '';
-    selectedRef.current = undefined; setSelected(undefined); setDetail(undefined); setInventory(undefined); setRange(previous => ({depth: previous.depth}));
+    selectedRef.current = undefined; setSelected(undefined); setDetail(undefined); setReading(false); setInventory(undefined); setRange(previous => ({depth: previous.depth}));
     return () => {epoch.current++; selectionRevision.current++; imagePending.current?.abort(); picker.current?.dispose(); picker.current = undefined; observer.current?.dispose(); observer.current = undefined;};
   }, [document, remote, pageUrl]);
   useEffect(() => {
@@ -170,18 +174,22 @@ export function LocalReactPanel({document, active, open, compact, add, addImage,
   }
   function changeDepth(depth: number) {const next = Math.min(CONTEXT_MAX_NODES - 1, Math.max(0, depth)); setFiniteDepth(next); setRange({...range, depth: next});}
   const canRead = view === 'structure' ? !!projection?.nodes.length && (!range.rootId || !!detail) : !!detail;
+  const navigationTree = (inline: boolean) => <><input aria-label="搜索页面结构" value={search} onChange={event => setSearch(event.currentTarget.value)} placeholder="搜索组件…" autoFocus={!inline}/><ReactStructureList structure={inventory && {...inventory, nodes: inventory.nodes.filter(node => node.label.toLowerCase().includes(search.toLowerCase()))}} selected={selected} select={id => {void select(id).then(selected => {if (selected && !inline) setNavigation(false);});}} preview={preview}/></>;
   return <div ref={root} className="dv-studio-panel hui-tool-column" aria-label="React 组件检查">
-    <ToolPanelTools active={active}><IconButton label="选择 Runtime 组件" aria-pressed={picking} onClick={startPick}><Crosshair/></IconButton><IconButton label="页面结构导航" aria-expanded={navigation} onClick={() => setNavigation(!navigation)}><ListTree/></IconButton></ToolPanelTools>
+    <ToolPanelTools active={active}><IconButton label="选择 Runtime 组件" aria-pressed={picking} onClick={startPick}><Crosshair/></IconButton>{!wide && <IconButton ref={navigator} label="页面结构导航" aria-expanded={navigation} onClick={() => setNavigation(!navigation)}><ListTree/></IconButton>}</ToolPanelTools>
     <header className="dv-studio-subject subject-heading"><Layers/><strong>{detail?.component.displayName ?? 'React 组件'}</strong><IconButton label="重新读取" onClick={() => void refresh()}><RefreshCw/></IconButton></header>
     {!compact && !picking && <>
       <nav className="hui-tool-tabs dv-studio-tabs view-tabs" role="tablist" aria-label="检查视图">{([['overview', '概览'], ['state', '属性与状态'], ['structure', '结构']] as const).map(([key, label]) => <button key={key} role="tab" aria-selected={view === key} onClick={() => setView(key)}>{label}</button>)}</nav>
       {message && <p className="dv-studio-error" role="status">{message}</p>}
+      <div className="dv-studio-reading-layout">
+      {wide && <aside className="dv-studio-component-tree" aria-label="组件树">{navigationTree(true)}</aside>}
       <div className="dv-studio-reader hui-tool-reader">
-        {view === 'structure' ? <><div className="dv-studio-structure-controls"><IconButton label="聚焦所选组件" disabled={!selected || range.rootId === selected} onClick={() => setRange({...range, rootId: selected})}><Square/></IconButton><IconButton label="返回全局" disabled={!range.rootId} onClick={() => setRange({depth: range.depth})}><Monitor/></IconButton><small>{projection?.nodes.length ?? 0} 节点</small><StudioDepthControl depth={range.depth} onDepth={depth=>setRange({...range,depth})}/><IconButton label="显示结构边界" disabled={!!remote} title={remote ? 'iframe 原生接口当前仅支持单组件高亮' : undefined} aria-pressed={paint} onClick={() => setPaint(!paint)}>{paint ? <Eye/> : <EyeOff/>}</IconButton><IconButton label="显示外部名称标签" disabled={!paint || !!remote} aria-pressed={labels} onClick={() => setLabels(!labels)}><Tags/></IconButton></div><ReactStructureList structure={projection} selected={selected} select={id => void select(id)} preview={preview}/></> : !detail ? <div className="dv-studio-empty">{selected ? '原组件已卸载，请重新选择。' : '从页面选择，或打开结构导航'}</div> : view === 'state' ? <><h3>Props</h3><StudioValues value={detail.props}/>{detail.state !== undefined && <><h3>组件状态</h3><StudioValues value={detail.state}/></>}<h3>Hook 状态槽位</h3><StudioValues value={detail.slots}/></> : <><h3>对象概况</h3><StudioValues value={detail.component}/><h3>读取范围</h3><pre>{detail.gaps.join('\n')}</pre><Button variant="quiet" onClick={() => void run(async () => {await latest.current.add(detail); setMessage('已加入完整组件信息。');})}>加入完整组件信息</Button></>}
+        {view === 'structure' ? <><div className="dv-studio-structure-controls"><IconButton label="聚焦所选组件" disabled={!selected || range.rootId === selected} onClick={() => setRange({...range, rootId: selected})}><Square/></IconButton><IconButton label="返回全局" disabled={!range.rootId} onClick={() => setRange({depth: range.depth})}><Monitor/></IconButton><small>{projection?.nodes.length ?? 0} 节点</small><StudioDepthControl depth={range.depth} onDepth={depth=>setRange({...range,depth})}/><IconButton label="显示结构边界" disabled={!!remote} title={remote ? 'iframe 原生接口当前仅支持单组件高亮' : undefined} aria-pressed={paint} onClick={() => setPaint(!paint)}>{paint ? <Eye/> : <EyeOff/>}</IconButton><IconButton label="显示外部名称标签" disabled={!paint || !!remote} aria-pressed={labels} onClick={() => setLabels(!labels)}><Tags/></IconButton></div><ReactStructureList structure={projection} selected={selected} select={id => void select(id)} preview={preview}/></> : !detail ? <div className="dv-studio-empty">{reading ? '正在读取…' : selected ? (message ? '' : '未取得组件值，请重新读取。') : '从页面选择，或打开结构导航'}</div> : view === 'state' ? <div className="dv-live-values" key={detail.component.id}><section><h3>Props</h3><RuntimeValueTree value={detail.props} label="Props 键值"/></section>{detail.state !== undefined && <section><h3>组件状态</h3><RuntimeValueTree value={detail.state} label="组件状态值"/></section>}<section><h3>Hook 状态槽位</h3>{detail.slots.length ? <RuntimeValueTree label="Hook 状态槽位" value={Object.fromEntries(detail.slots.map(slot=>[`槽位 ${slot.index + 1}`,slot.preview]))}/> : <p className="dv-muted">未取得 Hook 槽位。</p>}</section></div> : <><h3>对象概况</h3><StudioValues value={detail.component}/><h3>读取范围</h3><pre>{detail.gaps.join('\n')}</pre><Button variant="quiet" onClick={() => void run(async () => {await latest.current.add(detail); setMessage('已加入完整组件信息。');})}>加入完整组件信息</Button></>}
+      </div>
       </div>
       <footer className="dv-studio-actions hui-tool-actions"><IconButton label="复制当前面板内容" disabled={!canRead} onClick={event => {const anchor = event.currentTarget; void run(() => copy(anchor));}}><Copy/></IconButton><IconButton ref={camera} label="截图并预览" disabled={!detail} onClick={() => {setImageOpen(true); void loadImage('selected');}}><Camera/></IconButton><small>{view === 'structure' ? `${range.rootId ? `聚焦：${inventory?.nodes.find(node => node.id === range.rootId)?.label ?? range.rootId}` : '全局'} · ${range.depth === null ? '全部' : `向下 ${range.depth} 层`}` : view === 'state' ? '属性与状态' : '概览'}</small><IconButton variant="primary" label="加入当前面板上下文" disabled={!canRead} onClick={event => {const anchor = event.currentTarget; void run(() => addPanel(anchor));}}><Plus/></IconButton></footer>
     </>}
-    {navigation && <section className="dv-studio-navigation" aria-label="页面结构导航"><header><strong>页面结构</strong><IconButton label="关闭结构导航" onClick={() => setNavigation(false)}><X/></IconButton></header><input aria-label="搜索页面结构" value={search} onChange={event => setSearch(event.currentTarget.value)} placeholder="搜索…"/><ReactStructureList structure={inventory && {...inventory, nodes: inventory.nodes.filter(node => node.label.toLowerCase().includes(search.toLowerCase()))}} selected={selected} select={id => {void select(id); setNavigation(false);}} preview={preview}/></section>}
+    {!wide && active && open && !compact && !picking && navigation && <Popover triggerRef={navigator} open={navigation} onOpenChange={setNavigation} className="dv-studio-navigation" label="页面结构导航"><header><strong>页面结构</strong><IconButton label="关闭结构导航" onClick={() => setNavigation(false)}><X/></IconButton></header>{message && <p role="status" className="dv-studio-error">{message}</p>}{navigationTree(false)}</Popover>}
     <Dialog open={imageOpen} onOpenChange={open => {setImageOpen(open); if (!open) imagePending.current?.abort();}} title="截图" returnFocus={camera.current}><MediaReader className="dv-studio-capture" toolbar={<><nav aria-label="截图范围">{(['selected', 'parent', 'page'] as const).filter(role => !remote || role !== 'page').map(role => <Button key={role} variant="quiet" aria-pressed={imageRole === role} disabled={role === 'parent' && !detail?.component.parentId} onClick={() => void loadImage(role)}>{role === 'selected' ? '当前对象' : role === 'parent' ? '父级' : '页面'}</Button>)}</nav></>} footer={<><small>{image?.capturedAt ? new Date(image.capturedAt).toLocaleTimeString() : ''}</small><IconButton label="复制截图" disabled={!image} onClick={() => void run(async () => {const window = document.defaultView!, value = image!; if (!value.base64 || !value.capturedAt) throw Error('截图缺少原始图片字节或采集时间。'); const blob = await contextImagePng(document, {basis: 'dom-derived', capturedAt: value.capturedAt, mediaType: value.mediaType as 'image/png', base64: value.base64}); await window.navigator.clipboard.write([new window.ClipboardItem({'image/png': blob})]);})}><Copy/></IconButton>{image && <IconLink label="下载截图" download={image.name} href={`data:${image.mediaType};base64,${image.base64}`}><Download size={14}/></IconLink>}<Button variant="primary" disabled={!image || imageBusy} onClick={() => void run(async () => {await latest.current.addImage(image!); setImageOpen(false);})}><Plus size={13}/>加入反馈</Button></>}>{image ? <img src={`data:${image.mediaType};base64,${image.base64}`} alt={`${imageRole === 'selected' ? '当前对象' : imageRole === 'parent' ? '父级' : '页面'}截图`}/> : <div className="dv-studio-empty">{imageBusy ? '正在截图…' : '截图未取得'}{!imageBusy && <Button onClick={() => void loadImage(imageRole)}>重试</Button>}</div>}{message && <p role="alert">{message}</p>}</MediaReader></Dialog>
     <Dialog open={manual !== undefined} onOpenChange={open => {if (!open) setManual(undefined);}} title="复制内容"><textarea className="dv-studio-source" aria-label="可复制的面板内容" readOnly value={manual ?? ''}/></Dialog>
   </div>;

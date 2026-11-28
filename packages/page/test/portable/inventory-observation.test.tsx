@@ -154,7 +154,7 @@ async function panel(capabilities = ['component-exploration', COMPONENT_INVENTOR
 it('keeps the actual Page fresh by default and exposes a legacy Runtime without enabling the optional mode', async () => {
   const f = await panel(['component-exploration']);
   expect(f.mode().value).toBe('fresh');
-  expect(f.host.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe('概览');
+  expect(f.host.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe('属性与状态');
   expect(f.tree()).toBeNull();
   expect(f.freshNavigation()).toBeNull();
   await f.openFreshNavigation();
@@ -162,7 +162,7 @@ it('keeps the actual Page fresh by default and exposes a legacy Runtime without 
   const selected = [...f.freshNavigation()!.querySelectorAll<HTMLButtonElement>('button')].find(button => button.textContent === 'Fresh session Panel0')!;
   await act(async () => selected.click());
   expect(f.select).toHaveBeenCalledWith('component_measured', 'inspect');
-  expect(f.host.querySelector('[role="tabpanel"]')?.textContent).toContain('React 组件');
+  expect(f.host.querySelector('[role="tabpanel"]')?.textContent).toContain('当前 Runtime 不支持 Hook 状态读取');
   expect(f.freshNavigation()).toBeNull();
   expect(f.mode().querySelector<HTMLOptionElement>('[value="observation"]')!.disabled).toBe(true);
   expect(f.freshReads()).toBeGreaterThan(0); expect(f.observations()).toHaveLength(0);
@@ -264,7 +264,7 @@ it.each(['mode', 'close', 'pick', 'scope'])('rejects an old observation after %s
   else await f.render(true, false, {...f.scope, key: 'replacement', session: {...f.scope.session, id: 'new-session'}});
   const fresh = change === 'mode' || change === 'scope';
   if (fresh) {
-    expect(f.host.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe('概览');
+    expect(f.host.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe('属性与状态');
     expect(f.tree()).toBeNull();
     await f.openFreshNavigation();
     const session = change === 'scope' ? 'new-session' : 'session';

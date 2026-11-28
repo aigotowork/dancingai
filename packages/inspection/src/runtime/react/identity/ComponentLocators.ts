@@ -2,9 +2,9 @@
 import { type ComponentLocator, isComponentLocator } from "@dancingai/inspection-contracts/values";
 
 /** @aiPurpose Append a verified Fiber's scalar key without exposing its private handle. @aiUsage Carry the path through committed traversal, never through return pointers. */
-export function keyedLocatorPath(path: readonly string[], key: unknown): string[] {
+export function keyedLocatorPath(path: readonly string[], key: unknown): readonly string[] {
   if (path.length >= 64 || path[0] === "invalid") return ["invalid"];
-  if (key == null) return [...path];
+  if (key == null) return path;
   if (typeof key !== "string" || !key.length || key.length > 256) return ["invalid"];
   return [...path, `key:${key}`];
 }
