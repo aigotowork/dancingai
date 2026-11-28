@@ -13,6 +13,8 @@ export interface ObjectSourcesOptions {
   sourceRoot?: string;
   /** Record named top-level React definitions in the Vite application for the browser observer. */
   reactComponents?: boolean;
+  /** Also mark React definitions in these authored directories, relative to sourceRoot. */
+  reactDefinitionRoots?: readonly string[];
   /** Record original JSX locations on intrinsic elements for HTML feedback. */
   htmlElements?: boolean;
   /** Explicitly retain source associations in an inspectable build. Default: dev only. */
@@ -117,10 +119,12 @@ export function transformObjectSources(source: string, id: string, root: string,
 /** @aiPurpose Resolve authored positions through Vite's preceding transforms. @aiUsage Register before JSX lowering. */
 export function objectSources(options: ObjectSourcesOptions = {}): Plugin {
   let root = '', application = '', active = false;
+  let definitionRoots: readonly string[] = [];
   return {name: 'dancingai:object-sources', enforce: 'pre',
     configResolved(config) {
       application = path.resolve(config.root) + path.sep;
       root = path.resolve(config.root, options.sourceRoot ?? '.');
+      definitionRoots = (options.reactDefinitionRoots ?? []).map(directory => path.resolve(root, directory) + path.sep);
       active = config.command === 'serve' || options.includeInBuild === true;
     },
     resolveId(id) {if (id === 'virtual:dancingai-object-source-runtime') return '\0'+id;},
@@ -128,9 +132,10 @@ export function objectSources(options: ObjectSourcesOptions = {}): Plugin {
     transform: {order: 'pre', handler(source, id) {
       if (!active || id.includes('?')) return null;
       const applicationModule = id.startsWith(application);
+      const reactComponents = options.reactComponents && (applicationModule || definitionRoots.some(directory => id.startsWith(directory)));
       const htmlElements = options.htmlElements && applicationModule && /\.[jt]sx$/.test(id);
       let upstream: TraceMap | undefined;
-      return transformObjectSources(source, id, root, options.reactComponents && applicationModule, htmlElements, point => {
+      return transformObjectSources(source, id, root, reactComponents, htmlElements, point => {
         if (!upstream) {
           const map = this.getCombinedSourcemap();
           const sourceRoot = 'sourceRoot' in map && typeof map.sourceRoot === 'string' ? map.sourceRoot : undefined;

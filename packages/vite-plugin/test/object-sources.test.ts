@@ -49,3 +49,18 @@ it('keeps original JSX line and column after a preceding Vite transform', () => 
  expect(result.code).toContain('"file":"app/src/Card.tsx","line":1,"column":7,"kind":"definition","name":"Card"');
  expect(handler(source,'/sibling/Card.tsx')).toBeNull();
 });
+
+it('marks authored shared UI definitions only when explicitly included', () => {
+ const id = '/repo/packages/ui/src/Heading.tsx';
+ const source = 'export function Heading() {return <h1>Feedback</h1>;}';
+ const plugin = objectSources({sourceRoot:'..', reactComponents:true, htmlElements:true, includeInBuild:true,
+  reactDefinitionRoots:['packages/ui/src']});
+ (plugin.configResolved as Function)({root:'/repo/workbench', command:'build'});
+ const {handler} = plugin.transform as {handler:Function};
+ const context = {getCombinedSourcemap:()=>new MagicString(source).generateMap({source:id,hires:true})};
+ const result = handler.call(context, source, id);
+ expect(result.code).toContain('"file":"packages/ui/src/Heading.tsx","line":1,"column":7,"kind":"definition","name":"Heading"');
+ expect(result.code).not.toContain('data-dancingai-source');
+ for (const excluded of ['/repo/packages/ui/src-neighbor/Heading.tsx', '/repo/packages/other/src/Heading.tsx'])
+  expect(handler(source, excluded)).toBeNull();
+});
