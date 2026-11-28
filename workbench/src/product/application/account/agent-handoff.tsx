@@ -1,33 +1,32 @@
 /** @aiPurpose Copy a project-specific Agent task with a credential-free CLI recipe. */
-import {PROJECT_CLI_FILENAME, PROJECT_CLI_SUFFIX, SERVICE_PROTOCOL} from '@dancingai/api/service';
+import {SERVICE_PROTOCOL} from '@dancingai/api/service';
 import {useState} from 'react';
 import {Field, Select} from '@dancingai/ui';
 import {CopyAccountValue} from './forms';
+import {bashQuote, projectCliInstall} from './project-cli-install';
 
 type Role = 'submit' | 'manage';
-const cli = `node ./${PROJECT_CLI_FILENAME}`;
-const bashQuote = (value: string) => "'" + value.replaceAll("'", "'\"'\"'") + "'";
 
 function cliRecipe(endpoint: string, projectId: string, role: Role) {
   return [
-    `export DANCINGAI_ENDPOINT=${bashQuote(endpoint)}`,
-    `export DANCINGAI_PROJECT=${bashQuote(projectId)}`,
-    'unset DANCINGAI_ORIGIN DANCINGAI_CONNECTION_CONFIG',
-    'export DANCINGAI_CONNECTION=remote',
-    '(',
-    '  set -eu',
+    projectCliInstall(endpoint) + ' &&',
+    'unset DANCINGAI_ENDPOINT DANCINGAI_ORIGIN DANCINGAI_PROJECT DANCINGAI_CONNECTION &&',
+    'export DANCINGAI_CONNECTION_CONFIG="$PWD/.dancingai/connection.json" &&',
+    `bash -eu -s -- ${bashQuote(JSON.stringify({endpoint, projectId, expectedRole: role, tokenEnv: 'DANCINGAI_TOKEN'}))} <<'DANCINGAI_CONNECT'`,
     '  umask 077',
-    '  download="$(mktemp ./.dancingai-cli.XXXXXX)"',
-    '  trap \'rm -f -- "$download"\' EXIT',
-    '  status="$(env -u DANCINGAI_TOKEN curl --disable --globoff --fail --silent --show-error \\',
-    '    --output "$download" --write-out \'%{http_code}\' -- "${DANCINGAI_ENDPOINT}' + PROJECT_CLI_SUFFIX + '")"',
-    '  if [ "$status" != 200 ]; then printf \'CLI download returned HTTP %s. Check the project URL.\\n\' "$status" >&2; exit 1; fi',
-    `  mv -f -- "$download" ./${PROJECT_CLI_FILENAME}`,
-    `  discovery="$(${cli} discover)"`,
+    '  mkdir -p -- "${DANCINGAI_CONNECTION_CONFIG%/*}"',
+    '  if ! (set -C; printf \'%s\\n\' "$1" > "$DANCINGAI_CONNECTION_CONFIG") 2>/dev/null &&',
+    '     ! printf \'%s\\n\' "$1" | cmp -s -- - "$DANCINGAI_CONNECTION_CONFIG"; then',
+    '    echo "Existing project connection was kept. Use a fresh task directory for this project or role." >&2',
+    '    exit 1',
+    '  fi',
+    '  discovery="$(dancingai discover)"',
     '  printf \'%s\\n\' "$discovery" | env -u DANCINGAI_TOKEN node -e \'',
-    '    const d = JSON.parse(require("node:fs").readFileSync(0, "utf8"));',
-    `    if (d.protocol !== "${SERVICE_PROTOCOL}" || d.endpoint !== process.env.DANCINGAI_ENDPOINT ||`,
-    '        d.project?.id !== process.env.DANCINGAI_PROJECT || !d.actor?.id) {',
+    '    const {readFileSync} = require("node:fs");',
+    '    const d = JSON.parse(readFileSync(0, "utf8"));',
+    '    const c = JSON.parse(readFileSync(process.env.DANCINGAI_CONNECTION_CONFIG, "utf8"));',
+    `    if (d.protocol !== "${SERVICE_PROTOCOL}" || d.endpoint !== c.endpoint ||`,
+    '        d.project?.id !== c.projectId || !d.actor?.id) {',
     '      console.error("Discovery identity differs. Confirm the full project URL and project ID.");',
     '      process.exit(1);',
     '    }',
@@ -38,8 +37,8 @@ function cliRecipe(endpoint: string, projectId: string, role: Role) {
     '    }',
     "  '",
     '  printf \'%s\\n\' "$discovery"',
-    ...(role === 'manage' ? [`  ${cli} feedback list`] : []),
-    ')',
+    ...(role === 'manage' ? ['  dancingai feedback list'] : []),
+    'DANCINGAI_CONNECT',
   ].join('\n');
 }
 
@@ -53,7 +52,7 @@ export function AgentHandoff({project, endpoint, page, pageHref, mayConnect, ini
     role === 'manage' ? `Connect to DancingAI project ${JSON.stringify(project.name)} with manage access and list its feedback.` :
       `Integrate DancingAI project ${JSON.stringify(project.name)} with this exact webpage: ${pageHref}`,
     '',
-    'Use Node.js 24.21.0 through 24.x, Bash and curl. Run this in a fresh task directory and keep the same shell for follow-up commands.',
+    'Use Linux with Node.js 24.21.0 through 24.x, Bash and curl. Run this in a fresh task directory and keep the same shell for follow-up commands.',
     `Have the Agent host privately inject this project's ${role} token as DANCINGAI_TOKEN. Keep the value out of chat, clipboard, source, URLs, command arguments and logs.`,
     '',
     '```bash',
@@ -64,14 +63,14 @@ export function AgentHandoff({project, endpoint, page, pageHref, mayConnect, ini
     ...(role === 'manage' ? [
       'Report the connected project, actor and read access only after discovery succeeds. Report an empty list as empty. For an agreed item, copy its exact address from the list into FEEDBACK_ID and read it:',
       '```bash',
-      `${cli} feedback read -- "$FEEDBACK_ID"`,
+      'dancingai feedback read -- "$FEEDBACK_ID"',
       '```',
       `If asked to report handling, require the handling capability and follow ${guide}#manage to read the original basis before writing.`,
     ] : [
       `Install the token-free script and verify the page entry using ${guide}#submit. In the target page, open Inspection → 反馈 → 反馈连接 and confirm it points to this project.`,
       ...(page && !mayConnect ? [`Ask the project owner to allow this webpage origin before connecting: ${page.origin}`] : []),
       'You can install and check the page entry before the token is available. Report authentication as pending until verified. The submit role can create feedback and check its original request.',
-      `Send a test submission only with authorization. Check its original receipt with ${cli} feedback request -- "$REQUEST_ID".`,
+      'Send a test submission only with authorization. Check its original receipt with dancingai feedback request -- "$REQUEST_ID".',
     ]),
     'If a write has an unknown or partial result, retain the original request and receipt and look it up by its original requestId before taking further action.',
   ].join('\n');
