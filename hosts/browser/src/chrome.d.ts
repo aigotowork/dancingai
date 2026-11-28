@@ -7,7 +7,17 @@ declare namespace chrome {
     function setTitle(options: {title: string}): Promise<void>;
   }
   namespace runtime {
-    type MessageSender = {id?: string; url?: string; tab?: tabs.Tab; frameId?: number; documentId?: string};
+    type MessageSender = {id?: string; url?: string; tab?: tabs.Tab; frameId?: number; documentId?: string; documentLifecycle?: string};
+    type Port = {
+      name: string;
+      sender?: MessageSender;
+      postMessage(message: unknown): void;
+      disconnect(): void;
+      onMessage: {addListener(listener: (message: any) => void): void};
+      onDisconnect: {addListener(listener: () => void): void};
+    };
+    function connect(options: {name: string}): Port;
+    const onConnect: {addListener(listener: (port: Port) => void): void};
     const onInstalled: {addListener(listener: () => void): void};
     const onMessage: {addListener(listener: (message: any, sender: MessageSender, respond: (reply: unknown) => void) => true | void): void};
     function sendMessage(message: unknown): Promise<any>;

@@ -17,7 +17,9 @@ async function pick(page, ui, selector) {
   const html = ui('button[aria-label="HTML Inspection"]');
   if (await html.getAttribute('aria-pressed') !== 'true') await html.click(wait);
   await ui(selectButton).click(wait);
-  await page.locator(selector).click(wait);
+  const box = await page.locator(selector).boundingBox(wait);
+  assert.ok(box, 'The reference target must be painted');
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 }
 
 async function chooser(context, click) {
@@ -78,7 +80,9 @@ export async function verifyLocalReferences({t, fixture, site, directory, downlo
       <script src="${project.endpoint}dancingai.js" data-endpoint="${project.endpoint}"></script>`);
     sourceSite.serve('/references', `<!doctype html><title>参考来源</title>
       <button id="ref-one" style="background:#faa;width:180px;height:65px" onclick="this.textContent='Activated'">${chosen}</button>
-      <button id="ref-two" style="background:#aff;width:155px;height:70px" onclick="this.textContent='Activated'">${unchosen}</button>`);
+      <button id="ref-two" style="background:#aff;width:155px;height:70px" onclick="this.textContent='Activated'">${unchosen}</button>
+      <hmebw style="position:fixed;inset:0;z-index:1000"></hmebw>`, '.html',
+      {'content-security-policy': "require-trusted-types-for 'script'; trusted-types 'none'"});
     sourceSite.serve('/after', '<!doctype html><title>跨站导航后</title>');
     const sourceURL = sourceSite.origin + '/references';
     assert.notEqual(sourceSite.origin, site.origin);
@@ -116,7 +120,7 @@ export async function verifyLocalReferences({t, fixture, site, directory, downlo
       const originalBody = await editor.inputValue();
       if (!await targetUI(referenceButton).isVisible()) await targetUI(materialButton).click(wait);
       await targetUI(referenceButton).click(wait);
-      await expect(targetUI('.composer-status')).toContainText('本机参考不可用', wait);
+      await expect(targetUI('.composer-status')).toContainText('点击浏览器工具栏上的 DancingAI 插件图标', wait);
       assert.equal(context.pages().filter(page => page.url().startsWith('chrome-extension:')).length, 0);
       await expect(editor).toHaveValue(originalBody, wait);
       await activate(target);
@@ -197,7 +201,10 @@ export async function verifyLocalReferences({t, fixture, site, directory, downlo
       await expect(review.getByRole('status')).toContainText('此请求已结束', wait);
       await review.getByRole('button', {name: '取消'}).click(wait);
       await expect(editor).toHaveValue(originalBody, wait);
-      await activate(target);
+      // Neither a worker restart nor same-document routing should require
+      // another native action. A new capture of the current route is allowed.
+      await target.evaluate(() => {location.hash = '#another-view';});
+      await connectFeedback(target, targetUI, project);
 
       review = await selectReferences();
       await expect(review.getByRole('checkbox', {name: unchosen})).toBeVisible(wait);
@@ -229,7 +236,7 @@ export async function verifyLocalReferences({t, fixture, site, directory, downlo
       const {conversations} = response.request().postDataJSON();
       const [comment] = conversations[0].comments;
       assert.equal(comment.attachmentRefs.length, 4);
-      assert.deepEqual(comment.pageAnchors, [{pageUrl: target.url(), domId: 'target'}]);
+      assert.deepEqual(comment.pageAnchors, [{pageUrl: site.origin + '/target', domId: 'target'}]);
       assert.ok(comment.body.includes(draftText));
       assert.ok(comment.body.includes(sourceURL));
       assert.ok(!comment.body.includes(unchosen));
@@ -251,7 +258,7 @@ export async function verifyLocalReferences({t, fixture, site, directory, downlo
       assert.equal(listed.items.length, 1, 'The isolated service must retain exactly one original feedback');
       t.diagnostic(JSON.stringify({id: 'E2', scenario: 'local-references', zipSha256: sha256(downloadArtifact.bytes), requestId: receipt.originalRequest.requestId,
         feedbackId, originals: originals.map(item => ({name: item.name, sha256: sha256(item.bytes)})),
-        observed: ['same-candidate', 'two-origins', 'real-dom-and-raster', 'no-relay-fallback', 'no-writes-until-submit', 'cancel', 'stale-draft', 'worker-restart', 'navigation-revocation', 'draft-reload', 'selected-original-bytes', 'one-submit']}));
+        observed: ['same-candidate', 'two-origins', 'real-dom-and-raster', 'trusted-types', 'transparent-overlay', 'same-document-navigation', 'no-relay-fallback', 'no-writes-until-submit', 'cancel', 'stale-draft', 'worker-restart', 'navigation-revocation', 'draft-reload', 'selected-original-bytes', 'one-submit']}));
     });
   });
 }

@@ -8,6 +8,9 @@ patchedDependencies:
   '@simonwep/pickr@1.10.2':
     hash: 8e2577c89b026d3a622f57c3abe1121901dd19473dcd4879d48c373873bf47cf
     path: packages/inspection/.patches/overlay/@simonwep__pickr@1.10.2.patch
+  html2canvas-pro@2.5.1:
+    hash: 4064779dfd299e4bc2e49931b7419ed73cd9105efa209c2b5ab0979744d783ed
+    path: packages/page/.patches/html2canvas-pro@2.5.1.patch
 
 importers:
 
@@ -449,7 +452,7 @@ importers:
         version: 2.1.1
       html2canvas-pro:
         specifier: 2.5.1
-        version: 2.5.1
+        version: 2.5.1(patch_hash=4064779dfd299e4bc2e49931b7419ed73cd9105efa209c2b5ab0979744d783ed)
       lucide:
         specifier: 1.31.0
         version: 1.31.0
@@ -7405,7 +7408,7 @@ snapshots:
     dependencies:
       whatwg-encoding: 3.1.1
 
-  html2canvas-pro@2.5.1:
+  html2canvas-pro@2.5.1(patch_hash=4064779dfd299e4bc2e49931b7419ed73cd9105efa209c2b5ab0979744d783ed):
     dependencies:
       css-line-break: 2.1.0
       text-segmentation: 1.0.3

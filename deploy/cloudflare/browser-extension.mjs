@@ -17,7 +17,7 @@ export async function stageBrowserExtension(archive) {
 1. 解压下载的 ZIP，保留 dancingai-browser-extension 文件夹。
 2. 打开 chrome://extensions/（Edge 用 edge://extensions/），启用开发者模式。
 3. 点击「加载已解压的扩展程序」，选择包含 manifest.json 的文件夹。
-4. 在要检查的网页上点击 DancingAI 扩展图标。跨站参考可使用图标菜单「在此页启用本机参考」。需要连接项目时，可在扩展选项中填写项目地址，在网页反馈面板输入项目 submit 凭据。
+4. 在要检查的网页上点击 DancingAI 扩展图标。跨站参考也是点击一次扩展图标，来源页和项目页各点一次。需要连接项目时，可在扩展选项中填写项目地址，在网页反馈面板输入项目 submit 凭据。
 `);
     await mkdir(dirname(archive), {recursive: true});
     const files = ['manifest.json', 'background.js', 'page.js', 'options/index.html', 'options/index.js',

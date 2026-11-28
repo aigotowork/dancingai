@@ -14,10 +14,8 @@ export async function openPagePanel(address: string, chosenTab?: chrome.tabs.Tab
     return true;
   }});
   if (!probe?.documentId) throw Error('当前页面已变化，请重新打开。');
-  if (probe.result === true && !address.trim()) {
-    await enable?.(tabId, probe.documentId);
-    return 'existing';
-  }
+  await enable?.(tabId, probe.documentId);
+  if (probe.result === true && !address.trim()) return 'existing';
   const endpoint = address.trim() ? parseServiceEndpoint(address.trim()).url : null;
   const target = {tabId, documentIds: [probe.documentId]};
   await chrome.scripting.executeScript({target, world: 'MAIN', files: ['page.js']});
@@ -47,7 +45,6 @@ export async function openPagePanel(address: string, chosenTab?: chrome.tabs.Tab
   }});
   const reply = result?.result as {ok?: boolean; message?: string} | undefined;
   if (!reply?.ok) throw Error(reply?.message || '当前页面已变化，请重新打开。');
-  await enable?.(tabId, probe.documentId);
   return probe.result === true ? 'existing' : 'injected';
 }
 

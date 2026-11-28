@@ -8,6 +8,7 @@ onlyBuiltDependencies:
 
 patchedDependencies:
   '@simonwep/pickr@1.10.2': packages/inspection/.patches/overlay/@simonwep__pickr@1.10.2.patch
+  html2canvas-pro@2.5.1: packages/page/.patches/html2canvas-pro@2.5.1.patch
 
 autoInstallPeers: false
 

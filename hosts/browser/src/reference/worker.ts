@@ -6,12 +6,11 @@ import {
 import {addLocalReference, listLocalReferences} from './store.js';
 
 const reviewPath = 'reference/index.html';
-const grants = new Map<number, {documentId: string; url: string}>();
 interface Session {
   tabId: number;
   documentId: string;
   url: string;
-  requestId: string;
+  port: chrome.runtime.Port;
   token: string;
   reviewTab: Promise<number>;
   timer: ReturnType<typeof setTimeout>;
@@ -21,27 +20,25 @@ interface Session {
 const sessions = new Map<string, Session>();
 
 export async function enableLocalReferences(tabId: number, documentId: string) {
-  const target = {tabId, documentIds: [documentId]};
-  const [reply] = await chrome.scripting.executeScript({target, world: 'ISOLATED', func: () => location.href});
-  if (reply?.documentId !== documentId || typeof reply.result !== 'string') throw Error('原网页已变化。');
-  referencePageUrl(reply.result);
-  await chrome.scripting.executeScript({target, world: 'ISOLATED', files: ['reference/relay.js']});
-  revoke(tabId);
-  grants.set(tabId, {documentId, url: reply.result});
-  await chrome.tabs.sendMessage(tabId, {channel: referenceChannel, state: 'reset'}, {documentId});
+  await chrome.scripting.executeScript({
+    target: {tabId, documentIds: [documentId]}, world: 'ISOLATED', files: ['reference/relay.js'],
+  });
 }
 
-async function observe({tabId, documentId, url}: Pick<Session, 'tabId' | 'documentId' | 'url'>) {
+async function currentUrl(tabId: number, documentId: string) {
   const [reply] = await chrome.scripting.executeScript({
     target: {tabId, documentIds: [documentId]}, world: 'ISOLATED', func: () => location.href,
   });
-  if (reply?.documentId !== documentId || reply.result !== url || grants.get(tabId)?.documentId !== documentId) {
-    throw Error('原网页已变化，请回到原页重试。');
-  }
+  if (reply?.documentId !== documentId || typeof reply.result !== 'string') throw Error('原网页已变化，请回到原页重试。');
+  return reply.result;
 }
 
-async function relay(session: Session, result: object) {
-  await chrome.tabs.sendMessage(session.tabId, {channel: referenceChannel, requestId: session.requestId, ...result}, {documentId: session.documentId});
+async function observe({tabId, documentId, url}: Session) {
+  if (await currentUrl(tabId, documentId) !== url) throw Error('原网页已变化，请回到原页重试。');
+}
+
+function relay(session: Session, result: object) {
+  session.port.postMessage(result);
 }
 
 function release(session: Session) {
@@ -50,11 +47,10 @@ function release(session: Session) {
 }
 function cancel(session: Session) {
   release(session);
-  void relay(session, {state: 'cancelled'}).catch(() => {});
+  try {relay(session, {state: 'cancelled'});} catch { /* Origin closed. */ }
   void session.reviewTab.then(tabId => chrome.tabs.remove(tabId)).catch(() => {});
 }
 function revoke(tabId: number) {
-  grants.delete(tabId);
   for (const session of sessions.values()) if (session.tabId === tabId) cancel(session);
 }
 
@@ -69,23 +65,22 @@ chrome.tabs.onRemoved.addListener(tabId => {
   }
 });
 
-async function pageIntent(message: Record<string, unknown>, sender: chrome.runtime.MessageSender) {
-  const {requestId, mode, action} = message;
-  const tabId = sender.tab?.id, documentId = sender.documentId;
-  if (sender.frameId !== 0 || tabId === undefined || !documentId ||
-      typeof requestId !== 'string' || !/^[0-9a-f]{32}$/.test(requestId)) return;
-  const grant = grants.get(tabId);
-  if (!grant || grant.documentId !== documentId) return;
-  const prior = [...sessions.values()].find(session => session.tabId === tabId);
-  if (action === 'cancel') {if (prior?.requestId === requestId) cancel(prior); return;}
-  if (action !== 'open' || (mode !== 'save' && mode !== 'import') || prior) return;
-  await observe({tabId, ...grant});
-  // The await above can interleave with a second request or a native revocation.
-  if (grants.get(tabId) !== grant || [...sessions.values()].some(session => session.tabId === tabId)) return;
+async function pageIntent(message: Record<string, unknown>, port: chrome.runtime.Port, connected: () => boolean) {
+  const {mode} = message;
+  const sender = port.sender, tabId = sender?.tab?.id, documentId = sender?.documentId;
+  if (!sender || sender.id !== chrome.runtime.id || sender.frameId !== 0 || sender.documentLifecycle !== 'active' ||
+      tabId === undefined || !documentId || (mode !== 'save' && mode !== 'import')) throw Error('请在当前网页重新打开本机参考。');
+  // The isolated relay is installed only by a native action on this Document.
+  // It survives worker idle and same-document navigation; the chooser still
+  // binds to one exact URL, port and Document for its entire lifetime.
+  const url = await currentUrl(tabId, documentId);
+  if (!connected()) return;
+  if (url !== sender.url) throw Error('原网页已变化，请回到原页重试。');
+  if ([...sessions.values()].some(session => session.tabId === tabId)) throw Error('请先关闭原本机参考选择窗口。');
   let reference;
   if (mode === 'save') {
     const capture = validateReferenceCapture(message.candidate);
-    if (capture.page.url !== referencePageUrl(grant.url)) throw Error('参考素材来自之前的页面，请重新截图。');
+    if (capture.page.url !== referencePageUrl(url)) throw Error('参考素材来自之前的页面，请重新截图。');
     reference = {id: crypto.randomUUID(), capture};
   }
   const token = crypto.randomUUID();
@@ -94,9 +89,9 @@ async function pageIntent(message: Record<string, unknown>, sender: chrome.runti
     return tab.id;
   });
   const timer = setTimeout(() => {const session = sessions.get(token); if (session) cancel(session);}, referenceSessionMs);
-  const session: Session = {tabId, ...grant, requestId, token, reviewTab, timer, ...(reference ? {reference} : {}), confirming: false};
+  const session: Session = {tabId, documentId, url, port, token, reviewTab, timer, ...(reference ? {reference} : {}), confirming: false};
   sessions.set(token, session);
-  try {await reviewTab; return {state: 'review'};}
+  try {await reviewTab; if (sessions.get(token) === session) relay(session, {state: 'review'});}
   catch (error) {release(session); throw error;}
 }
 
@@ -118,7 +113,7 @@ async function review(message: Record<string, unknown>, sender: chrome.runtime.M
     if (sessions.get(token) !== session) throw Error('此请求已结束。');
     if (session.reference) {
       await addLocalReference(session.reference);
-      await relay(session, {state: 'complete'}).catch(() => {});
+      try {relay(session, {state: 'complete'});} catch { /* Original was saved. */ }
     } else {
       const ids: unknown = message.ids;
       if (!Array.isArray(ids) || !ids.length || ids.length > referenceSelectionLimit ||
@@ -129,19 +124,38 @@ async function review(message: Record<string, unknown>, sender: chrome.runtime.M
       if (items.some(item => !item)) throw Error('所选素材已删除，请重新选择。');
       await observe(session);
       if (sessions.get(token) !== session) throw Error('此请求已结束。');
-      await relay(session, {state: 'complete', items});
+      relay(session, {state: 'complete', items});
     }
     release(session);
     return {state: 'complete'};
   } finally {session.confirming = false;}
 }
 
+chrome.runtime.onConnect.addListener(port => {
+  if (port.name !== referenceChannel || !port.sender?.tab || port.sender.id !== chrome.runtime.id) return;
+  let connected = true, started = false;
+  port.onDisconnect.addListener(() => {
+    connected = false;
+    for (const session of sessions.values()) if (session.port === port) cancel(session);
+  });
+  port.onMessage.addListener(message => {
+    if (started) return;
+    started = true;
+    void pageIntent(message, port, () => connected).catch(error => {
+      if (connected) port.postMessage({state: 'error', message: messageFor(error)});
+    });
+  });
+});
+
+function messageFor(error: unknown) {
+  return error instanceof Error ? error.message : '本机参考库不可用，原件保留。';
+}
+
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
-  if (sender.id !== chrome.runtime.id || message?.channel !== referenceChannel) return;
-  const hostPage = sender.url?.startsWith(chrome.runtime.getURL(reviewPath) + '#');
-  const run = hostPage ? review(message, sender) : pageIntent(message, sender);
-  void run.then(reply => respond(reply ?? {state: 'error'}), error => {
-    respond({state: 'error', message: error instanceof Error ? error.message : '本机参考库不可用，原件保留。'});
+  if (sender.id !== chrome.runtime.id || message?.channel !== referenceChannel ||
+      !sender.url?.startsWith(chrome.runtime.getURL(reviewPath) + '#')) return;
+  void review(message, sender).then(reply => respond(reply ?? {state: 'error'}), error => {
+    respond({state: 'error', message: messageFor(error)});
   });
   return true;
 });

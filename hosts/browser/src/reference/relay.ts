@@ -4,18 +4,20 @@ import {referenceChannel, referenceIntent, referenceSessionMs, validateReference
 if (window === window.top && !Reflect.get(globalThis, referenceChannel)) {
   Reflect.set(globalThis, referenceChannel, true);
   const origin = location.origin;
-  let pending: string | undefined, deadline: number | undefined;
+  let pending: {requestId: string; port: chrome.runtime.Port; deadline: number} | undefined;
   const respond = (requestId: string, state: string, extra: object = {}) =>
     window.postMessage({channel: referenceChannel, direction: 'reply', requestId, state, ...extra}, origin);
-  const clear = () => {clearTimeout(deadline); deadline = undefined; pending = undefined;};
+  function clear() {
+    const previous = pending;
+    pending = undefined;
+    if (previous) {clearTimeout(previous.deadline); previous.port.disconnect();}
+  }
 
   window.addEventListener('message', event => {
     const data = event.data;
     if (event.source !== window || event.origin !== origin || data?.channel !== referenceChannel ||
-      data.direction !== 'request' || data.action !== 'cancel' || !pending || data.requestId !== pending) return;
-    const requestId = pending;
+      data.direction !== 'request' || data.action !== 'cancel' || !pending || data.requestId !== pending.requestId) return;
     clear();
-    void chrome.runtime.sendMessage({channel: referenceChannel, action: 'cancel', requestId}).catch(() => {});
   });
 
   // A page message and general user activation cannot authorize a chooser. The
@@ -55,26 +57,23 @@ if (window === window.top && !Reflect.get(globalThis, referenceChannel)) {
     let candidate;
     try {if (mode === 'save') candidate = validateReferenceCapture(input);}
     catch {respond(requestId, 'error', {message: '当前截图不能保存为本机参考。'}); return;}
-    pending = requestId;
-    deadline = window.setTimeout(clear, referenceSessionMs);
-    void chrome.runtime.sendMessage({channel: referenceChannel, action: 'open', requestId, mode, candidate})
-      .then(reply => {
-        if (pending !== requestId) return;
-        if (reply?.state === 'review') respond(requestId, 'review');
-        else {clear(); respond(requestId, 'error', {message: reply?.message ?? referenceUnavailable});}
-      }).catch(() => {
-        if (pending === requestId) {clear(); respond(requestId, 'error', {message: referenceUnavailable});}
-      });
+    let port: chrome.runtime.Port;
+    try {port = chrome.runtime.connect({name: referenceChannel});}
+    catch {respond(requestId, 'error', {message: referenceUnavailable}); return;}
+    pending = {requestId, port, deadline: window.setTimeout(clear, referenceSessionMs)};
+    port.onDisconnect.addListener(() => {
+      if (pending?.port !== port) return;
+      clear();
+      respond(requestId, 'error', {message: '本机参考窗口已结束，请重新打开。'});
+    });
+    port.onMessage.addListener(reply => {
+      if (pending?.port !== port) return;
+      if (reply?.state === 'review') {respond(requestId, 'review'); return;}
+      clear();
+      if (reply?.state === 'complete') respond(requestId, 'complete', {items: reply.items});
+      else if (reply?.state === 'cancelled') respond(requestId, 'cancelled');
+      else respond(requestId, 'error', {message: reply?.message ?? referenceUnavailable});
+    });
+    port.postMessage({mode, candidate});
   }
-
-  chrome.runtime.onMessage.addListener((message, sender) => {
-    if (sender.id !== chrome.runtime.id || sender.tab || message?.channel !== referenceChannel ||
-      !pending || (message.state !== 'reset' && message.requestId !== pending)) return;
-    const requestId = pending;
-    clear();
-    if (message.state === 'complete') respond(requestId, 'complete', {items: message.items});
-    else if (message.state === 'cancelled' || message.state === 'reset') respond(requestId, 'cancelled');
-    else respond(requestId, 'error', {message: referenceUnavailable});
-    return;
-  });
 }
