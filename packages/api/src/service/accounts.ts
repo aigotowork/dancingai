@@ -84,7 +84,8 @@ export async function openAccountService(options: AccountOptions) {
     if (authorization !== null) {
       const source = request.headers.get('origin');
       if (row.status !== 'active' || (source !== null && !allowsPageOrigin(source,origin,result.project.allowedOrigins,true))) return result;
-      const bearer = /^Bearer ([A-Za-z0-9]{8}|[!-~]{32,4096})$/.exec(authorization)?.[1];
+      // Keep accepting saved short tokens, older long credentials, and browser grants.
+      const bearer = /^Bearer ([A-Za-z0-9]{8}|[A-Za-z0-9]{12}|[!-~]{32,4096})$/.exec(authorization)?.[1];
       if (!bearer || bearer.includes(',')) return result;
       const admitted = sessionBearer.test(authorization) ? await sessions.admits(row, request, bearer) :
         timingSafeEqual(Buffer.from(digest(bearer),'hex'),Buffer.from(row.manage,'hex'));
