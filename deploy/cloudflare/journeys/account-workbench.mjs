@@ -53,7 +53,7 @@ async function createProject(page, baseURL, id, name) {
   await expect(form).toHaveAccessibleName('项目接入信息');
   const endpoint = projectEndpoint(baseURL, id);
   const token = await exact(form, '项目令牌').inputValue();
-  assert.ok(token, 'Project issues a single token');
+  assert.ok(/^(?=.*[0-9])(?=.*[A-Za-z])[A-Za-z0-9]{12}$/.test(token), 'Expected a 12-character project token');
   await expect(button(form, '复制接入信息给 Agent')).toBeVisible();
   await expect(form.getByRole('textbox', {name: '目标网页 URL'})).toHaveCount(0);
   await expect(form.getByRole('link', {name: '接入指南'})).toHaveAttribute('href', endpoint + 'docs/guides/agent-onboarding.md');
@@ -297,7 +297,8 @@ export default async function run({t, check, fixture, candidate}) {
     await expect(settings.getByText(/旧令牌和浏览器连接立即失效/)).toBeVisible();
     await button(settings, '确认轮换').click();
     primary.token = await copyField(owner, settings, '项目令牌');
-    assert.ok(primary.token && primary.token !== previousToken);
+    assert.ok(/^(?=.*[0-9])(?=.*[A-Za-z])[A-Za-z0-9]{12}$/.test(primary.token) && primary.token !== previousToken,
+      'Expected a fresh 12-character project token');
     await assert.rejects(() => asToken(primary.endpoint, previousToken), {status: 401});
     const rotatedClient = await asToken(primary.endpoint, primary.token);
     assert.equal(rotatedClient.discovery.project.capabilities.read && rotatedClient.discovery.project.capabilities.create, true);

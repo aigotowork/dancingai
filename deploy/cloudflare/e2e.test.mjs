@@ -671,11 +671,15 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
         await page.getByText('Owner project updated', {exact: true}).waitFor();
         await page.getByRole('button', {name:'Owner project updated 设置'}).click();
         const settings = page.getByRole('dialog', {name:'项目设置 · Owner project updated'});
-        await settings.getByText('网页反馈接入', {exact:true}).click();
-        const [kit] = await Promise.all([page.waitForEvent('download'),
-          settings.getByRole('link', {name:'下载 React / Vite 接入包'}).click()]);
-        assert.equal(kit.suggestedFilename(), 'dancingai-react-vite.zip');
-        assert.deepEqual(await readFile(await kit.path()), await readFile(join(directory, 'assets', REACT_VITE_SUFFIX)));
+        const guidePath = new URL(await settings.getByRole('link', {name:'接入指南', exact:true}).getAttribute('href'), page.url());
+        assert.equal(guidePath.href, aliceEndpoint + 'docs/guides/agent-onboarding.md');
+        const guide = await page.request.get(guidePath.href);
+        assert.equal(guide.status(), 200);
+        assert.match(await guide.text(), /project-quickstart\.md#submit/);
+        const kit = await page.request.get(aliceEndpoint + REACT_VITE_SUFFIX);
+        assert.equal(kit.status(), 200);
+        assert.equal(kit.headers()['content-disposition'], 'attachment; filename="dancingai-react-vite.zip"');
+        assert.deepEqual(await kit.body(), await readFile(join(directory, 'assets', REACT_VITE_SUFFIX)));
         await page.keyboard.press('Escape');
         const [discovered, feedbackDescriptor] = await Promise.all([
           page.waitForResponse(response => response.url() === aliceEndpoint + 'api/v1/feedback-service/discovery' && response.ok()),

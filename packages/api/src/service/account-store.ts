@@ -30,6 +30,20 @@ export const updateProjectInput = z.strictObject({name: fields.name.optional(), 
 
 export const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 export const issueToken = () => randomBytes(32).toString('hex');
+
+const projectTokenAlphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+export function issueProjectToken() {
+  for (;;) {
+    let token = '';
+    while (token.length < 12) {
+      for (const byte of randomBytes(12 - token.length)) {
+        // Keep exactly four equally likely byte values for each symbol.
+        if (byte < 248) token += projectTokenAlphabet[byte % projectTokenAlphabet.length];
+      }
+    }
+    if (/[0-9]/.test(token) && /[A-Za-z]/.test(token)) return token;
+  }
+}
 async function derive(password: string, salt: string) {
   const key = await webcrypto.subtle.importKey('raw', Buffer.from(password), 'PBKDF2', false, ['deriveBits']);
   // Workers supports at most 100,000 iterations per PBKDF2 call.

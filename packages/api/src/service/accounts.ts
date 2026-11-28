@@ -5,7 +5,7 @@ import {z} from 'zod';
 import {parseServiceEndpoint} from './endpoint.js';
 import {allowsPageOrigin, isPageOrigin} from './http.js';
 import {MAX_PROJECT_ORIGINS} from './project-configuration.js';
-import {createProjectInput, digest, hashPassword, initializeAccounts, insertProject, issueToken, matchesPassword,
+import {createProjectInput, digest, hashPassword, initializeAccounts, insertProject, issueProjectToken, issueToken, matchesPassword,
   passwordInput, projectView, updateProjectInput, usernameInput, type AccountOptions, type ProjectRow, type User} from './account-store.js';
 
 export {accountSchema, type AccountDatabase, type AccountStatement} from './account-store.js';
@@ -159,7 +159,7 @@ export async function openAccountService(options: AccountOptions) {
     }
     if (method === 'POST' && path === 'projects') {
       const input = createProjectInput.parse(await readBody(request));
-      const token = issueToken();
+      const token = issueProjectToken();
       const storageId = issueToken();
       try {await db.batch([insertProject({...input,status:'active',inspection:false},user.username,token,storageId),
         ...(vault ? [await saveProjectToken(input.id,storageId,token)] : [])]);}
@@ -205,7 +205,7 @@ export async function openAccountService(options: AccountOptions) {
       throw new Fault(409,'project-token-not-recoverable');
     }
     if (parts.length === 3 && parts[2] === 'token' && method === 'POST') {
-      const token = issueToken();
+      const token = issueProjectToken();
       await db.batch([{sql:'UPDATE acl_projects SET manage=? WHERE id=?',args:[digest(token),row.id]},
         {sql:'DELETE FROM acl_project_sessions WHERE project=?',args:[row.id]}, await saveProjectToken(row.id,row.storage_id,token)]);
       return reply({token});

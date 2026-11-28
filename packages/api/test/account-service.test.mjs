@@ -115,12 +115,16 @@ test('account migration retries atomically and competing instances cannot bootst
   const created = await creates.find(r => r.status === 201).json();
   assert.deepEqual(Object.keys(created).sort(), ['project','token']);
   const saved = await db.first("SELECT * FROM acl_projects WHERE id='demo'");
-  assert.match(created.token, /^[a-f0-9]{64}$/);
+  const projectTokenFormat = /^(?=.*[0-9])(?=.*[A-Za-z])[A-Za-z0-9]{12}$/;
+  assert.ok(projectTokenFormat.test(created.token), 'New projects issue a 12-character alphanumeric token');
   const {token} = await (await clients[0]('projects/demo/token', {})).json();
+  assert.ok(projectTokenFormat.test(token), 'Rotation issues a 12-character alphanumeric token');
   assert.notEqual(token, created.token);
+  assert.match(saved.storage_id, /^[a-f0-9]{64}$/);
   const request = value => new Request(endpoint, {headers:{authorization:'Bearer ' + value}});
   assert.equal((await instances[0].project('demo', request(token))).role, 'manage');
   assert.equal((await instances[0].project('demo', request(created.token))).role, undefined);
+  assert.equal((await instances[0].project('old', request(secrets.OLD_MANAGE))).role, 'manage');
   assert.equal(saved.owner, 'admin');
   assert.notEqual(saved.storage_id, 'demo');
   assert.notEqual(saved.manage, created.token);
