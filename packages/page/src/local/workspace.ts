@@ -1,5 +1,6 @@
 /** Headless SDK resources for the canonical Runtime Workspace. */
 import {addressedProject, parseServiceEndpoint} from '@dancingai/api/service';
+import {bindModalSurface} from '@dancingai/ui/dom';
 import { mountIdeasWorkspace } from "../feedback-ui/ideas/index.js";
 import type { ContextCapture, ContextComposer, CompositionHistory } from "../feedback-ui/context-composer/index.js";
 import { createContextPersistence, createPageIdeaPersistence } from "../context-workspace/persistence.js";
@@ -157,6 +158,7 @@ export function createLocalPageWorkspace(document: Document, options: MountLocal
   });
   shadow.append(extra);
   (options.parent ?? document.body).append(element);
+  const releaseModalSurface = bindModalSurface(element);
   async function editor() { await presentation.ready; if (disposed) return null; await presentation.open(); const value = ensureEditor(); await value.ready; return disposed ? null : value; }
   function open(library = false) {
     if (!disposed) {
@@ -291,6 +293,7 @@ export function createLocalPageWorkspace(document: Document, options: MountLocal
       switchGuards.clear();
       serviceChanges.clear();
       enhancements.clear();
+      releaseModalSurface();
       element.remove();
     },
   };

@@ -52,7 +52,8 @@ describe("BrowserOverlayInteraction", () => {
     const move = pointerEvent(12, 24);
     const click = pointerEvent(13, 25);
     fixture.document.dispatch("pointermove", move.event);
-    fixture.document.dispatch("click", click.event);
+    fixture.document.dispatch("pointerdown", Object.assign(pointerEvent(13, 25).event, {button: 0, pointerId: 1, isPrimary: true}));
+    fixture.document.dispatch("pointerup", Object.assign(click.event, {pointerId: 1}));
     await flushPromises();
 
     expect(fixture.query.componentAtPoint).toHaveBeenCalledWith({ x: 12, y: 24 });
@@ -65,15 +66,43 @@ describe("BrowserOverlayInteraction", () => {
     );
     expect(click.preventDefault).toHaveBeenCalledOnce();
     expect(click.stopPropagation).toHaveBeenCalledOnce();
-    for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup", "auxclick", "dblclick"]) {
+    for (const type of ["pointerdown", "pointerup", "pointercancel", "mousedown", "mouseup", "touchstart", "touchend", "touchcancel", "auxclick", "dblclick", "dragstart"]) {
       const event = pointerEvent(13, 25);
       fixture.document.dispatch(type, event.event);
       expect(event.preventDefault).toHaveBeenCalledOnce();
     }
     fixture.interaction.setMode(IDLE, fixture.delegate);
     const restored = pointerEvent(13, 25);
-    fixture.document.dispatch("click", restored.event);
+    fixture.document.dispatch("pointerdown", Object.assign(pointerEvent(13, 25).event, {button: 0, pointerId: 2, isPrimary: true}));
+    fixture.document.dispatch("pointerup", Object.assign(restored.event, {pointerId: 2}));
     expect(restored.preventDefault).not.toHaveBeenCalled();
+  });
+
+  it("selects on the completed touch pointer and blocks its compatibility click", async () => {
+    const fixture = createFixture();
+    fixture.interaction.setMode(INSPECT, fixture.delegate);
+    const down = pointerEvent(18, 28), up = pointerEvent(18, 28);
+    Object.assign(down.event, {pointerType: 'touch', pointerId: 7, isPrimary: true, button: 0});
+    Object.assign(up.event, {pointerType: 'touch', pointerId: 7, isPrimary: true, button: 0});
+    fixture.document.dispatch('pointerdown', down.event);
+    fixture.document.dispatch('pointerup', up.event);
+    const click = Object.assign(up.event, {detail: 1});
+    fixture.document.dispatch('click', click);
+    await flushPromises();
+    expect(fixture.query.componentAtPoint).toHaveBeenCalledExactlyOnceWith({x: 18, y: 28});
+    expect(fixture.delegate.selectComponent).toHaveBeenCalledExactlyOnceWith(
+      'component-target',
+      {viewport: {x: 18, y: 28}, page: {x: 118, y: 228}},
+      undefined,
+    );
+    expect(down.preventDefault).toHaveBeenCalledOnce();
+    expect(up.preventDefault).toHaveBeenCalledTimes(2);
+    expect((click as unknown as {preventDefault: ReturnType<typeof vi.fn>}).preventDefault).toHaveBeenCalledTimes(2);
+    fixture.interaction.setMode(IDLE, fixture.delegate);
+    const restored = pointerEvent(18, 28);
+    fixture.document.dispatch('click', restored.event);
+    await flushPromises();
+    expect(fixture.query.componentAtPoint).toHaveBeenCalledTimes(1);
   });
 
   it("blocks activation only while Review is active and removes replaced listeners", async () => {
@@ -82,8 +111,8 @@ describe("BrowserOverlayInteraction", () => {
 
     const pointerDown = pointerEvent(8, 9);
     const click = pointerEvent(8, 9);
-    fixture.document.dispatch("pointerdown", pointerDown.event);
-    fixture.document.dispatch("click", click.event);
+    fixture.document.dispatch("pointerdown", Object.assign(pointerDown.event, {button: 0, pointerId: 3, isPrimary: true}));
+    fixture.document.dispatch("pointerup", Object.assign(click.event, {pointerId: 3}));
     await flushPromises();
 
     expect(pointerDown.preventDefault).toHaveBeenCalledOnce();
@@ -100,7 +129,8 @@ describe("BrowserOverlayInteraction", () => {
 
     fixture.interaction.setMode(IDLE, fixture.delegate);
     const idleClick = pointerEvent(8, 9);
-    fixture.document.dispatch("click", idleClick.event);
+    fixture.document.dispatch("pointerdown", Object.assign(idleClick.event, {button: 0, pointerId: 4, isPrimary: true}));
+    fixture.document.dispatch("pointerup", Object.assign(idleClick.event, {pointerId: 4}));
     await flushPromises();
     expect(idleClick.preventDefault).not.toHaveBeenCalled();
     expect(fixture.delegate.selectComponent).toHaveBeenCalledTimes(1);
@@ -180,7 +210,8 @@ describe("BrowserOverlayInteraction", () => {
   it("reports missing and failed component association without exposing browser values", async () => {
     const missing = createFixture(vi.fn(async () => undefined));
     missing.interaction.setMode(REVIEW, missing.delegate);
-    missing.document.dispatch("click", pointerEvent(4, 5).event);
+    missing.document.dispatch("pointerdown", Object.assign(pointerEvent(4, 5).event, {button: 0, pointerId: 5, isPrimary: true}));
+    missing.document.dispatch("pointerup", Object.assign(pointerEvent(4, 5).event, {pointerId: 5}));
     await flushPromises();
     expect(missing.delegate.selectComponent).toHaveBeenCalledWith(
       undefined,
@@ -190,7 +221,8 @@ describe("BrowserOverlayInteraction", () => {
 
     const failed = createFixture(vi.fn(async () => Promise.reject(new Error("unavailable"))));
     failed.interaction.setMode(REVIEW, failed.delegate);
-    failed.document.dispatch("click", pointerEvent(6, 7).event);
+    failed.document.dispatch("pointerdown", Object.assign(pointerEvent(6, 7).event, {button: 0, pointerId: 6, isPrimary: true}));
+    failed.document.dispatch("pointerup", Object.assign(pointerEvent(6, 7).event, {pointerId: 6}));
     await flushPromises();
     expect(failed.delegate.selectComponent).toHaveBeenCalledWith(
       undefined,
@@ -232,7 +264,8 @@ describe("BrowserOverlayInteraction", () => {
     const hit = deferred<string | undefined>();
     const fixture = createFixture(vi.fn(() => hit.promise));
     fixture.interaction.setMode(INSPECT, fixture.delegate);
-    fixture.document.dispatch("click", pointerEvent(1, 2).event);
+    fixture.document.dispatch("pointerdown", Object.assign(pointerEvent(1, 2).event, {button: 0, pointerId: 7, isPrimary: true}));
+    fixture.document.dispatch("pointerup", Object.assign(pointerEvent(1, 2).event, {pointerId: 7}));
 
     fixture.interaction.dispose();
     fixture.interaction.dispose();
