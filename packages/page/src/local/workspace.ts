@@ -112,6 +112,7 @@ export function createLocalPageWorkspace(document: Document, options: MountLocal
         async submitMany(contents) { return service ? service.submitMany(contents) : { state: "failed" as const, message: "反馈服务未连接；原会话保留。" }; },
         async recover(content) { return service ? service.recover(content) : { state: "unknown" as const, message: "请恢复原连接后核对原请求。" }; },
       },
+      localReferences: () => service?.referenceScope(),
       publishMaterials:materials=>{if(!service)throw Error('反馈服务未连接；原图片和文件保留。');return service.publishMaterials(materials);},
       retain:(capture,signal)=>{if(!service)throw Error('反馈服务未连接；原材料保留。');return service.retain(capture,signal);},
       canSwitch: () => [...switchGuards].every((allowed) => allowed()),

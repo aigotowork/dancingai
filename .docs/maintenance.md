@@ -71,7 +71,7 @@ Workbench 服务版的当前导航、连接设置、项目源码和旧链接组�
 
 ## 浏览器入口收敛
 
-`hosts/browser` 默认交付点击扩展图标直接打开的页面启动器，地址配置位于原生选项页，只有 activeTab/scripting/storage 权限。页面已有 DancingAI 时唤起原工具栏，否则向原 Document 注入公共 Page browser/global 产物；不再构建 Sidebar、文件工作区、独立 Inspection UI。后台 Worker 仅响应用户点击并通过图标报告失败，地址留空显式使用公共 Page 的无服务模式。当前命令和验证见[Browser 使用](../hosts/browser/README.md)。旧 Browser 测试/文档保留历史身份，独立 native/capture-preview 配方不属于默认启动器。
+`hosts/browser` 默认交付点击扩展图标直接打开的页面启动器，地址配置位于原生选项页，使用 activeTab/scripting/storage 及本机参考图标菜单所需的 contextMenus 权限。页面已有 DancingAI 时唤起原工具栏，否则向原 Document 注入公共 Page browser/global 产物；不再构建 Sidebar、文件工作区、独立 Inspection UI。后台 Worker 由浏览器手势启用页面入口，扩展原生页确认本机参考的保存及交付，并通过图标报告启动失败，地址留空显式使用公共 Page 的无服务模式。当前命令和验证见[Browser 使用](../hosts/browser/README.md)。旧 Browser 测试/文档保留历史身份，独立 native/capture-preview 配方不属于默认启动器。
 
 页面工具栏统一使用收起到圆圈，移除关闭和 Sidebar；想法面板统一完整展开。原草稿、服务地址、反馈和原请求核对规则由公共 Page/Feedback 保持。
 

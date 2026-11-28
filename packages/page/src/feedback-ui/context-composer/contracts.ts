@@ -93,6 +93,8 @@ export interface ContextComposerOptions {
     submitMany?(contents: PromptContent[]): Promise<CompositionSubmitResult>;
     recover?(originalContent: PromptContent): Promise<CompositionSubmitResult>;
   };
+  /** Allow the browser reference selector while this original project owner is current. */
+  localReferences?: () => (() => boolean) | undefined;
   /** Borrowed host attachment/recovery DOM; never cleared or disposed by this component. */
   footer?: HTMLElement;
   /** Explicit capture only; abort on disposal or another capture. Undefined means cancellation. */

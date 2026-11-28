@@ -10,9 +10,10 @@ import {formatPromptConversation} from './format.js';
 import type {PageContextReference, PromptImage, PromptImageInput, PromptResource, PromptResourceInput, PromptComment} from './contracts.js';
 import {validateContextCapture, type ContextSnapshot, type ContextCapture} from '@dancingai/inspection-contracts/context';
 import type {ContextComposerOptions, ContextComposer, DraftRequest, PromptDraft, PromptContent, CompositionSubmitResult, ContextRetainResult} from './contracts.js';
-import {sameJson, cloneJson, validatePromptContent, validatePromptDraft, serializeContextBundle, validateRetention, validatePromptImage, validatePromptResource, getPromptResources, promptHasComment, PROMPT_MAX_COMMENTS} from './model.js';
+import {sameJson, cloneJson, validatePromptContent, validatePromptDraft, serializeContextBundle, validateRetention, validatePromptImage, validatePromptResource, getPromptResources, getPromptAttachments, promptHasComment, PROMPT_MAX_COMMENTS, PROMPT_MAX_RESOURCES} from './model.js';
 import {createComposerBlocks, createSubmissionBlock, renderReferenceBlock, renderResourceBlock, renderCommentBlock} from './blocks.js';
 import {createComposerLayout} from './layouts/composer.js';
+import {pickLocalReferences, supportsLocalReferences} from '../../local-reference/page.js';
 import {ConversationDraft} from './conversation-draft.js';
 /** Owns local editing only. Hosts retain persistence, navigation and capture authority. */
 export function mountContextComposer(options: ContextComposerOptions): ContextComposer {
@@ -25,9 +26,10 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
   const retentions = new Map<number, AbortController>();
   const downloads = new Map<string, ReturnType<typeof setTimeout>>();
   let currentQuickActions: ContextComposerOptions['quickActions'];
-  const {slots, toolbar, mountActions, dispose: disposeBlocks, body, titleButton, titleInput, references, resourceReferences, comments: commentList, commentCount, addComment: addCommentButton, addTrigger, browse: browseButton, quickActions, quickActionButtons, fileInput, referenceCount, referenceAnnouncement, text, details, resultRegion, status, saveState, reload, clear, fresh, pick, copy, cancel, finish, preview, download} = createComposerBlocks(document, {
+  const {slots, toolbar, mountActions, dispose: disposeBlocks, body, titleButton, titleInput, references, resourceReferences, comments: commentList, commentCount, addComment: addCommentButton, addTrigger, localReference, browse: browseButton, quickActions, quickActionButtons, fileInput, referenceCount, referenceAnnouncement, text, details, resultRegion, status, saveState, reload, clear, fresh, pick, copy, cancel, finish, preview, download} = createComposerBlocks(document, {
     close, async finish() {if (options.onFinishLocal) {await options.onFinishLocal(); return;} if (await flushForSwitch()) close(); else if (current()) status.textContent = '本地保存尚未确认，或原操作待核对；当前正文和材料保留。';}, copy: () => void copyContext(), preview: () => setPreview(details.hidden), closePreview: () => {setPreview(false); preview.focus();},
     commitComment: () => {commitComment();}, clear: clearDraft,
+    ...(options.localReferences && supportsLocalReferences(document) ? {localReference: (event: Event) => {if (event.isTrusted) void importReferences();}} : {}),
     ...(options.capture ? {capture: () => void select()} : {}),
     componentScreenshot: () => {if (currentQuickActions?.componentScreenshot) void acquire(currentQuickActions.componentScreenshot);},
     pageStructure: () => {if (currentQuickActions?.pageStructure) void acquire(currentQuickActions.pageStructure);},
@@ -55,6 +57,7 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
     savedLink.rel = 'noopener';
     resultRegion.append(savedLink);
   }
+  let referencePicker: AbortController | undefined;
   let recovering = false, preparingSubmission = false, consumed = options.submission?.consumed ?? false;
   let successTimer: ReturnType<typeof setTimeout> | undefined;
   let submittedContent: PromptContent | undefined;
@@ -126,6 +129,8 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
       if (submission.recover) {submission.recover.hidden = submitState !== 'unknown' && submitState !== 'partial'; submission.recover.disabled = recovering;}
     }
     for (const container of [references, resourceReferences, quickActions]) container.querySelectorAll("button").forEach(button => {if (button !== browseButton && !button.classList.contains('material-open')) button.disabled = !ready || blocked || loading || preparingSubmission || editingSuspended;});
+    localReference.disabled = !!referencePicker || !ready || blocked || loading || preparingSubmission || editingSuspended ||
+      submitState === 'pending' || submitState === 'partial' || submitState === 'unknown' || !options.localReferences?.();
     slots.settingsTrigger.dataset.problem = String(blocked || draftProblem || submitState === 'unknown' || submitState === 'partial');
     slots.settingsTrigger.title = submitState === 'unknown' || submitState === 'partial' ? '原提交结果待核对 · 打开反馈设置与提交记录' : '编辑标题与标签';
     renderComments();
@@ -395,15 +400,65 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
     renderResourceBlock(document, resourceReferences, getPromptResources(getContent()), blocked || loading, remove);
   }
 
-  function insertMarker(id: number) {
-    const original = body.value;
+  function insertMarkers(original: string, ids: readonly number[]) {
     let start = Math.max(0, Math.min(caret, original.length));
     for (const marker of original.matchAll(/\[#\d+\]/g)) if (start > marker.index && start < marker.index + marker[0].length) {start = marker.index + marker[0].length; break;}
-    const marker = `[#${id}]`;
-    body.value = original.slice(0, start) + marker + original.slice(start); caret = start + marker.length;
+    const markers = ids.map(id => `[#${id}]`).join('');
+    return {body: original.slice(0, start) + markers + original.slice(start), caret: start + markers.length};
+  }
+
+  function insertMarker(id: number) {
+    const next = insertMarkers(body.value, [id]);
+    body.value = next.body; caret = next.caret;
     body.setSelectionRange(caret, caret);
     renderReferences(); updatePrompt(); persist(); status.textContent = '';
     referenceAnnouncement.textContent = `已添加引用 #${id}`;
+  }
+
+  async function importReferences() {
+    if (!writable() || referencePicker) return;
+    const destinationIsCurrent = options.localReferences?.();
+    if (!destinationIsCurrent?.()) return;
+    const attempt = new AbortController();
+    referencePicker = attempt;
+    const source = document.URL, expected = editRevision;
+    rememberCaret();
+    const inOriginal = () => !attempt.signal.aborted && current() && document.URL === source &&
+      editRevision === expected && destinationIsCurrent();
+    controls();
+    try {
+      const received = await pickLocalReferences(document, attempt.signal);
+      if (!received) return;
+      if (!inOriginal() || !writable() || !await flushForSwitch() || !inOriginal() || !writable()) {
+        throw Error('原草稿已变化或暂不能写入。请回到原草稿重新选择本机参考。');
+      }
+      const original = getContent();
+      const added = received.map((resource, index) => ({...resource, id: original.nextId + index}));
+      const insertion = insertMarkers(original.body, added.map(resource => resource.id));
+      const content = {...original, body: insertion.body, resources: [...(original.resources ?? []), ...added], nextId: original.nextId + added.length};
+      validatePromptContent(content);
+      if (getPromptAttachments(content).length > PROMPT_MAX_RESOURCES) throw Error('本次附件超过 16 个，请减少所选参考。');
+      loading = true;
+      controls();
+      try {
+        const reply = await request({operation: 'write-draft', expectedRevision: revision, content});
+        if (!reply.ok) {failure(reply.error); return;}
+        if (!current()) return;
+        validatePromptDraft(reply.draft);
+        if (reply.draft.revision <= revision) throw Error('原草稿保存结果尚未确认。');
+        applyDraft(reply.draft);
+        caret = insertion.caret;
+        body.setSelectionRange(caret, caret);
+        referenceAnnouncement.textContent = `已添加 ${added.length / 2} 条本机参考`;
+        status.textContent = '';
+      } catch {if (current()) failure('本机参考保存结果尚未确认，请加载最新草稿核对。');}
+      finally {loading = false;}
+    } catch (error) {
+      if (current()) status.textContent = error instanceof Error ? error.message : String(error);
+    } finally {
+      referencePicker = undefined;
+      if (current()) controls();
+    }
   }
 
   function appendReference(capture: ContextCapture, retaining: boolean, retention?: Extract<ContextRetainResult, {state: 'saved'}>): number | undefined {
@@ -544,6 +599,7 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
   document.defaultView?.addEventListener("pagehide", flushOnExit);
   panel.addEventListener("keydown", key);
   function close() {
+    referencePicker?.abort();
     if (disposed) return;
     flushOnExit(); generation++; controller?.abort(); controller = undefined;
     host.style.display = 'none';
@@ -551,6 +607,7 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
     options.onClose?.();
   }
   function dispose() {
+    referencePicker?.abort();
     if (disposed) return;
     releaseAvailability?.();
     document.removeEventListener("visibilitychange", visibility);

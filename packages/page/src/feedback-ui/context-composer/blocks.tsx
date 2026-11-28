@@ -77,10 +77,10 @@ export function renderCommentBlock(container: HTMLElement, comments: readonly Pr
     <IconButton label={`移除评论 ${index + 1}`} variant="quiet" disabled={disabled} onClick={() => remove(comment.id)}><X size={16}/></IconButton>
   </div>)}</>));
 }
-interface ComposerActions {clear(): void; close(): void; commitComment(): void; capture?: () => void; componentScreenshot?: () => void; pageStructure?: () => void; componentStructure?: () => void; pageScreenshot?: () => void; consoleErrors?: () => void; copy(): void; finish(): void; preview(): void; closePreview(): void; restore(): void; fresh(): void; browse?: () => void; download(): void}
+interface ComposerActions {localReference?: (event: Event) => void; clear(): void; close(): void; commitComment(): void; capture?: () => void; componentScreenshot?: () => void; pageStructure?: () => void; componentStructure?: () => void; pageScreenshot?: () => void; consoleErrors?: () => void; copy(): void; finish(): void; preview(): void; closePreview(): void; restore(): void; fresh(): void; browse?: () => void; download(): void}
 interface ComposerElements {
   body: HTMLTextAreaElement; titleButton: HTMLButtonElement; titleInput: HTMLInputElement; metadata: HTMLDivElement;
-  references: HTMLDivElement; resourceReferences: HTMLDivElement; browse: HTMLButtonElement; quickActions: HTMLDivElement; fileInput: HTMLInputElement;
+  references: HTMLDivElement; resourceReferences: HTMLDivElement; localReference: HTMLButtonElement; browse: HTMLButtonElement; quickActions: HTMLDivElement; fileInput: HTMLInputElement;
   referenceCount: HTMLSpanElement; referenceAnnouncement: HTMLSpanElement; text: HTMLTextAreaElement; details: HTMLElement;
   status: HTMLParagraphElement; saveState: HTMLElement; reload: HTMLButtonElement; clear: HTMLButtonElement; fresh: HTMLButtonElement; pick: HTMLButtonElement; copy: HTMLButtonElement;
   cancel: HTMLButtonElement; finish: HTMLButtonElement; preview: HTMLButtonElement; download: HTMLButtonElement; resultRegion: HTMLDivElement;
@@ -118,6 +118,7 @@ function ComposerMaterialActions({bind, actions, noun}: BlockProps) {
         <Button ref={bind('pageScreenshot')} variant="quiet" aria-label="添加页面截图" hidden onClick={actions.pageScreenshot}><Camera size={16}/>页面截图</Button>
         <Button aria-label="添加文件" variant="quiet" onClick={event => event.currentTarget.parentElement!.querySelector('input')!.click()}><Paperclip size={16}/>附件</Button>
         <input ref={bind('fileInput')} type="file" aria-label="选择资源文件" multiple hidden/>
+        <Button ref={bind('localReference')} aria-label="从本机参考添加" variant="quiet" hidden={!actions.localReference} onClick={event => actions.localReference?.(event.nativeEvent)}><Image size={16}/>从本机参考添加</Button>
         <Button ref={bind('pageStructure')} variant="quiet" aria-label="添加页面结构" hidden onClick={actions.pageStructure}><ListTree size={16}/>页面结构</Button>
         <Button ref={bind('consoleErrors')} variant="quiet" aria-label="添加控制台错误" hidden onClick={actions.consoleErrors}><SquareTerminal size={16}/>控制台错误</Button>
         <Button ref={bind('browse')} aria-label="添加上下文" variant="quiet" hidden={!actions.browse} onClick={actions.browse}><MousePointer2 size={16}/>选择对象</Button>

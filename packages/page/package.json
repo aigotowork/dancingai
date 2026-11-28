@@ -10,6 +10,7 @@
     "schema"
   ],
   "exports": {
+    "./local-reference/contract": {"types": "./dist/local-reference/contract.d.ts", "import": "./dist/local-reference/contract.js"},
     "./feedback-ui/agent-handoff": {"types": "./dist/feedback-ui/agent-handoff.d.ts", "import": "./dist/feedback-ui/agent-handoff.js"},
     "./local": {
       "types": "./dist/local/index.d.ts",
