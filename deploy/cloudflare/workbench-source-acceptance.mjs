@@ -143,6 +143,9 @@ export async function verifyWorkbenchReactFeedback({page, ui, capture, submit, o
   await ui('button[aria-label="React / Runtime Inspection"]').click();
   await button('选择 Runtime 组件').click();
   await target.click(pick);
+  await expect(panel('[role="tab"]').filter({hasText: /^属性与状态$/})).toHaveAttribute('aria-selected', 'true');
+  await expect(panel('.dv-studio-reader h3').filter({hasText: /^Props$/})).toBeVisible();
+  await panel('[role="tab"]').filter({hasText: /^概览$/}).click();
   await button('加入当前面板上下文').click();
   await panel('button').filter({hasText: '加入完整组件信息'}).click();
   await page.waitForFunction(async () => (await window.dancingai.notes.read({})).content.resources?.filter(item => /^react-.*\.json$/.test(item.name)).length === 2);

@@ -221,6 +221,10 @@ async function checkAccountFeedback(browser, candidate, entry, tag, diagnose) {
       await button(page, 'React / Runtime Inspection').click();
       await overlay(page, '[data-surface="runtime"] button[aria-label="选择 Runtime 组件"]').click();
       await page.locator('article[aria-label="当前反馈"] .feedback-empty-state').filter({hasText: '选择一条反馈'}).click({position: {x: 12, y: 12}});
+      const reactTab = name => overlay(page, '[data-surface="runtime"] [role="tab"]').filter({hasText: name});
+      await expect(reactTab(/^属性与状态$/)).toHaveAttribute('aria-selected', 'true');
+      await expect(overlay(page, '[data-surface="runtime"] .dv-studio-reader h3').filter({hasText: /^Props$/})).toBeVisible();
+      await reactTab(/^概览$/).click();
       await overlay(page, '[data-surface="runtime"] button[aria-label="加入当前面板上下文"]').click();
       await expect(field(page)).toBeVisible();
       await expect(overlay(page, '[aria-label="查看资源 #1"]')).toContainText('react-overview.json');
