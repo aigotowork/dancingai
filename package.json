@@ -18,6 +18,7 @@
     "check:agent-docs": "node scripts/check-agent-docs.mjs",
     "check:dev": "node --test scripts/dev-refresh.test.mjs scripts/dev-watch.test.mjs",
     "pack:all": "node scripts/pack.mjs",
+    "pack:sdk": "node scripts/pack-project-sdk.mjs",
     "build:hosts": "node scripts/build-hosts.mjs",
     "verify:distribution": "node scripts/verify-distribution.mjs",
     "verify:browser": "node scripts/verify-browser.mjs",

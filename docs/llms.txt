@@ -6,7 +6,11 @@ In-page exploration uses `window.dancingai.inspection`; native objects stay in t
 
 ## Tasks
 
-- [Set up feedback for a project](guides/project-quickstart.md): For React + Vite, download the project ZIP into `vendor/dancingai/`, mount the component and configure source-aware selection. Other pages can load the hosted script. Install the CLI separately for Agent readback.
+- [Onboard an Agent to a project](guides/agent-onboarding.md): Start here with the exact project URL and select the guide for the requested task.
+
+- [Add feedback to a webpage](guides/project-quickstart.md): Add the project script, admit the page origin if needed, and connect with the project token.
+- [Use the project CLI, SDK, or HTTP](guides/project-cli.md): Install the CLI on Linux, verify project and access, and read feedback or submit once and look up the original receipt.
+- [Integrate React / Vite and source locations](guides/react-vite.md): Only needed for component integration or source locations at selection time.
 - [Publish private Source Maps for a web build](guides/source-maps.md): Use the same project token in CI to publish the maps from the deployed JavaScript build and verify a source location from real feedback.
 - [Integrate a custom object adapter](guides/custom-adapters.md): Implement and register a provider for Canvas 2D, Cocos or application objects; includes complete code, native method metadata, optional UI, verification and cleanup. Requires access to the application's real instances and the matching SDK.
 - [Explore page and business objects](guides/global-inspection.md): Discover sources, inspect structure and relationships, describe native objects, execute ordinary JavaScript and retain/release returned objects. Requires JavaScript access to the target page, not a Feedback server.

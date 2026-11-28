@@ -38,7 +38,7 @@
 
 ## 2. 准备 HTTP 调用并发现能力
 
-从应用根目录运行。按[项目快速入门](project-quickstart.md#connection)准备共享的 `dancingai.connection.json`，并由宿主提供所需的 `DANCINGAI_TOKEN`。以下命令在同一个 **Bash** 会话依次执行，依赖 curl ≥ 7.76（支持 `--fail-with-body`）、jq ≥ 1.6、Python 3 和 `base64`。示例将请求、响应正文、响应头和 HTTP 状态分别保留在一个本次任务目录；写入前就保存完整请求，不配置自动重试。
+从应用根目录运行。按[连接文件](project-cli.md#connection)准备共享的 `dancingai.connection.json`，并由宿主提供所需的 `DANCINGAI_TOKEN`。以下命令在同一个 **Bash** 会话依次执行，依赖 curl ≥ 7.76（支持 `--fail-with-body`）、jq ≥ 1.6、Python 3 和 `base64`。示例将请求、响应正文、响应头和 HTTP 状态分别保留在一个本次任务目录；写入前就保存完整请求，不配置自动重试。
 
 ```bash
 set -euo pipefail

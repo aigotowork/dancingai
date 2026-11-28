@@ -12,7 +12,7 @@ export async function buildProjectCli(output = defaultOutput) {
   const {outputFiles, metafile} = await build({
     absWorkingDir: root, entryPoints: ['packages/api/src/project-cli.ts'], outfile: output,
     bundle: true, platform: 'node', format: 'esm', target: 'node24', minify: true, legalComments: 'eof',
-    metafile: true, write: false,
+    banner: {js: '// DancingAI project CLI'}, metafile: true, write: false,
   });
   const [bundle] = outputFiles;
   const [metadata] = Object.values(metafile.outputs);

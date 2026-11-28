@@ -4,9 +4,9 @@
 
 ## 连接已有的反馈项目
 
-从项目设置复制一份 `dancingai.connection.json` 到应用根目录。React 应用在根布局挂载 [官方组件](docs/guides/project-quickstart.md#react)。React 接入包可从项目设置下载；使用其他框架时，按指南加载[托管脚本](docs/guides/project-quickstart.md#script)。页面与[官方 CLI](docs/guides/project-quickstart.md#cli)共用这份文件的项目地址。网页、CLI 和 Agent 使用同一枚项目令牌；打开反馈时按提示连接。
+在项目设置点「复制接入信息给 Agent」，把它和要做的事一起发给 Agent。复制内容包含项目地址和[接入指引](docs/guides/agent-onboarding.md)，不含项目令牌。
 
-完整步骤见[项目快速入门](docs/guides/project-quickstart.md)。需要在页面点选时看到源码文件和行号，按[页面源码定位](docs/guides/project-quickstart.md#inspect-source)加 `objectSources`。连接已有项目无需另启本地服务。
+手动接入见[网页快速入门](docs/guides/project-quickstart.md)。需要点选时看到组件定义或 JSX 位置，使用 [React / Vite 源码点选](docs/guides/react-vite.md#inspect-source)；需要读取反馈或在 Node 应用中调用，见 [CLI 和 SDK](docs/guides/project-cli.md)。
 
 ## 本地检查与内嵌服务
 

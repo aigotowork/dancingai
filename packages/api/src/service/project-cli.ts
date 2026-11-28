@@ -2,11 +2,16 @@
 export const PROJECT_CLI_FILENAME = 'dancingai-v5.mjs';
 export const PROJECT_CLI_SUFFIX = 'tools/' + PROJECT_CLI_FILENAME;
 
+export const PROJECT_CLI_INSTALLER_SUFFIX = 'tools/install-dancingai.sh';
+export const PROJECT_SDK_PREVIEW_SUFFIX = 'tools/dancingai-sdk-preview.tgz';
+
 export const REACT_VITE_FILENAME = 'dancingai-react-vite.zip';
 export const REACT_VITE_SUFFIX = 'tools/' + REACT_VITE_FILENAME;
 export function projectTool(suffix: string | undefined) {
   switch (suffix) {
     case PROJECT_CLI_SUFFIX: return {suffix, filename: PROJECT_CLI_FILENAME, asset: 'project-cli/' + PROJECT_CLI_FILENAME, type: 'application/javascript; charset=utf-8'};
+    case PROJECT_CLI_INSTALLER_SUFFIX: return {suffix, filename: 'install-dancingai.sh', asset: 'project-cli/install-dancingai.sh', type: 'text/plain; charset=utf-8'};
+    case PROJECT_SDK_PREVIEW_SUFFIX: return {suffix, filename: 'dancingai-sdk-preview.tgz', asset: 'project-cli/dancingai-sdk-preview.tgz', type: 'application/gzip'};
     case REACT_VITE_SUFFIX: return {suffix, filename: REACT_VITE_FILENAME, asset: 'react-vite/' + REACT_VITE_FILENAME, type: 'application/zip'};
   }
 }

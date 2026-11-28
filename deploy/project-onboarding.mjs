@@ -111,50 +111,52 @@ export async function verifyProjectOnboarding({fixture, endpoint, projectId, ser
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('content-disposition'), `attachment; filename="${PROJECT_CLI_FILENAME}"`);
     const expectedBytes = Buffer.from(await response.arrayBuffer());
-    const guide = await (await download(endpoint + 'docs/guides/project-quickstart.md')).text();
-    const install = guide.match(/^```bash\n(PROJECT_URL=[\s\S]*?)^```$/m)?.[1];
-    assert.ok(install, 'Public guide must contain a copyable installer');
-    const bin = join(cwd, '.dancingai', 'bin');
-    const config = join(cwd, 'dancingai.connection.json');
-    const foreignConfig = join(cwd, 'foreign.json');
-    const bundle = join(bin, PROJECT_CLI_FILENAME);
-    const connection = {endpoint, projectId, tokenEnv: 'DANCINGAI_TOKEN'};
-    await writeFile(config, JSON.stringify(connection));
-    await writeFile(foreignConfig, JSON.stringify({...connection, endpoint: alternateEndpoint}));
-    await writeFile(join(cwd, 'package.json'), '{"type":"commonjs"}');
-    const env = {PATH: `${bin}:${process.env.PATH}`, DANCINGAI_CONNECTION_CONFIG: config,
+    const guide = await (await download(endpoint + 'docs/guides/project-cli.md')).text();
+    const installExample = guide.match(/^```bash\n(PROJECT_URL=[\s\S]*?)^```$/m)?.[1];
+    assert.ok(installExample, 'Public guide must contain a copyable installer');
+    const install = installExample.replace(/^PROJECT_URL=.*\n/, '');
+    const home = join(cwd, 'home');
+    const task = join(cwd, 'task');
+    await mkdir(task);
+    const bin = join(home, '.local', 'bin');
+    const config = join(task, 'dancingai.connection.json');
+    const submitConfig = join(task, 'submit.json');
+    const foreignConfig = join(task, 'foreign.json');
+    const bundle = join(bin, 'dancingai');
+    const env = {HOME: home, PATH: `${bin}:${process.env.PATH}`, PROJECT_URL: endpoint,
       ...(caFile ? {NODE_EXTRA_CA_CERTS: caFile, CURL_CA_BUNDLE: caFile} : {})};
-    const shell = (script, extra = {}) => run('bash', ['-c', script], {cwd, env: {...env, ...extra}, timeout: 30_000});
+    const shell = (script, extra = {}) => run('bash', ['-c', script], {cwd: task, env: {...env, ...extra}, timeout: 30_000});
     const help = 'dancingai --help';
     const usage = /^dancingai \[--endpoint URL\]/;
+    await writeFile(join(task, 'package.json'), '{"type":"commonjs"}');
     assert.match((await shell(install.trimEnd() + ' && ' + help)).stdout, usage);
     assert.deepEqual(await readFile(bundle), expectedBytes);
-    await shell(install);
-    await writeFile(bundle, '#!/usr/bin/env node\nconsole.log("older installation fixture");\n');
+    await writeFile(bundle, '#!/usr/bin/env node\n// DancingAI project CLI\nconsole.log("older installation fixture");\n');
     assert.equal((await shell(help)).stdout.trim(), 'older installation fixture');
     await shell(install);
     assert.deepEqual(await readFile(bundle), expectedBytes);
     assert.match((await shell(help)).stdout, usage);
-    const invalidInstall = install.replace('${PROJECT_URL}', '${PROJECT_URL}missing/');
-    await assert.rejects(shell(invalidInstall), {code: 22});
-    await assert.rejects(shell(install, {DANCINGAI_CLI_BIN: join(cwd, 'bin:invalid')}), /cannot contain a colon/);
-    const configBytes = await readFile(config);
-    await writeFile(config, '{');
-    await assert.rejects(shell(install), {code: 1});
-    await writeFile(config, configBytes);
+    // Downloading the installer still works, but the executable download fails.
+    const broken = install.replace('-- "$PROJECT_URL"', '-- "${PROJECT_URL}missing/"');
+    await assert.rejects(shell(broken), {code: 22});
     assert.deepEqual(await readFile(bundle), expectedBytes);
+    await writeFile(config, '{');
+    await shell(install, {DANCINGAI_CONNECTION_CONFIG: config});
+    assert.equal(await readFile(config, 'utf8'), '{');
     const privateBin = join(cwd, 'another user bin');
     await shell(install, {DANCINGAI_CLI_BIN: privateBin});
-    assert.deepEqual(await readFile(join(privateBin, PROJECT_CLI_FILENAME)), expectedBytes);
-    assert.match((await shell('PATH="$DANCINGAI_CLI_BIN:$PATH" ' + help, {DANCINGAI_CLI_BIN: privateBin})).stdout, usage);
+    assert.deepEqual(await readFile(join(privateBin, 'dancingai')), expectedBytes);
     const collision = join(cwd, 'unrelated host bin');
     await mkdir(collision);
     await writeFile(join(collision, 'dancingai'), 'existing executable');
-    await assert.rejects(shell(install, {DANCINGAI_CLI_BIN: collision}), /Choose a different DANCINGAI_CLI_BIN/);
+    await assert.rejects(shell(install, {DANCINGAI_CLI_BIN: collision}), /Existing file kept/);
     assert.equal(await readFile(join(collision, 'dancingai'), 'utf8'), 'existing executable');
 
+    const connection = {endpoint, projectId, tokenEnv: 'DANCINGAI_TOKEN'};
+    await writeFile(config, JSON.stringify(connection));
+    await writeFile(foreignConfig, JSON.stringify({...connection, endpoint: alternateEndpoint}));
     const tokens = [projectToken, alternateToken];
-    const invoke = (token, args) => run('dancingai', args, {cwd, env: {...env, DANCINGAI_TOKEN: token}, timeout: 30_000});
+    const invoke = (token, args) => run('dancingai', args, {cwd: task, env: {...env, DANCINGAI_CONNECTION_CONFIG: config, DANCINGAI_TOKEN: token}, timeout: 30_000});
     async function command(token, ...args) {
       const {stdout, stderr} = await invoke(token, args);
       assert.ok(!tokens.some(value => (stdout + stderr).includes(value)), 'CLI output contained a credential');
@@ -187,7 +189,7 @@ export async function verifyProjectOnboarding({fixture, endpoint, projectId, ser
     }
     const cliBody = `Independent CLI feedback ${randomUUID()}`;
     const original = {requestId: randomUUID(), body: cliBody, contextRefs: []};
-    await writeFile(join(cwd, `${original.requestId}.request.json`), JSON.stringify(original));
+    await writeFile(join(task, `${original.requestId}.request.json`), JSON.stringify(original));
     const create = ['feedback', 'create', '--request-id', original.requestId, `--body=${cliBody}`];
     await refused(alternateToken, ['--connection-config', foreignConfig, ...create], /project-identity-changed/);
     await refused(alternateToken, [...create], /401/);

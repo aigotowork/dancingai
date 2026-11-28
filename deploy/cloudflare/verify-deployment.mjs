@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {setTimeout} from 'node:timers/promises';
 import {liveBuildId} from './production-worker.mjs';
-import {BROWSER_EXTENSION_FILENAME, BROWSER_EXTENSION_SUFFIX, createServiceLayout, projectEndpoint, PROJECT_CLI_FILENAME, PROJECT_CLI_SUFFIX, REACT_VITE_FILENAME, REACT_VITE_SUFFIX, SERVICE_PROTOCOL} from '@dancingai/api/service/fetch';
+import {BROWSER_EXTENSION_FILENAME, BROWSER_EXTENSION_SUFFIX, createServiceLayout, projectEndpoint, PROJECT_CLI_FILENAME, PROJECT_CLI_SUFFIX, PROJECT_CLI_INSTALLER_SUFFIX, PROJECT_SDK_PREVIEW_SUFFIX, REACT_VITE_FILENAME, REACT_VITE_SUFFIX, SERVICE_PROTOCOL} from '@dancingai/api/service/fetch';
 
 export async function verifyDeployment({origin, endpoint = origin + '/', serverId, expectedProjectId, selfFeedbackProject, stagedAssets, productionBuild}) {
   const layout = createServiceLayout(endpoint);
@@ -18,7 +18,8 @@ export async function verifyDeployment({origin, endpoint = origin + '/', serverI
   async function verifyProject(projectId) {
     const path = projectPath(projectId);
     await request(path + 'service.json', 401);
-    const files = ['dancingai.js', PROJECT_CLI_SUFFIX, REACT_VITE_SUFFIX, 'llms.txt', 'docs/guides/project-quickstart.md'];
+    const files = ['dancingai.js', PROJECT_CLI_SUFFIX, PROJECT_CLI_INSTALLER_SUFFIX, PROJECT_SDK_PREVIEW_SUFFIX, REACT_VITE_SUFFIX,
+      'llms.txt', 'docs/guides/agent-onboarding.md', 'docs/guides/project-quickstart.md', 'docs/guides/project-cli.md', 'docs/guides/react-vite.md'];
     const digest = bytes => createHash('sha256').update(bytes).digest('hex');
     for (const file of files) {
       const response = await request(path + file);

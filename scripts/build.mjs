@@ -102,7 +102,14 @@ async function main() {
   let changed = !development;
   for (const name of selected ? [selected] : order) {
     changed = await packageBuild(name, changed) || changed;
-    if (name === 'api') await run('node', ['scripts/build-project-cli.mjs']);
+    if (name === 'api') {
+      await run('node', ['scripts/build-project-cli.mjs']);
+      const sdkDir = 'packages/api/assets/project-cli';
+      const packer = path.join(root, 'scripts/pack-project-sdk.mjs');
+      const sdk = await stat(path.join(root, sdkDir, 'dancingai-sdk-preview.tgz')).catch(() => undefined);
+      const source = await stat(packer);
+      if (changed || !sdk || sdk.mtimeMs < source.mtimeMs) await run('node', [packer, '--asset', sdkDir]);
+    }
     if (!selected && name === 'page') await run('node', ['scripts/build-react-vite.mjs', '--stage-download']);
   }
   if (!selected) {

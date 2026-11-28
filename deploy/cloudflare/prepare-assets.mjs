@@ -3,7 +3,7 @@ import {mkdir, readdir, copyFile, readFile, rm, lstat, writeFile} from 'node:fs/
 import {resolve, join, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {bundledWorkbenchDirectory} from '@dancingai/api/workbench/assets';
-import {BROWSER_EXTENSION_SUFFIX, PROJECT_CLI_SUFFIX, REACT_VITE_SUFFIX, projectTool} from '@dancingai/api/service/fetch';
+import {BROWSER_EXTENSION_SUFFIX, PROJECT_CLI_SUFFIX, PROJECT_CLI_INSTALLER_SUFFIX, PROJECT_SDK_PREVIEW_SUFFIX, REACT_VITE_SUFFIX, projectTool} from '@dancingai/api/service/fetch';
 import {stageBrowserExtension} from './browser-extension.mjs';
 import {stampProductionBuild} from './production-worker.mjs';
 import {readAgentDocumentation} from '../../packages/api/assets/agent-docs/index.mjs';
@@ -15,7 +15,7 @@ const browserFile = /\.(?:js|css|woff2?|svg|png|webp|jpg|jpeg|gif|wasm)$/;
 const files = (await readdir(assets, {withFileTypes: true})).filter(entry => entry.isFile() && browserFile.test(entry.name));
 if (!(await lstat(index)).isFile() || !files.some(entry => entry.name.endsWith('.js'))) throw new Error('Build the product Workbench before staging assets');
 const docs = await readAgentDocumentation();
-const tools = [PROJECT_CLI_SUFFIX, REACT_VITE_SUFFIX].map(projectTool);
+const tools = [PROJECT_CLI_SUFFIX, PROJECT_CLI_INSTALLER_SUFFIX, PROJECT_SDK_PREVIEW_SUFFIX, REACT_VITE_SUFFIX].map(projectTool);
 for (const tool of tools) {
   const info = await lstat(new URL('../../packages/api/assets/' + tool.asset, import.meta.url));
   if (!info.isFile() || !info.size) throw new Error('Build ' + tool.filename + ' before staging assets');

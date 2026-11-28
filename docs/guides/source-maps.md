@@ -1,6 +1,6 @@
 # 让线上反馈定位到发布版本的源码
 
-React + Vite 项目先接上[源码点选](project-quickstart.md#inspect-source)，再把下方步骤加到已有发布 CI。点选插件记录组件定义和 JSX 的原始位置；私有 Source Map 解决线上反馈只有压缩后脚本坐标时的回溯问题。
+React + Vite 项目先接上[源码点选](react-vite.md#inspect-source)，再把下方步骤加到已有发布 CI。点选插件记录组件定义和 JSX 的原始位置；私有 Source Map 解决线上反馈只有压缩后脚本坐标时的回溯问题。
 
 Docker / Node 和 Cloudflare Worker 都支持私有 Source Map。网页提交与 CI 发布构建使用同一枚项目令牌。项目所有者可在项目设置中获取或签发凭据。
 
@@ -14,7 +14,7 @@ Docker / Node 和 Cloudflare Worker 都支持私有 Source Map。网页提交与
 
 ## 构建页面与映射
 
-在应用的 CI 中一次确定项目 ID、构建 ID 和静态文件部署地址。DancingAI 地址读取[应用根目录的共享配置](project-quickstart.md#connection)。项目 ID 与地址来自配置，发布流水线负责设置构建 ID 和静态资源地址。每份不同输出使用唯一 ID（字母、数字、下划线或短横线，最多 128 位）；回滚使用原产物和原 ID。
+在应用的 CI 中一次确定项目 ID、构建 ID 和静态文件部署地址。DancingAI 地址读取[应用根目录的共享配置](project-cli.md#connection)。项目 ID 与地址来自配置，发布流水线负责设置构建 ID 和静态资源地址。每份不同输出使用唯一 ID（字母、数字、下划线或短横线，最多 128 位）；回滚使用原产物和原 ID。
 
 ```bash
 export VITE_BUILD_ID="release-123"   # 换成此次 CI 的唯一构建号
@@ -48,11 +48,11 @@ const buildId = import.meta.env.VITE_BUILD_ID;
 
 在现有 Vite 配置的 `build` 中加入 `sourcemap: 'hidden'`。沿用应用的发布命令，只构建一次。保留同次生成的 JS 和相邻的 `.js.map`，把最终输出目录和浏览器实际加载它的 URL（含 CDN 或子路径、末尾斜线）传给上传工具。以下示例假设输出是 `dist`，其内容部署在 `ASSETS_BASE` 下。
 
-先在 CI 从应用根目录运行[官方 CLI 安装命令](project-quickstart.md#cli)。它从项目的 `tools/dancingai-v5.mjs` 下载可执行模块，默认放在 `.dancingai/bin/`。同一个文件也导出发布 SDK，无需下载第二份文件或添加 npm 依赖。将项目令牌作为 CI 私有变量 `DANCINGAI_TOKEN` 提供，执行：
+在应用安装 [Node SDK](project-cli.md#sdk)，将项目令牌作为 CI 私有变量 `DANCINGAI_TOKEN` 提供，执行：
 
 ```bash
 node --input-type=module <<'JS'
-import {collectSourceBuild, publishSourceBuild} from './.dancingai/bin/dancingai-v5.mjs';
+import {collectSourceBuild, publishSourceBuild} from '@dancingai/sdk';
 const env = process.env;
 const publication = await collectSourceBuild({
   projectId: env.VITE_PROJECT_ID, buildId: env.VITE_BUILD_ID,
@@ -77,8 +77,8 @@ JS
 
 ```bash
 node --input-type=module <<'JS'
-import {openProjectClient} from './.dancingai/bin/dancingai-v5.mjs';
-const client = await openProjectClient({connectionConfig: '@./dancingai.connection.json'});
+import {openProjectClient} from '@dancingai/sdk';
+const client = await openProjectClient({endpoint: process.env.VITE_DANCINGAI_ENDPOINT, token: process.env.DANCINGAI_TOKEN});
 console.log(await client.readSourceBuilds({buildId: process.env.VITE_BUILD_ID}));
 console.log(await client.readFeedbackSourcePositions({feedbackId: process.env.FEEDBACK_ID}));
 JS

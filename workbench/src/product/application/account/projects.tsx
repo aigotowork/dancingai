@@ -4,6 +4,7 @@ import {PROJECT_ID_FORMAT, PROJECT_ID_MAX_LENGTH, projectEndpoint} from '@dancin
 import {Button, PageHeading, ProviderBoundary, Status} from '../../presentation';
 import {accountWorkbenchHref, type AccountClient, type AccountProject} from './client';
 import {AccountFormActions, accountField, CopyAccountValue, submitAccountForm, useAccountAction} from './forms';
+import {AgentHandoff} from './agent-handoff';
 import {ProjectOnboarding} from './project-onboarding';
 import {useAccountList} from './records';
 
@@ -40,7 +41,7 @@ export function AccountProjects({base, client, admin}: {base: string; client: Ac
         const {project, token} = await client.createProject(input); saved(project, token);
       }}/>}
       {dialog.view === 'settings' && <ProjectSettings base={base} client={client} project={dialog.project} busy={busy} allowOrigin={allowOrigin} onBusy={setBusy} onSaved={saved}/>}
-      {dialog.view === 'issued' && <IssuedProjectTokens base={base} project={dialog.project} token={dialog.token} rotated={dialog.rotated} busy={busy} allowOrigin={allowOrigin}/>}
+      {dialog.view === 'issued' && <IssuedProjectTokens base={base} project={dialog.project} token={dialog.token} rotated={dialog.rotated}/>}
     </Dialog>}
   </div>;
 }
@@ -111,7 +112,7 @@ function ProjectSettings({base, client, project, busy, allowOrigin, onBusy, onSa
     } finally {onBusy(false);}
   }
   return <div className="account-dialog-sections">
-    <div hidden={!!confirm}><ProjectOnboarding project={project} endpoint={projectEndpoint(base, project.id)} active={active} allowedOrigins={project.allowedOrigins} allowOrigin={allowOrigin} busy={busy} initialTask="triage"/></div>
+    <div hidden={!!confirm}><ProjectOnboarding project={project} endpoint={projectEndpoint(base, project.id)} active={active} allowedOrigins={project.allowedOrigins} allowOrigin={allowOrigin} busy={busy}/></div>
     <div hidden={!!confirm}><ProjectForm key={JSON.stringify([project.name, project.allowedOrigins])} project={project} onBusy={onBusy} save={async ({name, allowedOrigins}) => {
       const {project: updated} = await client.updateProject(project.id, {name, allowedOrigins}); onSaved(updated);
     }}/></div>
@@ -150,20 +151,21 @@ function ProjectTokenReveal({client, projectId, disabled}: {client: AccountClien
   </>;
 }
 
-function IssuedProjectTokens({base, project, token, rotated, busy, allowOrigin}: {
-  base: string; project: AccountProject; token: string; rotated?: boolean; busy: boolean; allowOrigin(origin: string): Promise<void>;
+function IssuedProjectTokens({base, project, token, rotated}: {
+  base: string; project: AccountProject; token: string; rotated?: boolean;
 }) {
   return <div className="account-dialog-sections">
     <section className="account-dialog-section" aria-label="签发的项目令牌">
       <h3>项目令牌</h3>
       <CopyAccountValue label="项目令牌" value={token}/>
-      <p>{project.projectTokenRecovery ? '可在项目设置中再次查看。' : '请在关闭前妥善保存。'} 网页和 CLI / SDK 使用同一枚令牌。</p>
+      <p>{project.projectTokenRecovery ? '可在项目设置中再次查看。' : '请在关闭前妥善保存。'}</p>
       {rotated && <p>旧令牌已失效。请更新各客户端。发送结果不明时，先核对原请求。</p>}
     </section>
-    <ProjectOnboarding project={project} endpoint={projectEndpoint(base, project.id)} active={project.status === 'active'} allowedOrigins={project.allowedOrigins}
-      busy={busy} allowOrigin={allowOrigin} initialTask={rotated ? 'triage' : 'integrate'}/>
-    {project.status === 'active' && <div className="account-actions">
-      <a className="hui-button" data-variant="primary" href={accountWorkbenchHref(base, project.id)}>进入工作台</a>
-    </div>}
+    {project.status === 'active' && <>
+      <AgentHandoff project={project} endpoint={projectEndpoint(base, project.id)}/>
+      <div className="account-actions">
+        <a className="hui-button" data-variant="quiet" href={accountWorkbenchHref(base, project.id)}>进入工作台</a>
+      </div>
+    </>}
   </div>;
 }
