@@ -3,7 +3,6 @@ import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {readFile} from 'node:fs/promises';
 import {assertFullReceipt, loadCandidate, writeReceipt} from './candidate.mjs';
-import {verifyWorkbenchModalSelection} from './workbench-modal-selection.mjs';
 
 const dev = 'https://dancingai-dev.aigotowork.work';
 const prod = 'https://dancingai.aigotowork.work';
@@ -174,7 +173,10 @@ if (import.meta.main) {
       await page.close();
     }
     const syntheticReadOnlyState = origin === dev ? await syntheticReadOnly(browser, receipt, endpoint, env) : 'unavailable';
-    if (origin === dev) await verifyWorkbenchModalSelection(browser, endpoint);
+    if (origin === dev) {
+      const {verifyWorkbenchModalSelection} = await import('./workbench-modal-selection.mjs');
+      await verifyWorkbenchModalSelection(browser, endpoint);
+    }
     const checks = {publicReadOnly: 'pass', syntheticReadOnly: syntheticReadOnlyState,
       ...(origin === dev ? {accountCookieAndLogout: syntheticReadOnlyState, workbenchModalSelection: 'pass'} : {})};
     await writeReceipt(file, {...receipt, deployed: {...deployment, origin, ...checks}});
