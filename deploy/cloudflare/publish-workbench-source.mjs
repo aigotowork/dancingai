@@ -61,7 +61,7 @@ export async function verifyWorkbenchScripts(scripts) {
 }
 
 export async function publishWorkbenchSource({endpoint, projectId, buildId, commit, output, token}) {
-  assert.ok(endpoint && projectId && buildId && token, 'Set the release endpoint, project, build ID and project manage credential');
+  assert.ok(endpoint && projectId && buildId && token, 'Set the release endpoint, project, build ID and project token');
   const project = projectEndpoint(endpoint, projectId);
   const {publication, scripts} = await readWorkbenchSourceCandidate({endpoint, projectId, buildId, commit, output});
   for (let attempt = 1; ; attempt++) {

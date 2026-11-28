@@ -638,7 +638,7 @@ export default async function run({t, check, fixture, candidate}) {
       });
       assert.deepEqual([rendered.width, rendered.height], [png.width, png.height]);
       assert.equal(sha256(Buffer.from(rendered.src.split(',')[1], 'base64')), sha256(png.bytes));
-      await assert.rejects(() => fallback.sender.readAttachment(picture.input), {status: 403});
+      assert.deepEqual(Buffer.from((await fallback.sender.readAttachment(picture.input)).bytesBase64, 'base64'), png.bytes);
       await assert.rejects(() => alternate.reader.readAttachment({...picture.input, spaceId: alternate.id}), {status: 404});
       diagnose('F5', {feedbackId: compound.feedbackId, resourceId: picture.input.resourceId,
         png: sha256(picture.bytes), size: [png.width, png.height], bytes: picture.bytes.length});

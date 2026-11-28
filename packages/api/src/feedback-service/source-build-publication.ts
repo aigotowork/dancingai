@@ -40,7 +40,7 @@ function projectSourcePath(source: unknown, sourceRoot: string | undefined, mapF
 export async function publishSourceBuild({endpoint, token, publication}: {endpoint: string; token: string | undefined; publication: SourceBuildPublication}) {
   const base = new URL(endpoint);
   if (!base.pathname.endsWith('/') || base.search || base.hash || base.username || base.password) throw new TypeError('Use the exact service endpoint ending in /');
-  if (!token) throw new Error('Set DANCINGAI_TOKEN to the project manage credential in CI');
+  if (!token) throw new Error('Set DANCINGAI_TOKEN to the project token in CI');
   const response = await fetch(new URL(sourcePublicationPath, base), {method: 'POST', redirect: 'error', signal: AbortSignal.timeout(45_000),
     headers: {'content-type': 'application/json', authorization: `Bearer ${token}`}, body: JSON.stringify(publication)});
   if (!response.ok) throw new Error(`Source build publication refused (HTTP ${response.status})`);

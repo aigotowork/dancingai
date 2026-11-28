@@ -115,7 +115,7 @@ jobs:
           if not env and project in ('reading-room', 'dancingai-development'):
               raise SystemExit('Select a dedicated production Source Map project, separate from Reading Room and the Playground.')
           if not os.environ.get('DANCINGAI_SOURCE_BUILD_TOKEN', '').strip():
-              raise SystemExit('Set DANCINGAI_SOURCE_BUILD_TOKEN to the configured project manage credential in this environment.')
+              raise SystemExit('Set DANCINGAI_SOURCE_BUILD_TOKEN to the configured project token in this environment.')
           endpoint = variables['PUBLIC_ORIGIN'] + variables.get('BASE_PATH', '/')
           server = json.loads(variables['PROJECTS_CONFIG'])['server']['id']
           with open(os.environ['GITHUB_ENV'], 'a') as f:

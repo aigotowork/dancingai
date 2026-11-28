@@ -5,7 +5,7 @@ import {mkdtemp, readFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {promisify} from 'node:util';
-import {PROJECT_CLI_FILENAME, PROJECT_CLI_SUFFIX} from '@dancingai/api/service';
+import {PROJECT_CLI_FILENAME, PROJECT_CLI_SUFFIX, REACT_VITE_SUFFIX} from '@dancingai/api/service';
 
 const run = promisify(execFile);
 const commands = text => Array.from(text.matchAll(/^```bash\n([\s\S]*?)^```$/gm), match => match[1]);
@@ -19,15 +19,17 @@ export async function verifyAgentHandoff({candidate, project, alternate, inbox, 
   for (const prompt of [manage, submit]) {
     assertNoCredentials(prompt);
     assert.ok(prompt.includes(JSON.stringify(project.name)), 'Project name changed in the handoff');
-    assert.ok(prompt.includes('24.21.0'));
   }
   assert.ok(submit.includes(webpage));
   assert.ok(submit.includes('authentication as pending'));
   const [bootstrap, read] = commands(manage);
-  const [submitBootstrap] = commands(submit);
-  assert.ok(bootstrap && read && submitBootstrap, 'Expected executable CLI recipes in the copied tasks');
+  assert.ok(bootstrap && read && manage.includes('24.21.0'), 'The feedback reading task must be executable');
+  assert.ok(submit.includes(project.endpoint + REACT_VITE_SUFFIX));
+  assert.ok(submit.includes('vendor/dancingai/'));
+  assert.ok(submit.includes(project.endpoint + 'docs/guides/source-maps.md'));
+  assert.deepEqual(commands(submit), [], 'Web integration must be possible before authenticating the CLI');
   assertNoCredentials(install);
-  assert.ok(bootstrap.startsWith(install + ' &&\n') && submitBootstrap.startsWith(install + ' &&\n'));
+  assert.ok(bootstrap.startsWith(install + ' &&\n'));
 
   const cliBytes = await readFile(join(candidate.assetsDir, PROJECT_CLI_SUFFIX));
   async function execute(script, token, env = {}) {
@@ -76,13 +78,6 @@ export async function verifyAgentHandoff({candidate, project, alternate, inbox, 
     assert.equal(refused.stdout, '');
     assert.match(refused.stderr, error);
   }
-  const submitResult = await execute(submitBootstrap, project.token);
-  assert.equal(submitResult.code, 0, submitResult.stderr);
-  const submitDiscovery = JSON.parse(submitResult.stdout);
-  assert.equal(submitDiscovery.project.capabilities.create, true);
-  assert.equal(submitDiscovery.project.capabilities.read, true);
-  assert.equal(submitDiscovery.actor.id, discovery.actor.id);
-
   for (const path of ['llms.txt', 'docs/guides/project-quickstart.md', 'docs/guides/source-maps.md']) {
     const response = await fetch(project.endpoint + path, {redirect: 'error'});
     assert.equal(response.status, 200);

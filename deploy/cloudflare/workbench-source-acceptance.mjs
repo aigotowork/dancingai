@@ -220,7 +220,7 @@ async function publicationPhase(phase, body, action) {
   }
 }
 
-export async function verifyGeneratedWorkbenchSource({candidate, assets, generated, position, manager, submitter,
+export async function verifyGeneratedWorkbenchSource({candidate, assets, generated, position, manager,
   otherManager, endpoint, token, otherEndpoint, otherManageToken, openDetail}) {
   const {publication, scripts} = assets, {projectId, buildId, commit} = publication;
   const build = {projectId, buildId};
@@ -268,8 +268,6 @@ export async function verifyGeneratedWorkbenchSource({candidate, assets, generat
     await publish('reject changed full candidate', endpoint, token, JSON.stringify(changed), 409);
 
     await assert.rejects(() => otherManager.readFeedbackSourcePositions({feedbackId}), {status: 404});
-    await assert.rejects(() => submitter.readFeedbackSourcePositions({feedbackId}), {status: 403});
-    await assert.rejects(() => submitter.readSourceBuilds({buildId}), {status: 403});
     const foreignCatalogue = await otherManager.readSourceBuilds({buildId});
     assert.equal(foreignCatalogue.state, 'available');
     assert.deepEqual(foreignCatalogue.items, []);

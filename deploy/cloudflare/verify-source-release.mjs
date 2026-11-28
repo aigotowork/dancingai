@@ -3,7 +3,7 @@ import {projectEndpoint} from '@dancingai/api/service/fetch';
 
 /** Confirm the live project and bearer before changing D1 or Worker traffic. */
 export async function verifySourceRelease({endpoint, projectId, serverId, token, environment, bootstrapVersion, deployments}, open = openFeedbackClient) {
-  if (!token?.trim()) throw Error('Source Map preflight: project manage credential is missing.');
+  if (!token?.trim()) throw Error('Source Map preflight: project token is missing.');
   if (!projectId || !serverId || !endpoint) throw Error('Source Map preflight: service and project configuration are required.');
   const project = projectEndpoint(endpoint, projectId);
   let client;
@@ -15,10 +15,10 @@ export async function verifySourceRelease({endpoint, projectId, serverId, token,
   }
   if (client.discovery.project?.id !== projectId || client.discovery.server.id !== serverId ||
       client.discovery.endpoint !== project || client.discovery.project.capabilities.read !== true)
-    throw Error('Source Map preflight: configured credential must be a manage bearer for the active project.');
+    throw Error('Source Map preflight: configured credential must be the active project token.');
   let catalogue;
   try {catalogue = await client.readSourceBuilds({limit: 1});}
-  catch {throw Error('Source Map preflight: protected build catalogue read failed. Check the active project and its manage credential.');}
+  catch {throw Error('Source Map preflight: protected build catalogue read failed. Check the active project and its token.');}
   if (catalogue.state === 'available') return {projectId, serverId, catalogue: 'available'};
 
   // The approved old Worker can admit a manager but has no R2 registry. Do not
@@ -64,9 +64,8 @@ export async function diagnoseProductionSource({endpoint, serverId, projectId, t
     probe.identityMatches = discovery.endpoint === target && discovery.server.id === serverId && discovery.project?.id === id;
     if (!probe.identityMatches) continue;
     const read = discovery.project.capabilities.read === true;
-    probe.role = read && discovery.actor.id === `service:${id}:manage` ? 'manage' :
-      !read && discovery.actor.id === `service:${id}:submit` ? 'submit' : 'unexpected';
-    if (probe.role !== 'manage') continue;
+    probe.projectAccess = read && discovery.actor.id === `service:${id}:manage`;
+    if (!probe.projectAccess) continue;
     try {
       const {state} = await client.readSourceBuilds({limit: 1});
       probe.catalogue = state === 'available' || state === 'unconfigured' ? state : 'unexpected';

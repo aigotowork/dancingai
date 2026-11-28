@@ -285,9 +285,10 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
     const nearLimit = await client.uploadAttachment({...attachment, requestId: 'upload-large', name: 'near-limit.png', bytes: large});
     assert.equal(nearLimit.state, 'saved', JSON.stringify(nearLimit));
     assert.equal((await request(nearLimit.attachment.readUrl)).status, 401);
-    assert.equal((await request(proofUpload.attachment.readUrl, {headers: {authorization: 'Bearer ' + otherManageToken}})).status, 404);
+    assert.equal((await request(proofUpload.attachment.readUrl, {headers: {authorization: 'Bearer ' + otherManageToken}})).status, 401);
     assert.deepEqual(Buffer.from(await (await request(nearLimit.attachment.readUrl, {headers})).arrayBuffer()), large);
-    assert.equal((await client.lookupAttachmentUpload({spaceId, requestId: attachment.requestId})).state, 'unknown');
+    const other = await openFeedbackClient({endpoint: origin + '/projects/other/', headers: {authorization: 'Bearer ' + otherManageToken}});
+    assert.equal((await other.lookupAttachmentUpload({spaceId:'other', requestId: attachment.requestId})).state, 'not-found');
     const rawUpload = (metadata, body) => request(url('attachment-upload'), {method: 'POST', body, headers: {...headers,
       'content-type': 'application/octet-stream', 'x-feedback-server-id': 'dancingai-local',
       'x-feedback-upload': encodeURIComponent(JSON.stringify(metadata)),
@@ -312,10 +313,6 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
     assert.equal((await post('submit', old)).status, 400);
     assert.deepEqual(await client.lookupRequest({spaceId, requestId: old.requestId}), {state: 'not-found'});
     assert.equal((await post('submit', {requestId: 'bad-shape'})).status, 400);
-    assert.equal((await client.submitFeedback({spaceId, requestId: 'foreign-actor', conversations: [{comments: [
-      {body: 'No own upload', contextRefs: [], attachmentRefs: [{resourceId}]},
-    ]}]})).state, 'refused');
-
     const [saved, concurrent] = await Promise.all([client.submitFeedback(submit), client.submitFeedback(submit)]);
     assert.equal(saved.state, 'returned', JSON.stringify(saved));
     assert.equal(saved.result.ok, true, JSON.stringify(saved.result));
@@ -328,7 +325,6 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
     assert.equal((await client.submitFeedback(conflicting)).state, 'refused');
     const feedbackId = saved.result.value.steps.find(step => step.kind === 'annotation').address;
     assert.equal((await client.listFeedback({spaceId})).items.length, 1);
-    const other = await openFeedbackClient({endpoint: origin + '/projects/other/', headers: {authorization: 'Bearer ' + otherManageToken}});
     assert.equal((await other.listFeedback({spaceId: 'other'})).items.length, 0);
     assert.equal((await other.submitFeedback({spaceId: 'other', requestId: 'foreign-project', conversations: [{comments: [
       {body: 'No other project upload', contextRefs: [], attachmentRefs: [{resourceId}]},
@@ -356,8 +352,8 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
     assert.equal(status.state, 'saved', JSON.stringify(status));
 
     assert.equal((await client.setStatus({spaceId, feedbackId, requestId:submit.requestId, status:'open'})).code, 'request-conflict');
-    assert.equal((await client.submitFeedback(submit)).code, 'request-conflict');
-    assert.equal((await client.lookupRequest({spaceId, requestId:submit.requestId})).state, 'unknown');
+    assert.deepEqual(await client.submitFeedback(submit), saved);
+    assert.equal((await other.lookupRequest({spaceId:'other', requestId:submit.requestId})).state, 'not-found');
     assert.equal((await other.createFeedback({spaceId:'other',requestId:submit.requestId,body:'Independent project',contextRefs:[]})).state, 'saved');
     const largeRequest = {spaceId, requestId:'large-original-json', conversations:[{comments:[
       {body:'a'.repeat(110_000),contextRefs:[]}, {body:'b'.repeat(110_000),contextRefs:[]},
@@ -465,7 +461,7 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
       adminPassword: bootstrapPassword, resolveSecret: ref => secretValues[ref]});
     assert.equal(planned.mode, 'manifest');
     assert.equal(planned.readyToImport, true);
-    assert.deepEqual(planned.projects.map(({id, storageId, publish}) => ({id, storageId, publish})), [{id: spaceId, storageId: spaceId}]);
+    assert.deepEqual(planned.projects.map(({id, storageId}) => ({id, storageId})), [{id: spaceId, storageId: spaceId}]);
     const verifyOriginal = async () => {
       const admitted = await openFeedbackClient(options);
       assert.deepEqual(await admitted.lookupRequest({spaceId, requestId: submit.requestId}), found);
@@ -628,7 +624,7 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
     await assert.rejects(()=>verifyDeployment({...deployment,selfFeedbackProject:aliceId}),/destination differs/);
     assert.equal((await account('login', {method: 'POST', body: {username: 'admin', password: bootstrapPassword}})).status, 401);
     const adminRestarted = await login('admin', changedPassword);
-    assert.ok((await readAccount(await writeAccount(revealPath,adminRestarted,{}))).token === aliceToken);
+    assert.ok((await readAccount(await writeAccount(revealPath,adminRestarted,{}))).token === rotatedManage);
     assert.equal((await readAccount(await account(`projects/${aliceId}`, {cookie: adminRestarted}))).project.name, 'Owner project updated');
     assert.equal((await get(alicePath + 'service.json', bearer(rotatedManage))).status, 200);
     assert.equal((await get(alicePath + 'service.json', bearer(aliceToken))).status, 401);
@@ -675,7 +671,7 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
         await page.getByText('Owner project updated', {exact: true}).waitFor();
         await page.getByRole('button', {name:'Owner project updated 设置'}).click();
         const settings = page.getByRole('dialog', {name:'项目设置 · Owner project updated'});
-        await settings.getByText('网页反馈接入 · submit', {exact:true}).click();
+        await settings.getByText('网页反馈接入', {exact:true}).click();
         const [kit] = await Promise.all([page.waitForEvent('download'),
           settings.getByRole('link', {name:'下载 React / Vite 接入包'}).click()]);
         assert.equal(kit.suggestedFilename(), 'dancingai-react-vite.zip');
@@ -763,7 +759,7 @@ test('Worker: legacy D1/R2 workflow, account upgrade, session Workbench and rest
           await capture(target);
           const generated = await retainWorkbenchFeedback(await sendFeedback(endpoint, 'Generated Workbench source'), submitClient, spaceId);
           const otherManager = await openFeedbackClient({endpoint: aliceEndpoint, ...bearer(rotatedManage)});
-          const closure = await verifyGeneratedWorkbenchSource({candidate, assets: candidateAssets, generated, position, manager, submitter: submitClient,
+          const closure = await verifyGeneratedWorkbenchSource({candidate, assets: candidateAssets, generated, position, manager,
             otherManager, endpoint, token, otherEndpoint: aliceEndpoint, otherManageToken: rotatedManage, openDetail});
 
           // The Workbench document still belongs to the default build when the toolbar is pointed at Alice's project.

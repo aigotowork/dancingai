@@ -1,5 +1,5 @@
 /** @aiPurpose Copy a project-specific Agent task with a credential-free CLI recipe. */
-import {SERVICE_PROTOCOL} from '@dancingai/api/service';
+import {PROJECT_CLI_SUFFIX, REACT_VITE_SUFFIX, SERVICE_PROTOCOL} from '@dancingai/api/service';
 import {useState} from 'react';
 import {Field, Select} from '@dancingai/ui';
 import {CopyAccountValue} from './forms';
@@ -7,7 +7,7 @@ import {bashQuote, projectCliInstall} from './project-cli-install';
 
 type Task = 'integrate' | 'triage';
 
-function cliRecipe(endpoint: string, projectId: string, task: Task) {
+function cliRecipe(endpoint: string, projectId: string) {
   return [
     projectCliInstall(endpoint) + ' &&',
     'unset DANCINGAI_ENDPOINT DANCINGAI_ORIGIN DANCINGAI_PROJECT DANCINGAI_CONNECTION &&',
@@ -36,7 +36,7 @@ function cliRecipe(endpoint: string, projectId: string, task: Task) {
     '    }',
     "  '",
     '  printf \'%s\\n\' "$discovery"',
-    ...(task === 'triage' ? ['  dancingai feedback list'] : []),
+    '  dancingai feedback list',
     'DANCINGAI_CONNECT',
   ].join('\n');
 }
@@ -47,32 +47,35 @@ export function AgentHandoff({project, endpoint, page, pageHref, mayConnect, ini
 }) {
   const [task, setTask] = useState(initialTask);
   const guide = endpoint + 'docs/guides/project-quickstart.md';
-  const prompt = [
-    task === 'triage' ? `Connect to DancingAI project ${JSON.stringify(project.name)} with its project token and list its feedback.` :
-      `Integrate DancingAI project ${JSON.stringify(project.name)} with this exact webpage: ${pageHref}`,
-    '',
+  const tokenInstruction = "Have the Agent host privately inject this project's token as DANCINGAI_TOKEN for CLI and CI. In the browser, enter it in Feedback → Feedback connection. Keep it out of source, URLs, clipboard instructions and logs.";
+  const prompt = (task === 'triage' ? [
+    `Connect to DancingAI project ${JSON.stringify(project.name)} with its project token and list its feedback.`,
     'Use Linux with Node.js 24.21.0 through 24.x, Bash and curl. Run this in a fresh task directory and keep the same shell for follow-up commands.',
-    `Have the Agent host privately inject this project's token as DANCINGAI_TOKEN. Keep the value out of chat, clipboard, source, URLs, command arguments and logs.`,
+    tokenInstruction,
+    'Confirm the discovered project and actor before reporting read access. For HTTP 401, check that the project token is current and belongs to this project.',
     '',
     '```bash',
-    cliRecipe(endpoint, project.id, task),
+    cliRecipe(endpoint, project.id),
     '```',
     '',
-    'Confirm the discovered actor is the intended one. If the token is missing, ask the host to inject it privately. For HTTP 401, check that the token belongs to this project and is current. If the target differs, stop and get the correct full project URL and project ID from Workbench.',
-    ...(task === 'triage' ? [
-      'Report the connected project, actor and read access only after discovery succeeds. Report an empty list as empty. For an agreed item, copy its exact address from the list into FEEDBACK_ID and read it:',
-      '```bash',
-      'dancingai feedback read -- "$FEEDBACK_ID"',
-      '```',
-      `If asked to report handling, require the handling capability and follow ${guide}#manage to read the original basis before writing.`,
-    ] : [
-      `Install the React / Vite kit or the token-free script and verify the page entry using ${guide}#submit. In the target page, open Inspection → 反馈 → 反馈连接 and confirm it points to this project.`,
-      ...(page && !mayConnect ? [`Ask the project owner to allow this webpage origin before connecting: ${page.origin}`] : []),
-      'You can install and check the page entry before the token is available. Report authentication as pending until verified. Use the project token to create feedback and check its original request.',
-      'Send a test submission only with authorization. Check its original receipt with dancingai feedback request -- "$REQUEST_ID".',
-    ]),
-    'If a write has an unknown or partial result, retain the original request and receipt and look it up by its original requestId before taking further action.',
-  ].join('\n');
+    'Report an empty list as empty. For an agreed item, copy its exact address into FEEDBACK_ID and read it:',
+    '```bash',
+    'dancingai feedback read -- "$FEEDBACK_ID"',
+    '```',
+    `If asked to report handling, follow ${guide}#manage to read the original basis before writing.`,
+  ] : [
+    `Integrate DancingAI project ${JSON.stringify(project.name)} with this exact webpage: ${pageHref}`,
+    '',
+    `Start at ${guide}#react. Add dancingai.connection.json at the app root with ${JSON.stringify({endpoint, projectId: project.id, tokenEnv: 'DANCINGAI_TOKEN'})}.`,
+    `For React + Vite download ${endpoint + REACT_VITE_SUFFIX} and extract the whole dancingai/ directory into vendor/dancingai/. Mount DancingAI.mjs once in the shared root. Add objectSources from the same folder to vite.config before JSX lowering, then verify component and HTML source files and lines.`,
+    `For Next.js, follow ${guide}#nextjs. Use the React component for hosted feedback; the advanced Webpack adapter is a separate distribution. For other pages use the hosted script from ${guide}#script. Use one page entry.`,
+    `For releases, add the build ID to the page and publish hidden Source Maps from the same build using the SDK in ${endpoint + PROJECT_CLI_SUFFIX}. Follow ${endpoint}docs/guides/source-maps.md.`,
+    `For Agent readback, install the dancingai command from ${guide}#cli. Run it at the app root against the shared config.`,
+    ...(page && !mayConnect ? [`Ask the project owner to allow this webpage origin before connecting: ${page.origin}`] : []),
+    tokenInstruction,
+    'You can install and check the page entry before the token is available. Report authentication as pending until verified.',
+    'Send one test feedback only with authorization. Verify the original record by reading the receipt and the feedback in this project.',
+  ]).concat('If a write has an unknown or partial result, retain the original request and receipt and look it up by its original requestId before taking further action.').join('\n');
   return <details className="account-disclosure">
     <summary>交给 Agent</summary>
     <div className="account-dialog-section">

@@ -88,11 +88,12 @@ export async function verifyLocalReferences({t, fixture, site, directory, downlo
     await withNativeExtension(directory, downloadArtifact.unpacked, async ({context, activate}) => {
       const writes = [], sourceService = [];
       const discovery = new URL('api/v1/feedback-service/discovery', project.endpoint).href;
+      const projectSession = new URL('project-session', project.endpoint).href;
       let watchWrites = false, writeCount = 0;
       context.on('request', request => {
         const url = request.url(), method = request.method();
         if (!watchWrites || !url.startsWith(project.endpoint) || ['GET', 'HEAD', 'OPTIONS'].includes(method) ||
-            method === 'POST' && url === discovery) return;
+            method === 'POST' && (url === discovery || url === projectSession)) return;
         writeCount++;
         // Keep evidence bounded. Playwright Request objects retain the browser graph.
         if (writes.length < 12) writes.push({method, path: new URL(url).pathname.slice(0, 240)});

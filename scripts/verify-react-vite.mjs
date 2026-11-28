@@ -15,12 +15,14 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const example = join(root, 'examples/react-browser');
 const consumer = await mkdtemp(join(tmpdir(), 'dancingai-react-vite-'));
 const run = promisify(execFile);
+const vendor = join(consumer, 'vendor');
 let server;
 try {
   const executablePath = await preflightBrowserExecutable();
   const archive = process.argv[2];
+  await mkdir(vendor);
   await Promise.all([
-    archive ? run('unzip', ['-q', resolve(archive), '-d', consumer]) : buildReactVite(join(consumer, 'dancingai')),
+    archive ? run('unzip', ['-q', resolve(archive), '-d', vendor]) : buildReactVite(join(vendor, 'dancingai')),
     mkdir(join(consumer, 'src')),
     writeFile(join(consumer, 'package.json'), '{"type":"module"}'),
     copyFile(join(example, 'index.html'), join(consumer, 'index.html')),
@@ -32,16 +34,16 @@ try {
     await symlink(join(root, 'node_modules', name), target, 'dir');
   }
   const source = (await readFile(join(example, 'src/main.tsx'), 'utf8'))
-    .replace('@dancingai/inspection-page/react', '../dancingai/DancingAI.mjs');
+    .replace('@dancingai/inspection-page/react', '../vendor/dancingai/DancingAI.mjs');
   await writeFile(join(consumer, 'src/main.tsx'), source);
   await writeFile(join(consumer, 'vite.config.mjs'), `
 import react from '@vitejs/plugin-react';
-import {objectSources} from './dancingai/object-sources.mjs';
+import {objectSources} from './vendor/dancingai/object-sources.mjs';
 export default {plugins:[objectSources({reactComponents:true,htmlElements:true}),react()]};
 `);
   await writeFile(join(consumer, 'type-check.ts'), `
-import {DancingAI, type DancingAIProps} from './dancingai/DancingAI.mjs';
-import {objectSources, type ObjectSourcesOptions} from './dancingai/object-sources.mjs';
+import {DancingAI, type DancingAIProps} from './vendor/dancingai/DancingAI.mjs';
+import {objectSources, type ObjectSourcesOptions} from './vendor/dancingai/object-sources.mjs';
 const props: DancingAIProps = { endpoint: 'https://feedback.example/projects/demo/', frames: false,
   sourceBuild: {projectId:'demo', buildId:'verify'} };
 const options: ObjectSourcesOptions = { include: file => file.startsWith('src/') };
@@ -54,7 +56,7 @@ void [DancingAI, props, objectSources(options)];
 import assert from 'node:assert/strict';
 import {createElement} from 'react';
 import {renderToString} from 'react-dom/server';
-import {DancingAI} from './dancingai/DancingAI.mjs';
+import {DancingAI} from './vendor/dancingai/DancingAI.mjs';
 assert.equal(renderToString(createElement(DancingAI)), '');
 `], {cwd:consumer});
   const host = process.env.DANCINGAI_VERIFY_HOST ?? '127.0.0.1';

@@ -40,7 +40,7 @@ export function ProjectOnboarding({project, endpoint, active, allowedOrigins, al
   const targetHint = page ? (mayConnect ? `已允许 ${page.origin}。` : `连接前需允许 ${page.origin}。`) : '例如 https://app.example.com/。CLI 接入可留空。';
   const cliUrl = endpoint + PROJECT_CLI_SUFFIX;
   const guideUrl = endpoint + 'docs/guides/project-quickstart.md';
-  const projectConnection = JSON.stringify({endpoint, projectId: project.id}, null, 2);
+  const projectConnection = JSON.stringify({endpoint, projectId: project.id, tokenEnv: 'DANCINGAI_TOKEN'}, null, 2);
   return <section className="account-dialog-section" aria-label="项目接入">
     <h3>项目接入</h3>
     <CopyAccountValue label="项目地址" value={endpoint}/>
@@ -65,13 +65,13 @@ export function ProjectOnboarding({project, endpoint, active, allowedOrigins, al
       <details className="account-disclosure">
         <summary>网页反馈接入</summary>
         <div className="account-dialog-section">
-          <p>React 应用下载组件，在共享根布局挂载一次。解压后保留同一目录内的文件，按布局调整导入路径。<a href={guideUrl + '#react'} target="_blank" rel="noreferrer">查看 React 接入步骤</a></p>
+          <p>React + Vite 下载 ZIP，解压到 <code>vendor/dancingai/</code>。在共享根布局挂载一次，在 Vite 中配置源码点选。<a href={guideUrl + '#react'} target="_blank" rel="noreferrer">查看 React 接入步骤</a></p>
           <div className="account-actions"><a className="hui-button" data-variant="secondary" href={endpoint + REACT_VITE_SUFFIX} download>下载 React / Vite 接入包</a></div>
-          <CopyAccountValue label="React 组件" value={`import {DancingAI} from './dancingai/DancingAI.mjs';\nimport connection from '../dancingai.connection.json';\n\n<DancingAI endpoint={connection.endpoint} />`} rows={4}/>
+          <CopyAccountValue label="React 组件" value={`import {DancingAI} from '../vendor/dancingai/DancingAI.mjs';\nimport connection from '../dancingai.connection.json';\n\n<DancingAI endpoint={connection.endpoint} />`} rows={4}/>
           <p>其他框架、静态页面或不方便放入组件文件时，使用下方脚本；两种入口选一种。</p>
           <CopyAccountValue label="网页脚本" value={`<script src="${endpoint + PAGE_SCRIPT_SUFFIX}"\n        data-endpoint="${endpoint}"></script>`} rows={3}/>
           <p>在目标网页打开「Inspection → 反馈 → 反馈连接」，输入项目令牌。跨源和 CSP 见<a href={guideUrl + '#submit'} target="_blank" rel="noreferrer">网页接入与验证</a>。</p>
-          <p>想点选组件就看到源码文件和行号？Vite 项目可加 <code>objectSources</code>。<a href={guideUrl + '#inspect-source'} target="_blank" rel="noreferrer">查看配置和验收步骤</a></p>
+          <p>接下来<a href={guideUrl + '#inspect-source'} target="_blank" rel="noreferrer">配置 Vite 源码点选</a>，并在发布 CI <a href={endpoint + 'docs/guides/source-maps.md'} target="_blank" rel="noreferrer">上传同版私有 Source Map</a>。</p>
         </div>
       </details>
       <AgentHandoff project={project} endpoint={endpoint} page={page} pageHref={target.trim()} mayConnect={mayConnect} initialTask={initialTask}/>
