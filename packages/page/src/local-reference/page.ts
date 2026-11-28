@@ -61,12 +61,19 @@ function request(document: Document, button: HTMLButtonElement, input: {mode: 's
       const reply = event.data;
       if (event.source !== view || event.origin !== origin || reply?.channel !== referenceChannel ||
         reply.direction !== 'reply' || reply.requestId !== requestId) return;
+      if (reply.state === 'accepted') {
+        view!.clearTimeout(startTimer);
+        startTimer = view!.setTimeout(() => {
+          withdraw();
+          finish('插件未能打开本机参考窗口，请重试。');
+        }, 10_000);
+      }
       if (reply.state === 'review') view!.clearTimeout(startTimer);
       if (reply.state === 'cancelled') finish();
       if (reply.state === 'error') finish(typeof reply.message === 'string' ? reply.message.slice(0, 256) : referenceUnavailable);
       if (reply.state === 'complete') finish(undefined, input.mode === 'save' ? true : reply.items);
     }
-    const startTimer = view.setTimeout(() => {
+    let startTimer = view.setTimeout(() => {
       withdraw();
       finish(referenceUnavailable);
     }, 1500);

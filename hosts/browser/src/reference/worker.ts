@@ -75,7 +75,9 @@ async function pageIntent(message: Record<string, unknown>, port: chrome.runtime
   // binds to one exact URL, port and Document for its entire lifetime.
   const url = await currentUrl(tabId, documentId);
   if (!connected()) return;
-  if (url !== sender.url) throw Error('原网页已变化，请回到原页重试。');
+  // Chrome can report the original Document URL in Port.sender after hash
+  // navigation. The isolated relay samples the URL at the actual click.
+  if (url !== message.url) throw Error('原网页已变化，请回到原页重试。');
   if ([...sessions.values()].some(session => session.tabId === tabId)) throw Error('请先关闭原本机参考选择窗口。');
   let reference;
   if (mode === 'save') {

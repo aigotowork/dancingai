@@ -74,6 +74,8 @@ if (window === window.top && !Reflect.get(globalThis, referenceChannel)) {
       else if (reply?.state === 'cancelled') respond(requestId, 'cancelled');
       else respond(requestId, 'error', {message: reply?.message ?? referenceUnavailable});
     });
-    port.postMessage({mode, candidate});
+    try {port.postMessage({mode, candidate, url: location.href});}
+    catch {clear(); respond(requestId, 'error', {message: referenceUnavailable}); return;}
+    respond(requestId, 'accepted');
   }
 }
