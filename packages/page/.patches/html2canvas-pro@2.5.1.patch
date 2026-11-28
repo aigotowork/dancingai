@@ -1,0 +1,38 @@
+diff --git a/dist/html2canvas-pro.cjs b/dist/html2canvas-pro.cjs
+index 7c7e49f1a77fe15b6d5b24ebb3b175bb25e90732..fb0a40ee235aac0a3c4f898a245d207fadb2f613 100644
+--- a/dist/html2canvas-pro.cjs
++++ b/dist/html2canvas-pro.cjs
+@@ -7940,7 +7940,13 @@ const mountCloneInIFrame = (context, ownerDocument, windowSize, mount) => {
+ 		const html = policy ? policy.createHTML(rawHTML) : rawHTML;
+ 		documentClone.write(html);
+ 	} catch (_e) {
+-		documentClone.write(rawHTML);
++		try {
++			documentClone.write(rawHTML);
++		} catch (error) {
++			if (error?.name !== "TypeError") throw error;
++			// Trusted Types may disallow both policy creation and document.write.
++			// Close the empty parser and install the cloned DOM below without HTML parsing.
++		}
+ 	}
+ 	restoreOwnerScroll(ownerDocument, scrollX, scrollY);
+ 	/**
+diff --git a/dist/html2canvas-pro.esm.js b/dist/html2canvas-pro.esm.js
+index a80dcfce62fb1a593e5e29f0fdcb2e9fb4672296..a0afe46a1a45e846f05881bd14a2a1e91c96cd5c 100644
+--- a/dist/html2canvas-pro.esm.js
++++ b/dist/html2canvas-pro.esm.js
+@@ -7936,7 +7936,13 @@ const mountCloneInIFrame = (context, ownerDocument, windowSize, mount) => {
+ 		const html = policy ? policy.createHTML(rawHTML) : rawHTML;
+ 		documentClone.write(html);
+ 	} catch (_e) {
+-		documentClone.write(rawHTML);
++		try {
++			documentClone.write(rawHTML);
++		} catch (error) {
++			if (error?.name !== "TypeError") throw error;
++			// Trusted Types may disallow both policy creation and document.write.
++			// Close the empty parser and install the cloned DOM below without HTML parsing.
++		}
+ 	}
+ 	restoreOwnerScroll(ownerDocument, scrollX, scrollY);
+ 	/**

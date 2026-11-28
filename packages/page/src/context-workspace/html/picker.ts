@@ -24,10 +24,27 @@ export function pickHtmlElement(document: Document, options: {kind?:string;annou
   const view = document.defaultView!;
   let active = true;
   if(options.announce!==false)document.dispatchEvent(new view.CustomEvent('dancingai:pick-state', {detail: {active:true,kind:options.kind??'html'}}));
-  const target = (event: Event) => {
+  const target = (event: MouseEvent) => {
     const element = event.composedPath().find(node => node instanceof view.Element) as Element | undefined;
-    return element?.getRootNode() === document && !isHtmlTool(element) ? element : undefined;
+    if (!element || element.getRootNode() !== document || isHtmlTool(element)) return;
+    if (!isEmptyPointerShield(element)) return element;
+    const beneath = document.elementsFromPoint(event.clientX, event.clientY).find(node => !isEmptyPointerShield(node));
+    return beneath && !isHtmlTool(beneath) ? beneath : undefined;
   };
+  // Some browser add-ons insert an empty, anonymous tag over the viewport to
+  // receive pointer input. Select the painted page beneath transparent shields,
+  // while keeping real custom elements and visible overlays selectable.
+  function isEmptyPointerShield(element: Element) {
+    if (!(element instanceof view.HTMLUnknownElement) || element.parentElement !== document.body &&
+      element.parentElement !== document.documentElement || element.firstChild ||
+      element.hasAttribute('role') || element.hasAttribute('aria-label') || element.hasAttribute('tabindex')) return false;
+    const style = view.getComputedStyle(element);
+    if (style.position !== 'fixed' || style.backgroundColor !== 'rgba(0, 0, 0, 0)' ||
+      style.backgroundImage !== 'none' || style.boxShadow !== 'none' || style.backdropFilter !== 'none' ||
+      [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth].some(width => parseFloat(width) > 0)) return false;
+    const {left, top, right, bottom} = element.getBoundingClientRect();
+    return left <= 1 && top <= 1 && right >= document.documentElement.clientWidth - 1 && bottom >= view.innerHeight - 1;
+  }
   function stop() {
     if (!active) return; active = false;
     if(options.announce!==false)document.dispatchEvent(new view.CustomEvent('dancingai:pick-state', {detail: {active:false,kind:options.kind??'html'}}));

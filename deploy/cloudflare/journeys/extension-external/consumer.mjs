@@ -20,12 +20,12 @@ export async function withBusinessSite(run) {
   const server = createServer((request, response) => {
     const asset = files.get(request.url);
     if (!asset) return response.writeHead(404).end();
-    response.writeHead(200, {'content-type': asset.type}).end(asset.bytes);
+    response.writeHead(200, {'content-type': asset.type, ...asset.headers}).end(asset.bytes);
   });
   await new Promise((resolve, reject) => server.listen(0, '127.0.0.1', resolve).once('error', reject));
   const origin = 'http://127.0.0.1:' + server.address().port;
   try {
-    return await run({origin, serve(path, bytes, extension = '.html') {files.set(path, {bytes, type: media[extension]});}});
+    return await run({origin, serve(path, bytes, extension = '.html', headers) {files.set(path, {bytes, type: media[extension], headers});}});
   } finally {
     await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
   }

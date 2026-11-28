@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "DancingAI",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Open the shared DancingAI toolbar on the current page.",
   "minimum_chrome_version": "116",
   "permissions": [
