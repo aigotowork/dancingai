@@ -25,7 +25,7 @@ export function ContextComposerSurface({container}: {container: Ref<HTMLDivEleme
   return <section className="dv-feedback-composer" aria-label="反馈草稿"><style>{contextComposerLayoutStyles}</style><div className="dv-feedback-composer-mount" ref={container}/></section>;
 }
 
-export function ContextComposerPanel({document, subject, presentation = "standard", active, composer, existing, retain, publishMaterials, submission, quickActions, footer, persistenceKey, persistence: suppliedPersistence, ideas: suppliedIdeas, canSwitch, onMounted, onBrowse, onClose}: {
+export function ContextComposerPanel({document, subject, presentation = "standard", active, composer, existing, retain, publishMaterials, submission, quickActions, localReferences, footer, persistenceKey, persistence: suppliedPersistence, ideas: suppliedIdeas, canSwitch, onMounted, onBrowse, onClose}: {
   presentation?: "standard" | "inline";
   document: Document; subject: boolean; active: boolean; composer: MutableRefObject<ContextComposer | null>;
   existing?: FeedbackEditorBinding;
@@ -33,6 +33,7 @@ export function ContextComposerPanel({document, subject, presentation = "standar
   publishMaterials?: ContextComposerOptions["publishMaterials"];
   submission?: ContextComposerOptions["submission"];
   quickActions?: ContextComposerOptions['quickActions'];
+  localReferences?: ContextComposerOptions['localReferences'];
   footer?: HTMLElement;
   persistenceKey?: string;
   persistence?: ContextComposerPersistence;
@@ -43,8 +44,8 @@ export function ContextComposerPanel({document, subject, presentation = "standar
 }) {
   const container = useRef<HTMLDivElement>(null);
   const onHeading = useToolPanelHeading();
-  const callbacks = useRef({onBrowse, onClose, submission, canSwitch, presentation});
-  callbacks.current = {onBrowse, onClose, submission, canSwitch, presentation};
+  const callbacks = useRef({onBrowse, onClose, submission, canSwitch, presentation, localReferences});
+  callbacks.current = {onBrowse, onClose, submission, canSwitch, presentation, localReferences};
   const [persistence] = useState(() => suppliedPersistence ?? createContextPersistence(document, !subject, persistenceKey));
   const [ideas] = useState(() => suppliedIdeas ?? createPageIdeaPersistence(document, !subject, persistenceKey, !suppliedPersistence));
   useEffect(() => {
@@ -59,6 +60,7 @@ export function ContextComposerPanel({document, subject, presentation = "standar
     const mounted = mountIdeasWorkspace({document, presentation: callbacks.current.presentation, container: container.current!, persistence, ideas, ...(onHeading ? {onHeading} : {}), canSwitch: () => callbacks.current.canSwitch?.() !== false, ...(footer ? {footer} : {}), ...(retain ? {retain} : {}),...(publishMaterials?{publishMaterials}:{}),
       ...(submission ? {submission: {...submission, label: submission.label ?? "提交反馈", submit: content => callbacks.current.submission!.submit(content), ...(submission.submitMany ? {submitMany: contents => callbacks.current.submission!.submitMany!(contents)} : {}), recover: content => callbacks.current.submission!.recover?.(content) ?? Promise.resolve({state: "unknown", message: "原请求恢复不可用。"})}} : {}),
       ...(quickActions ? {quickActions} : {}),
+      ...(callbacks.current.localReferences ? {localReferences: () => callbacks.current.localReferences?.()} : {}),
       onBrowse: () => callbacks.current.onBrowse(),
       onClose: () => callbacks.current.onClose()});
     composer.current = mounted; onMounted?.(mounted);

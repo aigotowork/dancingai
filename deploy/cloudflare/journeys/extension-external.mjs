@@ -16,6 +16,8 @@ import {
   verifyHostedGuide, withBusinessSite,
 } from './extension-external/consumer.mjs';
 
+import {verifyLocalReferences} from './extension-external/local-references.mjs';
+
 const toolbar = '[data-dancingai-page-tools]';
 const wait = {timeout: 20_000};
 
@@ -191,7 +193,15 @@ async function verifyExternalSource({t, fixture, candidate}, recovery = false) {
 }
 
 export default async function run(context) {
-  await context.check('E2', () => verifyExtension(context));
+  await context.check('E2', async () => {
+    await verifyExtension(context);
+    await withConsumer('dancingai-local-references', (directory, site) => withChrome(directory, async browser => {
+      const page = await browser.newPage();
+      const downloadArtifact = await downloadExtension(page, context.fixture.baseURL, context.candidate.assetsDir, directory);
+      await page.close();
+      await verifyLocalReferences({...context, site, directory, downloadArtifact});
+    }));
+  });
   await context.check('I4', () => verifyExternalSource(context));
 }
 

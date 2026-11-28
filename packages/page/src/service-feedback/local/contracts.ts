@@ -48,6 +48,7 @@ export interface FeedbackConnectionState {
  readonly project?: boolean; readonly sessionExpires?: number; readonly rememberEndpoint?: string;
 }
 export interface LocalFeedbackServiceMount {
+  referenceScope(): (() => boolean) | undefined;
   retain: NonNullable<ContextComposerOptions['retain']>;
   savedFeedbackUrl(result: Extract<CompositionSubmitResult, {state: 'saved'}>): string | undefined;
   /** Revalidate the fixed account connection after Workbench SPA navigation. */

@@ -25,7 +25,9 @@ xvfb-run -a node deploy/cloudflare/journeys/run.mjs extension-external
   lost draft, a failed connection or selection, or a saved record whose receipt,
   body or original HTML JSON attachment cannot be reopened. The page submits with
   the submit role and shows the saved status; the manager opens the saved record
-  from Workbench.
+  from Workbench. The separate two-origin reference journey uses that candidate ZIP,
+  captures real DOM and screenshot originals, and checks selected bytes, draft
+  recovery, no writes before submit and exactly one saved feedback.
 - **I4** fails if the published manifest and browser disagree about the bundle, the
   map becomes public, the selected HTML generates no matching stack position, or
   the management page and downloaded SDK cannot read the mapped original.

@@ -11,7 +11,7 @@ const artifact=resolve(new URL('../dist/',import.meta.url).pathname), evidence=r
 await mkdir(evidence,{recursive:true});
 const profile=await mkdtemp(join(tmpdir(),'dancingai-launcher-'));
 const manifest=JSON.parse(await readFile(join(artifact,'manifest.json'),'utf8'));
-assert.deepEqual(manifest.permissions,['activeTab','scripting','storage']);assert(!manifest.side_panel);assert(!manifest.action.default_popup);assert.equal(manifest.background.service_worker,'background.js');assert(!manifest.content_scripts);
+assert.deepEqual(manifest.permissions,['activeTab','scripting','storage','contextMenus']);assert(!manifest.side_panel);assert(!manifest.action.default_popup);assert.equal(manifest.background.service_worker,'background.js');assert(!manifest.content_scripts);
 const html='<!doctype html><meta charset="utf-8"><title>Launcher consumer</title><h1>Ordinary HTML page</h1><button id="business" onclick="this.textContent=\'ACTIVATED\'">Choose me</button>';
 const server=createServer((req,res)=>{res.setHeader('Content-Type',req.url==='/dancingai/service.json'?'application/json':'text/html');res.end(req.url==='/dancingai/service.json'?'{}':html);});
 await new Promise(done=>server.listen(0,'127.0.0.1',done));

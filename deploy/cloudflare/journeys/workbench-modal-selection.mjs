@@ -160,6 +160,10 @@ export async function verifyWorkbenchModalSelection(browser, baseURL) {
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => window.__dancingAiPickStates.at(-1) === false);
     await expect(dialog).toBeVisible();
+    // Renew native dialog input after the picker consumed Escape at the window.
+    // Check ordinary dismissal with the dialog focused, without triggering an action.
+    await dialog.getByRole('heading', {name: '项目设置 · ' + fixtureProject.name, exact: true}).click();
+    await expect(dialog).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     await expect(opener).toBeFocused();

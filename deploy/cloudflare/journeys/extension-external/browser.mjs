@@ -66,9 +66,10 @@ export async function downloadExtension(page, baseURL, assetsDir, directory) {
   const unpacked = join(directory, 'dancingai-browser-extension');
   await exec('unzip', ['-q', archive, '-d', directory], {timeout: 10_000});
   const manifest = JSON.parse(await readFile(join(unpacked, 'manifest.json'), 'utf8'));
-  assert.deepEqual(manifest.permissions, ['activeTab', 'scripting', 'storage']);
+  assert.deepEqual(manifest.permissions, ['activeTab', 'scripting', 'storage', 'contextMenus']);
   assert.equal(manifest.manifest_version, 3);
   assert.ok(manifest.action && !manifest.action.default_popup && !manifest.content_scripts);
+  assert.ok(!manifest.host_permissions && !manifest.externally_connectable && !manifest.web_accessible_resources);
   assert.equal(manifest.background.service_worker, 'background.js');
   assert.equal(manifest.options_ui.page, 'options/index.html');
   return {bytes, unpacked, version: manifest.version};

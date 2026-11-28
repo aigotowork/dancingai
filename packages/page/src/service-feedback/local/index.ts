@@ -322,6 +322,11 @@ export function mountLocalFeedbackService(host: LocalFeedbackServiceHost, option
   const publishMaterials = createMaterialPublisher(document, connectedClient, () => spaceId);
   const retainContext = createContextRetention(createMaterialUploader(document, connectedClient, () => spaceId));
   return {
+    referenceScope() {
+      const target = submission;
+      const live = () => !!target && target === submission && !!connectedClient() && !locked() && !busy;
+      return live() ? live : undefined;
+    },
     async retain(capture, signal) {
       const original = client, admission = discovery, generation = epoch, lifetime = connection?.signal;
       if (!current() || !admission?.endpoint || !admission.spaces.some(space => space.id === spaceId && space.capabilities.create) || !lifetime) throw Error('请先连接可提交的项目。');
