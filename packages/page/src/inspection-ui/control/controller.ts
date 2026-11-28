@@ -106,6 +106,7 @@ export function createPageInspectionController(
   let submitting = false;
   let lifecycleGeneration = 0;
   let commandGeneration = 0;
+  let pendingInspectSelection: number | undefined;
   let mutationSequence = 0;
   let reconciliation = Promise.resolve();
   let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
@@ -474,7 +475,7 @@ export function createPageInspectionController(
 
   async function selectComponent(selectedId: string, mode: PageInspectionSelectionMode = "review"): Promise<void> {
     if (!isGetComponentSummaryParams({ componentId: selectedId }) || selectedId.trim() !== selectedId) return;
-    const prepared = await prepareTargetChange(mode);
+    const prepared = await prepareTargetChange(mode, mode === 'inspect');
     if (prepared === null) return;
     const { identity, generation } = prepared;
     if (!isCurrentCommand(identity, generation)) return;
@@ -485,6 +486,7 @@ export function createPageInspectionController(
       if (mode === "inspect") {
         componentId = selectedId;
         starting = false;
+        retryMode = null;
         task = "inspect-result";
         phase = "ready";
         control = "none";
@@ -508,9 +510,11 @@ export function createPageInspectionController(
       starting = false;
       task = "command-error";
       phase = "ready";
-      retryMode = "review";
+      retryMode = mode;
       message = boundedFailureMessage("The selected component is no longer available", error);
       publish();
+    } finally {
+      if (pendingInspectSelection === generation) pendingInspectSelection = undefined;
     }
   }
 
@@ -620,10 +624,10 @@ export function createPageInspectionController(
     }
   }
 
-  async function prepareTargetChange(mode: PageInspectionSelectionMode): Promise<{
+  async function prepareTargetChange(mode: PageInspectionSelectionMode, inspectSelection = false): Promise<{
     identity: SessionIdentity; generation: number;
   } | null> {
-    if (disposed || starting || completing || submitting || activeMode !== null ||
+    if (disposed || (starting && !(inspectSelection && pendingInspectSelection === commandGeneration)) || completing || submitting || activeMode !== null ||
         !["idle", "inspect-result", "review-draft", "submitted", "command-error"].includes(task)) return null;
     const identity = readyIdentity(hostSnapshot);
     if (identity === null || !bridgeStillMatches(identity)) return null;
@@ -649,6 +653,7 @@ export function createPageInspectionController(
       publish();
       return null;
     }
+    if (inspectSelection) pendingInspectSelection = generation;
     return { identity, generation };
   }
 

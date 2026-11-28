@@ -112,6 +112,24 @@ describe("object selection and scratch draft continuity", () => {
     unsubscribe();f.controller.dispose();
   });
 
+  it('lets a newer inspection choice supersede a pending summary', async () => {
+    const fixtureState = fixture();
+    const first = deferred(), second = deferred();
+    await fixtureState.controller.ready;
+    fixtureState.replies.set(RPC_METHODS.getComponentSummary, request =>
+      (request.params as {componentId: string}).componentId === 'first' ? first.promise : second.promise);
+    const pendingFirst = fixtureState.controller.selectComponent('first', 'inspect');
+    await vi.waitFor(() => expect(fixtureState.requests.some(request => request.method === RPC_METHODS.getComponentSummary && (request.params as {componentId: string}).componentId === 'first')).toBe(true));
+    const pendingSecond = fixtureState.controller.selectComponent('second', 'inspect');
+    second.resolve({component: summary('second')});
+    await pendingSecond;
+    first.reject(Error('Outdated selection'));
+    await pendingFirst;
+    expect(fixtureState.controller.getSnapshot()).toMatchObject({componentId:'second', task:'inspect-result', busy:false});
+    expect(fixtureState.requests.filter(request => request.method === RPC_METHODS.getComponentSummary)).toHaveLength(2);
+    fixtureState.controller.dispose();
+  });
+
   it("restores scratch before host readiness without a historical target", async () => {
     const f = fixture({ status: "waiting", sessionEpoch: 0 });
     f.controller.restoreDraft(scratch);

@@ -60,10 +60,10 @@ vi.mock("../../src/v2/investigation/presentation/workspace.js", () => ({RuntimeW
 const preview = vi.hoisted(() => ({create: vi.fn(), update: vi.fn(), dispose: vi.fn()}));
 vi.mock("../../src/context-workspace/studio-capture.js", () => ({captureStudioRuntimeScreenshot: (...args: unknown[]) => studio.image(...args)}));
 const studio = vi.hoisted(() => ({image: vi.fn()}));
-async function mount(initialCompact = false, acquireComponentPresentation?: PageV2Scope["acquireComponentPresentation"]) {
+async function mount(initialCompact = false, acquireComponentPresentation?: PageV2Scope["acquireComponentPresentation"], subscribeComponentChanges?: PageV2Scope['subscribeComponentChanges']) {
   let current = true;
   const request = vi.fn(async ({method, params}) => method === 'get_component_summary' ? {component: {...component,id:params.componentId}} : method === 'get_component_state' ? {status:'found',componentId:params.componentId,snapshot:{componentId:params.componentId,capturedAt:1,hooks:[{index:0,value:'live-state'}]},cacheStatus:'miss',adapterErrors:[]} : method === 'get_component_exploration' ? detail(params.componentId) : {componentId:params?.componentId});
-  const scope = {key:'original',session:{id:'original',projectId:'project'},capabilities:['component-exploration'],isCurrent:()=>current,transport:{request},...(acquireComponentPresentation?{acquireComponentPresentation}:{})} as unknown as PageV2Scope;
+  const scope = {key:'original',session:{id:'original',projectId:'project'},capabilities:['component-exploration','hook-state'],isCurrent:()=>current,transport:{request},acquireComponentPresentation,subscribeComponentChanges} as unknown as PageV2Scope;
   const host=document.createElement('div');document.body.append(host);const root=createRoot(host);
   cleanup.push(()=>{root.unmount();host.remove();});
   let snapshot={componentId:null,component:null,task:'idle',canStartInspect:true};const listeners=new Set<()=>void>();
@@ -673,6 +673,83 @@ it('keeps advanced capability content separate from the current material add act
  expect(f.host.querySelector('[role="tabpanel"]')!.textContent).toContain('Native advanced capabilities');
  expect(f.host.querySelector<HTMLButtonElement>('[aria-label="加入当前面板上下文"]')!.disabled).toBe(true);
  expect(f.add).not.toHaveBeenCalled();expect(f.retain).not.toHaveBeenCalled();
+});
+it('selects straight into inline Props while the Hook read is pending or fails', async () => {
+  const fixture = await mount();
+  let rejectHooks!: (error: Error) => void;
+  fixture.request.mockImplementation(({method, params}) => method === 'get_component_state'
+    ? new Promise((_resolve, reject) => {rejectHooks = reject;})
+    : Promise.resolve({...detail(params.componentId), props: {status:'found', value:{article:{paragraphs:['read it here']}, missing:{$type:'undefined'}}}}));
+  await fixture.select('a');
+  expect(fixture.host.querySelector('#studio-runtime-state')?.getAttribute('aria-selected')).toBe('true');
+  const reader = fixture.host.querySelector('#studio-runtime-reader')!;
+  expect(reader.textContent).toContain('undefined');
+  expect(reader.textContent).not.toContain('$type');
+  expect(reader.querySelector('[aria-label="Hook 状态"]')?.getAttribute('aria-busy')).toBe('true');
+  expect(fixture.request.mock.calls.some(([input]) => input.method === 'get_component_summary')).toBe(false);
+  const expand = async (element: HTMLDetailsElement) => {
+    await act(async () => {element.open = true; element.dispatchEvent(new Event('toggle'));});
+  };
+  await expand(reader.querySelector('details')!);
+  expect(reader.textContent).toContain('paragraphs');
+  await expand(reader.querySelector('details details')!);
+  expect(reader.textContent).toContain('read it here');
+  expect(reader.querySelector('dialog[open]')).toBeNull();
+  await act(async () => rejectHooks(Error('Hook provider unavailable')));
+  expect(reader.textContent).toContain('Hook provider unavailable');
+  expect(reader.textContent).toContain('read it here');
+});
+
+it('coalesces producer changes and ignores prior-component values and closed-panel updates', async () => {
+  vi.useFakeTimers();
+  const listeners = new Set<() => void>();
+  const fixture = await mount(false, undefined, listener => {listeners.add(listener);return () => {listeners.delete(listener);};});
+  let resolveOld!: (result: ReturnType<typeof detail>) => void;
+  let version = 0;
+  fixture.request.mockImplementation(({method, params}) => method === 'get_component_exploration'
+    ? params.componentId === 'a' ? new Promise(resolve => {resolveOld = resolve;}) : Promise.resolve({...detail('b'), props:{status:'found', value:{version:`version-${version}`}}})
+    : Promise.resolve({status:'not-found',componentId:params.componentId}));
+  await fixture.select('a');
+  await fixture.select('b');
+  await act(async () => resolveOld(detail('a')));
+  const reader = fixture.host.querySelector('#studio-runtime-reader')!;
+  expect(reader.textContent).toContain('version-0');
+  expect(reader.textContent).not.toContain('Props a');
+  fixture.request.mockClear();
+  version = 1;
+  for (const listener of listeners) {listener(); listener(); listener();}
+  await act(async () => vi.advanceTimersByTimeAsync(200));
+  expect(reader.textContent).toContain('version-1');
+  expect(fixture.request.mock.calls.map(([input]) => input.params.componentId)).toEqual(['b','b']);
+  for (const listener of listeners) listener();
+  await fixture.render(false, false);
+  expect(listeners.size).toBe(0);
+  await act(async () => vi.advanceTimersByTimeAsync(200));
+  expect(fixture.request).toHaveBeenCalledTimes(2);
+});
+
+it('retries an invalidated value lane once and does not retry terminal Hook absence', async () => {
+  const fixture = await mount();
+  fixture.request.mockImplementation(({method, params}) => Promise.resolve(method === 'get_component_exploration'
+    ? {...detail(params.componentId), props:{status:'unavailable', reason:'stale/association-invalidated'}}
+    : {status:'unavailable', componentId:params.componentId, reason:'collector-not-registered'}));
+  await fixture.select('a');
+  const reads = fixture.request.mock.calls.map(([input]) => input.method);
+  expect(reads.filter(method => method === 'get_component_exploration')).toHaveLength(2);
+  expect(reads.filter(method => method === 'get_component_state')).toHaveLength(1);
+  expect(fixture.host.textContent).toContain('组件正在更新，请稍后重试');
+  expect(fixture.host.textContent).toContain('当前 Runtime 未提供状态采集器');
+});
+
+it('keeps the structure navigator open and describes rejected selection', async () => {
+  const fixture = await mount();
+  vi.spyOn(fixture.controller,'selectComponent').mockImplementation(async () => {
+    fixture.publishSnapshot({task:'command-error', retryMode:'inspect', message:'Component no longer mounted'});
+  });
+  await fixture.select('a');
+  const navigator = fixture.host.querySelector('[aria-label="页面结构导航"]')!;
+  expect(navigator.hasAttribute('hidden')).toBe(false);
+  expect(navigator.querySelector('[role="alert"]')?.textContent).toContain('Component no longer mounted');
 });
 it('aborts an image request when its preview is explicitly cancelled',async()=>{
  const f=await mountStudio();let resolve!:(value:ContextCapture)=>void;let signal!:AbortSignal;

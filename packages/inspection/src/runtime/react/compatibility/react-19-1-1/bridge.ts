@@ -38,6 +38,7 @@ export function installReactCommitBridge(
   onCommit: (signal: ReactCommitRootSignal | undefined) => void,
   onEvidence: (evidence: ReactRendererEvidence) => void,
   scope: Document | ShadowRoot,
+  onDomChange: () => void = () => onCommit(undefined),
 ): ReactCommitBridge {
   const evidence = new Map<string, ReactRendererEvidence>();
   const wrapped: Array<{ hook: HookLike; key: string; original: unknown; wrapper: unknown }> = [];
@@ -156,7 +157,7 @@ export function installReactCommitBridge(
   }
 
   const observer = createMutationObserver(scope, () => {
-    if (!disposed) onCommit(undefined);
+    if (!disposed) onDomChange();
   });
 
   return {

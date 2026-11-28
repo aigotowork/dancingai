@@ -95,6 +95,11 @@ export function createPageSession(
           capabilities: [...info.capabilities],
           transport,
           isCurrent: current,
+          ...(bridge.subscribeComponentChanges ? {
+            subscribeComponentChanges(listener: () => void) {
+              return current() ? bridge.subscribeComponentChanges!(() => {if (current()) listener();}) : () => undefined;
+            },
+          } : {}),
           ...(typeof bridge.acquireComponentPresentation === "function"
             ? {
                 acquireComponentPresentation() {

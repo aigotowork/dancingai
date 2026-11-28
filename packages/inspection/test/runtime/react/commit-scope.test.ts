@@ -2,6 +2,7 @@
 /** @aiPurpose Preserve business invalidation while excluding proven external React roots from a scoped producer. */
 import {afterEach, expect, it, vi} from 'vitest';
 import {installReactCommitBridge} from '../../../src/runtime/react/compatibility/react-19-1-1/bridge.js';
+import {installReact19ComponentIdentity} from '../../../src/runtime/react/component/React19ComponentIndexDriver.js';
 const releases: Array<()=>void> = [];
 afterEach(()=>{releases.reverse().forEach(release=>release());releases.length=0;delete (globalThis as Record<string,unknown>).__REACT_DEVTOOLS_GLOBAL_HOOK__;document.body.replaceChildren();});
 function fiberRoot(container: unknown) {
@@ -15,6 +16,30 @@ function setup() {
  (globalThis as Record<string,unknown>).__REACT_DEVTOOLS_GLOBAL_HOOK__=hook;
  return {hook,original,unmount};
 }
+it('reopens discovery when a late-attached root arrives without a commit signal', async () => {
+ const site = 'dus_00000000000000000000000000000001';
+ const createRoot = () => {
+  const mount = document.createElement('main');
+  const root = fiberRoot(mount);
+  root.current.child = {tag:0,stateNode:null,return:root.current,child:null,sibling:null,alternate:null,memoizedProps:{__dancingaiUseSiteId:site}};
+  Object.defineProperty(mount,'__reactContainer$test',{value:root.current});
+  return mount;
+ };
+ document.body.append(createRoot());
+ const producer = installReact19ComponentIdentity({scope:document,definitions:{generation:0,definitions:[
+  {useSiteId:site,displayName:'App',source:{file:'src/App.tsx',line:1,column:0}},
+ ]}});
+ releases.push(() => producer.dispose());
+ const hook = Reflect.get(globalThis,'__REACT_DEVTOOLS_GLOBAL_HOOK__');
+ hook.inject({rendererPackageName:'react-dom',version:'19.1.1',reconcilerVersion:'19.1.1'});
+ const invalidated = vi.fn();
+ releases.push(producer.subscribeInvalidation(invalidated));
+ expect(producer.refresh({generation:1,definitionGeneration:0})).toMatchObject({status:'ok',value:{records:[{useSiteId:site}]}});
+ document.body.append(createRoot());
+ await Promise.resolve();
+ expect(invalidated).toHaveBeenCalledWith('dom');
+ expect(producer.refresh({generation:2,definitionGeneration:0,reason:'commit'})).toMatchObject({status:'ok',value:{records:[{useSiteId:site},{useSiteId:site}]}});
+});
 it('ignores only isolated screenshot sandbox insertion/removal and preserves mixed business discovery',async()=>{
  setup();const observed=vi.fn();const bridge=installReactCommitBridge(observed,()=>{},document);releases.push(()=>bridge.dispose());
  const sandbox=document.createElement('div');sandbox.setAttribute('data-dancingai-screenshot-sandbox','');

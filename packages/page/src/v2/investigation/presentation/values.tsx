@@ -16,27 +16,39 @@ export function valueEntries(value: unknown): ValueEntry[] | null {
   }
   return '$type' in value ? null : Object.entries(value).map(([name, item]) => ({name, value: item}));
 }
-export function NativeValue({value}: {value: unknown}) {
+export function NativeValue({value, inline = false}: {value: unknown; inline?: boolean}) {
   const entries = valueEntries(value);
   if (entries) {
     const summary = Array.isArray(value) ? `Array(${entries.length})` : `{ ${entries.length} 个属性 }`;
-    return <RuntimeDisclosure label="值详情" summary={<><Braces/><code>{summary}</code><Maximize2/></>} className="dv-runtime-object">
-      {entries.length ? <ValueRows entries={entries} label="嵌套值"/> : <p className="dv-muted">{Array.isArray(value) ? '空数组 []' : '空对象 {}'}</p>}
+    const content = <>
+      {entries.length ? <ValueRows entries={entries} label="嵌套值" inline={inline}/> : <p className="dv-muted">{Array.isArray(value) ? '空数组 []' : '空对象 {}'}</p>}
       {record(value) && value.$type === 'record' && value.truncated !== undefined && <p className="dv-warning">序列化记录已截断：<NativeValue value={value.truncated}/></p>}
-    </RuntimeDisclosure>;
+    </>;
+    return inline ? <InlineValue summary={summary}>{content}</InlineValue> : <RuntimeDisclosure label="值详情" summary={<><Braces/><code>{summary}</code><Maximize2/></>} className="dv-runtime-object">{content}</RuntimeDisclosure>;
   }
   if (record(value) && typeof value.$type === 'string') {
-    const label = value.$type === 'undefined' ? 'undefined' : value.$type === 'function' ? `ƒ ${value.value ?? ''}` : `$type: ${value.$type}${typeof value.value === 'string' ? ` · ${value.value}` : ''}`;
+    const label = value.$type === 'undefined' ? 'undefined' : value.$type === 'function' ? `ƒ ${value.value ?? ''}` : inline ? inlineMarker(value.$type, value.value) : `$type: ${value.$type}${typeof value.value === 'string' ? ` · ${value.value}` : ''}`;
     return <span className="dv-runtime-marker" data-value-kind={value.$type}><code>{label}</code>
       {Object.keys(value).some(key => !['$type', 'value'].includes(key)) && <RawValue value={value} label="序列化标记原值"/>}
     </span>;
   }
-  if(typeof value==='string'&&value.length>120)return <RuntimeDisclosure label="完整值" summary={<code>{JSON.stringify(value)}</code>}><Json value={value}/></RuntimeDisclosure>;
+  if(typeof value==='string'&&value.length>120)return inline ? <InlineValue summary={`${JSON.stringify(value.slice(0, 64)).slice(0, -1)}…"`}><Json value={value}/></InlineValue> : <RuntimeDisclosure label="完整值" summary={<code>{JSON.stringify(value)}</code>}><Json value={value}/></RuntimeDisclosure>;
   return <code className="dv-runtime-scalar" data-value-kind={value === null ? 'null' : typeof value}>{typeof value === 'string' ? JSON.stringify(value) : String(value)}</code>;
 }
-export function ValueRows({entries, label}: {entries: readonly ValueEntry[]; label: string}) {
+function inlineMarker(kind: string, value: unknown) {
+  if (kind === 'redacted') return '已隐藏';
+  if (kind === 'circular') return '循环引用';
+  if (kind === 'dom-node') return 'DOM 节点';
+  if (kind === 'max-depth' || kind === 'max-total') return '已到采集上限';
+  return typeof value === 'string' ? `${kind} · ${value}` : kind;
+}
+function InlineValue({summary, children}: {summary: string; children: ReactNode}) {
+  const [expanded, setExpanded] = useState(false);
+  return <details className="dv-runtime-object" onToggle={event => setExpanded(event.currentTarget.open)}><summary><code>{summary}</code></summary>{expanded && children}</details>;
+}
+export function ValueRows({entries, label, inline = false}: {entries: readonly ValueEntry[]; label: string; inline?: boolean}) {
   return <dl className="dv-runtime-values" aria-label={label}>{entries.map((entry, index) => <div className="dv-runtime-value-row" key={`${entry.name}:${index}`}>
-    <dt title={entry.observation}>{entry.name}</dt><dd><NativeValue value={entry.value}/></dd>
+    <dt title={entry.observation}>{entry.name}</dt><dd><NativeValue value={entry.value} inline={inline}/></dd>
   </div>)}</dl>;
 }
 export function NativeProperties({value}: {value: unknown}) {

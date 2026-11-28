@@ -57,8 +57,11 @@ try {
   await action('浏览页面结构').click();
   await page.locator('studio=[data-surface="runtime"] .dv-studio-navigation .dv-studio-tree button').filter({hasText: /^ComponentSample$/}).first().click();
   await expect(ui('[data-surface="runtime"] .dv-studio-subject strong')).toHaveText('ComponentSample');
-  await tab('state').click();
-  await expect(ui('#studio-runtime-reader')).toContainText('count');
+  await expect(tab('state')).toHaveAttribute('aria-selected', 'true');
+  const count = page.locator('studio=#studio-runtime-reader [aria-label="Hook 值"] .dv-runtime-value-row').filter({hasText: /^count\s*\d+$/}).locator('dd');
+  await expect(count).toHaveText('0');
+  await page.locator('#playground-counter').click();
+  await expect(count).toHaveText('1');
   await action('加入当前面板上下文').click();
   await expect(editor()).toHaveValue(/\[#1\]/);
   await tab('overview').click(); await action('加入当前面板上下文').click();
@@ -74,7 +77,7 @@ try {
   assert(report.outlines.some(item => item.visible));
   assert(report.outlines.filter(item => item.visible).every(item => item.outside));
   await action('复制当前面板内容').click();
-  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /ComponentSample/);
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/ComponentSample/);
   await action('加入当前面板上下文').click();
   await expect(editor()).toHaveValue(/\[#3\]/);
   checks.push('real component, named Hooks, distinct panel materials, depth5, exterior structure labels and copy');
@@ -96,12 +99,14 @@ try {
   await expect(ui('.dv-studio-capture img')).toHaveAttribute('alt', '页面截图');
   await action('当前对象').click();
   await expect(ui('.dv-studio-capture img')).toHaveAttribute('alt', '当前对象截图');
+  const beforeImage = await materialCount();
   await action('加入反馈').click();
+  await expect.poll(materialCount).toBe(beforeImage + 1);
   const beforeQuick = await materialCount();
   await action('添加对话材料').click(); await action('添加当前组件截图').click();
   await expect.poll(materialCount).toBe(beforeQuick + 1);
   const beforePaste = await materialCount();
-  await editor().focus(); await editor().press('Control+V');
+  await editor().focus(); await editor().press('ControlOrMeta+V');
   await expect.poll(materialCount).toBe(beforePaste + 1);
   checks.push('selected, parent and page real PNG; frozen image copy/download; plus directly collects; clipboard pastes image resource');
 
@@ -171,7 +176,8 @@ try {
   }
   const materials = attachments.filter(item => item.mediaType === 'application/json').map(item => JSON.parse(Buffer.from(item.bytesBase64, 'base64').toString('utf8')));
   assert(materials.some(item => item.origin?.view === 'state' && item.capture.snapshot.state));
-  assert(materials.some(item => item.origin?.view === 'overview' && !('state' in item.capture.snapshot)));
+  // Overview labels the originating tab and retains the same core context as the state tab.
+  assert(materials.some(item => item.origin?.view === 'overview' && item.capture.snapshot.component.displayName === 'ComponentSample' && item.capture.snapshot.state?.status === 'found'));
   assert(materials.some(item => item.origin?.view === 'structure' && item.origin.depth === 5 && item.capture.structure.nodes.length));
   assert(materials.some(item => item.kind === 'object-inspection' && item.view === 'data' && item.object.data.amount === 10));
   assert(attachments.some(item => item.name.includes('inspection-css') && Buffer.from(item.bytesBase64, 'base64').toString('utf8').includes('--studio-test-color: #285aaa')));

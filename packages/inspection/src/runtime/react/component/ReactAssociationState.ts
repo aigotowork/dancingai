@@ -31,7 +31,7 @@ import {
   unavailableAssociationResult,
   unsupportedAssociationResult,
 } from "./ReactAssociationPort.js";
-import { cloneComponentRecord } from "./ReactComponentCapture.js";
+import { type CapturedPropsMembership, cloneComponentRecord } from "./ReactComponentCapture.js";
 import {
   observeDomCandidates,
   type ReactCandidateObservationUnit,
@@ -44,6 +44,7 @@ export interface ReactAssociationView {
   readonly fiberIds: WeakMap<object, ComponentInstanceId>;
   readonly fiberRefs: ReadonlyMap<ComponentInstanceId, WeakRef<object>>;
   readonly hostIds: WeakMap<Element, ComponentInstanceId>;
+  readonly propsMembership: WeakMap<FiberLike, CapturedPropsMembership>;
 }
 
 interface ResolvedAssociationFiber {
@@ -224,7 +225,7 @@ export class ReactAssociationState {
     if (typeof componentId !== "string" || !this.#view.records.has(componentId))
       return notFoundAssociationResult("component-not-found");
     const revision = this.#revision;
-    const resolution = this.#resolveAssociationFiber(componentId);
+    const resolution = this.#resolvePropsFiber(componentId);
     if (resolution.status !== "resolved") return resolution;
     const descriptor = Object.getOwnPropertyDescriptor(resolution.fiber, "memoizedProps");
     if (!descriptor || !("value" in descriptor))
@@ -329,6 +330,26 @@ export class ReactAssociationState {
     };
   }
 
+  #resolvePropsFiber(componentId: string): ResolvedAssociationFiber | ReactAssociationResult<never> {
+    const held = this.#view.fiberRefs.get(componentId)?.deref();
+    if (!isFiberLike(held)) return notFoundAssociationResult("fiber-not-found");
+    const membership = this.#view.propsMembership.get(held);
+    if (membership === undefined) return this.#resolveAssociationFiber(componentId);
+    if (this.#view.fiberIds.get(held) !== componentId) return staleAssociationResult();
+    const root = membership.root.deref();
+    const current = membership.current.deref();
+    if (root === undefined || current === undefined || root.current !== current)
+      return staleAssociationResult();
+    const alternate = membership.alternate?.deref();
+    if (
+      (held.alternate ?? undefined) !== alternate ||
+      (alternate !== undefined && alternate.alternate !== held)
+    ) {
+      return this.#resolveAssociationFiber(componentId);
+    }
+    return { status: "resolved", fiber: held, root, rootCurrent: current };
+  }
+
   #isCurrent(revision: number, resolution: ResolvedAssociationFiber): boolean {
     return this.#revision === revision && resolution.root.current === resolution.rootCurrent;
   }
@@ -409,6 +430,7 @@ function emptyView(): ReactAssociationView {
     fiberIds: new WeakMap(),
     fiberRefs: new Map(),
     hostIds: new WeakMap(),
+    propsMembership: new WeakMap(),
   };
 }
 

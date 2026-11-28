@@ -1,5 +1,5 @@
 import type { DebugUseSiteDefinition } from "@dancingai/inspection-contracts/values";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { installReact19ComponentIdentity } from "../../../src/runtime/react/component/React19ComponentIndexDriver.js";
 import { MAX_COMPONENT_DOM_ROOTS } from "../../../src/runtime/react/component/ReactAssociationPort.js";
 import type { ReactIdentityProducer } from "../../../src/runtime/react/component/ReactComponentIndexer.js";
@@ -28,6 +28,69 @@ afterEach(() => {
 });
 
 describe("React producer association lease", () => {
+  it("reuses discovered roots on commits, admits new commit roots and drops detached roots", () => {
+    const first = directRootsFixture(1);
+    const second = directRootsFixture(1);
+    const producer = installFixture(first);
+    const scan = vi.spyOn(first.scope, "querySelectorAll");
+    const initial = supportAndRefresh(producer, first, 1);
+    expect(scan).toHaveBeenCalled();
+    scan.mockClear();
+
+    first.scope.nodes.push(...second.scope.nodes);
+    first.hook.onCommitFiberRoot?.(first.rendererId, second.root);
+    const added = producer.refresh({ generation: 2, definitionGeneration: 0, reason: "commit" });
+    expect(added).toMatchObject({ status: "ok", value: { records: [
+      { id: initial.records[0]!.id }, { useSiteId: PARENT_USE_SITE },
+    ] } });
+    expect(scan).not.toHaveBeenCalled();
+
+    first.scope.nodes = second.scope.nodes;
+    first.hook.onCommitFiberRoot?.(first.rendererId, first.root);
+    expect(producer.refresh({ generation: 3, definitionGeneration: 0, reason: "commit" }))
+      .toMatchObject({ status: "ok", value: { records: [{ useSiteId: PARENT_USE_SITE }] } });
+    expect(scan).not.toHaveBeenCalled();
+  });
+
+  it("rescans DOM-discovered roots when the previous discovery did not publish a capture", () => {
+    const fixture = directRootsFixture(1);
+    const producer = installFixture(fixture);
+    const fiber = fixture.hostRoot.child!;
+    fiber.memoizedProps = { __dancingaiUseSiteId: "dus_00000000000000000000000000000013" };
+    expect(producer.refresh({ generation: 1, definitionGeneration: 0 })).toMatchObject({
+      status: "unavailable", detail: "stale-use-site-marker",
+    });
+
+    fiber.memoizedProps = { __dancingaiUseSiteId: PARENT_USE_SITE };
+    expect(producer.refresh({ generation: 2, definitionGeneration: 0, reason: "commit" }))
+      .toMatchObject({ status: "ok", value: { records: [{ useSiteId: PARENT_USE_SITE }] } });
+  });
+
+  it("reads a captured Props target without probing its unrelated siblings and fences a root switch", () => {
+    const fixture = directRootsFixture(1);
+    const selected = fixture.hostRoot.child!;
+    const sibling = componentFiber(CHILD_USE_SITE, fixture.hostRoot);
+    const alternate = { ...selected, alternate: selected };
+    selected.alternate = alternate;
+    const probe = vi.fn(Reflect.getOwnPropertyDescriptor);
+    selected.sibling = new Proxy(sibling, { getOwnPropertyDescriptor: probe });
+    const producer = installFixture(fixture);
+    const component = supportAndRefresh(producer, fixture, 1).records[0]!;
+    const association = producer.acquireProviderPorts().association;
+    probe.mockClear();
+
+    expect(association.readComponentProps!(component.id)).toMatchObject({ status: "ok" });
+    expect(probe).not.toHaveBeenCalled();
+
+    selected.alternate = { ...alternate, alternate: null };
+    expect(association.readComponentProps!(component.id)).toMatchObject({
+      status: "unsupported", detail: "alternate-mismatch",
+    });
+    selected.alternate = alternate;
+    fixture.root.current = { ...fixture.hostRoot, child: null };
+    expect(association.readComponentProps!(component.id)).toMatchObject({ status: "stale" });
+  });
+
   it("reads props with the same committed identity and rejects invalidated or released observations", () => {
     const fixture = directRootsFixture(1);
     const producer = installFixture(fixture);
@@ -227,19 +290,20 @@ describe("React producer association lease", () => {
   it("does not authorize an unproven DOM root using another renderer's compatible version", () => {
     const fixture = standardFixture();
     const producer = installFixture(fixture);
+    expect(producer.refresh({ generation: 1, definitionGeneration: 0 })).toMatchObject({ status: "ok" });
     fixture.hook.inject?.({
       rendererPackageName: "react-dom",
       version: "20.0.0",
       reconcilerVersion: "20.0.0",
     });
-    expect(producer.refresh({ generation: 1, definitionGeneration: 0 })).toMatchObject({
+    expect(producer.refresh({ generation: 2, definitionGeneration: 0, reason: "commit" })).toMatchObject({
       status: "unsupported",
       reason: "unsupported-react-version",
       detail: "root-renderer-unverifiable",
     });
     // Once the actual root is tied to the supported renderer's commit, the same
     // registry can be used without trusting unknown roots from its other renderer.
-    const snapshot = supportAndRefresh(producer, fixture, 2);
+    const snapshot = supportAndRefresh(producer, fixture, 3);
     expect(snapshot.records.length).toBeGreaterThan(0);
   });
 

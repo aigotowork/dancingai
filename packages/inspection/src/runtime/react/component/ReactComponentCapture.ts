@@ -2,6 +2,7 @@ import { inspectionContains, isInspectionToolNode } from "../dom/InspectionRoots
 import type { ComponentIndexRecord, ComponentInstanceId } from "@dancingai/inspection-contracts/values";
 import {
   type FiberLike,
+  type FiberRootLike,
   isFiberLike,
   isHostPortalFiber,
   isObjectLike,
@@ -40,7 +41,14 @@ export interface ReactComponentCaptureResult {
   readonly stagedIds: readonly StagedInstanceId[];
   readonly fiberIds: ReadonlyMap<object, ComponentInstanceId>;
   readonly hostIds: ReadonlyMap<Element, ComponentInstanceId>;
+  readonly propsMembership: WeakMap<FiberLike, CapturedPropsMembership>;
   readonly roots: readonly ReactRootCandidate[];
+}
+
+export interface CapturedPropsMembership {
+  readonly root: WeakRef<FiberRootLike>;
+  readonly current: WeakRef<FiberLike>;
+  readonly alternate: WeakRef<FiberLike> | undefined;
 }
 
 export class ReactComponentCaptureFailure extends Error {
@@ -62,13 +70,16 @@ export function captureReactComponentView(
   const stagedIds: StagedInstanceId[] = [];
   const stagedIdByFiber = new Map<object, ComponentInstanceId>();
   const hostIds = new Map<Element, ComponentInstanceId>();
+  const propsMembership = new WeakMap<FiberLike, CapturedPropsMembership>();
   const rootCurrents = input.roots.map((entry) => ({ root: entry.root, current: entry.current }));
   const usedIds = new Set<string>();
 
   for (const entry of input.roots) {
+    const firstStaged = stagedIds.length;
+    let skippedPortal = false;
     // A bailed-out child can retain a return pointer to the other parent alternate.
     // Carry ancestry from the committed child/sibling traversal, never that stale link.
-    const stack: Array<{ fiber: FiberLike; ancestor: CaptureObservation | undefined; path: string[] }> = [];
+    const stack: Array<{ fiber: FiberLike; ancestor: CaptureObservation | undefined; path: readonly string[] }> = [];
     if (isFiberLike(entry.current.child))
       stack.push({ fiber: entry.current.child, ancestor: undefined, path: [] });
     const visited = new Set<FiberLike>();
@@ -93,6 +104,7 @@ export function captureReactComponentView(
         const container = (fiber.stateNode as { containerInfo?: Node } | null)?.containerInfo;
         if (container && (isInspectionToolNode(container) ||
           (container.nodeType === 11 && container.ownerDocument && !inspectionContains(container.ownerDocument, container)))) {
+          skippedPortal = true;
           if (isFiberLike(fiber.sibling)) stack.push({ fiber: fiber.sibling, ancestor, path: next.path });
           continue;
         }
@@ -140,6 +152,15 @@ export function captureReactComponentView(
       if (isFiberLike(fiber.sibling)) stack.push({ fiber: fiber.sibling, ancestor, path: next.path });
       if (isFiberLike(fiber.child)) stack.push({ fiber: fiber.child, ancestor: nearest, path });
     }
+    if (skippedPortal) continue;
+    const root = new WeakRef(entry.root);
+    const current = new WeakRef(entry.current);
+    for (let index = firstStaged; index < stagedIds.length; index += 1) {
+      const staged = stagedIds[index]!;
+      const alternate = staged.alternate;
+      if (alternate !== undefined && (visited.has(alternate) || alternate.alternate !== staged.fiber)) continue;
+      propsMembership.set(staged.fiber, { root, current, alternate: alternate && new WeakRef(alternate) });
+    }
   }
 
   const locators = uniqueComponentLocators(observations.map((value) => value.locatorPath));
@@ -183,8 +204,9 @@ export function captureReactComponentView(
   return {
     records,
     stagedIds,
-    fiberIds: new Map(stagedIdByFiber),
+    fiberIds: stagedIdByFiber,
     hostIds,
+    propsMembership,
     roots: input.roots,
   };
 }

@@ -114,6 +114,25 @@ export async function admin(command, inputPath, directories = { data: '/data', p
     console.log('Managed project configuration ready. Restart to apply it.');
     return;
   }
+  if (command === 'register-native-project') {
+    const project = await readJson(inputPath);
+    if (project?.inspection !== true || typeof project.id !== 'string' || !identifier.test(project.id))
+      throw new Error('A Native project manifest entry is required');
+    const {server} = await readJson(join(directories.private, 'projects.json'));
+    const operatorSecret = (await readFile(join(directories.private, 'operator.secret'), 'utf8')).trim();
+    await access(database.filename);
+    const native = createServerServiceFoundation({repositories: createSqliteRepositories(database), operatorSecret});
+    await native.open();
+    try {
+      const operator = native.authenticateOperator(operatorSecret);
+      await native.projects.get(await native.forProject(operator, project.id));
+    } finally {await native.dispose();}
+    const {registerHostedNativeProject} = await import('@dancingai/api/hosted');
+    await registerHostedNativeProject({dataDirectory: directories.data, server, project,
+      resolveSecret: projectSecretResolver(directories.private)});
+    console.log('Native project registered. Restart the service to apply it.');
+    return;
+  }
   if (command === 'init') {
     await createPrivate(join(directories.private, 'operator.secret'), `${randomBytes(48).toString('base64url')}\n`);
     await createPrivate(join(directories.private, 'operations.json'), `${JSON.stringify({
