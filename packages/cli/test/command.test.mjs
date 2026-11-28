@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {mkdtemp, rm, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {Readable, Writable} from 'node:stream';
 import {runContractCli} from '../src/command.mjs';
 import {connectionOptions} from '../src/connection.mjs';
@@ -101,6 +104,30 @@ test('legacy feedback variables require an explicit credential selection and nev
   assert.deepEqual(await connectionOptions({endpoint}, legacy), {mode: 'remote', endpoint});
   assert.deepEqual(await connectionOptions({endpoint, 'token-env': 'FEEDBACK_TOKEN'}, {...legacy, DANCINGAI_TOKEN: 'other-value'}),
     {mode: 'remote', endpoint, token: legacy.FEEDBACK_TOKEN});
+});
+
+test('an explicit config selects the target ahead of env and below explicit address flags', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'dancingai-connection-'));
+  t.after(() => rm(dir, {recursive:true, force:true}));
+  const path = join(dir, 'connection with spaces.json');
+  const endpoint = 'https://config.example/projects/demo/';
+  const origin = 'https://env.example/';
+  await writeFile(path, JSON.stringify({endpoint, projectId:'demo', tokenEnv:'DEMO_TOKEN'}));
+  const env = {DANCINGAI_ORIGIN:origin, DANCINGAI_PROJECT:'env', DANCINGAI_TOKEN:'default', DEMO_TOKEN:'selected'};
+  for (const source of [path, '@' + path]) {
+    assert.deepEqual(await connectionOptions({'connection-config':source}, env),
+      {mode:'remote', endpoint, projectId:'demo', token:'selected'});
+    assert.deepEqual(await connectionOptions({}, {...env, DANCINGAI_CONNECTION_CONFIG:source}),
+      {mode:'remote', origin, projectId:'env', token:'selected'});
+  }
+  const explicit = {'connection-config':path, origin:'https://flag.example/', project:'flag', 'token-env':'OTHER_TOKEN'};
+  assert.deepEqual(await connectionOptions(explicit, {...env, OTHER_TOKEN:'override'}),
+    {mode:'remote', origin:explicit.origin, projectId:'flag', token:'override'});
+  await assert.rejects(connectionOptions({...explicit, endpoint}, env), /not both/);
+  await assert.rejects(connectionOptions({'connection-config':path}, {...env, DEMO_TOKEN:''}),
+    {code:'missing-project-token', message:/DEMO_TOKEN/});
+  await assert.rejects(connectionOptions({'connection-config':'@'}, env), /requires FILE/);
+  await assert.rejects(connectionOptions({'connection-config':join(dir, 'missing.json')}, env), {code:'ENOENT'});
 });
 
 test('a field name can be text in one operation and boolean in another', async () => {
