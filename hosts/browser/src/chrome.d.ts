@@ -1,5 +1,6 @@
 /** @aiPurpose Declare only the Chrome capabilities used by the page launcher. */
 declare namespace chrome {
+  namespace dom { function openOrClosedShadowRoot(element: HTMLElement): ShadowRoot | null; }
   namespace action {
     const onClicked: {addListener(listener: (tab: tabs.Tab) => void): void};
     function setBadgeText(options: {text: string}): Promise<void>;

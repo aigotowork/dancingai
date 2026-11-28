@@ -1,5 +1,6 @@
 /** @aiPurpose Bound the values crossing the Page and browser extension boundary. */
 export const referenceChannel = 'dancingai:local-reference/1';
+export const referenceIntent = 'dancingai:local-reference-intent/1';
 export const referenceSelectionLimit = 8;
 export const referenceSessionMs = 120_000;
 export const referenceUnavailable = '本机参考不可用。请在插件图标菜单选择「在此页启用本机参考」，或使用附件、粘贴。';

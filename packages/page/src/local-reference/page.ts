@@ -1,14 +1,14 @@
 /** @aiPurpose Request extension UI from Page. Window messages are UI transport only. */
 import type {ContextCapture} from '@dancingai/inspection-contracts/context';
 import type {PromptResourceInput} from '../feedback-ui/context-composer/contracts.js';
-import {referenceChannel, referenceFiles, referenceSelectionLimit, referenceSessionMs, referenceUnavailable, validateLocalReference, validateReferenceCapture, type ReferenceCapture} from './contract.js';
+import {referenceChannel, referenceIntent, referenceFiles, referenceSelectionLimit, referenceSessionMs, referenceUnavailable, validateLocalReference, validateReferenceCapture, type ReferenceCapture} from './contract.js';
 
 export function supportsLocalReferences(document: Document) {
   const view = document.defaultView;
   return !!view && view === view.top && /^https?:$/.test(view.location.protocol);
 }
 
-export function saveLocalReference(document: Document, capture: ContextCapture) {
+export function saveLocalReference(document: Document, button: HTMLButtonElement, capture: ContextCapture) {
   const {snapshot} = capture;
   const selected = capture.visual?.find(image => image.role === 'selected');
   if (snapshot.kind !== 'element' || !selected) throw Error('请先取得选中 HTML 元素的截图。');
@@ -17,11 +17,11 @@ export function saveLocalReference(document: Document, capture: ContextCapture) 
     page: snapshot.page, capturedAt: selected.capturedAt,
     element: {tag, text, id: snapshot.feedbackAnchor?.domId}, image: selected,
   });
-  return request(document, {mode: 'save', candidate});
+  return request(document, button, {mode: 'save', candidate});
 }
 
-export async function pickLocalReferences(document: Document, signal: AbortSignal): Promise<PromptResourceInput[] | undefined> {
-  const items = await request(document, {mode: 'import'}, signal);
+export async function pickLocalReferences(document: Document, button: HTMLButtonElement, signal: AbortSignal): Promise<PromptResourceInput[] | undefined> {
+  const items = await request(document, button, {mode: 'import'}, signal);
   if (items === undefined) return;
   if (!Array.isArray(items) || !items.length || items.length > referenceSelectionLimit) throw Error('插件未返回有效的本机参考。');
   return items.map(validateLocalReference).flatMap(reference => {
@@ -36,7 +36,7 @@ export async function pickLocalReferences(document: Document, signal: AbortSigna
   });
 }
 
-function request(document: Document, input: {mode: 'save'; candidate: ReferenceCapture} | {mode: 'import'}, signal?: AbortSignal): Promise<unknown> {
+function request(document: Document, button: HTMLButtonElement, input: {mode: 'save'; candidate: ReferenceCapture} | {mode: 'import'}, signal?: AbortSignal): Promise<unknown> {
   const view = document.defaultView;
   if (!view || !supportsLocalReferences(document)) return Promise.reject(Error(referenceUnavailable));
   if (signal?.aborted) return Promise.resolve(undefined);
@@ -77,6 +77,6 @@ function request(document: Document, input: {mode: 'save'; candidate: ReferenceC
     view.addEventListener('pagehide', cancel, {once: true});
     view.addEventListener('message', receive);
     signal?.addEventListener('abort', cancel, {once: true});
-    view.postMessage({channel: referenceChannel, direction: 'request', requestId, action: 'open', ...input}, origin);
+    button.dispatchEvent(new view.CustomEvent(referenceIntent, {detail: JSON.stringify({requestId, ...input})}));
   });
 }

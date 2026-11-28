@@ -29,7 +29,7 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
   const {slots, toolbar, mountActions, dispose: disposeBlocks, body, titleButton, titleInput, references, resourceReferences, comments: commentList, commentCount, addComment: addCommentButton, addTrigger, localReference, browse: browseButton, quickActions, quickActionButtons, fileInput, referenceCount, referenceAnnouncement, text, details, resultRegion, status, saveState, reload, clear, fresh, pick, copy, cancel, finish, preview, download} = createComposerBlocks(document, {
     close, async finish() {if (options.onFinishLocal) {await options.onFinishLocal(); return;} if (await flushForSwitch()) close(); else if (current()) status.textContent = '本地保存尚未确认，或原操作待核对；当前正文和材料保留。';}, copy: () => void copyContext(), preview: () => setPreview(details.hidden), closePreview: () => {setPreview(false); preview.focus();},
     commitComment: () => {commitComment();}, clear: clearDraft,
-    ...(options.localReferences && supportsLocalReferences(document) ? {localReference: (event: Event) => {if (event.isTrusted) void importReferences();}} : {}),
+    ...(options.localReferences && supportsLocalReferences(document) ? {localReference: (event: Event, button: HTMLButtonElement) => {if (event.isTrusted) void importReferences(button);}} : {}),
     ...(options.capture ? {capture: () => void select()} : {}),
     componentScreenshot: () => {if (currentQuickActions?.componentScreenshot) void acquire(currentQuickActions.componentScreenshot);},
     pageStructure: () => {if (currentQuickActions?.pageStructure) void acquire(currentQuickActions.pageStructure);},
@@ -415,7 +415,7 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
     referenceAnnouncement.textContent = `已添加引用 #${id}`;
   }
 
-  async function importReferences() {
+  async function importReferences(button: HTMLButtonElement) {
     if (!writable() || referencePicker) return;
     const destinationIsCurrent = options.localReferences?.();
     if (!destinationIsCurrent?.()) return;
@@ -427,7 +427,7 @@ export function mountContextComposer(options: ContextComposerOptions): ContextCo
       editRevision === expected && destinationIsCurrent();
     controls();
     try {
-      const received = await pickLocalReferences(document, attempt.signal);
+      const received = await pickLocalReferences(document, button, attempt.signal);
       if (!received) return;
       if (!inOriginal() || !writable() || !await flushForSwitch() || !inOriginal() || !writable()) {
         throw Error('原草稿已变化或暂不能写入。请回到原草稿重新选择本机参考。');
