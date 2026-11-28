@@ -60,7 +60,7 @@ async function capture(context, page, ui, id, label, inspect) {
   const image = review.getByRole('img', {name: '截图 · ' + label});
   await expect(image).toBeVisible(wait);
   await expect.poll(() => image.evaluate(node => node.naturalWidth)).toBeGreaterThan(0);
-  assert.equal(await image.getAttribute('src'), raster, 'The extension must show the original screenshot bytes');
+  assert.ok((await image.getAttribute('src')) === raster, 'The extension must show the original screenshot bytes');
   await inspect?.(review, raster);
   await Promise.all([review.waitForEvent('close', wait), review.getByRole('button', {name: '确认保存本机参考'}).click(wait)]);
   await expect(save).toHaveCount(0, wait);
@@ -87,9 +87,15 @@ export async function verifyLocalReferences({t, fixture, site, directory, downlo
     const originals = [];
     await withNativeExtension(directory, downloadArtifact.unpacked, async ({context, activate}) => {
       const writes = [], sourceService = [];
-      let watchWrites = false;
+      const discovery = new URL('api/v1/feedback-service/discovery', project.endpoint).href;
+      let watchWrites = false, writeCount = 0;
       context.on('request', request => {
-        if (watchWrites && request.url().startsWith(project.endpoint) && !['GET', 'HEAD', 'OPTIONS'].includes(request.method())) writes.push(request);
+        const url = request.url(), method = request.method();
+        if (!watchWrites || !url.startsWith(project.endpoint) || ['GET', 'HEAD', 'OPTIONS'].includes(method) ||
+            method === 'POST' && url === discovery) return;
+        writeCount++;
+        // Keep evidence bounded. Playwright Request objects retain the browser graph.
+        if (writes.length < 12) writes.push({method, path: new URL(url).pathname.slice(0, 240)});
       });
       const target = await context.newPage();
       const targetUI = await pageControls(target);
@@ -131,7 +137,7 @@ export async function verifyLocalReferences({t, fixture, site, directory, downlo
         assert.equal(parsed.element.id, 'ref-one');
         assert.equal(parsed.element.text, chosen);
         assert.ok(Number.isFinite(Date.parse(parsed.capturedAt)));
-        assert.deepEqual(screenshot.bytes, Buffer.from(raster.split(',')[1], 'base64'));
+        assert.ok(screenshot.bytes.equals(Buffer.from(raster.split(',')[1], 'base64')), 'Screenshot download differs from the capture');
         originals.push(metadata, screenshot);
         await review.getByRole('button', {name: '确认保存本机参考'}).evaluate(button => button.click());
         assert.ok(!review.isClosed(), 'An untrusted extension DOM click must not confirm');
@@ -206,7 +212,7 @@ export async function verifyLocalReferences({t, fixture, site, directory, downlo
       const composedBody = await editor.inputValue();
       assert.equal(composedBody.replace('[#3][#4]', ''), originalBody);
       assert.deepEqual(sourceService, [], 'The reference source may not contact feedback or send any writes');
-      assert.deepEqual(writes, [], 'Choosing references may not send materials or feedback');
+      assert.equal(writeCount, 0, 'Choosing references may not send materials or feedback: ' + JSON.stringify(writes));
       await target.reload();
       await expect(target.locator(toolbar)).toHaveCount(1, wait);
       await openFeedback(targetUI);
@@ -226,7 +232,7 @@ export async function verifyLocalReferences({t, fixture, site, directory, downlo
       assert.ok(comment.body.includes(draftText));
       assert.ok(comment.body.includes(sourceURL));
       assert.ok(!comment.body.includes(unchosen));
-      assert.equal(writes.filter(request => request.url() === url).length, 1);
+      assert.equal(writes.filter(request => request.path === new URL(url).pathname).length, 1);
       const receipt = await response.json();
       assert.equal(receipt.result?.value.state, 'complete');
       const saved = receipt.result.value.steps.filter(step => step.kind === 'annotation' && step.effect === 'saved');
@@ -238,7 +244,7 @@ export async function verifyLocalReferences({t, fixture, site, directory, downlo
         const matches = retained.attachments.items.filter(item => item.name.endsWith(' ' + name));
         assert.equal(matches.length, 1);
         const read = await reader.readAttachment({spaceId: project.id, feedbackId, resourceId: matches[0].resourceId});
-        assert.deepEqual(Buffer.from(read.bytesBase64, 'base64'), bytes);
+        assert.ok(Buffer.from(read.bytesBase64, 'base64').equals(bytes), 'Saved attachment differs from original: ' + name);
       }
       const listed = await reader.listFeedback({spaceId: project.id});
       assert.equal(listed.items.length, 1, 'The isolated service must retain exactly one original feedback');
