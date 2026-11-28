@@ -51,7 +51,7 @@ try {
   if (declaration.includes('@dancingai/')) throw new Error('SDK public types depend on a private DancingAI package');
   await writeFile(join(staging, 'README.md'), `# DancingAI Node SDK
 
-Connect to an existing DancingAI project using its URL and manage token.
+Connect to an existing DancingAI project using its URL and project token.
 
 \`\`\`js
 import {openProjectClient} from '@dancingai/sdk';
