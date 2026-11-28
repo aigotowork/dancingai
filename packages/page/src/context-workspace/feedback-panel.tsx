@@ -202,5 +202,5 @@ export function FeedbackPanel(props: FeedbackPanelProps) {
   else if (props.options.feedbackService) editor = <ConnectedFeedbackComposer {...props} onMounted={attach} memory={memory} service={props.options.feedbackService}/>;
   else if (props.controller && props.adapter) editor = <InspectionFeedbackPanel {...props} onMounted={attach} controller={props.controller} adapter={props.adapter}/>;
   else throw Error('FeedbackPanel requires its original editor or an Inspection feedback source.');
-  return <>{props.connection && <FeedbackConnection controls={props.connection}/>} {editor}{createPortal(props.toolbarAccessory, toolbarAccessory)}</>;
+  return <>{props.connection && <FeedbackConnection controls={props.connection} active={props.open}/>} {editor}{createPortal(props.toolbarAccessory, toolbarAccessory)}</>;
 }

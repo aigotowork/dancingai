@@ -62,6 +62,7 @@
     "src/inspection-ui/workspace/visual/index.ts",
     "src/local/index.ts",
     "src/react/index.tsx",
+    "src/react/portable.ts",
     "src/screenshot-provider.ts",
     "src/experience/index.ts",
     "src/index.ts",

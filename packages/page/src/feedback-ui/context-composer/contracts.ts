@@ -86,13 +86,17 @@ export interface ContextComposerOptions {
     original?: CompositionOriginal; readOriginal?(): CompositionOriginal | undefined;
     label?: string; available?: () => boolean; subscribe?: (listener: () => void) => () => void;
     /** If absent, an unavailable connection offers the existing local finish action. */
-    unavailableMessage?(): string;
+    unavailableMessage?(): string | undefined;
+    /** Open a host's recovery controls in response to a user's refused send. */
+    onUnavailable?(): void;
     /** A link to the confirmed original record. The editor stays open. */
     savedFeedbackUrl?(result: Extract<CompositionSubmitResult, {state: 'saved'}>): string | undefined;
     submit(content: PromptContent): Promise<CompositionSubmitResult>;
     submitMany?(contents: PromptContent[]): Promise<CompositionSubmitResult>;
     recover?(originalContent: PromptContent): Promise<CompositionSubmitResult>;
   };
+  /** Allow the browser reference selector while this original project owner is current. */
+  localReferences?: () => (() => boolean) | undefined;
   /** Borrowed host attachment/recovery DOM; never cleared or disposed by this component. */
   footer?: HTMLElement;
   /** Explicit capture only; abort on disposal or another capture. Undefined means cancellation. */

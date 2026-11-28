@@ -15,7 +15,7 @@ test('Workbench changes projects without carrying the selected resource across',
   let server, browser;
   t.after(async () => {await browser?.close();await server?.close();await rm(directory,{recursive:true,force:true});});
   server = await createHostedApi({managed:{dataDirectory:directory,resolveSecret:token,configuration:{server:{id:'fixture',name:'Fixture'},
-    projects:['alpha','beta'].map(id=>({id,name:id,credentials:{submit:id.toUpperCase()+'_SUBMIT',manage:id.toUpperCase()+'_MANAGE'}}))}},
+    projects:['alpha','beta'].map(id=>({id,name:id,credentials:{manage:id.toUpperCase()+'_MANAGE'}}))}},
     ...(process.env.DANCINGAI_TEST_WORKBENCH ? {workbench:{directory:process.env.DANCINGAI_TEST_WORKBENCH}} : {}),logger(){}});
   for (const id of ['alpha','beta']) {
     const client = await openFeedbackClient({endpoint:projectEndpoint(server.endpoint,id),headers:{authorization:'Bearer '+token(id.toUpperCase()+'_MANAGE')}});

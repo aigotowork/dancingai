@@ -31,7 +31,7 @@ test('project Context only accepts admitted image uploads and reads their origin
   t.after(async () => {try {await host?.close();} finally {await rm(root, {recursive: true, force: true});}});
   await mkdir(ui);
   await writeFile(join(ui, 'index.html'), '<html><head></head><body></body></html>');
-  const credentials = id => ({submit: id.toUpperCase() + '_SUBMIT', manage: id.toUpperCase() + '_MANAGE'});
+  const credentials = id => ({manage: id.toUpperCase() + '_MANAGE'});
   const secret = ref => 'disposable-context-upload-credential-' + ref;
   const configuration = {server: {id: 'context-upload', name: 'Context upload'},
     projects: ['first', 'second'].map(id => ({id, name: id, allowedOrigins: [], credentials: credentials(id)}))};
@@ -41,8 +41,8 @@ test('project Context only accepts admitted image uploads and reads their origin
   const caller = (id, role) => createContextClient(options(id, role));
   host = await open();
 
-  const submitter = caller('first', 'submit'), manager = caller('first', 'manage'), unrelated = caller('second', 'manage');
-  const feedback = await openFeedbackClient(options('first', 'submit'));
+  const submitter = caller('first', 'manage'), manager = caller('first', 'manage'), unrelated = caller('second', 'manage');
+  const feedback = await openFeedbackClient(options('first', 'manage'));
   const sendUpload = async (requestId, purpose, bytes = png) => {
     const result = await feedback.uploadAttachment({spaceId: 'first', requestId, name: 'context.png', mediaType: 'image/png', purpose, bytes});
     assert.equal(result.state, 'saved', JSON.stringify(result));
@@ -52,14 +52,14 @@ test('project Context only accepts admitted image uploads and reads their origin
   const nonImage = await sendUpload('incorrect-media', 'context-image', Uint8Array.of(0, 1, 2));
   const original = await sendUpload('capture-visual', 'context-image');
   const importInput = (resourceId, mediaType = visual.mediaType) => ({capture: {snapshot, visual: [{...visual, resourceId, mediaType}]}});
-  const dispatch = (input, connection = options('first', 'submit')) => fetch(connection.endpoint + 'api/v1/context/import', {
+  const dispatch = (input, connection = options('first', 'manage')) => fetch(connection.endpoint + 'api/v1/context/import', {
     method: 'POST', headers: {...connection.headers, 'content-type': 'application/json'}, body: JSON.stringify(input),
   });
   assert.equal((await dispatch(inline)).status, 400);
-  assert.equal((await dispatch(importInput(original), {...options('first', 'submit'), headers: {
-    ...options('first', 'submit').headers, 'x-feedback-actor-id': 'wrong-actor',
+  assert.equal((await dispatch(importInput(original), {...options('first', 'manage'), headers: {
+    ...options('first', 'manage').headers, 'x-feedback-actor-id': 'wrong-actor',
   }})).status, 409);
-  for (const [client, input] of [[manager, importInput(original)], [unrelated, importInput(original)],
+  for (const [client, input] of [[unrelated, importInput(original)],
     [submitter, importInput(ordinary)], [submitter, importInput(nonImage)],
     [submitter, importInput(original, 'image/jpeg')], [submitter, importInput('missing-resource')]]) {
     const result = (await client.importCapture(input)).result;

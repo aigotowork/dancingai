@@ -87,7 +87,7 @@ export function createFeedbackHttp(options: FeedbackServiceProviderOptions, limi
             'x-content-type-options': 'nosniff', 'cache-control': 'no-store', 'content-security-policy': "default-src 'none'; sandbox"}, body: Buffer.from(material.bytesBase64, 'base64')};
         }
         const result = options.projectId === undefined ? value : method === 'discovery'
-          ? discloseProject(value as FeedbackServiceDiscovery, options.projectId, current?.projectRole !== 'submit')
+          ? discloseProject(value as FeedbackServiceDiscovery, options.projectId)
           : projectResult(value, options.projectId, options.server.id, true, method);
         const reply = jsonReply(200, result);
         return {...reply, headers: {...reply.headers, ...headers}};

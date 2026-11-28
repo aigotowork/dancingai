@@ -29,7 +29,7 @@ For a protected host, add the credential that host supplies before executing dis
 
 Check the discovered endpoint/protocol/server/actor and confirm the single `project.id`. Preserve `conversationId`, `feedbackId`, `resourceId` and Context addresses exactly as opaque provider strings. Do not normalize, URL-decode or turn them into server filesystem paths. GET query parameters must be encoded as query values. Runtime validation additionally enforces canonical references, UTF-8 byte bounds, unique markers and semantic constraints that JSON Schema cannot completely express.
 
-The endpoint selects the project; do not include `spaceId` in a JSON body or query. When passing a retained Context reference into a write, include the original `projectId` in the reference. Submit credentials can create feedback and check their own requests or materials. Use a manage credential for queues, feedback detail, replies, and status changes.
+The endpoint selects the project; do not include `spaceId` in a JSON body or query. When passing a retained Context reference into a write, include the original `projectId` in the reference. The same project token authorizes submitting and reading feedback, reporting handling, and publishing private Source Maps.
 
 Upload materials independently and save each result before sending a feedback write. Pass the returned `attachment.resourceId` in `attachmentRefs: [{resourceId}]` for create, reply and each submitted comment. The reference must belong to the selected project and submitting actor. A lost upload response does not authorize a second upload or feedback write; look up the same upload ID and proceed only after a saved result. `uploadAttachment` and `lookupAttachmentUpload` are the SDK entry points.
 

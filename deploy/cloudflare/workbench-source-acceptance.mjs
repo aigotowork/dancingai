@@ -166,6 +166,22 @@ export async function verifyWorkbenchReactFeedback({page, ui, capture, submit, o
   await button('截图并预览').click();
   await ui('img[alt="当前对象截图"]').waitFor();
   await ui('button').filter({hasText: /^加入反馈$/, visible: true}).click();
+
+  // This title is rendered by a shared UI package, outside Workbench's application root.
+  const headingLocation = await sourceLocation('packages/ui/src/patterns/workspace.tsx',
+    line => line.startsWith('export function PageHeading('), line => line.indexOf('function'));
+  const heading = page.getByRole('heading', {level: 1, name: '反馈处理', exact: true});
+  await button('选择 Runtime 组件').click();
+  await heading.click();
+  await expect(panel('.dv-studio-subject strong')).toHaveText('PageHeading');
+  await panel('[role="tab"]').filter({hasText: /^概览$/}).click();
+  await panel('button').filter({hasText: '加入完整组件信息'}).click();
+  await page.waitForFunction(async () => (await window.dancingai.notes.read({})).content.resources?.some(item => item.name === 'react-PageHeading.json'));
+  const headingMaterial = (await readDraft()).resources.find(item => item.name === 'react-PageHeading.json');
+  const headingDetail = JSON.parse(Buffer.from(headingMaterial.base64, 'base64').toString('utf8'));
+  assert.deepEqual(headingDetail.component.source, {...headingLocation, kind: 'definition', name: 'PageHeading'});
+  assert.deepEqual(headingMaterial.sourceEvidence, {kind: 'original', basis: 'component', location: headingLocation});
+
   await capture(target, pick);
   await page.waitForFunction(async () => {
     const {resources} = (await window.dancingai.notes.read({})).content;
@@ -176,7 +192,7 @@ export async function verifyWorkbenchReactFeedback({page, ui, capture, submit, o
   assert.equal(Buffer.from(image.base64, 'base64').subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
   const html = resources.find(item => item.name === 'inspection-html-overview.json');
   assert.deepEqual(html.sourceEvidence, application);
-  const expected = [...captures.map(item => ({markerId: item.id, evidence: component})), {markerId: html.id, evidence: application}]
+  const expected = [...captures.map(item => ({markerId: item.id, evidence: component})), {markerId: headingMaterial.id, evidence: headingMaterial.sourceEvidence}, {markerId: html.id, evidence: application}]
     .sort((a, b) => a.markerId - b.markerId);
   const prompt = await verifyReactPrompt(page, ui, resources, location);
   const {requestId, feedbackId, comment, receipt} = await retainWorkbenchFeedback(await submit(), submitter, spaceId);
@@ -190,7 +206,7 @@ export async function verifyWorkbenchReactFeedback({page, ui, capture, submit, o
   const retained = await Promise.all(comment.attachmentRefs.map(({resourceId}) => manager.readAttachment({spaceId, feedbackId, resourceId})));
   const digest = base64 => createHash('sha256').update(Buffer.from(base64, 'base64')).digest('hex');
   assert.deepEqual(retained.map(item => [item.name, item.mediaType, digest(item.bytesBase64)]).sort(),
-    [...captures, image, html].map(item => [`[#${item.id}] ${item.name}`, item.mediaType, digest(item.base64)]).sort());
+    [...captures, image, headingMaterial, html].map(item => [`[#${item.id}] ${item.name}`, item.mediaType, digest(item.base64)]).sort());
   const {positions} = await manager.readFeedbackSourcePositions({feedbackId});
   assert.deepEqual(positions, expected.map(({markerId, evidence: {basis, location}}) => ({markerId, outcome: {state: 'located', basis, location}})));
   const detail = await openDetail(feedbackId);
@@ -220,8 +236,8 @@ async function publicationPhase(phase, body, action) {
   }
 }
 
-export async function verifyGeneratedWorkbenchSource({candidate, assets, generated, position, manager, submitter,
-  otherManager, endpoint, token, submitToken, otherEndpoint, otherManageToken, openDetail}) {
+export async function verifyGeneratedWorkbenchSource({candidate, assets, generated, position, manager,
+  otherManager, endpoint, token, otherEndpoint, otherManageToken, openDetail}) {
   const {publication, scripts} = assets, {projectId, buildId, commit} = publication;
   const build = {projectId, buildId};
   const [{markerId, evidence}] = generated.comment.sourceCapture.positions;
@@ -256,7 +272,6 @@ export async function verifyGeneratedWorkbenchSource({candidate, assets, generat
       .reduce((a, b) => a.size <= b.size ? a : b).script;
     const probe = JSON.stringify({...publication, scripts: [smallest]});
     assert.ok(Buffer.byteLength(probe) < 16 * 1024, 'Publication admission probe must fit in one small request');
-    await publish('reject submit credential', endpoint, submitToken, probe, 401);
     await publish('reject other project credential', endpoint, otherManageToken, probe, 401);
     await publish('reject other project build identity', otherEndpoint, otherManageToken, probe, 403);
     const full = JSON.stringify(publication);
@@ -269,8 +284,6 @@ export async function verifyGeneratedWorkbenchSource({candidate, assets, generat
     await publish('reject changed full candidate', endpoint, token, JSON.stringify(changed), 409);
 
     await assert.rejects(() => otherManager.readFeedbackSourcePositions({feedbackId}), {status: 404});
-    await assert.rejects(() => submitter.readFeedbackSourcePositions({feedbackId}), {status: 403});
-    await assert.rejects(() => submitter.readSourceBuilds({buildId}), {status: 403});
     const foreignCatalogue = await otherManager.readSourceBuilds({buildId});
     assert.equal(foreignCatalogue.state, 'available');
     assert.deepEqual(foreignCatalogue.items, []);

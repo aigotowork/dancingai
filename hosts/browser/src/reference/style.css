@@ -1,0 +1,19 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+body { margin: 0; background: var(--hui-canvas, Canvas); color: var(--hui-text, CanvasText); }
+main { max-width: 760px; margin: 0 auto; padding: 2rem 1rem; }
+h1 { margin: 0; font-size: 1.5rem; }
+p, small, strong { overflow-wrap: anywhere; }
+ul { display: grid; gap: .75rem; list-style: none; padding: 0; }
+li { border: 1px solid var(--hui-border, GrayText); border-radius: .5rem; padding: .75rem; }
+article { display: grid; grid-template-columns: minmax(100px, 160px) 1fr; gap: .75rem; }
+article img { width: 100%; max-height: 120px; object-fit: contain; object-position: left center; }
+article p { margin: .35rem 0; }
+article small { display: block; }
+label { display: flex; gap: .5rem; align-items: baseline; }
+footer, .tools { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+footer { justify-content: flex-end; }
+button, a { font: inherit; }
+button { cursor: pointer; border: 1px solid var(--hui-border, GrayText); padding: .4rem .65rem; border-radius: .35rem; }
+#confirm { background: var(--hui-primary, Highlight); color: var(--hui-primary-foreground, HighlightText); }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }

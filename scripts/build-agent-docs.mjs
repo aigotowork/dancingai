@@ -5,7 +5,7 @@ import {posix} from 'node:path';
 const root = new URL('../', import.meta.url);
 const entries = new Map([
   ['docs/llms.txt', 'llms.txt'],
-  ...['guides/project-quickstart.md', 'guides/source-maps.md', 'guides/custom-adapters.md', 'guides/global-inspection.md', 'guides/feedback-workflow.md', 'api/feedback.md', 'api/feedback-operations.md', 'api/feedback.openapi.json'].map(path => ['docs/' + path, 'docs/' + path]),
+  ...['guides/agent-onboarding.md', 'guides/project-quickstart.md', 'guides/project-cli.md', 'guides/react-vite.md', 'guides/source-maps.md', 'guides/custom-adapters.md', 'guides/global-inspection.md', 'guides/feedback-workflow.md', 'api/feedback.md', 'api/feedback-operations.md', 'api/feedback.openapi.json'].map(path => ['docs/' + path, 'docs/' + path]),
   ...['README.md', 'object-handles.md', 'capturing-images.md', 'exploring-pages.md', 'state-and-layout.md', 'component-operations.md', 'automation-and-recovery.md', 'verification.md', 'exploration-report.md'].map(path => ['packages/page/docs/agents/' + path, 'docs/page/' + path]),
   ['packages/page/docs/client.md', 'docs/page/client.md'],
   ['packages/page/schema/page-capabilities.md', 'docs/page/page-capabilities.md'],

@@ -4,8 +4,6 @@ import {createServiceLayout, projectEndpoint, serviceRequestSignal, serviceRefus
 import type {AccountProject, AccountUser} from '@dancingai/api/service/fetch';
 export type {AccountProject, AccountUser};
 
-export type TokenRole = 'submit' | 'manage' | 'publish';
-export type IssuedTokens = Partial<Record<TokenRole, string>>;
 type ProjectUpdate = Partial<Pick<AccountProject, 'name' | 'allowedOrigins' | 'status'>>;
 
 class AccountError extends Error {
@@ -18,7 +16,7 @@ export function accountMessage(error: unknown) {
   if (error.code === '当前密码错误') return '当前密码错误。';
   if (error.status === 403) return '当前账户无法执行此操作。';
   if (error.status === 404) return '该用户或项目不可用。';
-  if (error.code === 'submit-token-not-recoverable') return '此令牌未保存或当前无法解密。可轮换提交令牌，再从这里查看。';
+  if (error.code === 'project-token-not-recoverable') return '此项目的令牌无法查看。可以轮换并保存新的项目令牌。';
   if (error.code === 'project-disabled') return '项目已停用。';
   if (error.code === 'project-origin-limit') return '网页来源已达上限，请在项目设置删除不再使用的来源。';
   if (error.status === 409) return '此用户名或项目 ID 已存在。';
@@ -69,13 +67,13 @@ export function createAccountClient(base: string, signal: AbortSignal, onUnautho
     },
     listProjects: async () => (await json<{projects: AccountProject[]}>('projects')).projects,
     createProject: (input: {id: string; name: string; allowedOrigins: string[]}) =>
-      json<{project: AccountProject; tokens: IssuedTokens}>('projects', 'POST', input),
+      json<{project: AccountProject; token: string}>('projects', 'POST', input),
     updateProject: (id: string, input: ProjectUpdate) =>
       json<{project: AccountProject}>(projectPath(id), 'PATCH', input),
     allowProjectOrigin: (id: string, origin: string) =>
       json<{project: AccountProject}>(projectPath(id) + '/origins', 'POST', {origin}),
-    revealSubmitToken: (id: string) => json<{token: string}>(projectPath(id) + '/tokens/submit/reveal', 'POST', {}),
-    rotateToken: (id: string, role: TokenRole) => json<{token: string}>(projectPath(id) + '/tokens/' + role, 'POST', {}),
+    revealProjectToken: (id: string) => json<{token: string}>(projectPath(id) + '/token/reveal', 'POST', {}),
+    rotateToken: (id: string) => json<{token: string}>(projectPath(id) + '/token', 'POST', {}),
   };
 }
 export type AccountClient = ReturnType<typeof createAccountClient>;

@@ -27,7 +27,15 @@ export async function connectSqliteAccounts(root, create = false) {
       async all(sql, args = []) {return connection.prepare(sql).all(...args);},
       async batch(statements) {batch.immediate(statements);},
     };
-    await db.batch(accountSchema.map(sql => ({sql})));
+    // Run the schema update under the same SQLite write lock as initialization.
+    connection.transaction(() => {
+      const columns = new Set(connection.pragma('table_info(acl_projects)').map(column => column.name));
+      if (columns.has('submit')) {
+        connection.exec('DROP TABLE IF EXISTS acl_project_submit_tokens; DROP TABLE IF EXISTS acl_submit_sessions; ALTER TABLE acl_projects DROP COLUMN submit;');
+      }
+      if (columns.has('publish')) connection.exec('ALTER TABLE acl_projects DROP COLUMN publish;');
+      for (const sql of accountSchema) connection.exec(sql);
+    }).immediate();
     return {db, close: () => connection.close()};
   } catch (error) {connection.close(); throw error;}
 }

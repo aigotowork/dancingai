@@ -48,6 +48,8 @@ Workbench 服务版的当前导航、连接设置、项目源码和旧链接组�
 | `pnpm check:page-client` / `pnpm verify:page-client` | 统一页面合同、对象句柄及失效、Notes会话、包外声明检查，以及独立Chrome真实消费；入口与完整方法表见 [Page client](../packages/page/docs/client.md) |
 | `pnpm check:agent-docs` | 根 docs 的 llms 入口与任务文档链接检查，及原生Feedback合同/OpenAPI/操作表的无写入漂移检查 |
 | `pnpm check:runtime-queries` / `pnpm verify:page-agent` | 具名状态/布局原生边界及隔离真实Vite/API/WS/React/Chrome探索，包含四库Canvas统一句柄/PNG、公开组件操作与Notes材料保存；使用和恢复见[Agent文档](../packages/page/docs/agents/README.md)，统一主体入口见[对象句柄](../packages/page/docs/agents/object-handles.md)，图片见[图片采集](../packages/page/docs/agents/capturing-images.md) |
+| `pnpm pack:sdk` | 打包可独立安装的 Node SDK；部署构建同时生成托管项目的 SDK 预览包。 |
+| `pnpm build:react-vite` / `pnpm verify:react-vite` | 生成 React/Vite 接入目录，并验证真实包外 React、SSR 和源码点选。项目下载 ZIP 由 `pnpm build:deploy` 生成；[应用接入说明](../docs/guides/project-quickstart.md#react)。 |
 | `pnpm pack:all` / `verify:distribution` | 公共 tarball 和隔离包外安装、声明/SSR/资源/SQLite |
 | `pnpm pack:hosts` / `verify:hosts` | 宿主 tarball 与包外资源、CLI help；不做系统注册 |
 | `pnpm service:prepare /absolute/new-candidate` | 构建并 pack 后生成 API 闭包及独立生产锁；拒绝现有目录 |
@@ -71,7 +73,7 @@ Workbench 服务版的当前导航、连接设置、项目源码和旧链接组�
 
 ## 浏览器入口收敛
 
-`hosts/browser` 默认交付点击扩展图标直接打开的页面启动器，地址配置位于原生选项页，只有 activeTab/scripting/storage 权限。页面已有 DancingAI 时唤起原工具栏，否则向原 Document 注入公共 Page browser/global 产物；不再构建 Sidebar、文件工作区、独立 Inspection UI。后台 Worker 仅响应用户点击并通过图标报告失败，地址留空显式使用公共 Page 的无服务模式。当前命令和验证见[Browser 使用](../hosts/browser/README.md)。旧 Browser 测试/文档保留历史身份，独立 native/capture-preview 配方不属于默认启动器。
+`hosts/browser` 默认交付点击扩展图标直接打开的页面启动器，地址配置位于原生选项页，使用 activeTab/scripting/storage 及本机参考图标菜单所需的 contextMenus 权限。页面已有 DancingAI 时唤起原工具栏，否则向原 Document 注入公共 Page browser/global 产物；不再构建 Sidebar、文件工作区、独立 Inspection UI。后台 Worker 由浏览器手势启用页面入口，扩展原生页确认本机参考的保存及交付，并通过图标报告启动失败，地址留空显式使用公共 Page 的无服务模式。当前命令和验证见[Browser 使用](../hosts/browser/README.md)。旧 Browser 测试/文档保留历史身份，独立 native/capture-preview 配方不属于默认启动器。
 
 页面工具栏统一使用收起到圆圈，移除关闭和 Sidebar；想法面板统一完整展开。原草稿、服务地址、反馈和原请求核对规则由公共 Page/Feedback 保持。
 

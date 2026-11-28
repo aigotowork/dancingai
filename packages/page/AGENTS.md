@@ -9,3 +9,5 @@ Original owner documentation under docs is historical context; obsolete source p
 The public Page mount and React/browser entries share the Inspection Studio workspace and feedback panel. Hosts supply data and capabilities. Do not add UI-version selectors, alternate panel composition, or imports from `.archived/`. Verify this boundary with `node --test packages/page/test/panel-distribution.test.mjs`.
 
 For the verified React inspection interaction bottlenecks and proposed acceptance scenarios, see the [selection-to-values task](../../.controller/tasks/react-inspection-selection-to-values.md).
+
+`src/react/portable.ts` provides the typed, credential-free React mount exported by the [React/Vite kit](../../docs/guides/project-quickstart.md#react). It delegates to the ordinary `DancingAI` component. Verify portable changes with `pnpm verify:react-vite`; keep React/React DOM as host dependencies.

@@ -16,16 +16,14 @@ export const managedProjectsSchema = z.strictObject({
   projects: z.array(z.strictObject({
     id: z.string().regex(projectIdPattern), name, status: z.enum(['active', 'disabled']).default('active'),
     allowedOrigins: z.union([z.tuple([z.literal('*')]), z.array(z.string().refine(isPageOrigin)).max(MAX_PROJECT_ORIGINS)]).default([]),
-    credentials: z.strictObject({submit: secretRef, manage: secretRef, publish: secretRef.optional()}),
+    credentials: z.strictObject({manage: secretRef}),
     inspection: z.boolean().default(false),
   })).max(MAX_MANAGED_PROJECTS),
 });
 export type ManagedProjectsConfiguration = z.input<typeof managedProjectsSchema>;
 export type ManagedProject = z.output<typeof managedProjectsSchema>['projects'][number];
-export type ProjectRole = 'submit' | 'manage' | 'publish';
-
 export class ManagedProjectConfigurationError extends TypeError {
-  constructor(readonly code: 'duplicate-project' | 'invalid-credential', readonly projectId: string, readonly role?: ProjectRole) {
+  constructor(readonly code: 'duplicate-project' | 'invalid-credential', readonly projectId: string, readonly role?: 'manage') {
     super(code === 'duplicate-project' ? 'Duplicate project ID' : 'Missing, invalid or reused project credential');
   }
 }
@@ -37,39 +35,29 @@ export function openManagedProjects(input: unknown, resolveSecret: (reference: s
   return {server, projects: new Map(projects.map(project => {
     if (ids.has(project.id)) throw new ManagedProjectConfigurationError('duplicate-project', project.id);
     ids.add(project.id);
-    const credentials = new Map<ProjectRole, Buffer>();
-    for (const role of ['submit', 'manage', 'publish'] as const) {
-      const ref = project.credentials[role];
-      if (!ref) continue;
-      if (references.has(ref)) throw new ManagedProjectConfigurationError('invalid-credential', project.id, role);
-      references.add(ref);
-      const secret = resolveSecret(ref);
-      if (typeof secret !== 'string' || !projectSecretPattern.test(secret) || secret.includes(',') || secrets.has(secret))
-        throw new ManagedProjectConfigurationError('invalid-credential', project.id, role);
-      secrets.add(secret);
-      credentials.set(role, Buffer.from(secret));
-    }
+    const ref = project.credentials.manage;
+    const value = resolveSecret(ref);
+    if (references.has(ref) || typeof value !== 'string' || !projectSecretPattern.test(value) || value.includes(',') || secrets.has(value))
+      throw new ManagedProjectConfigurationError('invalid-credential', project.id, 'manage');
+    references.add(ref); secrets.add(value);
+    const credential = Buffer.from(value);
     function authorize(header: string | undefined, origin: string | undefined, publicOrigin: string) {
       if (project.status !== 'active' || origin !== undefined && !allowsPageOrigin(origin, publicOrigin, project.allowedOrigins, true) ||
           !header?.startsWith(BEARER_PREFIX)) return;
       const secret = header.slice(BEARER_PREFIX.length);
       if (!projectSecretPattern.test(secret) || secret.includes(',')) return;
       const supplied = Buffer.from(secret);
-      for (const [role, secret] of credentials)
-        if (supplied.length === secret.length && timingSafeEqual(supplied, secret)) return role;
-      return undefined;
+      return supplied.length === credential.length && timingSafeEqual(supplied, credential);
     }
     return [project.id, {project, feedbackActor(header: string | undefined, origin: string | undefined, publicOrigin: string) {
-      const role = authorize(header, origin, publicOrigin);
-      return role === 'submit' || role === 'manage' ? feedbackProjectActor(project.id, role) : undefined;
-    }, publicationSecret: () => credentials.get('publish')?.toString(),
-    publicationRole: (header: string | undefined, publicOrigin: string) => authorize(header, undefined, publicOrigin)}] as const;
+      return authorize(header, origin, publicOrigin) ? feedbackProjectActor(project.id) : undefined;
+    }, allowsPublication: (header: string | undefined, publicOrigin: string) => authorize(header, undefined, publicOrigin)}] as const;
   }))};
 }
 
 export type ManagedProjectAccess = ReturnType<typeof openManagedProjects>['projects'] extends Map<string, infer Access> ? Access : never;
 
-export function feedbackProjectActor(projectId: string, role: 'submit' | 'manage') {
-  return {id: `service:${projectId}:${role}`, spaceIds: [projectId], projectRole: role,
-    capabilities: {create: true, reply: role === 'manage', setStatus: role === 'manage', observeCurrent: false}};
+export function feedbackProjectActor(projectId: string) {
+  return {id: `service:${projectId}:manage`, spaceIds: [projectId], projectRole: 'manage' as const,
+    capabilities: {create: true, reply: true, setStatus: true, observeCurrent: false}};
 }

@@ -51,13 +51,13 @@ async function fixture(t) {
 }
 
 const manifest = id => ({id, name: id, allowedOrigins: [page], credentials: {
-  submit: `${id.toUpperCase()}_SUBMIT`, manage: `${id.toUpperCase()}_MANAGE`, publish: `${id.toUpperCase()}_PUBLISH`}});
+  manage: `${id.toUpperCase()}_MANAGE`}});
 
 test('ACL migration preserves original project data and tokens; updates stay authoritative after restart', async t => {
   const {start, account, login, client, project, api} = await fixture(t);
   const imported = manifest('imported');
   const secrets = Object.fromEntries(Object.values(imported.credentials).map(ref => [ref, issue()]));
-  const submit = secrets.IMPORTED_SUBMIT, manage = secrets.IMPORTED_MANAGE, publish = secrets.IMPORTED_PUBLISH;
+  const manage = secrets.IMPORTED_MANAGE;
   const resolve = ref => secrets[ref];
   await start([imported], resolve);
   await account('me', undefined, undefined, {status:404});
@@ -81,19 +81,16 @@ test('ACL migration preserves original project data and tokens; updates stay aut
   assert.equal(allowed.headers.get('access-control-allow-origin'), other);
   assert.equal(allowed.headers.get('access-control-allow-credentials'), null);
   await api('imported', 'discovery', {cookie:admin, origin:other, status:404});
-  const submitRotation = await (await account('projects/imported/tokens/submit', admin, {})).json();
-  await assert.rejects(() => client('imported', {token:submit}), {status:401});
-  assert.equal((await client('imported', {token:submitRotation.token})).discovery.project.capabilities.read, false);
   const body = {projectId:'imported', buildId:'original-build', scripts:[{url:page + '/app.js', sha256:'1'.repeat(64), map:{version:3, sources:['src/app.ts'], names:[], mappings:'AAAA'}}]};
   const publication = (token, status, opts) => project('imported', 'api/v1/source-builds', {method:'POST', token, status, body, origin:false, ...opts});
-  await publication(publish, 200);
-  const publishRotation = await (await account('projects/imported/tokens/publish', admin, {})).json();
-  await publication(publish, 401);
-  assert.equal((await (await publication(publishRotation.token, 200)).json()).state, 'unchanged');
-  await publication(publishRotation.token, 401, {origin:page});
+  await publication(manage, 200);
+  const rotated = (await (await account('projects/imported/token', admin, {})).json()).token;
+  await publication(manage, 401);
+  assert.equal((await (await publication(rotated, 200)).json()).state, 'unchanged');
+  await publication(rotated, 401, {origin:page});
   await account('projects/imported', admin, {status:'disabled'}, {method:'PATCH'});
   await project('imported', 'ui/', {cookie:admin, status:404});
-  await assert.rejects(() => client('imported', {token:manage}), {status:404});
+  await assert.rejects(() => client('imported', {token:rotated}), {status:404});
   await account('projects/imported', admin, {status:'active'}, {method:'PATCH'});
   assert.deepEqual((await owner.lookupRequest({requestId:'original-request'})).result, saved);
   await account('password', admin, {currentPassword:'first-password', password:'changed-password'});
@@ -102,9 +99,9 @@ test('ACL migration preserves original project data and tokens; updates stay aut
   await account('login', undefined, {username:'admin', password:'first-password'}, {status:401});
   const restarted = await login('admin', 'changed-password');
   assert.equal((await client('imported', {cookie:restarted})).discovery.project.name, 'Renamed online');
-  assert.deepEqual((await (await client('imported', {token:manage})).lookupRequest({requestId:'original-request'})).result, saved);
-  await assert.rejects(() => client('imported', {token:submit}), {status:401});
-  await client('imported', {token:submitRotation.token});
+  assert.deepEqual((await (await client('imported', {token:rotated})).lookupRequest({requestId:'original-request'})).result, saved);
+  await assert.rejects(() => client('imported', {token:manage}), {status:401});
+  await client('imported', {token:rotated});
 });
 
 test('fresh account projects isolate owners and never adopt files from a retired slug', async t => {
@@ -129,8 +126,8 @@ test('fresh account projects isolate owners and never adopt files from a retired
   assert.equal(second.project.ownerUserId, 'bob');
   assert.deepEqual((await (await account('projects', alice)).json()).projects.map(p => p.id), ['retired']);
   assert.deepEqual((await (await account('projects', admin)).json()).projects.map(p => p.id), ['bob', 'retired']);
-  await account('me', undefined, undefined, {token:first.tokens.manage, status:403});
-  await account('projects/retired/tokens/manage', bob, {}, {status:404});
+  await account('me', undefined, undefined, {token:first.token, status:403});
+  await account('projects/retired/token', bob, {}, {status:404});
   await account('projects/retired', bob, undefined, {status:404});
   await account('projects/retired', admin, {name:'Alice renamed by admin'}, {method:'PATCH'});
   assert.equal((await (await account('projects/retired', admin)).json()).project.ownerUserId, 'alice');
@@ -147,7 +144,7 @@ test('fresh account projects isolate owners and never adopt files from a retired
   await project('retired', 'service.json', {cookie:bob, status:404});
   await project('retired', 'ui/', {cookie:bob, status:404});
   await api('retired', 'discovery', {cookie:alice, origin:other, status:404});
-  await api('retired', 'discovery', {token:first.tokens.submit, origin:other});
+  await api('retired', 'discovery', {token:first.token, origin:other});
   const directories = await readdir(join(dataDirectory, 'projects'));
   assert.ok(directories.includes('retired'));
   assert.ok(directories.some(name => /^[a-f0-9]{64}$/.test(name)));
@@ -157,5 +154,5 @@ test('fresh account projects isolate owners and never adopt files from a retired
   await account('logout', next, {});
   await account('me', next, undefined, {status:401});
   await api('retired', 'discovery', {cookie:next, status:401});
-  await client('retired', {token:first.tokens.manage});
+  await client('retired', {token:first.token});
 });

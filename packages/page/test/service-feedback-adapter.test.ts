@@ -49,7 +49,7 @@ it('maps retained and current comments into one conversation with independent ma
     expect(comment).not.toHaveProperty('attachments');
     expect(comment).not.toHaveProperty('title');
   }
-  expect(original.conversations[0]!.comments[1]!.body).toContain('文件资源');
+  expect(original.conversations[0]!.comments[1]!.body).toContain('File: original.txt');
   expect(Object.isFrozen(original.conversations[0]!.comments[0]!.attachmentRefs)).toBe(true);
   expect(send).not.toHaveBeenCalled();
 });

@@ -111,10 +111,11 @@ function argumentValue(value, schema, field) {
 export function commandHelp(commands, executable = 'dancingai', prefix = [], profile) {
   const selected = commands.filter(command => prefix.every((part, index) => command.command[index] === part));
   const lines = profile === 'project' ? [
-    `${executable} [--endpoint URL] [--connection-config @FILE] [--input JSON|@FILE|-] COMMAND`,
+    `${executable} [--endpoint URL] [--connection-config FILE] [--input JSON|@FILE|-] COMMAND`,
     'Portable project Feedback and Context. Set DANCINGAI_ENDPOINT to the project URL and DANCINGAI_TOKEN to its token.',
+    'Select a config with --connection-config FILE or DANCINGAI_CONNECTION_CONFIG. @FILE is also accepted.',
     'Use --token-env NAME to select another token variable or --connection remote to select remote mode explicitly.',
-  ] : [`${executable} [--connection local|remote] [--connection-config @FILE] [--input JSON|@FILE|-] COMMAND`,
+  ] : [`${executable} [--connection local|remote] [--connection-config FILE] [--input JSON|@FILE|-] COMMAND`,
     'JSON output. --endpoint / DANCINGAI_ENDPOINT selects a project endpoint, such as https://service.example/projects/my-project/.',
     'Credentials: --token-env NAME for Feedback and --native-token-env NAME for native Inspection.'];
   lines.push('Commands:', '  catalog  Contract-derived commands and input/output schemas.');

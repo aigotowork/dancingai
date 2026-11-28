@@ -61,6 +61,8 @@ describe("page host interaction boundary", () => {
     document.body.append(business);
     const activated = vi.fn();
     businessButton.addEventListener("click", activated);
+    expect(dispatch(businessButton, "pointerdown").defaultPrevented).toBe(true);
+    expect(dispatch(businessButton, "pointerup").defaultPrevented).toBe(true);
     expect(dispatch(businessButton, "click").defaultPrevented).toBe(true);
     await Promise.resolve();
     expect(activated).not.toHaveBeenCalled();
@@ -144,6 +146,7 @@ function dispatch(target: HTMLElement, type: string, clientX = 20, clientY = 20)
     clientX,
     clientY,
   });
+  if (type.startsWith("pointer")) Object.assign(event, {pointerId: 1, isPrimary: true});
   target.dispatchEvent(event);
   return event;
 }

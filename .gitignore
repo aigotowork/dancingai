@@ -13,6 +13,11 @@
 /.agentx/config.toml.lock
 /.git.bak
 
+# Generated managed project tool downloads
+/packages/api/assets/project-cli/dancingai-v5.mjs
+/packages/api/assets/project-cli/dancingai-sdk-preview.tgz
+/packages/api/assets/react-vite/
+
 # Workspace builds, dependencies and private local development data
 node_modules/
 dist/

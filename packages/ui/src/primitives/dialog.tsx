@@ -1,5 +1,6 @@
 import {bindFloatingPanelDrag} from '../dom/floating-panel.js';
 import {bindFloatingPanelResize} from '../dom/panel-resize.js';
+import {registerModalDialog} from '../dom/modal-surface.js';
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Button, classes } from './controls.js';
@@ -44,10 +45,15 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
     const root = node.getRootNode() as Document | ShadowRoot;
     const active = root.activeElement;
     const opener = returnFocus ?? (active && 'focus' in active ? active as HTMLElement : null);
+    let unregisterModal: (() => void) | undefined;
     if (mode === 'inline') node.open = true;
-    else node.showModal();
+    else {
+      node.showModal();
+      unregisterModal = registerModalDialog(node);
+    }
     return () => {
       if (node.open) node.close();
+      unregisterModal?.();
       if (mode === 'modal' && opener?.isConnected) opener.focus({ preventScroll: true });
     };
   }, [open, portalTarget, returnFocus, mode]);

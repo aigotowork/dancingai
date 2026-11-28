@@ -13,6 +13,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./object-sources": {
+      "types": "./dist/object-sources.d.ts",
+      "import": "./dist/object-sources.js"
+    },
     "./design-context": {
       "types": "./dist/design-context/index.d.ts",
       "import": "./dist/design-context/index.js"

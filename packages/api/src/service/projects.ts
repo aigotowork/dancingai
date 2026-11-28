@@ -1,8 +1,8 @@
 /** Project addresses are shared by the host, SDK and Workbench. */
 import {parseServiceEndpoint, serviceUrl} from './endpoint.js';
 
-export const SUBMIT_SESSION_SUFFIX = 'submit-session';
-export const REVOKE_SUBMIT_SESSION_SUFFIX = 'submit-session/revoke';
+export const PROJECT_SESSION_SUFFIX = 'project-session';
+export const REVOKE_PROJECT_SESSION_SUFFIX = 'project-session/revoke';
 export const PROJECT_ROUTE_SEGMENT = 'projects';
 export const PROJECT_ID_MAX_LENGTH = 64;
 export const PROJECT_ID_FORMAT = `[a-z0-9][a-z0-9_\\-]{0,${PROJECT_ID_MAX_LENGTH - 1}}`;

@@ -6,12 +6,12 @@
       "id": "acme",
       "name": "Acme",
       "allowedOrigins": ["https://app.example.com"],
-      "credentials": {"submit": "ACME_SUBMIT_TOKEN", "manage": "ACME_MANAGE_TOKEN", "publish": "ACME_PUBLISH_TOKEN"}
+      "credentials": {"manage": "ACME_MANAGE_TOKEN"}
     },
     {
       "id": "docs",
       "name": "Documentation",
-      "credentials": {"submit": "DOCS_SUBMIT_TOKEN", "manage": "DOCS_MANAGE_TOKEN"}
+      "credentials": {"manage": "DOCS_MANAGE_TOKEN"}
     }
   ]
 }

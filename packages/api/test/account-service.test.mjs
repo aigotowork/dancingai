@@ -26,10 +26,10 @@ function database(t) {
 
 test('migration inspection is read only and reports the exact manifest and committed project namespace', async t => {
   const db = database(t), endpoint = 'https://test.example/team/';
-  const adminPassword = 'fixture-only-bootstrap-password', roles = {SUBMIT:'a'.repeat(64), MANAGE:'b'.repeat(64), PUBLISH:'c'.repeat(64)};
+  const adminPassword = 'fixture-only-bootstrap-password', roles = {MANAGE:'b'.repeat(64)};
   const configuration = {server:{id:'team', name:'Team'}, projects:[{
     id:'alpha', name:'Existing project', status:'disabled', inspection:true, allowedOrigins:['https://app.example'],
-    credentials:{submit:'SUBMIT', manage:'MANAGE', publish:'PUBLISH'},
+    credentials:{manage:'MANAGE'},
   }]};
   const readonly = {first:db.first, all:db.all};
   const options = {db:readonly, configuration, adminPassword, resolveSecret:ref => roles[ref]};
@@ -40,14 +40,14 @@ test('migration inspection is read only and reports the exact manifest and commi
   assert.equal(planned.mode, 'manifest');
   assert.equal(planned.readyToImport, true);
   assert.deepEqual(planned.projects, [{id:'alpha', storageId:'alpha', name:'Existing project', status:'disabled',
-    ownerUserId:'admin', allowedOrigins:['https://app.example'], inspection:true, publish:true}]);
+    ownerUserId:'admin', allowedOrigins:['https://app.example'], inspection:true}]);
   assert.equal(await db.first('SELECT 1 FROM acl_instance'), undefined);
   const calls = new Map();
   await openAccountService({...options, db, endpoint, resolveSecret(ref) {
     assert.equal(calls.has(ref), false, 'The importer must store the same value that was validated');
     calls.set(ref, true); return roles[ref];
   }});
-  assert.equal(calls.size, 3);
+  assert.equal(calls.size, 1);
   const committed = await inspectAccountMigration({db:readonly, configuration:{server:configuration.server, projects:[]},
     resolveSecret() {assert.fail('No credential resolution after import');}});
   assert.equal(committed.mode, 'account');
@@ -85,9 +85,9 @@ test('account migration retries atomically and competing instances cannot bootst
   const db = database(t);
   const endpoint = 'https://test.example/team/';
   const configuration = {server:{id:'team', name:'Team'}, projects:[
-    {id:'old', name:'Existing project', credentials:{submit:'OLD_SUBMIT', manage:'OLD_MANAGE'}},
+    {id:'old', name:'Existing project', credentials:{manage:'OLD_MANAGE'}},
   ]};
-  const secrets = {OLD_SUBMIT:'a'.repeat(64), OLD_MANAGE:'b'.repeat(64)};
+  const secrets = {OLD_MANAGE:'b'.repeat(64)};
   const legacy = {db, endpoint, configuration, resolveSecret:ref => secrets[ref]};
   const options = {...legacy, adminPassword:'fixture-only-password'};
   assert.equal(await openAccountService(legacy), undefined);
@@ -112,20 +112,22 @@ test('account migration retries atomically and competing instances cannot bootst
   }));
   const creates = await Promise.all(clients.map(post => post('projects', {id:'demo', name:'Demo'})));
   assert.deepEqual(creates.map(r => r.status).sort(), [201,409]);
-  const {tokens} = await creates.find(r => r.status === 201).json();
+  const created = await creates.find(r => r.status === 201).json();
+  assert.deepEqual(Object.keys(created).sort(), ['project','token']);
   const saved = await db.first("SELECT * FROM acl_projects WHERE id='demo'");
-  for (const role of ['submit','manage']) {
-    assert.match(tokens[role], /^[A-Za-z0-9]{8}$/);
-    const {token} = await (await clients[0]('projects/demo/tokens/' + role, {})).json();
-    assert.match(token, /^[A-Za-z0-9]{8}$/);
-    assert.notEqual(token, tokens[role]);
-    const request = new Request(endpoint, {headers:{authorization:'Bearer ' + token}});
-    assert.equal((await instances[0].project('demo', request)).role, role);
-  }
+  const projectTokenFormat = /^(?=.*[0-9])(?=.*[A-Za-z])[A-Za-z0-9]{12}$/;
+  assert.ok(projectTokenFormat.test(created.token), 'New projects issue a 12-character alphanumeric token');
+  const {token} = await (await clients[0]('projects/demo/token', {})).json();
+  assert.ok(projectTokenFormat.test(token), 'Rotation issues a 12-character alphanumeric token');
+  assert.notEqual(token, created.token);
+  assert.match(saved.storage_id, /^[a-f0-9]{64}$/);
+  const request = value => new Request(endpoint, {headers:{authorization:'Bearer ' + value}});
+  assert.equal((await instances[0].project('demo', request(token))).role, 'manage');
+  assert.equal((await instances[0].project('demo', request(created.token))).role, undefined);
+  assert.equal((await instances[0].project('old', request(secrets.OLD_MANAGE))).role, 'manage');
   assert.equal(saved.owner, 'admin');
   assert.notEqual(saved.storage_id, 'demo');
-  assert.notEqual(saved.manage, tokens.manage);
-  assert.notEqual(saved.submit, tokens.submit);
+  assert.notEqual(saved.manage, created.token);
   assert.equal((await db.first("SELECT storage_id FROM acl_projects WHERE id='old'")).storage_id, 'old');
   assert.ok(await openAccountService({...legacy, configuration:{...configuration, projects:[]}, resolveSecret:() => undefined}));
   await assert.rejects(openAccountService({...legacy, configuration:{server:{id:'different', name:'Team'}}}), /another server/);
@@ -189,37 +191,37 @@ test('logout revokes the current account session and password changes revoke all
   assert.equal((await request('me', admin)).status, 200);
 });
 
-test('temporary submit grants expire and revoke independently of the project token', async t => {
+test('temporary project grants expire and revoke independently of the project token', async t => {
   const db = database(t), endpoint = 'https://service.example/team/', origin = 'https://app.example';
-  const secret = 'submit-credential-for-this-fixture-only';
-  const service = await openAccountService({db,endpoint,adminPassword:'test-admin-password',resolveSecret:key=>key==='SUBMIT'?secret:'manage-credential-for-this-fixture-only',
-    configuration:{server:{id:'test',name:'Test'},projects:[{id:'alpha',name:'Alpha',allowedOrigins:[origin],credentials:{submit:'SUBMIT',manage:'MANAGE'}}]}});
-  const request = (token, from=origin) => new Request(endpoint + 'projects/alpha/submit-session',{method:'POST',headers:{origin:from,authorization:'Bearer '+token}});
+  const secret = 'project-token-for-this-fixture-only';
+  const service = await openAccountService({db,endpoint,adminPassword:'test-admin-password',resolveSecret:()=>secret,
+    configuration:{server:{id:'test',name:'Test'},projects:[{id:'alpha',name:'Alpha',allowedOrigins:[origin],credentials:{manage:'MANAGE'}}]}});
+  const request = (token, from=origin) => new Request(endpoint + 'projects/alpha/project-session',{method:'POST',headers:{origin:from,authorization:'Bearer '+token}});
   const issue = async () => {
-    const reply = await service.submitSession('alpha',request(secret),false);
+    const reply = await service.projectSession('alpha',request(secret),false);
     assert.equal(reply.status,200); assert.equal(reply.headers.get('cache-control'),'no-store');
     const grant = await reply.json();
-    assert.ok(grant.expires > Date.now() && grant.expires <= Date.now()+1800000);
+    assert.ok(grant.expires > Date.now() && grant.expires <= Date.now()+30*24*60*60*1000);
     return grant.token;
   };
-  assert.equal((await service.submitSession('alpha',request('manage-credential-for-this-fixture-only'),false)).status,401);
-  assert.equal((await service.submitSession('alpha',request(secret,'https://elsewhere.example'),false)).status,403);
+  assert.equal((await service.projectSession('alpha',request('manage-credential-for-this-fixture-only'),false)).status,401);
+  assert.equal((await service.projectSession('alpha',request(secret,'https://elsewhere.example'),false)).status,403);
   const token = await issue();
-  assert.equal((await service.project('alpha',request(token))).role,'submit');
+  assert.equal((await service.project('alpha',request(token))).role,'manage');
   assert.equal((await service.project('alpha',request(token,new URL(endpoint).origin))).role,undefined);
   assert.equal((await service.project('other',request(token))),undefined);
-  assert.equal((await service.submitSession('alpha',request(token),false)).status,401);
-  assert.equal((await service.submitSession('alpha',request(token),true)).status,204);
+  assert.equal((await service.projectSession('alpha',request(token),false)).status,401);
+  assert.equal((await service.projectSession('alpha',request(token),true)).status,204);
   assert.equal((await service.project('alpha',request(token))).role,undefined);
   const expired = await issue();
-  await db.batch([{sql:'UPDATE acl_submit_sessions SET expires=0'}]);
+  await db.batch([{sql:'UPDATE acl_project_sessions SET expires=0'}]);
   assert.equal((await service.project('alpha',request(expired))).role,undefined);
   const rotated = await issue();
-  await db.batch([{sql:"UPDATE acl_projects SET submit=lower(hex(randomblob(32))) WHERE id='alpha'"}]);
+  await db.batch([{sql:"UPDATE acl_projects SET manage=lower(hex(randomblob(32))) WHERE id='alpha'"}]);
   assert.equal((await service.project('alpha',request(rotated))).role,undefined);
 });
 
-test('submit token ciphertext does not replace the verifier and cannot be moved between projects', async t => {
+test('project token ciphertext does not replace the verifier and cannot be moved between projects', async t => {
   const db = database(t), endpoint = 'https://test.example/team/', origin = new URL(endpoint).origin;
   const service = await openAccountService({db,endpoint,adminPassword:'test-admin-password',projectTokenKey:'ba'.repeat(32),resolveSecret(){},
     configuration:{server:{id:'test',name:'Test'},projects:[]}});
@@ -228,14 +230,14 @@ test('submit token ciphertext does not replace the verifier and cannot be moved 
     headers:{origin,cookie,'content-type':'application/json'},body:JSON.stringify(body)}));
   const login = await post('login',{username:'admin',password:'test-admin-password'});
   cookie = login.headers.get('set-cookie').split(';')[0];
-  const {tokens} = await (await post('projects',{id:'alpha',name:'Alpha'})).json();
+  const {token: initialToken} = await (await post('projects',{id:'alpha',name:'Alpha'})).json();
   await post('projects',{id:'beta',name:'Beta'});
-  const saved = await db.first("SELECT sealed FROM acl_project_submit_tokens WHERE project='alpha'");
-  assert.ok(!saved.sealed.includes(tokens.submit));
-  assert.ok((await (await post('projects/alpha/tokens/submit/reveal')).json()).token === tokens.submit);
-  await db.batch([{sql:"UPDATE acl_project_submit_tokens SET sealed=? WHERE project='beta'",args:[saved.sealed]}]);
-  assert.equal((await post('projects/beta/tokens/submit/reveal')).status,409);
-  const {token} = await (await post('projects/alpha/tokens/submit')).json();
-  assert.notEqual(token,tokens.submit);
-  assert.ok((await (await post('projects/alpha/tokens/submit/reveal')).json()).token === token);
+  const saved = await db.first("SELECT sealed FROM acl_project_token_vault WHERE project='alpha'");
+  assert.ok(!saved.sealed.includes(initialToken));
+  assert.ok((await (await post('projects/alpha/token/reveal')).json()).token === initialToken);
+  await db.batch([{sql:"UPDATE acl_project_token_vault SET sealed=? WHERE project='beta'",args:[saved.sealed]}]);
+  assert.equal((await post('projects/beta/token/reveal')).status,409);
+  const {token} = await (await post('projects/alpha/token')).json();
+  assert.notEqual(token,initialToken);
+  assert.ok((await (await post('projects/alpha/token/reveal')).json()).token === token);
 });

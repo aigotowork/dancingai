@@ -46,8 +46,16 @@ export interface FeedbackConnectionState {
  readonly status: InspectionServiceState['state']; readonly endpoint: string; readonly spaceId: string;
  readonly spaces: readonly {id:string;name:string}[]; readonly busy:boolean; readonly locked:boolean; readonly message:string;
  readonly project?: boolean; readonly sessionExpires?: number; readonly rememberEndpoint?: string;
+ readonly projectAccess?: 'missing-token' | 'invalid-token' | 'forbidden' | 'insufficient-access';
 }
+export const projectAccessMessages = {
+  'missing-token': '请输入项目令牌。',
+  'invalid-token': '令牌未获接受。请确认它属于当前项目，或使用轮换后的令牌。',
+  'forbidden': '项目拒绝此页面访问。请核对允许的网页来源和令牌权限。',
+  'insufficient-access': '当前令牌没有完整的项目权限，请换用项目令牌。',
+} satisfies Record<NonNullable<FeedbackConnectionState['projectAccess']>, string>;
 export interface LocalFeedbackServiceMount {
+  referenceScope(): (() => boolean) | undefined;
   retain: NonNullable<ContextComposerOptions['retain']>;
   savedFeedbackUrl(result: Extract<CompositionSubmitResult, {state: 'saved'}>): string | undefined;
   /** Revalidate the fixed account connection after Workbench SPA navigation. */

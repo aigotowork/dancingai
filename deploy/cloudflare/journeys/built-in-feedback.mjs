@@ -8,6 +8,7 @@ import {expect as playwrightExpect} from '@playwright/test';
 import {chromium, selectors} from 'playwright';
 import {originalWorkbenchLocation, retainWorkbenchFeedback} from '../workbench-source-acceptance.mjs';
 import {withLocalFixture} from './local-fixture.mjs';
+import {verifyWorkbenchModalSelection} from './workbench-modal-selection.mjs';
 
 const expect = playwrightExpect.configure({timeout: 12_000});
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -67,23 +68,21 @@ async function login(context, fixture) {
 }
 
 async function prepareProject(context, fixture, id) {
-  let endpoint, submit, manage;
+  let endpoint, token;
   if (id === fixture.defaultProjectId) {
     endpoint = fixture.defaultEndpoint;
-    [submit, manage] = await Promise.all(['submit', 'manage'].map(role => fixture.syntheticToken(id, role)));
+    token = fixture.syntheticToken(id);
   } else {
     endpoint = new URL('projects/' + id + '/', fixture.baseURL).href;
     const response = await context.request.post(new URL('account/projects', fixture.baseURL).href, {
       data: {id, name: 'Built-in Feedback ' + id}, headers: {origin: fixture.origin},
     });
     assert.equal(response.status(), 201, 'Create the isolated comparison project');
-    ({tokens: {submit, manage}} = await response.json());
+    ({token} = await response.json());
   }
-  const [sender, reader] = await Promise.all([submit, manage].map(token =>
-    openFeedbackClient({endpoint, headers: {authorization: 'Bearer ' + token}})));
-  assert.equal(sender.discovery.project.capabilities.read, false);
-  assert.equal(reader.discovery.project.capabilities.read, true);
-  return {id, endpoint, submit, sender, reader};
+  const client = await openFeedbackClient({endpoint, headers: {authorization: 'Bearer ' + token}});
+  assert.equal(client.discovery.project.capabilities.create && client.discovery.project.capabilities.read, true);
+  return {id, endpoint, token, sender: client, reader: client};
 }
 
 async function stagedEntry(candidate) {
@@ -125,11 +124,11 @@ async function revealFeedback(page) {
 
 async function connect(page, project, useDefault = false) {
   await revealFeedback(page);
-  await button(page, '反馈连接').click();
   const address = overlay(page, '#page-feedback-endpoint');
+  if (!await address.isVisible()) await button(page, '反馈连接').click();
   if (useDefault) await expect(address).toHaveValue(project.endpoint);
   else await address.fill(project.endpoint);
-  await overlay(page, '#page-feedback-project-token').fill(project.submit);
+  await overlay(page, '#page-feedback-project-token').fill(project.token);
   const [discovery] = await Promise.all([
     page.waitForResponse(res => res.url() === api(project.endpoint, 'discovery') && res.ok()),
     overlay(page, '#page-feedback-connect').click(),
@@ -139,8 +138,7 @@ async function connect(page, project, useDefault = false) {
   assert.equal(admitted.actor.id, project.sender.discovery.actor.id);
   const headers = await discovery.request().allHeaders();
   assert.ok(!headers.cookie && !!headers.authorization, 'Feedback discovery must use project authorization without the Workbench cookie');
-  await expect(overlay(page, '#page-feedback-connection button').filter({hasText: '断开连接'})).toBeVisible();
-  await page.keyboard.press('Escape');
+  if (await address.isVisible()) await page.keyboard.press('Escape');
 }
 
 async function selectHTML(page, target) {
@@ -640,7 +638,7 @@ export default async function run({t, check, fixture, candidate}) {
       });
       assert.deepEqual([rendered.width, rendered.height], [png.width, png.height]);
       assert.equal(sha256(Buffer.from(rendered.src.split(',')[1], 'base64')), sha256(png.bytes));
-      await assert.rejects(() => fallback.sender.readAttachment(picture.input), {status: 403});
+      assert.deepEqual(Buffer.from((await fallback.sender.readAttachment(picture.input)).bytesBase64, 'base64'), png.bytes);
       await assert.rejects(() => alternate.reader.readAttachment({...picture.input, spaceId: alternate.id}), {status: 404});
       diagnose('F5', {feedbackId: compound.feedbackId, resourceId: picture.input.resourceId,
         png: sha256(picture.bytes), size: [png.width, png.height], bytes: picture.bytes.length});
@@ -649,6 +647,9 @@ export default async function run({t, check, fixture, candidate}) {
     await check('F6', async () => {
       const recovery = await browser.newContext({viewport: {width: 1440, height: 1000}});
       await checkRecovery(recovery, fixture, fallback, entry, tag, diagnose);
+    });
+    await check('F7', async () => {
+      diagnose('F7', await verifyWorkbenchModalSelection(browser, fixture.baseURL));
     });
   } finally {
     await browser.close();

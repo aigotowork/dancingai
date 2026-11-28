@@ -175,6 +175,7 @@ function DestinationEditor({
         footer={footer}
         ideas={ideas}
         publishMaterials={publishMaterials}
+        {...(options.role !== 'subject' ? {localReferences: () => service.isCurrent() ? () => service.isCurrent() && !submission.state().blocked : undefined} : {})}
         persistence={persistence}
         canSwitch={() => { const current = submission.state(); return !current.pending && !current.blocked && (!current.attempt || (!!current.attempt.result && (current.attempt.result.state === 'saved' || current.attempt.result.state === 'failed'))); }}
         {...(options.contextRetention ? { retain: options.contextRetention } : {})}

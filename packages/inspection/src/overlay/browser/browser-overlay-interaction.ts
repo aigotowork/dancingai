@@ -1,3 +1,4 @@
+import {blockSelectionEvent as blockEvent, drainSelectionGesture, selectionActivationEvents} from '@dancingai/ui/dom';
 import type { Rect } from "@dancingai/inspection-contracts/values";
 import type {
   OverlayComponentQueryPort,
@@ -122,25 +123,38 @@ export class BrowserOverlayInteraction implements OverlayInteractionPort {
       { capture: true, passive: true },
     );
 
-    this.listen(
-      this.document,
-      "click",
-      (event) => {
-        if (blockBusinessPointer) blockEvent(event);
-        const point = eventPoint(event);
-        if (point !== undefined) void this.resolveSelection(point);
-      },
-      { capture: true },
-    );
+    let pressed: {id: number; point: OverlayPoint} | undefined;
+    const select = (event: Event) => {
+      const point = eventPoint(event);
+      if (point === undefined) return;
+      const target = event.composedPath?.().find(node => node instanceof this.document.defaultView!.Element);
+      if (target) drainSelectionGesture(this.window, event as MouseEvent, target as Element,
+        candidate => this.options.isToolUiTarget?.(candidate.target) === true);
+      void this.resolveSelection(point);
+    };
+    this.listen(this.document, "click", event => {
+      if (blockBusinessPointer) blockEvent(event);
+      if (!blockBusinessPointer && 'detail' in event) return;
+    }, {capture: true});
 
     if (blockBusinessPointer) {
-      this.listen(this.document, "pointerdown", blockEvent, { capture: true });
-      this.listen(this.document, "pointerup", blockEvent, { capture: true });
-      this.listen(this.document, "mousedown", blockEvent, { capture: true });
-      this.listen(this.document, "mouseup", blockEvent, { capture: true });
-      this.listen(this.document, "auxclick", blockEvent, { capture: true });
-      this.listen(this.document, "dblclick", blockEvent, { capture: true });
-      this.listen(this.document, "contextmenu", blockEvent, { capture: true });
+      this.listen(this.document, "pointerdown", event => {
+        if (this.options.isToolUiTarget?.(event.target) === true) return;
+        blockEvent(event);
+        const pointer = event as PointerEvent, point = eventPoint(pointer);
+        if (point && pointer.button === 0 && pointer.isPrimary !== false) pressed = {id: pointer.pointerId, point};
+      }, {capture: true});
+      this.listen(this.document, "pointerup", event => {
+        if (this.options.isToolUiTarget?.(event.target) === true) return;
+        blockEvent(event);
+        const pointer = event as PointerEvent, point = eventPoint(pointer);
+        if (!pressed || pointer.pointerId !== pressed.id) return;
+        const start = pressed.point;
+        pressed = undefined;
+        if (point && Math.hypot(point.x - start.x, point.y - start.y) <= 6) select(event);
+      }, {capture: true});
+      this.listen(this.document, "pointercancel", event => {blockEvent(event); pressed = undefined;}, {capture: true});
+      for (const type of selectionActivationEvents) this.listen(this.document, type, blockEvent, {capture: true, passive: false});
     }
     this.listen(this.document, "pointerleave", () => this.cancelHover(), { capture: true });
     this.installEscapeListener();
@@ -199,9 +213,7 @@ export class BrowserOverlayInteraction implements OverlayInteractionPort {
       { capture: true },
     );
     this.listen(this.document, "click", blockEvent, { capture: true });
-    for (const type of ["mousedown", "mouseup", "auxclick", "dblclick", "contextmenu"]) {
-      this.listen(this.document, type, blockEvent, { capture: true });
-    }
+    for (const type of selectionActivationEvents) this.listen(this.document, type, blockEvent, {capture: true, passive: false});
     this.installEscapeListener();
   }
 
@@ -446,10 +458,4 @@ function toRect(start: OverlayPoint, end: OverlayPoint): Rect {
     width: Math.abs(end.x - start.x),
     height: Math.abs(end.y - start.y),
   };
-}
-
-function blockEvent(event: Event): void {
-  if (event.cancelable) event.preventDefault();
-  event.stopPropagation();
-  event.stopImmediatePropagation();
 }

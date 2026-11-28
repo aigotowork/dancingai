@@ -38,23 +38,25 @@
 
 ## 2. 准备 HTTP 调用并发现能力
 
-按[项目快速入门](project-quickstart.md)设置 `DANCINGAI_ENDPOINT` 和宿主要求的 `DANCINGAI_TOKEN`。以下命令在同一个 **Bash** 会话依次执行，依赖 curl ≥ 7.76（支持 `--fail-with-body`）、jq ≥ 1.6、Python 3 和 `base64`。示例将请求、响应正文、响应头和 HTTP 状态分别保留在一个本次任务目录；写入前就保存完整请求，不配置自动重试。
+从应用根目录运行。按[连接文件](project-cli.md#connection)准备共享的 `dancingai.connection.json`，并由宿主提供所需的 `DANCINGAI_TOKEN`。以下命令在同一个 **Bash** 会话依次执行，依赖 curl ≥ 7.76（支持 `--fail-with-body`）、jq ≥ 1.6、Python 3 和 `base64`。示例将请求、响应正文、响应头和 HTTP 状态分别保留在一个本次任务目录；写入前就保存完整请求，不配置自动重试。
 
 ```bash
 set -euo pipefail
+set +x
 umask 077
 
-: "${DANCINGAI_ENDPOINT:?Set DANCINGAI_ENDPOINT to the complete project URL with trailing slash}"
+DANCINGAI_ENDPOINT="$(jq -er '.endpoint' dancingai.connection.json)"
 RUN_DIR="$(mktemp -d "${TMPDIR:-/tmp}/feedback-agent.XXXXXX")"
 TASK_DIR="$RUN_DIR"
 API="${DANCINGAI_ENDPOINT}api/v1/feedback-service"
-AUTH_HEADERS=()
-if [[ -n "${DANCINGAI_TOKEN:-}" ]]; then
-  AUTH_HEADERS=(-H "Authorization: Bearer $DANCINGAI_TOKEN")
-fi
+auth_headers() {
+  if [[ -n "${DANCINGAI_TOKEN:-}" ]]; then
+    printf 'Authorization: Bearer %s\n' "$DANCINGAI_TOKEN"
+  fi
+}
 
 curl --silent --show-error --fail-with-body \
-  "${AUTH_HEADERS[@]}" -H 'Content-Type: application/json' \
+  -H @<(auth_headers) -H 'Content-Type: application/json' \
   --data-binary '{}' \
   -D "$RUN_DIR/discovery.headers" -o "$RUN_DIR/discovery.json" \
   "$API/discovery"
@@ -70,7 +72,7 @@ ACTOR_ID="$(jq -er '.actor.id' "$RUN_DIR/discovery.json")"
 feedback_post() {
   local operation="$1" input_file="$2" output_name="$3"
   curl --silent --show-error --fail-with-body \
-    "${AUTH_HEADERS[@]}" -H 'Content-Type: application/json' \
+    -H @<(auth_headers) -H 'Content-Type: application/json' \
     -H "x-feedback-server-id: $SERVER_ID" \
     -H "x-feedback-actor-id: $ACTOR_ID" \
     --data-binary "@$input_file" \
@@ -268,7 +270,7 @@ jq -n --arg requestId "$UPLOAD_ID" --argjson length "$(wc -c < "$RESULT_FILE")" 
     byteLength: $length, sha256: $sha256}' > "$RUN_DIR/upload.request.json"
 
 curl --silent --show-error --fail-with-body \
-  "${AUTH_HEADERS[@]}" -H 'Content-Type: application/octet-stream' \
+  -H @<(auth_headers) -H 'Content-Type: application/octet-stream' \
   -H "x-feedback-server-id: $SERVER_ID" -H "x-feedback-actor-id: $ACTOR_ID" \
   -H "x-feedback-upload: $(jq -rc '@uri' "$RUN_DIR/upload.request.json")" \
   --data-binary "@$RESULT_FILE" -o "$RUN_DIR/upload.json" "$API/attachment-upload"

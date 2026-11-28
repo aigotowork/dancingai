@@ -29,6 +29,7 @@ export async function assertLivePublic(receipt, endpoint, projectId) {
     assert.match(projectId, /^[a-z0-9][a-z0-9_-]{0,63}$/);
     const project = endpoint + 'projects/' + projectId + '/';
     files.push([project + 'tools/dancingai-v5.mjs', receipt.digests.cli], [project + 'dancingai.js', receipt.digests.browser]);
+    if (receipt.digests.reactVite !== undefined) files.push([project + 'tools/dancingai-react-vite.zip', receipt.digests.reactVite]);
     denied.push([project + 'service.json', 401]);
   }
   await Promise.all([
@@ -173,8 +174,12 @@ if (import.meta.main) {
       await page.close();
     }
     const syntheticReadOnlyState = origin === dev ? await syntheticReadOnly(browser, receipt, endpoint, env) : 'unavailable';
+    if (origin === dev) {
+      const {verifyWorkbenchModalSelection} = await import('./workbench-modal-selection.mjs');
+      await verifyWorkbenchModalSelection(browser, endpoint);
+    }
     const checks = {publicReadOnly: 'pass', syntheticReadOnly: syntheticReadOnlyState,
-      ...(origin === dev ? {accountCookieAndLogout: syntheticReadOnlyState} : {})};
+      ...(origin === dev ? {accountCookieAndLogout: syntheticReadOnlyState, workbenchModalSelection: 'pass'} : {})};
     await writeReceipt(file, {...receipt, deployed: {...deployment, origin, ...checks}});
     console.log(JSON.stringify({...checks, ...deployment}));
   } finally {

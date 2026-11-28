@@ -2,8 +2,8 @@
 import {parseServiceEndpoint} from '@dancingai/api/service';
 
 /** @aiPurpose Open the same page toolbar on ordinary HTTP(S) pages. @aiUsage Call from the user's extension action; endpoint configures only a newly injected Page. */
-export async function openPagePanel(address: string): Promise<'existing' | 'injected'> {
-  const [tab] = await chrome.tabs.query({active: true, lastFocusedWindow: true});
+export async function openPagePanel(address: string, chosenTab?: chrome.tabs.Tab, enable?: (tabId: number, documentId: string) => Promise<void>): Promise<'existing' | 'injected'> {
+  const tab = chosenTab ?? (await chrome.tabs.query({active: true, lastFocusedWindow: true}))[0];
   if (tab?.id === undefined || !tab.url || !/^https?:\/\//.test(tab.url)) throw Error('请在普通 HTTP(S) 网页上打开页面面板。');
   const tabId = tab.id;
   const [probe] = await chrome.scripting.executeScript({target: {tabId, frameIds: [0]}, world: 'MAIN', func: () => {
@@ -14,7 +14,10 @@ export async function openPagePanel(address: string): Promise<'existing' | 'inje
     return true;
   }});
   if (!probe?.documentId) throw Error('当前页面已变化，请重新打开。');
-  if (probe.result === true && !address.trim()) return 'existing';
+  if (probe.result === true && !address.trim()) {
+    await enable?.(tabId, probe.documentId);
+    return 'existing';
+  }
   const endpoint = address.trim() ? parseServiceEndpoint(address.trim()).url : null;
   const target = {tabId, documentIds: [probe.documentId]};
   await chrome.scripting.executeScript({target, world: 'MAIN', files: ['page.js']});
@@ -44,12 +47,13 @@ export async function openPagePanel(address: string): Promise<'existing' | 'inje
   }});
   const reply = result?.result as {ok?: boolean; message?: string} | undefined;
   if (!reply?.ok) throw Error(reply?.message || '当前页面已变化，请重新打开。');
+  await enable?.(tabId, probe.documentId);
   return probe.result === true ? 'existing' : 'injected';
 }
 
 /** Inject only frames admitted by activeTab or explicitly granted site permissions. Never follows a replaced Document. */
-export async function openPageFrames(address: string): Promise<{connected: number; failed: number}> {
-  const [tab] = await chrome.tabs.query({active: true, lastFocusedWindow: true});
+export async function openPageFrames(address: string, chosenTab?: chrome.tabs.Tab): Promise<{connected: number; failed: number}> {
+  const tab = chosenTab ?? (await chrome.tabs.query({active: true, lastFocusedWindow: true}))[0];
   if (tab?.id === undefined || !tab.url || !/^https?:\/\//.test(tab.url)) throw Error('请在普通 HTTP(S) 网页使用 iframe 检查。');
   const tabId = tab.id;
   const documents = await chrome.scripting.executeScript({target: {tabId, allFrames: true}, world: 'MAIN', func: () => ({origin: location.origin, api: typeof (window as unknown as {DancingAI?: {connectFrames?: unknown}}).DancingAI?.connectFrames === 'function'})});

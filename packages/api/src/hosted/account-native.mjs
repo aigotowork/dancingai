@@ -18,10 +18,8 @@ export async function registerHostedNativeProject({dataDirectory, server: identi
   try {
     if ((await db.first('SELECT server FROM acl_instance WHERE singleton=1'))?.server !== server.id) throw new Error('Account mode is not initialized for this server');
     if (await db.first('SELECT id FROM acl_projects WHERE id=?', [project.id])) throw new Error('An existing project cannot be replaced');
-    const tokens = Object.fromEntries(Object.entries(project.credentials).filter(([, ref]) => ref !== undefined).map(([role, ref]) => [role, secrets.get(ref)]));
-    for (const token of Object.values(tokens)) {
-      if (await db.first('SELECT id FROM acl_projects WHERE ? IN (submit,manage,publish) LIMIT 1', [digest(token)])) throw new Error('A project credential is already registered');
-    }
-    await db.batch([insertProject(project, 'admin', tokens, issueToken())]);
+    const token = secrets.get(project.credentials.manage);
+    if (await db.first('SELECT id FROM acl_projects WHERE manage=? LIMIT 1', [digest(token)])) throw new Error('A project credential is already registered');
+    await db.batch([insertProject(project, 'admin', token, issueToken())]);
   } finally {connection.close();}
 }

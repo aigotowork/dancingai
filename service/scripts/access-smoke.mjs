@@ -20,7 +20,7 @@ export async function smokeAccess() {
   const publicOrigin = 'http://127.0.0.1:8822';
   const origin = publicOrigin;
   const base = '/smoke/';
-  const submitToken = randomBytes(32).toString('hex'), manageToken = randomBytes(32).toString('hex'), history = [];
+  const manageToken = randomBytes(32).toString('hex'), history = [];
   let projectPath;
   let running;
   const send = (path, body, token, method = 'POST') => new Promise((resolve, reject) => {
@@ -91,10 +91,10 @@ export async function smokeAccess() {
     const privatePath = join(directories.private, 'access-local.json'), privateBefore = await readFile(privatePath, 'utf8');
     const native = JSON.parse(privateBefore), managedPath = join(temporary, 'managed.json');
     projectPath = base + 'projects/' + native.projectId + '/';
-    await writeFile(join(directories.private, 'project-secrets.json'), JSON.stringify({SMOKE_SUBMIT: submitToken, SMOKE_MANAGE: manageToken}), {mode: 0o600});
+    await writeFile(join(directories.private, 'project-secrets.json'), JSON.stringify({SMOKE_MANAGE: manageToken}), {mode: 0o600});
     await writeFile(managedPath, JSON.stringify({publicOrigin, basePath: base, server: {id: 'access-smoke', name: 'Access smoke'},
       projects: [{id: native.projectId, name: 'Smoke', inspection: true, allowedOrigins: [origin],
-        credentials: {submit: 'SMOKE_SUBMIT', manage: 'SMOKE_MANAGE'}}]}));
+        credentials: {manage: 'SMOKE_MANAGE'}}]}));
     await admin('configure-projects', managedPath, directories);
     const configPath = join(directories.private, 'projects.json'), configBefore = await readFile(configPath, 'utf8');
     await start();
@@ -149,7 +149,7 @@ export async function smokeAccess() {
       assert.equal((await send(contextPath, undefined, credential, 'GET')).status, 401);
       assert.equal((await send(importPath, {capture}, credential)).status, 401);
     }
-    assert.equal((await feedback('discovery', {}, submitToken)).project.capabilities.read, false);
+    assert.equal((await feedback('discovery', {}, manageToken)).project.capabilities.read, true);
     assert.equal((await send(ticketPath, ticket, manageToken)).status, 401);
     const nativeTicket = await (await send(ticketPath, ticket, native.clientCredential)).json();
     assert.equal(nativeTicket.ok, true);
@@ -167,7 +167,7 @@ export async function smokeAccess() {
     await stop();
     assert.equal(await readFile(configPath, 'utf8'), configBefore); assert.equal(await readFile(privatePath, 'utf8'), privateBefore);
     for (const item of history) {
-      for (const secret of [submitToken, manageToken, native.clientCredential, native.runtimeCredential]) assert.equal(item.output.includes(secret), false, 'Private credentials excluded from product logs');
+      for (const secret of [manageToken, native.clientCredential, native.runtimeCredential]) assert.equal(item.output.includes(secret), false, 'Private credentials excluded from product logs');
       assert.equal(item.output.split('\n').filter(Boolean).map(line => JSON.parse(line)).filter(event => event.event === 'host.closed').length, 1);
     }
     console.log('PASS: managed product smoke, same Workbench, Feedback/Context restart readback, separate native tickets and WebSocket, unchanged private configuration.');

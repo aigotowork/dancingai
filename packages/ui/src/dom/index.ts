@@ -4,6 +4,8 @@ export {bindFloatingPanelResize, type PanelResizeOptions} from './panel-resize.j
 export {createBrowserId, createCompactId} from './identity.js';
 export {bindFloatingPanelDrag, type FloatingPanelDrag, type FloatingPanelPosition, type FloatingPanelDragOptions} from './floating-panel.js';
 export {createPanelPreferences, type PanelPreference, type PanelPreferences} from './panel-preferences.js';
+export {bindModalSurface} from './modal-surface.js';
+export {bindSelectionGesture, blockSelectionEvent, drainSelectionGesture, selectionActivationEvents} from './selection-gesture.js';
 export {bindAnchoredPopover, type AnchoredPopover, type AnchoredPopoverOptions, type AnchoredPopoverPlacement} from './anchored-popover.js';
 export {createTransientNotice, type TransientNotice, type TransientNoticeOptions} from './transient-notice.js';
 export {bindPanelShortcut, type PanelShortcut, type PanelShortcutOptions} from './panel-shortcut.js';

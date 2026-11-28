@@ -20,9 +20,9 @@ const admission = ({state = 'available', read = true, id = projectId} = {}) => a
 test('ordinary releases admit only the configured project with a readable catalogue', async () => {
   assert.deepEqual(await verifySourceRelease(params, admission()), {projectId, serverId, catalogue: 'available'});
   await assert.rejects(verifySourceRelease({...params, projectId: ''}, admission()), /configuration are required/);
-  await assert.rejects(verifySourceRelease({...params, token: ''}, admission()), /credential is missing/);
+  await assert.rejects(verifySourceRelease({...params, token: ''}, admission()), /token is missing/);
   for (const wrong of [{read: false}, {id: 'different-project'}])
-    await assert.rejects(verifySourceRelease(params, admission(wrong)), /must be a manage bearer/);
+    await assert.rejects(verifySourceRelease(params, admission(wrong)), /must be the active project token/);
   await assert.rejects(verifySourceRelease(params, admission({state: 'unconfigured'})), /catalogue unavailable/);
   await assert.rejects(verifySourceRelease(params, async () => {throw Error(token);}),
     error => error.message.includes('did not admit') && !error.message.includes(token));
@@ -44,7 +44,7 @@ test('an unconfigured catalogue is accepted only for the explicitly approved pro
   }), /protected build catalogue read failed/);
 });
 
-test('production diagnosis separates HTTP refusal, wrong role and legacy catalogue without exporting secrets', async () => {
+test('production diagnosis separates HTTP refusal, lack of project access and legacy catalogue without exporting secrets', async () => {
   const endpoint = 'https://dancingai.aigotowork.work/';
   const params = {endpoint, projectId: 'dancingai', serverId: 'dancingai', token};
   const calls = [];
@@ -64,10 +64,10 @@ test('production diagnosis separates HTTP refusal, wrong role and legacy catalog
   const visited = await diagnoseProductionSource({...params, request}, open('manage'));
   assert.deepEqual(visited, {credentialPresent: true, projects: [
     {projectId: 'dancingai', discoveryHttp: 401, catalogueHttp: null, discovery: 'not-admitted'},
-    {projectId: 'xdancingai', discoveryHttp: 200, catalogueHttp: 200, identityMatches: true, role: 'manage', catalogue: 'unconfigured'}]});
+    {projectId: 'xdancingai', discoveryHttp: 200, catalogueHttp: 200, identityMatches: true, projectAccess: true, catalogue: 'unconfigured'}]});
   assert.ok(!JSON.stringify(visited).includes(token));
-  const noRead = await diagnoseProductionSource({...params, request}, open('submit'));
-  assert.equal(noRead.projects[1].role, 'submit');
+  const noRead = await diagnoseProductionSource({...params, request}, open('unexpected'));
+  assert.equal(noRead.projects[1].projectAccess, false);
   assert.equal(noRead.projects[1].catalogueHttp, null);
   assert.equal(calls.filter(path => path.endsWith('/source-builds')).length, 1);
   assert.deepEqual(await diagnoseProductionSource({...params, token: ''}), {credentialPresent: false, projects: []});

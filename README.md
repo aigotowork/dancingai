@@ -2,9 +2,15 @@
 
 页内检查 React / HTML、提交反馈，并在工作台查看与处理记录。
 
-## 最简单的接入
+## 连接已有的反馈项目
 
-React 页面渲染一个组件：
+在项目设置点「复制接入信息给 Agent」，把它和要做的事一起发给 Agent。复制内容包含项目地址和[接入指引](docs/guides/agent-onboarding.md)，不含项目令牌。
+
+手动接入见[网页快速入门](docs/guides/project-quickstart.md)。需要点选时看到组件定义或 JSX 位置，使用 [React / Vite 源码点选](docs/guides/react-vite.md#inspect-source)；需要读取反馈或在 Node 应用中调用，见 [CLI 和 SDK](docs/guides/project-cli.md)。
+
+## 本地检查与内嵌服务
+
+仅需本地 React／HTML 检查时，在 React 页面渲染：
 
 ```tsx
 import {DancingAI} from '@dancingai/inspection-page/react';
@@ -12,7 +18,7 @@ import {DancingAI} from '@dancingai/inspection-page/react';
 <DancingAI />
 ```
 
-仅需本地 React／HTML 检查时，这样即可。需要源码增强和内嵌服务时，Vite 加入一个插件，**API、Runtime 和管理 UI 都挂在应用自身的 `/dancingai/` 路径，共用原端口**：
+需要完整 Runtime 和内嵌服务时，Vite 加入一个插件，**API、Runtime 和管理 UI 都挂在应用自身的 `/dancingai/` 路径，共用原端口**：
 
 ```ts
 import {dancingAI} from '@dancingai/vite-plugin';
