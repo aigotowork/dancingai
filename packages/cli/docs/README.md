@@ -17,7 +17,7 @@ Inspection 的 `cli.inputField:params` 元信息保留原来的扁平 JSON 文�
 
 ## 本地与远端
 
-`--connection local|remote` / `DANCINGAI_CONNECTION` 选择调用方式。`--connection-config @FILE` / `DANCINGAI_CONNECTION_CONFIG` 读取 API 公共配置；CLI 参数覆盖对应配置，origin 默认指定远端。凭据来自 `DANCINGAI_TOKEN` 与独立的 `DANCINGAI_NATIVE_TOKEN`，或通过 `--token-env` / `--native-token-env` 选择变量。
+`--connection local|remote` / `DANCINGAI_CONNECTION` 选择调用方式。`--connection-config FILE` / `DANCINGAI_CONNECTION_CONFIG` 读取 API 公共配置，兼容 `@FILE`；相对路径从当前目录解析。凭据来自 `DANCINGAI_TOKEN` 与独立的 `DANCINGAI_NATIVE_TOKEN`，或通过 `--token-env` / `--native-token-env` 选择变量。远端配置可用 `tokenEnv` 指定 Feedback 变量，显式 `--token-env` 优先。
 
 本地配置示例：
 
@@ -42,7 +42,7 @@ dancingai --connection local --connection-config @connection.json feedback recor
 
 远端可给 `--project` / `DANCINGAI_PROJECT`、`--space`、`--client-origin`。API Client 负责准入以及从真实 discovery 唯一匹配 space/project；歧义拒绝。宿主借用 `connection.prepareInput(path,input)`，不复制作用域选择规则。
 
-非根挂载使用 `--endpoint` / `DANCINGAI_ENDPOINT`，例如 `https://central.example/team/tools/inspect/`；`--origin` 仍明确选择根挂载。地址来源按配置 < ENV < CLI 选择，较高层替换整个 endpoint/origin 选择；同层两者同时出现会拒绝。连接配置中的 `endpoint` 交给原 API parser 校验，不自行拼接 API 路由。
+非根挂载使用 `--endpoint` / `DANCINGAI_ENDPOINT`，例如 `https://central.example/team/tools/inspect/`；`--origin` 仍明确选择根挂载。地址来源从高到低为地址参数、`--connection-config` 选择的文件、地址环境变量、`DANCINGAI_CONNECTION_CONFIG` 选择的文件。较高层替换整个 endpoint/origin 选择，同层两者同时出现会拒绝。项目 ID 按相同来源次序选择。连接配置中的 `endpoint` 交给原 API parser 校验，不自行拼接 API 路由。
 
 每个命令只调用一次，最后等待 `close()`。领域 refused、partial、unknown 结果原样输出；输出 JSON 不代表业务写入成功。解析或调用异常由入口报告非零退出码；关闭失败为 3 并保留已经取得的结果。没有自动重试。
 

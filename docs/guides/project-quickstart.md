@@ -37,24 +37,46 @@ export DANCINGAI_CONNECTION=remote
 - **manage：** `read` 为 true 后，在同一任务 shell 运行 `node ./dancingai-v5.mjs feedback list`。新项目可返回空列表。选定一条反馈后，将它的原始 address 放入 `FEEDBACK_ID`，运行 `node ./dancingai-v5.mjs feedback read -- "$FEEDBACK_ID"`。处理报告还需 `handling` 为 true，见[处理报告流程](#manage)。
 - **submit：** `create` 为 true 且 `read` 为 false 后继续[网页接入](#submit)。可用 `node ./dancingai-v5.mjs feedback request -- "$REQUEST_ID"` 核对原请求。缺令牌时可安装并检查网页入口，认证保持待验证。
 
-需要持久保存连接时，可将项目地址保存在不含凭据的 `dancingai.connection.json`：
+需要持久保存连接时，将项目地址保存在不含令牌值的 `dancingai.connection.json`：
 
 ```json
-{"mode":"remote","endpoint":"https://feedback.example.com/team/projects/acme/"}
+{
+  "endpoint": "https://feedback.example.com/team/projects/acme/",
+  "projectId": "acme",
+  "expectedRole": "submit",
+  "tokenEnv": "DANCINGAI_TOKEN"
+}
 ```
-
-改用配置文件时，运行 `unset DANCINGAI_ENDPOINT DANCINGAI_PROJECT`，再运行 `export DANCINGAI_CONNECTION_CONFIG=@./dancingai.connection.json`，避免环境中的旧地址覆盖配置。保持 `DANCINGAI_TOKEN` 由私有环境提供。再次 discovery 核对目标，401 时检查地址和凭据。
-
-下文示例使用这两个环境变量。若改用了配置文件，核对文件中的项目地址后恢复 shell 变量，再使用这些示例：
 
 ```bash
-export DANCINGAI_ENDPOINT="$(jq -er '.endpoint' ./dancingai.connection.json)"
+node ./dancingai-v5.mjs --connection-config ./dancingai.connection.json discover
 ```
+
+`@FILE` 仍可用。相对路径从命令的当前目录解析。`projectId` 绑定预期项目，`expectedRole` 可填 `submit` 或 `manage`。`tokenEnv` 指向宿主私下注入的变量，省略时使用 `DANCINGAI_TOKEN`。单次调用可用 `--token-env NAME` 指定其他变量。
+
+地址优先级依次为显式 `--endpoint`、显式指定的文件、地址环境变量、通过 `DANCINGAI_CONNECTION_CONFIG` 选择的文件。同一层只能提供一个地址。项目 ID 也优先取显式文件中的值。需要连续用短命令时，可在干净的任务 shell 中设置一次：
+
+```bash
+export DANCINGAI_CONNECTION_CONFIG=./dancingai.connection.json
+node ./dancingai-v5.mjs discover
+```
+
+确认 discovery 的地址、项目和提交权限后，可以直接写入一条反馈。先保存原请求文件。下例使用已设置的 `BODY` 和 jq，后续命令沿用已选配置：
+
+```bash
+REQUEST_ID="$(node -p 'crypto.randomUUID()')"
+jq -n --arg requestId "$REQUEST_ID" --arg body "$BODY" \
+  '{requestId:$requestId, body:$body, contextRefs:[]}' > "${REQUEST_ID}.request.json"
+node ./dancingai-v5.mjs feedback create --request-id "$REQUEST_ID" --body="$BODY"
+node ./dancingai-v5.mjs feedback request -- "$REQUEST_ID"
+```
+
+`feedback create` 省略 Context 引用时默认使用空数组，也可改用 `--input "@${REQUEST_ID}.request.json"` 提交同一意图。写入只执行一次。查得 `found` 且原结果为 `saved` 时检查 `feedbackId`，结果不明时仅查询同一请求。HTTP / curl 示例仍使用 `DANCINGAI_ENDPOINT`。
 
 <a id="sdk"></a>
 ## SDK：在 Node 脚本内调用
 
-把脚本与下载的 `dancingai-v5.mjs` 放在同一目录。导入不会执行 CLI；`openProjectClient()` 读取同一组环境变量，执行 discovery，返回 FeedbackClient。通过 `client.discovery` 检查身份，用 `client.listFeedback({})` 等方法操作。
+把脚本与下载的 `dancingai-v5.mjs` 放在同一目录。导入不会执行 CLI；`openProjectClient()` 读取同一组环境变量，执行 discovery，返回 FeedbackClient。也可显式传入 `{connectionConfig: "./dancingai.connection.json"}`。通过 `client.discovery` 检查身份，用 `client.listFeedback({})` 等方法操作。
 
 ```js
 import {openProjectClient} from './dancingai-v5.mjs';
@@ -133,7 +155,7 @@ printf 'Authorization: Bearer %s\n' "$DANCINGAI_TOKEN" | \
 <a id="manage"></a>
 ## Manage：观察、报告并核对原请求
 
-下例使用已下载的 CLI、Bash 和 jq 1.6+。保存 discovery、列表、原评论和 basis。先确认 discovery 的项目和 actor 正确，并从列表选定一条实际需要处理的 Annotation。若任务只要求读取，在报告步骤前停止。
+下例使用已下载的 CLI、Bash 和 jq 1.6+。若已选连接配置，将校验用的项目地址设为文件中的 `endpoint`。保存 discovery、列表、原评论和 basis。先确认 discovery 的项目和 actor 正确，并从列表选定一条实际需要处理的 Annotation。若任务只要求读取，在报告步骤前停止。
 
 ```bash
 umask 077

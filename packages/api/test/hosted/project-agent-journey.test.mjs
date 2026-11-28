@@ -47,14 +47,39 @@ test('a new project supplies its command and SDK to an Agent outside the checkou
   await writeFile(join(cwd, filename), cliBytes);
 
   // Child processes receive only the user-facing config and project token.
-  await writeFile(join(cwd, 'connection.json'), JSON.stringify({mode:'remote', endpoint}));
-  const env = {DANCINGAI_CONNECTION_CONFIG:'@connection.json', DANCINGAI_TOKEN:tokens.manage};
+  const configName = 'dancingai.connection.json';
+  const config = {mode:'remote', endpoint, projectId:project.id};
+  await writeFile(join(cwd, configName), JSON.stringify(config));
+  await writeFile(join(cwd, 'submit.json'), JSON.stringify({...config, expectedRole:'submit', tokenEnv:'PROJECT_SUBMIT_TOKEN'}));
+  await writeFile(join(cwd, 'wrong-project.json'), JSON.stringify({...config, projectId:'other'}));
+  const env = {DANCINGAI_CONNECTION_CONFIG:configName, DANCINGAI_TOKEN:tokens.manage};
+  const invoke = (args, commandEnv) => run(process.execPath, [filename, ...args], {cwd, env:commandEnv, timeout:30_000});
   async function command(args, token = tokens.manage) {
-    const {stdout} = await run(process.execPath, [filename, ...args], {
-      cwd, env:{...env, DANCINGAI_TOKEN:token}, timeout:30_000,
-    });
-    return JSON.parse(stdout);
+    return JSON.parse((await invoke(args, {...env, DANCINGAI_TOKEN:token})).stdout);
   }
+  async function rejects(args, env, code, message) {
+    await assert.rejects(invoke(args, env), error => {
+      assert.equal(error.stdout, '');
+      const failure = JSON.parse(error.stderr);
+      assert.equal(failure.code, code);
+      if (message) assert.match(failure.error, message);
+      return true;
+    });
+  }
+  const submitConfig = ['--connection-config','submit.json'];
+  for (const path of [configName, '@' + configName]) {
+    const args = ['--connection-config',path,'discover'];
+    const staleEnv = {...env, DANCINGAI_ENDPOINT:'https://stale.invalid/projects/other/', DANCINGAI_PROJECT:'other'};
+    assert.equal(JSON.parse((await invoke(args, staleEnv)).stdout).project.id, project.id);
+    await rejects(args, {}, 'missing-project-token', /DANCINGAI_TOKEN/);
+  }
+  await rejects([...submitConfig,'discover'], env, 'missing-project-token', /PROJECT_SUBMIT_TOKEN/);
+  await rejects([...submitConfig,'discover'], {...env, PROJECT_SUBMIT_TOKEN:tokens.manage}, 'project-role-mismatch');
+  await rejects(['--connection-config','wrong-project.json','discover'], {}, 'project-identity-changed', /projectId/);
+  const submitEnv = {...env, PROJECT_SUBMIT_TOKEN:tokens.submit};
+  const submitActor = JSON.parse((await invoke([...submitConfig,'discover'], submitEnv)).stdout);
+  assert.match(submitActor.actor.id, /:submit$/);
+  assert.equal(submitActor.project.capabilities.read, false);
   const legacyEnv = {FEEDBACK_ENDPOINT: 'https://unused.invalid/', FEEDBACK_TOKEN: tokens.manage};
   const direct = ['--endpoint', endpoint, 'discover'];
   await assert.rejects(run(process.execPath, [filename, ...direct], {cwd, env:legacyEnv, timeout:30_000}), error => {
@@ -88,7 +113,43 @@ test('a new project supplies its command and SDK to an Agent outside the checkou
   const sourceCapture = {positions:[{markerId:1, evidence:{kind:'generated', script:assetsBase + 'main.js', line:1, column:0, build}}]};
   const created = await command(['--input', JSON.stringify({requestId:'first-feedback', body:'New feedback', contextRefs:[]}), 'feedback','create'], tokens.submit);
   assert.equal(created.state, 'saved');
-  assert.equal((await command(['feedback','list'])).items.length, 1);
+  const simpleRequestId = randomUUID(), simpleBody = '-- Minimal CLI feedback';
+  await writeFile(join(cwd, 'minimal.request.json'), JSON.stringify({requestId:simpleRequestId, body:simpleBody, contextRefs:[]}));
+  await rejects([...submitConfig,'feedback','create','--request-id',simpleRequestId,'--body=' + simpleBody], {
+    ...submitEnv, PROJECT_SUBMIT_TOKEN:tokens.manage,
+  }, 'project-role-mismatch');
+  assert.equal(JSON.parse((await invoke([...submitConfig,'feedback','request',simpleRequestId], submitEnv)).stdout).state, 'not-found');
+  const simple = JSON.parse((await invoke([...submitConfig,'feedback','create','--request-id',simpleRequestId,'--body=' + simpleBody], submitEnv)).stdout);
+  assert.equal(simple.state, 'saved');
+  const simpleReceipt = JSON.parse((await invoke([...submitConfig,'feedback','request','--',simpleRequestId], submitEnv)).stdout);
+  assert.equal(simpleReceipt.state, 'found');
+  assert.equal(simpleReceipt.result.state, 'saved');
+  assert.equal(simpleReceipt.result.feedbackId, simple.feedbackId);
+  assert.deepEqual(simpleReceipt.result.originalRequest, JSON.parse(await readFile(join(cwd, 'minimal.request.json'), 'utf8')));
+  const lostRequest = {requestId:randomUUID(), body:'Feedback with a lost response', contextRefs:[]};
+  await writeFile(join(cwd, 'lost.request.json'), JSON.stringify(lostRequest));
+  await writeFile(join(cwd, 'lose-create-response.mjs'), String.raw`
+    import {appendFile} from 'node:fs/promises';
+    const fetch = globalThis.fetch;
+    globalThis.fetch = async (request, ...options) => {
+      if (!new URL(request.url).pathname.endsWith('/feedback-service/create')) return fetch(request, ...options);
+      await appendFile('create-attempts.txt', 'create\n');
+      const response = await fetch(request, ...options);
+      await response.arrayBuffer();
+      throw new TypeError('Simulated transport loss after the server responds');
+    };
+  `);
+  const lost = await run(process.execPath, ['--import','./lose-create-response.mjs',filename,
+    ...submitConfig,'--input','@lost.request.json','feedback','create'], {cwd, env:submitEnv, timeout:30_000});
+  const lostOutcome = JSON.parse(lost.stdout);
+  assert.equal(lostOutcome.state, 'unknown');
+  assert.deepEqual(lostOutcome.originalRequest, lostRequest);
+  const recovered = JSON.parse((await invoke([...submitConfig,'feedback','request',lostRequest.requestId], submitEnv)).stdout);
+  assert.equal(recovered.state, 'found');
+  assert.equal(recovered.result.state, 'saved');
+  assert.deepEqual(recovered.result.originalRequest, lostRequest);
+  assert.equal(await readFile(join(cwd,'create-attempts.txt'), 'utf8'), 'create\n');
+  assert.equal((await command(['feedback','list'])).items.length, 3);
   const client = await openProjectClient({endpoint, token:tokens.manage});
   const page = await openProjectClient({endpoint, token:tokens.submit});
   const submission = await page.submitFeedback({requestId:'page-feedback', conversations:[{comments:[
