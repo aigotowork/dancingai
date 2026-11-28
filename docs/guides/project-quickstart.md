@@ -34,8 +34,8 @@ export DANCINGAI_CONNECTION=remote
 
 下载无需认证。CLI 是自包含的单文件，无需安装包或克隆仓库。确认 discovery 的 `protocol` 为 `feedback-service/v5`、`endpoint` 和 `project.id` 与交接一致，再检查 `actor` 和 `project.capabilities`。目标不符时停止并从 Workbench 重新获取完整项目地址和项目 ID。缺令牌时请宿主私下注入对应角色。遇到 401 时检查地址、凭据和轮换状态。
 
-- **manage：** `read` 为 true 后，在同一任务 shell 运行 `node ./dancingai-v5.mjs feedback list`。新项目可返回空列表。选定一条反馈后，将它的原始 address 放入 `FEEDBACK_ID`，运行 `node ./dancingai-v5.mjs feedback read "$FEEDBACK_ID"`。处理报告还需 `handling` 为 true，见[处理报告流程](#manage)。
-- **submit：** `create` 为 true 且 `read` 为 false 后继续[网页接入](#submit)。可用 `node ./dancingai-v5.mjs feedback request "$REQUEST_ID"` 核对原请求。缺令牌时可安装并检查网页入口，认证保持待验证。
+- **manage：** `read` 为 true 后，在同一任务 shell 运行 `node ./dancingai-v5.mjs feedback list`。新项目可返回空列表。选定一条反馈后，将它的原始 address 放入 `FEEDBACK_ID`，运行 `node ./dancingai-v5.mjs feedback read -- "$FEEDBACK_ID"`。处理报告还需 `handling` 为 true，见[处理报告流程](#manage)。
+- **submit：** `create` 为 true 且 `read` 为 false 后继续[网页接入](#submit)。可用 `node ./dancingai-v5.mjs feedback request -- "$REQUEST_ID"` 核对原请求。缺令牌时可安装并检查网页入口，认证保持待验证。
 
 需要持久保存连接时，可将项目地址保存在不含凭据的 `dancingai.connection.json`：
 
@@ -192,7 +192,7 @@ jq -e '.record.state == "valid" and .record.record.metadata.status == "addressed
 
 ```bash
 REQUEST_ID="$(jq -er '.requestId' "$RUN_DIR/report.request.json")"
-node ./dancingai-v5.mjs feedback request "$REQUEST_ID" > "$RUN_DIR/lookup.json"
+node ./dancingai-v5.mjs feedback request -- "$REQUEST_ID" > "$RUN_DIR/lookup.json"
 jq . "$RUN_DIR/lookup.json"
 ```
 
